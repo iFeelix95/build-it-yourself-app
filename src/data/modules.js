@@ -92,6 +92,7 @@ export const modules = [
         time: '20 min bei 2 Personen',
         focus: 'Montage',
         image: asset('/steps/w4_step_01.png'),
+        animation: { scene: 'w4', steps: [1] }, // 3D-Animation (ersetzt das Video)
         materials: ['A', 'B', 'C'],
         text:
           'Die fünf Ständer werden zwischen Schwelle und Rähm liegend ausgerichtet. Halte das Achsmaß von 62,5 cm ein, richte alle Ständer rechtwinklig aus und setze pro Verbindungspunkt eine Schraube mittig in den Ständer.',
@@ -107,6 +108,7 @@ export const modules = [
         time: '20 min bei 2 Personen',
         focus: 'Beplankung',
         image: asset('/steps/w4_step_02.png'),
+        animation: { scene: 'w4', steps: [2] }, // 3D-Animation (ersetzt das Video)
         video: asset('/render/w4_animation_02.mp4'),
         materials: ['D', 'E'],
         text:
@@ -123,6 +125,7 @@ export const modules = [
         time: '20 min bei 2 Personen',
         focus: 'Positionierung und Sicherung',
         image: asset('/steps/w4_step_03_04.png'),
+        animation: { scene: 'w4', steps: [3, 4] }, // 3D-Animation (ersetzt das Video)
         materials: ['A', 'C', 'F'],
         text:
           'Die vormontierte Wand wird aufgerichtet, lotrecht an der Außenkante des Bodens ausgerichtet und zunächst provisorisch gesichert. Danach wird pro Wandfeld eine Schraube mittig durch die Schwelle in den Boden gesetzt und die Zugverankerung am rechten Endständer sowie zusätzlich schräg im Boden befestigt.',
@@ -139,6 +142,7 @@ export const modules = [
         time: '20 min bei 2 Personen',
         focus: 'Ausbau',
         image: asset('/steps/w4_step_05.png'),
+        animation: { scene: 'w4', steps: [5] }, // 3D-Animation (ersetzt das Video)
         video: asset('/render/w4_animation_05.mp4'),
         materials: ['G'],
         text:
@@ -154,6 +158,7 @@ export const modules = [
         time: '20 min bei 2 Personen',
         focus: 'Abschluss',
         image: asset('/steps/w4_step_06.png'),
+        animation: { scene: 'w4', steps: [6] }, // 3D-Animation (ersetzt das Video)
         materials: ['D', 'E'],
         text:
           'Zum Abschluss wird die Rückseite analog zur Vorderseite mit zwei OSB-Platten beplankt. Wenn die Wand noch freisteht, muss sie temporär abgestützt werden.',

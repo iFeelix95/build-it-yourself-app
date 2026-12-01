@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import StepAnimation from '../components/StepAnimation'
 
 // ── Data ─────────────────────────────────────────────────────────────────────
 
@@ -517,10 +518,12 @@ export default function GuidePage({ module, onBack, onScroll }) {
   const [activeProduct, setActiveProduct] = useState(null)
   const [currentStepIndex, setCurrentStepIndex] = useState(-1)
   const [completedSteps, setCompletedSteps] = useState(new Set())
-  const [activeVisualTab, setActiveVisualTab] = useState('photo')
+  const [activeVisualTab, setActiveVisualTab] = useState('anim')
 
   const actualSteps = module.steps
   const currentStep = currentStepIndex >= 0 ? actualSteps[currentStepIndex] : null
+  // 3D-Animation ersetzt das Video; ohne Animation fällt die Ansicht auf das Foto zurück
+  const visualTab = activeVisualTab === 'anim' && !currentStep?.animation ? 'photo' : activeVisualTab
   const totalSteps = actualSteps.length
   const isLastStep = currentStepIndex === totalSteps - 1
 
@@ -870,51 +873,47 @@ export default function GuidePage({ module, onBack, onScroll }) {
           >
             {/* Visual Tabs */}
             <div className="gd-visual-tabs" role="tablist" aria-label="Anzeigemodus wählen">
+              {currentStep.animation && (
+                <button
+                  role="tab"
+                  aria-selected={visualTab === 'anim'}
+                  className={`gd-vtab${visualTab === 'anim' ? ' active' : ''}`}
+                  onClick={() => setActiveVisualTab('anim')}
+                >
+                  3D-Animation
+                </button>
+              )}
               <button
                 role="tab"
-                aria-selected={activeVisualTab === 'photo'}
-                className={`gd-vtab${activeVisualTab === 'photo' ? ' active' : ''}`}
+                aria-selected={visualTab === 'photo'}
+                className={`gd-vtab${visualTab === 'photo' ? ' active' : ''}`}
                 onClick={() => setActiveVisualTab('photo')}
                 disabled={!currentStep.image}
                 aria-disabled={!currentStep.image}
               >
                 Schritt-Foto
               </button>
-              {currentStep.video && (
-                <button
-                  role="tab"
-                  aria-selected={activeVisualTab === 'video'}
-                  className={`gd-vtab${activeVisualTab === 'video' ? ' active' : ''}`}
-                  onClick={() => setActiveVisualTab('video')}
-                >
-                  Video
-                </button>
-              )}
             </div>
 
             {/* Visual Content */}
-            <div className="gd-visual-content">
-              {activeVisualTab === 'photo' && currentStep.image && (
+            <div className={`gd-visual-content${visualTab === 'anim' ? ' gd-visual-content--anim' : ''}`}>
+              {visualTab === 'anim' && currentStep.animation && (
+                <StepAnimation
+                  scene={currentStep.animation.scene}
+                  steps={currentStep.animation.steps}
+                  label={`3D-Animation zu Schritt ${currentStep.no}: ${currentStep.title}`}
+                />
+              )}
+              {visualTab === 'photo' && currentStep.image && (
                 <PinchZoomImage
                   src={currentStep.image}
                   alt={`Schritt ${currentStep.no}: ${currentStep.title}`}
                 />
               )}
-              {activeVisualTab === 'photo' && !currentStep.image && (
+              {visualTab === 'photo' && !currentStep.image && (
                 <div className="gd-no-media" role="status">
                   <span>Kein Foto für diesen Schritt</span>
                 </div>
-              )}
-              {activeVisualTab === 'video' && currentStep.video && (
-                <video
-                  className="gd-step-video"
-                  controls
-                  autoPlay
-                  preload="metadata"
-                  aria-label={`Video zu Schritt ${currentStep.no}: ${currentStep.title}`}
-                >
-                  <source src={currentStep.video} type="video/mp4" />
-                </video>
               )}
             </div>
 

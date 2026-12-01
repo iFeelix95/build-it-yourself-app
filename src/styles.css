@@ -4426,3 +4426,293 @@ th {
   white-space: nowrap;
   pointer-events: none;
 }
+
+/* ── 3D-Animation im Anleitungsschritt (StepAnimation) ───────────── */
+.gd-visual:has(.gd-visual-content--anim) {
+  min-width: 0;
+}
+
+.gd-visual-content--anim {
+  min-width: 0;
+  padding: 0;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+.sa {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.sa-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #bac4ca;
+}
+
+.sa-view canvas {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+}
+
+.sa-view canvas:active {
+  cursor: grabbing;
+}
+
+.sa-hint,
+.sa-info {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  max-width: calc(100% - 20px);
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(26, 14, 6, 0.72);
+  color: rgba(245, 239, 230, 0.85);
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.sa-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.sa-info b {
+  color: #F5EFE6;
+  font-weight: 700;
+}
+
+.sa-follow {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  min-height: 36px;
+  padding: 7px 12px;
+  border: none;
+  border-radius: 6px;
+  background: #C4832A;
+  color: #1A0E06;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sa-tag {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 14px));
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: rgba(26, 14, 6, 0.82);
+  border: 1px solid rgba(196, 131, 42, 0.55);
+  color: #F5EFE6;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.sa-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 28px 14px 12px;
+  background: linear-gradient(to top, rgba(26, 14, 6, 0.88), rgba(26, 14, 6, 0.55) 65%, rgba(26, 14, 6, 0));
+  pointer-events: none;
+}
+
+.sa-cap-k {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(196, 131, 42, 0.9);
+}
+
+.sa-cap-t {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #F5EFE6;
+}
+
+.sa-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  margin: 0 2px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #C4832A;
+  color: #1A0E06;
+  font-size: 11px;
+  font-weight: 800;
+  vertical-align: 1px;
+}
+
+.sa-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #2C1A0E;
+  flex-shrink: 0;
+}
+
+.sa-subs {
+  display: flex;
+  gap: 4px;
+}
+
+.sa-sub {
+  position: relative;
+  height: 14px;
+  min-width: 14px;
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  background: rgba(245, 239, 230, 0.12);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.sa-sub i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: rgba(196, 131, 42, 0.55);
+}
+
+.sa-sub.active {
+  outline: 1px solid #C4832A;
+}
+
+.sa-sub.active i {
+  background: #C4832A;
+}
+
+.sa-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sa-play {
+  flex-shrink: 0;
+  width: 40px;
+  height: 36px;
+  border: none;
+  border-radius: 6px;
+  background: #C4832A;
+  color: #1A0E06;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.sa-scrub {
+  flex: 1;
+  min-width: 0;
+  accent-color: #C4832A;
+}
+
+.sa-time {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(245, 239, 230, 0.6);
+}
+
+.sa-speed {
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 4px 6px;
+  border: 1px solid rgba(245, 239, 230, 0.18);
+  border-radius: 6px;
+  background: #1A0E06;
+  color: #F5EFE6;
+  font-size: 12px;
+}
+
+@media (max-width: 700px) {
+  /* Seite nicht breiter als das Handy: Spalte darf schrumpfen, Knopfleiste kompakter */
+  .gd-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gd-nav {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .gd-btn-complete {
+    min-width: 0;
+  }
+
+  .gd-visual-content--anim {
+    flex: none;
+    height: 72vh;
+    min-height: 420px;
+    max-height: 640px;
+  }
+
+  .sa-cap-t {
+    font-size: 13px;
+  }
+
+  .sa-time {
+    display: none;
+  }
+}
+
+/* iPad hochkant: Animation oben groß, Anleitung darunter
+   (die ältere iPad-Portrait-Regel weiter oben wird von späteren Regeln überschrieben) */
+@media (min-width: 701px) and (max-width: 1024px) and (orientation: portrait) {
+  .gd-container {
+    height: auto;
+    overflow: visible;
+  }
+
+  .gd-split {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    overflow: visible;
+  }
+
+  .gd-visual {
+    order: -1;
+    min-height: 0;
+  }
+
+  .gd-visual-content--anim {
+    flex: none;
+    height: 58vh;
+  }
+
+  .gd-instruction {
+    border-right: none;
+    overflow: visible;
+  }
+
+  .gd-instruction-inner {
+    overflow: visible;
+  }
+}
