@@ -10,7 +10,7 @@
  */
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { rasterOf } from '../data/biyExport'
+import { rasterOf, wallGeometry } from '../data/biyExport'
 import { catalog, formatMaterial } from '../data/catalog'
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z)
@@ -86,15 +86,13 @@ export function createWallScene(container, hooks = {}, source) {
   if (!mod) throw new Error(`Modul ${modul} fehlt im Export`)
 
   /* ── Export → Wandkoordinaten (m): x entlang der Wand, y Höhe, z Tiefe (außen = +z) ── */
-  const s0 = mod.achse.start, e0 = mod.achse.ende
-  const len0 = Math.hypot(e0[0] - s0[0], e0[1] - s0[1]) || 1
-  const DIR = [(e0[0] - s0[0]) / len0, (e0[1] - s0[1]) / len0, 0]
-  const OUT = mod.aussen || [DIR[1], -DIR[0], 0]
+  const geo = wallGeometry(exp, modul)
+  const s0 = geo.start, DIR = geo.dir, OUT = geo.out
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
   const wVec = (v) => V(dot(v, DIR), v[2], dot(v, OUT))
   const wPt = (p) => { const d = [p[0] - s0[0], p[1] - s0[1], p[2] - s0[2]]; return wVec(d).multiplyScalar(0.001) }
 
-  const L = (mod.laenge || len0) / 1000, H = (mod.hoehe || 2500) / 1000
+  const L = geo.laenge / 1000, H = geo.hoehe / 1000
   const K = Math.max(1, L / 2.5) // Kamera-Maßstab für lange Wände
 
   const teile = exp.bauteile.filter((b) => b.modul === modul && b.lage)
@@ -116,7 +114,7 @@ export function createWallScene(container, hooks = {}, source) {
   const HOLZ = new Set(['Ständer', 'Schwelle/Rähm', 'Sturz/Riegel'])
   let Z0 = Infinity, Z1 = -Infinity
   teile.filter((b) => HOLZ.has(b.bauteilart)).forEach((b) => { const bb = aabb(b); Z0 = Math.min(Z0, bb.min.z); Z1 = Math.max(Z1, bb.max.z) })
-  if (!isFinite(Z0)) { Z0 = -(mod.rahmentiefe || 160) / 2000; Z1 = -Z0 }
+  if (!isFinite(Z0)) { Z0 = -(geo.rahmentiefe || 160) / 2000; Z1 = -Z0 }
 
   /* Welche Seite liegt beim Vormontieren oben? Die Seite, die vor dem Aufrichten beplankt wird. */
   const raiseIdx = schritte.findIndex((s) => s.vorlage === 'wand.aufrichten')
@@ -233,7 +231,8 @@ export function createWallScene(container, hooks = {}, source) {
       const shrink = (bb) => ({ min: bb.min.clone().add(V(0.0015, 0, 0)), max: bb.max.clone().sub(V(0.0015, 0, 0)) })
       const map = tex.osb.clone(); map.needsUpdate = true
       const x0 = aabb(b).min.x; map.offset.set((x0 * 0.37) % 1, (x0 * 0.61) % 1); disposables.push(map)
-      obj = boxes(cells.map(shrink), mat(map, { roughness: 0.85 }), infoOf(b))
+      const hfu = /^HFU/.test(b.material || '') // Holzfaser: dunkler, matter
+      obj = boxes(cells.map(shrink), mat(map, hfu ? { roughness: 0.95, color: 0x8a6a48 } : { roughness: 0.85 }), infoOf(b))
     } else if (b.bauteilart === 'Dämmung') {
       const bb = aabb(b), e = V(0.002, 0.002, 0.002)
       obj = boxes([{ min: bb.min.clone().add(e), max: bb.max.clone().sub(e) }], mat(tex.wool, { roughness: 1, color: 0xd9d9d2 }), infoOf(b))

@@ -24,6 +24,8 @@ export const catalog = {
   H: { name: 'Ständer', icon: asset('/icons/stuetze.png'), preis: null },
   I: { name: 'Sturz / Riegel', icon: asset('/icons/balken.png'), preis: null },
   J: { name: 'Sturz / Riegel', icon: asset('/icons/balken.png'), preis: null },
+  K: { name: 'Holzfaserplatte', icon: asset('/icons/daemmplatte.png'), preis: null },
+  L: { name: 'Anschlussständer', icon: asset('/icons/stuetze.png'), preis: null },
 }
 
 export const fallbackIcon = asset('/icons/biy_icon.png')
@@ -37,6 +39,7 @@ export function formatMaterial(code) {
     case 'KVH': return `KVH ${typ} ${m} mm`
     case 'OSB': return `OSB/${typ} ${m} mm`
     case 'SCH': return `${{ VG: 'Vollgewinde', TG: 'Teilgewinde', SP: 'Holzschraube' }[typ] || 'Schraube'} ${m} mm`
+    case 'HFU': return `Holzfaserplatte ${typ}${m ? ' ' + m : ''} mm`.replace('  ', ' ')
     case 'DAE': return `${typ === 'MW' ? 'Mineralwolle' : 'Dämmung'} ${m} mm`
     case 'ZUG': return 'Stahlwinkel verzinkt'
     default: return code

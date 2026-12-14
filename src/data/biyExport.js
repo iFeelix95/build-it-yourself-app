@@ -45,21 +45,70 @@ export function validateExport(exp) {
 
 /* ── Hilfen ── */
 
+/**
+ * Wandachse eines Moduls: aus module[] (achse, aussen, laenge, hoehe) oder – wenn der Export sie nicht
+ * mitliefert – aus den Bauteilen abgeleitet (Richtung der Schwelle, Außenseite = Seite der Außenbeplankung).
+ * @returns {{ start: number[], dir: number[], out: number[], laenge: number, hoehe: number, rahmentiefe: number|null }}
+ */
+export function wallGeometry(exp, modul) {
+  const mod = exp.module.find((m) => m.id === modul) || {}
+  const teile = exp.bauteile.filter((b) => b.modul === modul && b.lage)
+  const center = (b) => [0, 1, 2].map((i) => b.lage.ursprung[i] + (b.lage.x[i] * b.laenge + b.lage.y[i] * b.b + b.lage.z[i] * b.h) / 2)
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+  const corners = (b) => {
+    const out = []
+    for (const a of [0, b.laenge]) for (const c of [0, b.b]) for (const d of [0, b.h]) {
+      out.push([0, 1, 2].map((i) => b.lage.ursprung[i] + b.lage.x[i] * a + b.lage.y[i] * c + b.lage.z[i] * d))
+    }
+    return out
+  }
+
+  if (mod.achse && mod.achse.start && mod.achse.ende) {
+    const s = mod.achse.start, e = mod.achse.ende
+    const len = Math.hypot(e[0] - s[0], e[1] - s[1]) || 1
+    const dir = [(e[0] - s[0]) / len, (e[1] - s[1]) / len, 0]
+    return { start: s, dir, out: mod.aussen || [dir[1], -dir[0], 0], laenge: mod.laenge || len, hoehe: mod.hoehe || 2500, rahmentiefe: mod.rahmentiefe || null, abgeleitet: false }
+  }
+
+  // Richtung: liegendes Holz (Schwelle/Rähm), sonst längste waagerechte Plattenkante
+  const liegend = teile.find((b) => b.bauteilart === 'Schwelle/Rähm' && Math.abs(b.lage.x[2]) < 0.1)
+  let dir = liegend ? liegend.lage.x.slice() : [1, 0, 0]
+  dir[2] = 0
+  const dl = Math.hypot(dir[0], dir[1]) || 1
+  dir = dir.map((v) => v / dl)
+  let out = [dir[1], -dir[0], 0]
+  // Außenseite: Kern = Hölzer, außen liegt die Beplankung „PA“ (sonst gegenüber von „PI“)
+  const holz = teile.filter((b) => ['Ständer', 'Schwelle/Rähm', 'Sturz/Riegel'].includes(b.bauteilart))
+  if (holz.length) {
+    const core = holz.map(center).reduce((a, c) => a + dot(c, out), 0) / holz.length
+    const pa = teile.filter((b) => b.rolle === 'PA'), pi = teile.filter((b) => b.rolle === 'PI')
+    const side = pa.length ? pa.map(center).reduce((a, c) => a + dot(c, out), 0) / pa.length - core
+      : pi.length ? core - pi.map(center).reduce((a, c) => a + dot(c, out), 0) / pi.length : 1
+    if (side < 0) out = out.map((v) => -v)
+  }
+  const all = teile.flatMap(corners)
+  if (!all.length) return { start: [0, 0, 0], dir, out, laenge: 2500, hoehe: 2500, rahmentiefe: null, abgeleitet: true }
+  const us = all.map((p) => dot(p, dir)), zs = all.map((p) => p[2]), ws = all.map((p) => dot(p, out))
+  const u0 = Math.min(...us), u1 = Math.max(...us), z0 = Math.min(...zs), z1 = Math.max(...zs)
+  // Start auf der Kernmitte, damit „außen“ positiv ist
+  const hw = holz.length ? holz.flatMap(corners).map((p) => dot(p, out)) : ws
+  const wm = (Math.min(...hw) + Math.max(...hw)) / 2
+  const start = [0, 1, 2].map((i) => dir[i] * u0 + out[i] * wm + (i === 2 ? z0 : 0))
+  return { start, dir, out, laenge: u1 - u0, hoehe: z1 - z0, rahmentiefe: Math.max(...hw) - Math.min(...hw), abgeleitet: true }
+}
+
 /** Häufigstes Achsmaß der Ständer (mm) aus ihren Lagen, für {raster} */
 export function rasterOf(exp, modul) {
-  const xs = exp.bauteile
+  const g = wallGeometry(exp, modul)
+  const us = exp.bauteile
     .filter((b) => b.modul === modul && b.bauteilart === 'Ständer' && b.lage)
     .map((b) => {
       const { ursprung: o, x, y, z } = b.lage
-      // Mittelpunkt des Quaders
-      return [0, 1, 2].map((i) => o[i] + (x[i] * b.laenge + y[i] * b.b + z[i] * b.h) / 2)
+      const c = [0, 1, 2].map((i) => o[i] + (x[i] * b.laenge + y[i] * b.b + z[i] * b.h) / 2)
+      return (c[0] - g.start[0]) * g.dir[0] + (c[1] - g.start[1]) * g.dir[1]
     })
-  const mod = exp.module.find((m) => m.id === modul)
-  if (!mod || xs.length < 2) return null
-  const s = mod.achse.start, e = mod.achse.ende
-  const len = Math.hypot(e[0] - s[0], e[1] - s[1], e[2] - s[2]) || 1
-  const dir = [0, 1, 2].map((i) => (e[i] - s[i]) / len)
-  const us = xs.map((c) => (c[0] - s[0]) * dir[0] + (c[1] - s[1]) * dir[1] + (c[2] - s[2]) * dir[2]).sort((a, b) => a - b)
+    .sort((a, b) => a - b)
+  if (us.length < 2) return null
   const count = new Map()
   for (let i = 1; i < us.length; i++) {
     const d = Math.round(us[i] - us[i - 1])
@@ -88,7 +137,7 @@ export function fillText(text, { teile, raster, modul }) {
 
 function zuschnittText(p) {
   if (!p.zuschnitte || !p.zuschnitte.length) return null
-  return p.zuschnitte.map((z) => `${z.stueck} × ${z.laenge} mm`).join(', ')
+  return p.zuschnitte.map((z) => `${z.stueck} × ${z.laenge}${z.b ? ` × ${z.b}` : ''} mm`).join(', ')
 }
 
 /**
@@ -109,7 +158,7 @@ export function buildGuideModule(meta, exp) {
       const total = preis == null ? null : Math.round(preis * p.stueck * 100) / 100
       return {
         key: p.buchstabe,
-        name: kat.name || p.bauteilart || 'Bauteil',
+        name: kat.name || p.name || p.bauteilart || 'Bauteil',
         dimension: formatMaterial(p.material),
         detail: zuschnittText(p) || formatMaterial(p.material),
         material: p.material,
