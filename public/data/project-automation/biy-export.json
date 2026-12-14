@@ -1,0 +1,2160 @@
+{
+"schema": "biy-export/1",
+"projekt": {
+"name": "Project Automation",
+"revit_datei": "Project Automation.rvt",
+"revit_version": "2027",
+"exportiert_am": "2026-12-14T10:15:13",
+"generator_version": "hsb-export 1.0",
+"regeln": {
+"codes": "1.1",
+"steps": "3.0"
+}
+},
+"einheiten": {
+"laenge": "mm",
+"flaeche": "m2",
+"lfm": "m",
+"koordinaten": "mm, Revit-Projektkoordinaten (interner Ursprung), z nach oben"
+},
+"module": [
+{
+"id": "W1",
+"typ": "wand",
+"art": "AW",
+"ebene": "01.Ergeschoss",
+"wandtyp": "BIY AW 372 Holzfaser",
+"laenge": 3668.2,
+"hoehe": 2750,
+"rahmentiefe": 160,
+"achse": {
+"ende": [
+26208.2,
+3790,
+0
+],
+"start": [
+26208.2,
+7458.2,
+0
+]
+},
+"aussen": [
+1,
+0,
+0
+],
+"oeffnungen": [],
+"anschluesse_text": [
+"Anfang: L-Ecke mit Wand 463282 (W2) – stößt an.",
+"T-Anschluss: Wand 463300 (W20) stößt bei 245.8 cm an (+Anschlussständer).",
+"Wandelement 1 von 2 einer Wandflucht (718.0 cm) – Raster über die ganze Flucht."
+]
+}
+],
+"schritte": [
+{
+"id": "W1.01",
+"modul": "W1",
+"nr": 1,
+"vorlage": "wand.vormontage",
+"titel": "Ständerwand liegend vormontieren",
+"bauteile": [
+"W1-SW01",
+"W1-RS01",
+"W1-RS02",
+"W1-AS01",
+"W1-ST01",
+"W1-ST02",
+"W1-ST03",
+"W1-ST04",
+"W1-RA01",
+"W1-SU02",
+"W1-SU01",
+"W1-SU04",
+"W1-SU03",
+"W1-SU06",
+"W1-SU05",
+"W1-SU08",
+"W1-SU07",
+"W1-SU10",
+"W1-SU09",
+"W1-SU12",
+"W1-SU11",
+"W1-SU14",
+"W1-SU13",
+"W1-SO02",
+"W1-SO01",
+"W1-SO04",
+"W1-SO03",
+"W1-SO06",
+"W1-SO05",
+"W1-SO08",
+"W1-SO07",
+"W1-SO10",
+"W1-SO09",
+"W1-SO12",
+"W1-SO11",
+"W1-SO14",
+"W1-SO13"
+]
+},
+{
+"id": "W1.02",
+"modul": "W1",
+"nr": 2,
+"vorlage": "wand.aussteifung",
+"titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
+"bauteile": [
+"W1-PI01",
+"W1-PI02",
+"W1-PI03",
+"W1-PI04"
+]
+},
+{
+"id": "W1.03",
+"modul": "W1",
+"nr": 3,
+"vorlage": "wand.aufrichten",
+"titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
+"bauteile": [
+"W1-SW02"
+]
+},
+{
+"id": "W1.04",
+"modul": "W1",
+"nr": 4,
+"vorlage": "wand.befestigen",
+"titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
+"bauteile": []
+},
+{
+"id": "W1.05",
+"modul": "W1",
+"nr": 5,
+"vorlage": "wand.wetterschutz",
+"titel": "Holzfaserplatte außen (Wetterschutz)",
+"bauteile": [
+"W1-PA01",
+"W1-PA02",
+"W1-PA03"
+]
+},
+{
+"id": "W1.06",
+"modul": "W1",
+"nr": 6,
+"vorlage": "wand.installationsebene",
+"titel": "Installationsebene (Lattung) innen",
+"bauteile": []
+},
+{
+"id": "W1.07",
+"modul": "W1",
+"nr": 7,
+"vorlage": "wand.daemmung",
+"titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
+"bauteile": []
+},
+{
+"id": "W1.08",
+"modul": "W1",
+"nr": 8,
+"vorlage": "wand.schliessen",
+"titel": "Gipskarton – Wand schließen",
+"bauteile": []
+}
+],
+"bauteile": [
+{
+"id": "W1-SW01",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 1,
+"rolle": "BP",
+"rolle_name": "Schwelle",
+"bauteilart": "Schwelle/Rähm",
+"buchstabe": "C",
+"material": "KVH-C24-80x160",
+"name": "Schwelle 80x160",
+"laenge": 3550,
+"b": 80,
+"h": 160,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26250,
+7340,
+80
+],
+"x": [
+0,
+-1,
+0
+],
+"y": [
+0,
+0,
+1
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-RS01",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 2,
+"rolle": "ES",
+"rolle_name": "Randständer",
+"bauteilart": "Ständer",
+"buchstabe": "B",
+"material": "KVH-C24-80x160",
+"name": "Randständer 80x160",
+"laenge": 2510,
+"b": 80,
+"h": 160,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26250,
+7340,
+160
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-RS02",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 3,
+"rolle": "ES",
+"rolle_name": "Randständer",
+"bauteilart": "Ständer",
+"buchstabe": "B",
+"material": "KVH-C24-80x160",
+"name": "Randständer 80x160",
+"laenge": 2510,
+"b": 80,
+"h": 160,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26250,
+3870,
+160
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-AS01",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 4,
+"rolle": "AS",
+"rolle_name": "Anschlussständer",
+"bauteilart": "Ständer",
+"buchstabe": "L",
+"material": "KVH-C24-100x160",
+"name": "Anschlussständer 100x160",
+"laenge": 2510,
+"b": 100,
+"h": 160,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26250,
+5050,
+160
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-ST01",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 5,
+"rolle": "ST",
+"rolle_name": "Ständer",
+"bauteilart": "Ständer",
+"buchstabe": "B",
+"material": "KVH-C24-80x160",
+"name": "Ständer 80x160",
+"laenge": 2510,
+"b": 80,
+"h": 160,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26250,
+6915,
+160
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-ST02",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 6,
+"rolle": "ST",
+"rolle_name": "Ständer",
+"bauteilart": "Ständer",
+"buchstabe": "B",
+"material": "KVH-C24-80x160",
+"name": "Ständer 80x160",
+"laenge": 2510,
+"b": 80,
+"h": 160,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26250,
+6290,
+160
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-ST03",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 7,
+"rolle": "ST",
+"rolle_name": "Ständer",
+"bauteilart": "Ständer",
+"buchstabe": "B",
+"material": "KVH-C24-80x160",
+"name": "Ständer 80x160",
+"laenge": 2510,
+"b": 80,
+"h": 160,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26250,
+5665,
+160
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-ST04",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 8,
+"rolle": "ST",
+"rolle_name": "Ständer",
+"bauteilart": "Ständer",
+"buchstabe": "B",
+"material": "KVH-C24-80x160",
+"name": "Ständer 80x160",
+"laenge": 2510,
+"b": 80,
+"h": 160,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26250,
+4415,
+160
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-RA01",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 9,
+"rolle": "TP",
+"rolle_name": "Rähm",
+"bauteilart": "Schwelle/Rähm",
+"buchstabe": "C",
+"material": "KVH-C24-80x160",
+"name": "Rähm 80x160",
+"laenge": 3550,
+"b": 80,
+"h": 160,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26250,
+7340,
+2670
+],
+"x": [
+0,
+-1,
+0
+],
+"y": [
+0,
+0,
+1
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SU02",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 10,
+"rolle": "SU",
+"rolle_name": "Schraube unten",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26130,
+7300,
+80
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SU01",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 11,
+"rolle": "SU",
+"rolle_name": "Schraube unten",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26210,
+7300,
+80
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SU04",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 12,
+"rolle": "SU",
+"rolle_name": "Schraube unten",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26130,
+6875,
+80
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SU03",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 13,
+"rolle": "SU",
+"rolle_name": "Schraube unten",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26210,
+6875,
+80
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SU06",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 14,
+"rolle": "SU",
+"rolle_name": "Schraube unten",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26130,
+6250,
+80
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SU05",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 15,
+"rolle": "SU",
+"rolle_name": "Schraube unten",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26210,
+6250,
+80
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SU08",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 16,
+"rolle": "SU",
+"rolle_name": "Schraube unten",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26130,
+5625,
+80
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SU07",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 17,
+"rolle": "SU",
+"rolle_name": "Schraube unten",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26210,
+5625,
+80
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SU10",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 18,
+"rolle": "SU",
+"rolle_name": "Schraube unten",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26130,
+5000,
+80
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SU09",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 19,
+"rolle": "SU",
+"rolle_name": "Schraube unten",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26210,
+5000,
+80
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SU12",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 20,
+"rolle": "SU",
+"rolle_name": "Schraube unten",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26130,
+4375,
+80
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SU11",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 21,
+"rolle": "SU",
+"rolle_name": "Schraube unten",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26210,
+4375,
+80
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SU14",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 22,
+"rolle": "SU",
+"rolle_name": "Schraube unten",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26130,
+3830,
+80
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SU13",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 23,
+"rolle": "SU",
+"rolle_name": "Schraube unten",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26210,
+3830,
+80
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SO02",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 24,
+"rolle": "SO",
+"rolle_name": "Schraube oben",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26130,
+7300,
+2750
+],
+"x": [
+0,
+0,
+-1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SO01",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 25,
+"rolle": "SO",
+"rolle_name": "Schraube oben",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26210,
+7300,
+2750
+],
+"x": [
+0,
+0,
+-1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SO04",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 26,
+"rolle": "SO",
+"rolle_name": "Schraube oben",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26130,
+6875,
+2750
+],
+"x": [
+0,
+0,
+-1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SO03",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 27,
+"rolle": "SO",
+"rolle_name": "Schraube oben",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26210,
+6875,
+2750
+],
+"x": [
+0,
+0,
+-1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SO06",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 28,
+"rolle": "SO",
+"rolle_name": "Schraube oben",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26130,
+6250,
+2750
+],
+"x": [
+0,
+0,
+-1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SO05",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 29,
+"rolle": "SO",
+"rolle_name": "Schraube oben",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26210,
+6250,
+2750
+],
+"x": [
+0,
+0,
+-1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SO08",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 30,
+"rolle": "SO",
+"rolle_name": "Schraube oben",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26130,
+5625,
+2750
+],
+"x": [
+0,
+0,
+-1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SO07",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 31,
+"rolle": "SO",
+"rolle_name": "Schraube oben",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26210,
+5625,
+2750
+],
+"x": [
+0,
+0,
+-1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SO10",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 32,
+"rolle": "SO",
+"rolle_name": "Schraube oben",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26130,
+5000,
+2750
+],
+"x": [
+0,
+0,
+-1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SO09",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 33,
+"rolle": "SO",
+"rolle_name": "Schraube oben",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26210,
+5000,
+2750
+],
+"x": [
+0,
+0,
+-1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SO12",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 34,
+"rolle": "SO",
+"rolle_name": "Schraube oben",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26130,
+4375,
+2750
+],
+"x": [
+0,
+0,
+-1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SO11",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 35,
+"rolle": "SO",
+"rolle_name": "Schraube oben",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26210,
+4375,
+2750
+],
+"x": [
+0,
+0,
+-1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SO14",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 36,
+"rolle": "SO",
+"rolle_name": "Schraube oben",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26130,
+3830,
+2750
+],
+"x": [
+0,
+0,
+-1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SO13",
+"modul": "W1",
+"schritt": "W1.01",
+"reihenfolge": 37,
+"rolle": "SO",
+"rolle_name": "Schraube oben",
+"bauteilart": "Verbindungsmittel",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"name": "Schraube 80x120",
+"laenge": 120,
+"b": 8,
+"h": 8,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26210,
+3830,
+2750
+],
+"x": [
+0,
+0,
+-1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-PI01",
+"modul": "W1",
+"schritt": "W1.02",
+"reihenfolge": 1,
+"rolle": "PI",
+"rolle_name": "Beplankung innen",
+"bauteilart": "Beplankung",
+"buchstabe": "D",
+"material": "OSB-3-15",
+"name": "OSB innen 450x2750x15",
+"laenge": 2750,
+"b": 450,
+"h": 15,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26090,
+7325,
+0
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-PI02",
+"modul": "W1",
+"schritt": "W1.02",
+"reihenfolge": 2,
+"rolle": "PI",
+"rolle_name": "Beplankung innen",
+"bauteilart": "Beplankung",
+"buchstabe": "D",
+"material": "OSB-3-15",
+"name": "OSB innen 1250x2750x15",
+"laenge": 2750,
+"b": 1250,
+"h": 15,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26090,
+6875,
+0
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-PI03",
+"modul": "W1",
+"schritt": "W1.02",
+"reihenfolge": 3,
+"rolle": "PI",
+"rolle_name": "Beplankung innen",
+"bauteilart": "Beplankung",
+"buchstabe": "D",
+"material": "OSB-3-15",
+"name": "OSB innen 1250x2750x15",
+"laenge": 2750,
+"b": 1250,
+"h": 15,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26090,
+5625,
+0
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-PI04",
+"modul": "W1",
+"schritt": "W1.02",
+"reihenfolge": 4,
+"rolle": "PI",
+"rolle_name": "Beplankung innen",
+"bauteilart": "Beplankung",
+"buchstabe": "D",
+"material": "OSB-3-15",
+"name": "OSB innen 585x2750x15",
+"laenge": 2750,
+"b": 585,
+"h": 15,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26090,
+4375,
+0
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-SW02",
+"modul": "W1",
+"schritt": "W1.03",
+"reihenfolge": 1,
+"rolle": "BP",
+"rolle_name": "Schwelle",
+"bauteilart": "Schwelle/Rähm",
+"buchstabe": "C",
+"material": "KVH-C24-80x160",
+"name": "Schwelle 80x160",
+"laenge": 3550,
+"b": 80,
+"h": 160,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26250,
+7340,
+0
+],
+"x": [
+0,
+-1,
+0
+],
+"y": [
+0,
+0,
+1
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-PA01",
+"modul": "W1",
+"schritt": "W1.05",
+"reihenfolge": 1,
+"rolle": "PA",
+"rolle_name": "Beplankung außen",
+"bauteilart": "Beplankung",
+"buchstabe": "K",
+"material": "HFU-60",
+"name": "Holzfaser außen 1250x2750x60",
+"laenge": 2750,
+"b": 1250,
+"h": 60,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26310,
+7500,
+0
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-PA02",
+"modul": "W1",
+"schritt": "W1.05",
+"reihenfolge": 2,
+"rolle": "PA",
+"rolle_name": "Beplankung außen",
+"bauteilart": "Beplankung",
+"buchstabe": "K",
+"material": "HFU-60",
+"name": "Holzfaser außen 1250x2750x60",
+"laenge": 2750,
+"b": 1250,
+"h": 60,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26310,
+6250,
+0
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+},
+{
+"id": "W1-PA03",
+"modul": "W1",
+"schritt": "W1.05",
+"reihenfolge": 3,
+"rolle": "PA",
+"rolle_name": "Beplankung außen",
+"bauteilart": "Beplankung",
+"buchstabe": "K",
+"material": "HFU-60",
+"name": "Holzfaser außen 1210x2750x60",
+"laenge": 2750,
+"b": 1210,
+"h": 60,
+"menge": 1,
+"einheit": "Stk",
+"lage": {
+"ursprung": [
+26310,
+5000,
+0
+],
+"x": [
+0,
+0,
+1
+],
+"y": [
+0,
+-1,
+0
+],
+"z": [
+-1,
+0,
+0
+]
+},
+"hinweise": []
+}
+],
+"positionen": [
+{
+"modul": "W1",
+"buchstabe": "A",
+"material": "SCH-VG-8x120",
+"bauteilart": "Verbindungsmittel",
+"name": "Vollgewindeschraube 8x120 (Schwelle/Rähm–Ständer)",
+"stueck": 28,
+"lfm": null,
+"m2": null,
+"zuschnitte": [],
+"schritte": [
+"W1.01"
+],
+"bauteile": [
+"W1-SU02",
+"W1-SU01",
+"W1-SU04",
+"W1-SU03",
+"W1-SU06",
+"W1-SU05",
+"W1-SU08",
+"W1-SU07",
+"W1-SU10",
+"W1-SU09",
+"W1-SU12",
+"W1-SU11",
+"W1-SU14",
+"W1-SU13",
+"W1-SO02",
+"W1-SO01",
+"W1-SO04",
+"W1-SO03",
+"W1-SO06",
+"W1-SO05",
+"W1-SO08",
+"W1-SO07",
+"W1-SO10",
+"W1-SO09",
+"W1-SO12",
+"W1-SO11",
+"W1-SO14",
+"W1-SO13"
+]
+},
+{
+"modul": "W1",
+"buchstabe": "B",
+"material": "KVH-C24-80x160",
+"bauteilart": "Ständer",
+"name": "Ständer KVH C24 80x160",
+"stueck": 6,
+"lfm": 15.06,
+"m2": null,
+"zuschnitte": [
+{
+"laenge": 2510,
+"stueck": 6
+}
+],
+"schritte": [
+"W1.01"
+],
+"bauteile": [
+"W1-RS01",
+"W1-RS02",
+"W1-ST01",
+"W1-ST02",
+"W1-ST03",
+"W1-ST04"
+]
+},
+{
+"modul": "W1",
+"buchstabe": "C",
+"material": "KVH-C24-80x160",
+"bauteilart": "Schwelle/Rähm",
+"name": "Schwelle/Rähm KVH C24 80x160",
+"stueck": 3,
+"lfm": 10.65,
+"m2": null,
+"zuschnitte": [
+{
+"laenge": 3550,
+"stueck": 3
+}
+],
+"schritte": [
+"W1.01",
+"W1.03"
+],
+"bauteile": [
+"W1-SW01",
+"W1-RA01",
+"W1-SW02"
+]
+},
+{
+"modul": "W1",
+"buchstabe": "D",
+"material": "OSB-3-15",
+"bauteilart": "Beplankung",
+"name": "OSB/3-Platte 15 mm",
+"stueck": 4,
+"lfm": null,
+"m2": 9.72,
+"zuschnitte": [
+{
+"laenge": 2750,
+"b": 1250,
+"stueck": 2
+},
+{
+"laenge": 2750,
+"b": 585,
+"stueck": 1
+},
+{
+"laenge": 2750,
+"b": 450,
+"stueck": 1
+}
+],
+"schritte": [
+"W1.02"
+],
+"bauteile": [
+"W1-PI01",
+"W1-PI02",
+"W1-PI03",
+"W1-PI04"
+]
+},
+{
+"modul": "W1",
+"buchstabe": "K",
+"material": "HFU-60",
+"bauteilart": "Beplankung",
+"name": "Holzfaser-Unterdeckplatte 60 mm",
+"stueck": 3,
+"lfm": null,
+"m2": 10.2,
+"zuschnitte": [
+{
+"laenge": 2750,
+"b": 1250,
+"stueck": 2
+},
+{
+"laenge": 2750,
+"b": 1210,
+"stueck": 1
+}
+],
+"schritte": [
+"W1.05"
+],
+"bauteile": [
+"W1-PA01",
+"W1-PA02",
+"W1-PA03"
+]
+},
+{
+"modul": "W1",
+"buchstabe": "L",
+"material": "KVH-C24-100x160",
+"bauteilart": "Ständer",
+"name": "Ständer KVH C24 100x160",
+"stueck": 1,
+"lfm": 2.51,
+"m2": null,
+"zuschnitte": [
+{
+"laenge": 2510,
+"stueck": 1
+}
+],
+"schritte": [
+"W1.01"
+],
+"bauteile": [
+"W1-AS01"
+]
+}
+],
+"einkauf": [],
+"meldungen": []
+}

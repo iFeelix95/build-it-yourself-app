@@ -230,7 +230,7 @@ export default function MenuPage({ onOpenModule }) {
   const isDemoMode = typeof window !== 'undefined' && window.location.search.includes('demo=true')
 
   const [unlockedModules, setUnlockedModules] = useState(
-    isDemoMode ? modules.map((m) => m.id) : ['w4'],
+    isDemoMode ? modules.map((m) => m.id) : modules.filter((m) => !m.locked).map((m) => m.id),
   )
   const [purchaseTarget, setPurchaseTarget] = useState(null)
   const [showModal, setShowModal] = useState(false)
