@@ -4716,3 +4716,16 @@ th {
     overflow: visible;
   }
 }
+
+/* Meldungen aus dem Revit-Export */
+.gd-export-warn {
+  margin: 12px auto 0;
+  max-width: 1100px;
+  padding: 10px 14px;
+  border: 1px solid #c4832a;
+  border-radius: 10px;
+  background: rgba(196, 131, 42, 0.12);
+  color: inherit;
+  font-size: 0.9rem;
+}
+.gd-export-warn ul { margin: 6px 0 0; padding-left: 18px; }

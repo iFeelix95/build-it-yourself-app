@@ -19,155 +19,17 @@ export const modules = [
       { name: 'Leiter', icon: asset('/icons/leiter.jpg') },
       { name: 'Nagelpistole', icon: asset('/icons/nagelpistole.jpg') },
     ],
-    materials: [
-      {
-        key: 'A',
-        name: 'Schraube',
-        dimension: '80 × 160 mm',
-        icon: asset('/icons/schraube_80_160.png'),
-        qty: 15,
-        price: '0,70 €',
-        total: '10,50 €',
-      },
-      {
-        key: 'B',
-        name: 'Ständer',
-        dimension: 'KVH C24',
-        icon: asset('/icons/stuetze.png'),
-        qty: 5,
-        price: '23,17 €',
-        total: '115,85 €',
-      },
-      {
-        key: 'C',
-        name: 'Rähm / Schwelle',
-        dimension: 'KVH C24',
-        icon: asset('/icons/balken.png'),
-        qty: 2,
-        price: '23,17 €',
-        total: '46,34 €',
-        shopUrl:
-          'https://www.holzland.de/p/konstruktionsvollholz-fichte-nsi-nicht-sichtbarer-einbau-c24/HL1634565/?itemId=7000537361&pmzr=10133',
-      },
-      {
-        key: 'D',
-        name: 'OSB-Platte',
-        dimension: 'Wandformat',
-        icon: asset('/icons/osb.png'),
-        qty: 4,
-        price: '26,97 €',
-        total: '107,88 €',
-      },
-      {
-        key: 'E',
-        name: 'Schraube',
-        dimension: '35 × 40 mm',
-        icon: asset('/icons/schraube_35_40.png'),
-        qty: 68,
-        price: '0,04 €',
-        total: '2,72 €',
-      },
-      {
-        key: 'F',
-        name: 'Zugverankerung',
-        icon: asset('/icons/zugverankerung.png'),
-        qty: 1,
-        price: '7,42 €',
-        total: '7,42 €',
-      },
-      {
-        key: 'G',
-        name: 'Dämmplatte',
-        dimension: 'Gefachformat',
-        icon: asset('/icons/daemmplatte.png'),
-        qty: 4,
-        price: '35,39 €',
-        total: '141,56 €',
-      },
-    ],
-    steps: [
-      {
-        no: '01',
-        title: 'Ständerwand vormontieren',
-        time: '20 min bei 2 Personen',
-        focus: 'Montage',
-        image: asset('/steps/w4_step_01.png'),
-        animation: { scene: 'w4', steps: [1] }, // 3D-Animation (ersetzt das Video)
-        materials: ['A', 'B', 'C'],
-        text:
-          'Die fünf Ständer werden zwischen Schwelle und Rähm liegend ausgerichtet. Halte das Achsmaß von 62,5 cm ein, richte alle Ständer rechtwinklig aus und setze pro Verbindungspunkt eine Schraube mittig in den Ständer.',
-        notes: [
-          'Abstände vor dem Verschrauben mit Zollstock oder Richtschnur prüfen.',
-          'Schrauben leicht vorbohren oder sauber anreißen.',
-          'Arbeitsfläche bei Bedarf mit Zwingen fixieren.',
-        ],
-      },
-      {
-        no: '02',
-        title: 'OSB-Beplankung montieren',
-        time: '20 min bei 2 Personen',
-        focus: 'Beplankung',
-        image: asset('/steps/w4_step_02.png'),
-        animation: { scene: 'w4', steps: [2] }, // 3D-Animation (ersetzt das Video)
-        video: asset('/render/w4_animation_02.mp4'),
-        materials: ['D', 'E'],
-        text:
-          'Die vorbereitete Wand wird mit zwei OSB-Platten beplankt. Beide Platten liegen stoßfrei nebeneinander, der Stoß liegt mittig auf einem Ständer. Die Verschraubung erfolgt im gleichmäßigen Raster.',
-        notes: [
-          'Mindestens 13 mm Randabstand zur Plattenkante einhalten.',
-          'Platten bündig zur Unterkante der Schwelle ausrichten.',
-          'Ständerlage vorzeichnen, damit jede Schraube sauber sitzt.',
-        ],
-      },
-      {
-        no: '3-4',
-        title: 'Wand aufrichten, befestigen und Zugverankerung setzen',
-        time: '20 min bei 2 Personen',
-        focus: 'Positionierung und Sicherung',
-        image: asset('/steps/w4_step_03_04.png'),
-        animation: { scene: 'w4', steps: [3, 4] }, // 3D-Animation (ersetzt das Video)
-        materials: ['A', 'C', 'F'],
-        text:
-          'Die vormontierte Wand wird aufgerichtet, lotrecht an der Außenkante des Bodens ausgerichtet und zunächst provisorisch gesichert. Danach wird pro Wandfeld eine Schraube mittig durch die Schwelle in den Boden gesetzt und die Zugverankerung am rechten Endständer sowie zusätzlich schräg im Boden befestigt.',
-        notes: [
-          'Mit Wasserwaage oder Laser lotrecht ausrichten.',
-          'Mit Helfer, Zwinge oder temporärer Sicherung gegen Verrutschen stabilisieren.',
-          'Zugverankerung möglichst nah an der Ecke montieren.',
-          'Sitz und Lot nach dem Verschrauben erneut prüfen.',
-        ],
-      },
-      {
-        no: '05',
-        title: 'Dämmung einlegen',
-        time: '20 min bei 2 Personen',
-        focus: 'Ausbau',
-        image: asset('/steps/w4_step_05.png'),
-        animation: { scene: 'w4', steps: [5] }, // 3D-Animation (ersetzt das Video)
-        video: asset('/render/w4_animation_05.mp4'),
-        materials: ['G'],
-        text:
-          'Die Hohlräume zwischen den Ständern werden mit Dämmplatten spannungsfrei, aber formschlüssig ausgefüllt. Gleichzeitig bleibt Raum für Elektro, Wasser oder Heizungsinstallationen.',
-        notes: [
-          'Ohne Hohlräume oder Fugen arbeiten.',
-          'Installationen frühzeitig mitdenken.',
-        ],
-      },
-      {
-        no: '06',
-        title: 'Wandrückseite beplanken und sichern',
-        time: '20 min bei 2 Personen',
-        focus: 'Abschluss',
-        image: asset('/steps/w4_step_06.png'),
-        animation: { scene: 'w4', steps: [6] }, // 3D-Animation (ersetzt das Video)
-        materials: ['D', 'E'],
-        text:
-          'Zum Abschluss wird die Rückseite analog zur Vorderseite mit zwei OSB-Platten beplankt. Wenn die Wand noch freisteht, muss sie temporär abgestützt werden.',
-        notes: [
-          'Schrägstützen oder eine temporäre Aussteifung vorsehen.',
-          'Bis zur vollständigen Verbindung mit angrenzenden Bauteilen sichern.',
-        ],
-      },
-    ],
+    // Materialien, Mengen und Schritte kommen aus dem Revit-Export (src/data/biyExport.js),
+    // Texte aus src/data/stepTemplates.js, Bilder/Preise aus src/data/catalog.js.
+    export: { datei: '/data/beispiel-biy/biy-export.json', modul: 'W4' },
+    photos: {
+      'W4.01': '/steps/w4_step_01.png',
+      'W4.02': '/steps/w4_step_02.png',
+      'W4.03': '/steps/w4_step_03_04.png',
+      'W4.04': '/steps/w4_step_03_04.png',
+      'W4.05': '/steps/w4_step_05.png',
+      'W4.06': '/steps/w4_step_06.png',
+    },
   },
   {
     id: 'd1',

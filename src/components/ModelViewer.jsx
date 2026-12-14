@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import { asset } from '../utils/asset'
 import { Canvas } from '@react-three/fiber'
 import { Center, OrbitControls, useGLTF } from '@react-three/drei'
 
@@ -17,7 +18,7 @@ function LoadingFallback() {
   )
 }
 
-export default function ModelViewer({ modelPath = '/models/wand_w4.glb' }) {
+export default function ModelViewer({ modelPath = asset('/models/wand_w4.glb') }) {
   return (
     <section className="model-viewer-card" aria-label="3D-Testvorschau">
       <div
@@ -53,4 +54,4 @@ export default function ModelViewer({ modelPath = '/models/wand_w4.glb' }) {
   )
 }
 
-useGLTF.preload('/models/wand_w4.glb')
+useGLTF.preload(asset('/models/wand_w4.glb'))

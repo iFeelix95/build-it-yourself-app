@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { createW4Scene } from '../anim/w4Scene'
+import { createWallScene } from '../anim/wallScene'
 
-const SCENES = { w4: createW4Scene }
+const SCENES = { wand: createWallScene }
 
 /** "(A)" im Text → Buchstaben-Chip */
 function withChips(text) {
-  return text.split(/(\([A-G]\))/g).map((part, i) =>
-    /^\([A-G]\)$/.test(part)
-      ? <span key={i} className="sa-chip">{part[1]}</span>
+  return text.split(/(\([A-Z]{1,2}\))/g).map((part, i) =>
+    /^\([A-Z]{1,2}\)$/.test(part)
+      ? <span key={i} className="sa-chip">{part.slice(1, -1)}</span>
       : <span key={i}>{part}</span>,
   )
 }
@@ -19,10 +19,11 @@ function fmt(s) {
 
 /**
  * 3D-Animation eines Anleitungsschritts.
- * @param {{ scene: 'w4', steps: number[], label?: string }} props
- *   steps = Schritte der Bauanleitung, die gezeigt werden (z. B. [3, 4] für den App-Schritt „3-4“)
+ * @param {{ scene: 'wand', steps: number[], source: { exp: object, modul: string }, label?: string }} props
+ *   steps  = Schrittnummern aus dem Export, die gezeigt werden (z. B. [3, 4])
+ *   source = Revit-Export und Modul-ID, aus denen Geometrie und Drehbuch gebaut werden
  */
-export default function StepAnimation({ scene = 'w4', steps, label }) {
+export default function StepAnimation({ scene = 'wand', steps, source, label }) {
   const viewRef = useRef(null)
   const ctrlRef = useRef(null)
   const [ready, setReady] = useState(false)
@@ -39,15 +40,16 @@ export default function StepAnimation({ scene = 'w4', steps, label }) {
     if (!create || !viewRef.current) return undefined
     let ctrl
     try {
-      ctrl = create(viewRef.current, { onFrame: setFrame, onUserCamera: () => setTouched(true) })
+      ctrl = create(viewRef.current, { onFrame: setFrame, onUserCamera: () => setTouched(true) }, source)
     } catch (e) {
+      console.error(e)
       setError('3D-Ansicht konnte nicht gestartet werden.')
       return undefined
     }
     ctrlRef.current = ctrl
     setReady(true)
     return () => { ctrl.dispose(); ctrlRef.current = null; setReady(false) }
-  }, [scene])
+  }, [scene, source])
 
   // Abschnitt für den aktuellen Schritt setzen und abspielen
   useEffect(() => {
@@ -120,7 +122,7 @@ export default function StepAnimation({ scene = 'w4', steps, label }) {
               className={`sa-sub${i === cur ? ' active' : ''}${i < cur ? ' done' : ''}`}
               style={{ flex: p.t1 - p.t0 }}
               onClick={() => ctrl && ctrl.seek(p.t0 + 0.001)}
-              title={p.text.replace(/\(([A-G])\)/g, '$1')}
+              title={p.text.replace(/\(([A-Z]{1,2})\)/g, '$1')}
               aria-label={`Teilschritt ${i + 1}: ${p.text}`}
             >
               <i style={{ width: `${Math.max(0, Math.min(1, (t - p.t0) / (p.t1 - p.t0))) * 100}%` }} />

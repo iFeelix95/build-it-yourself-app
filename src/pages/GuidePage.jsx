@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import StepAnimation from '../components/StepAnimation'
+import { useGuideModule } from '../data/biyExport'
 
 // ── Data ─────────────────────────────────────────────────────────────────────
 
@@ -509,7 +510,36 @@ function PinchZoomImage({ src, alt }) {
 
 // ── Main Component ────────────────────────────────────────────────────────────
 
-export default function GuidePage({ module, onBack, onScroll }) {
+/**
+ * Lädt die Daten des Moduls (Revit-Export) und zeigt dann die Anleitung.
+ * Module ohne Export (Platzhalter) werden direkt angezeigt.
+ */
+export default function GuidePage({ module: meta, onBack, onScroll }) {
+  const { module, status, error } = useGuideModule(meta)
+
+  if (status === 'loading') {
+    return (
+      <section className="page-shell">
+        <div className="gd-no-media" role="status"><span>Anleitung wird geladen …</span></div>
+      </section>
+    )
+  }
+  if (status === 'error') {
+    return (
+      <section className="page-shell">
+        <button className="back-btn" onClick={onBack}>
+          <BackArrowIcon /> Zurueck zur Modulauswahl
+        </button>
+        <div className="gd-no-media" role="alert">
+          <span>Die Bauteildaten für {meta.shortTitle || meta.title} konnten nicht geladen werden: {error}</span>
+        </div>
+      </section>
+    )
+  }
+  return <GuideView module={module} onBack={onBack} onScroll={onScroll} />
+}
+
+function GuideView({ module, onBack, onScroll }) {
   const [isServiceModalOpen, setIsServiceModalOpen] = useState(false)
   const [activeTrade, setActiveTrade] = useState('Elektro')
   const [selectedServiceSlots, setSelectedServiceSlots] = useState({
@@ -528,11 +558,7 @@ export default function GuidePage({ module, onBack, onScroll }) {
   const isLastStep = currentStepIndex === totalSteps - 1
 
   const totalCost = useMemo(() => {
-    const sum = module.materials.reduce(
-      (acc, item) =>
-        acc + Number(item.total.replace(/[^0-9,.-]/g, '').replace(/\./g, '').replace(',', '.')),
-      0,
-    )
+    const sum = module.materials.reduce((acc, item) => acc + (item.totalValue || 0), 0)
     return sum.toFixed(2).replace('.', ',') + ' EUR'
   }, [module.materials])
 
@@ -612,6 +638,18 @@ export default function GuidePage({ module, onBack, onScroll }) {
         </div>
       </header>
 
+      {/* Meldungen aus dem Revit-Export (BIY Check): Fehler und Warnungen sichtbar machen */}
+      {module.meldungen && module.meldungen.some((m) => m.stufe !== 'info') && (
+        <div className="gd-export-warn" role="alert">
+          <strong>Hinweis zu den Bauteildaten:</strong>
+          <ul>
+            {module.meldungen.filter((m) => m.stufe !== 'info').map((m, i) => (
+              <li key={i}>{m.bauteil ? `${m.bauteil}: ` : ''}{m.text}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {/* ── Material Overview (Schritt -1) ─────────────── */}
       {currentStepIndex === -1 && (
         <div className="material-overview-page">
@@ -681,7 +719,7 @@ export default function GuidePage({ module, onBack, onScroll }) {
                     <div className="material-tooltip">
                       <div className="material-tooltip-head">
                         <strong>{item.name}</strong>
-                        <span>{materialTooltipMeta[item.key]?.dimension ?? 'Bauteilinformation'}</span>
+                        <span>{item.detail ?? materialTooltipMeta[item.key]?.dimension ?? 'Bauteilinformation'}</span>
                       </div>
                       <div className="material-tooltip-divider" aria-hidden="true" />
                       <div className="material-tooltip-stats">
@@ -783,9 +821,9 @@ export default function GuidePage({ module, onBack, onScroll }) {
                                 <span className="gd-mat-tooltip-code">{mat.key}</span>
                                 {mat.name}
                               </div>
-                              {materialTooltipMeta[mat.key]?.dimension && (
+                              {(mat.detail || materialTooltipMeta[mat.key]?.dimension) && (
                                 <span className="gd-mat-tooltip-dim">
-                                  {materialTooltipMeta[mat.key].dimension}
+                                  {mat.detail || materialTooltipMeta[mat.key].dimension}
                                 </span>
                               )}
                               <div className="gd-mat-tooltip-row">
@@ -901,6 +939,7 @@ export default function GuidePage({ module, onBack, onScroll }) {
                 <StepAnimation
                   scene={currentStep.animation.scene}
                   steps={currentStep.animation.steps}
+                  source={currentStep.animation.source}
                   label={`3D-Animation zu Schritt ${currentStep.no}: ${currentStep.title}`}
                 />
               )}

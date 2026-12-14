@@ -1,20 +1,21 @@
 import { useEffect, useMemo, useState } from 'react'
+import { asset } from '../utils/asset'
 
 const APP_CODE_IMAGE_MAP = {
   A: {
-    src: '/icons/schraube_80_160.png',
+    src: asset('/icons/schraube_80_160.png'),
     alt: 'Schraube 80x160',
   },
   B: {
-    src: '/icons/stuetze.png',
+    src: asset('/icons/stuetze.png'),
     alt: 'Ständer',
   },
   C: {
-    src: '/icons/balken.png',
+    src: asset('/icons/balken.png'),
     alt: 'Rähm / Schwelle',
   },
   D: {
-    src: '/icons/osb.png',
+    src: asset('/icons/osb.png'),
     alt: 'OSB-Platte',
   },
 }
@@ -143,7 +144,7 @@ export default function ImportTestPage() {
         setIsLoading(true)
         setError('')
 
-        const response = await fetch('/data/bauteil_w4_codes.csv')
+        const response = await fetch(asset('/data/bauteil_w4_codes.csv'))
 
         if (!response.ok) {
           throw new Error(`CSV konnte nicht geladen werden (${response.status})`)

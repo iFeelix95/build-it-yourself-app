@@ -1,0 +1,4628 @@
+{
+ "schema": "biy-export/1",
+ "projekt": {
+  "name": "Beispiel BIY – W4 (App-Demo)",
+  "revit_datei": null,
+  "revit_version": null,
+  "exportiert_am": "2026-12-14T00:00:00",
+  "generator_version": "beispiel (scripts/make-sample-export.mjs)",
+  "regeln": {
+   "codes": "1.1",
+   "steps": "1.0",
+   "framing": null
+  }
+ },
+ "einheiten": {
+  "laenge": "mm",
+  "flaeche": "m2",
+  "lfm": "m",
+  "koordinaten": "mm, Revit-Projektkoordinaten (interner Ursprung), z nach oben"
+ },
+ "module": [
+  {
+   "id": "W4",
+   "typ": "wand",
+   "ebene": "EG",
+   "wandtyp": "AW – HSB Demo",
+   "laenge": 2500,
+   "hoehe": 2500,
+   "rahmentiefe": 160,
+   "achse": {
+    "start": [
+     0,
+     0,
+     0
+    ],
+    "ende": [
+     2500,
+     0,
+     0
+    ]
+   },
+   "aussen": [
+    0,
+    -1,
+    0
+   ],
+   "oeffnungen": [],
+   "anschluesse": [],
+   "revit": null
+  }
+ ],
+ "schritte": [
+  {
+   "id": "W4.01",
+   "modul": "W4",
+   "nr": 1,
+   "vorlage": "wand.vormontage",
+   "titel": "Ständerwand vormontieren",
+   "bauteile": [
+    "W4-SW01",
+    "W4-RS01",
+    "W4-ST01",
+    "W4-ST02",
+    "W4-ST03",
+    "W4-RS02",
+    "W4-RA01",
+    "W4-SU01",
+    "W4-SU02",
+    "W4-SU03",
+    "W4-SU04",
+    "W4-SU05",
+    "W4-SO01",
+    "W4-SO02",
+    "W4-SO03",
+    "W4-SO04",
+    "W4-SO05"
+   ]
+  },
+  {
+   "id": "W4.02",
+   "modul": "W4",
+   "nr": 2,
+   "vorlage": "wand.beplankung_aussen",
+   "titel": "OSB-Beplankung montieren",
+   "bauteile": [
+    "W4-PA01",
+    "W4-PA02",
+    "W4-NA01",
+    "W4-NA02",
+    "W4-NA03",
+    "W4-NA04",
+    "W4-NA05",
+    "W4-NA06",
+    "W4-NA07",
+    "W4-NA08",
+    "W4-NA09",
+    "W4-NA10",
+    "W4-NA11",
+    "W4-NA12",
+    "W4-NA13",
+    "W4-NA14",
+    "W4-NA15",
+    "W4-NA16",
+    "W4-NA17",
+    "W4-NA18",
+    "W4-NA19",
+    "W4-NA20",
+    "W4-NA21",
+    "W4-NA22",
+    "W4-NA23",
+    "W4-NA24",
+    "W4-NA25",
+    "W4-NA26",
+    "W4-NA27",
+    "W4-NA28",
+    "W4-NA29",
+    "W4-NA30"
+   ]
+  },
+  {
+   "id": "W4.03",
+   "modul": "W4",
+   "nr": 3,
+   "vorlage": "wand.aufrichten",
+   "titel": "Wand aufrichten und ausrichten",
+   "bauteile": []
+  },
+  {
+   "id": "W4.04",
+   "modul": "W4",
+   "nr": 4,
+   "vorlage": "wand.befestigen",
+   "titel": "Befestigen und Zugverankerung",
+   "bauteile": [
+    "W4-SB01",
+    "W4-SB02",
+    "W4-SB03",
+    "W4-SB04",
+    "W4-ZA01",
+    "W4-ZS01",
+    "W4-ZS02",
+    "W4-ZS03",
+    "W4-ZS04",
+    "W4-ZS05",
+    "W4-ZS06",
+    "W4-ZS07",
+    "W4-ZS08",
+    "W4-ZB01"
+   ]
+  },
+  {
+   "id": "W4.05",
+   "modul": "W4",
+   "nr": 5,
+   "vorlage": "wand.daemmung",
+   "titel": "Dämmung einlegen",
+   "bauteile": [
+    "W4-DA01",
+    "W4-DA02",
+    "W4-DA03",
+    "W4-DA04"
+   ]
+  },
+  {
+   "id": "W4.06",
+   "modul": "W4",
+   "nr": 6,
+   "vorlage": "wand.beplankung_innen",
+   "titel": "Wandrückseite beplanken und sichern",
+   "bauteile": [
+    "W4-PI01",
+    "W4-PI02",
+    "W4-NI01",
+    "W4-NI02",
+    "W4-NI03",
+    "W4-NI04",
+    "W4-NI05",
+    "W4-NI06",
+    "W4-NI07",
+    "W4-NI08",
+    "W4-NI09",
+    "W4-NI10",
+    "W4-NI11",
+    "W4-NI12",
+    "W4-NI13",
+    "W4-NI14",
+    "W4-NI15",
+    "W4-NI16",
+    "W4-NI17",
+    "W4-NI18",
+    "W4-NI19",
+    "W4-NI20",
+    "W4-NI21",
+    "W4-NI22",
+    "W4-NI23",
+    "W4-NI24",
+    "W4-NI25",
+    "W4-NI26",
+    "W4-NI27",
+    "W4-NI28",
+    "W4-NI29",
+    "W4-NI30"
+   ]
+  }
+ ],
+ "bauteile": [
+  {
+   "id": "W4-SW01",
+   "modul": "W4",
+   "schritt": "W4.01",
+   "reihenfolge": 1,
+   "rolle": "BP",
+   "rolle_name": "Schwelle",
+   "bauteilart": "Schwelle/Rähm",
+   "buchstabe": "C",
+   "material": "KVH-C24-80x160",
+   "name": "Schwelle KVH-C24-80x160",
+   "laenge": 2500,
+   "b": 80,
+   "h": 160,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     0,
+     80,
+     0
+    ],
+    "x": [
+     1,
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0,
+     1
+    ],
+    "z": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "W4-RS01",
+   "modul": "W4",
+   "schritt": "W4.01",
+   "reihenfolge": 2,
+   "rolle": "ES",
+   "rolle_name": "Randständer",
+   "bauteilart": "Ständer",
+   "buchstabe": "B",
+   "material": "KVH-C24-80x160",
+   "name": "Randständer KVH-C24-80x160",
+   "laenge": 2340,
+   "b": 80,
+   "h": 160,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     0,
+     80,
+     80
+    ],
+    "x": [
+     0,
+     0,
+     1
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "W4-ST01",
+   "modul": "W4",
+   "schritt": "W4.01",
+   "reihenfolge": 3,
+   "rolle": "ST",
+   "rolle_name": "Ständer",
+   "bauteilart": "Ständer",
+   "buchstabe": "B",
+   "material": "KVH-C24-80x160",
+   "name": "Ständer KVH-C24-80x160",
+   "laenge": 2340,
+   "b": 80,
+   "h": 160,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     585,
+     80,
+     80
+    ],
+    "x": [
+     0,
+     0,
+     1
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "W4-ST02",
+   "modul": "W4",
+   "schritt": "W4.01",
+   "reihenfolge": 4,
+   "rolle": "ST",
+   "rolle_name": "Ständer",
+   "bauteilart": "Ständer",
+   "buchstabe": "B",
+   "material": "KVH-C24-80x160",
+   "name": "Ständer KVH-C24-80x160",
+   "laenge": 2340,
+   "b": 80,
+   "h": 160,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1210,
+     80,
+     80
+    ],
+    "x": [
+     0,
+     0,
+     1
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "W4-ST03",
+   "modul": "W4",
+   "schritt": "W4.01",
+   "reihenfolge": 5,
+   "rolle": "ST",
+   "rolle_name": "Ständer",
+   "bauteilart": "Ständer",
+   "buchstabe": "B",
+   "material": "KVH-C24-80x160",
+   "name": "Ständer KVH-C24-80x160",
+   "laenge": 2340,
+   "b": 80,
+   "h": 160,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1835,
+     80,
+     80
+    ],
+    "x": [
+     0,
+     0,
+     1
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "W4-RS02",
+   "modul": "W4",
+   "schritt": "W4.01",
+   "reihenfolge": 6,
+   "rolle": "ES",
+   "rolle_name": "Randständer",
+   "bauteilart": "Ständer",
+   "buchstabe": "B",
+   "material": "KVH-C24-80x160",
+   "name": "Randständer KVH-C24-80x160",
+   "laenge": 2340,
+   "b": 80,
+   "h": 160,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     2420,
+     80,
+     80
+    ],
+    "x": [
+     0,
+     0,
+     1
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "W4-RA01",
+   "modul": "W4",
+   "schritt": "W4.01",
+   "reihenfolge": 7,
+   "rolle": "TP",
+   "rolle_name": "Rähm",
+   "bauteilart": "Schwelle/Rähm",
+   "buchstabe": "C",
+   "material": "KVH-C24-80x160",
+   "name": "Rähm KVH-C24-80x160",
+   "laenge": 2500,
+   "b": 80,
+   "h": 160,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     0,
+     80,
+     2420
+    ],
+    "x": [
+     1,
+     0,
+     0
+    ],
+    "y": [
+     0,
+     0,
+     1
+    ],
+    "z": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "W4-SU01",
+   "modul": "W4",
+   "schritt": "W4.01",
+   "reihenfolge": 8,
+   "rolle": "SU",
+   "rolle_name": "Schraube unten",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "A",
+   "material": "SCH-VG-8x120",
+   "name": "Schraube unten SCH-VG-8x120",
+   "laenge": 120,
+   "b": 8,
+   "h": 8,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     40,
+     0,
+     0
+    ],
+    "x": [
+     0,
+     0,
+     1
+    ],
+    "y": [
+     0,
+     -1,
+     0
+    ],
+    "z": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "W4-SU02",
+   "modul": "W4",
+   "schritt": "W4.01",
+   "reihenfolge": 9,
+   "rolle": "SU",
+   "rolle_name": "Schraube unten",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "A",
+   "material": "SCH-VG-8x120",
+   "name": "Schraube unten SCH-VG-8x120",
+   "laenge": 120,
+   "b": 8,
+   "h": 8,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     625,
+     0,
+     0
+    ],
+    "x": [
+     0,
+     0,
+     1
+    ],
+    "y": [
+     0,
+     -1,
+     0
+    ],
+    "z": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "W4-SU03",
+   "modul": "W4",
+   "schritt": "W4.01",
+   "reihenfolge": 10,
+   "rolle": "SU",
+   "rolle_name": "Schraube unten",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "A",
+   "material": "SCH-VG-8x120",
+   "name": "Schraube unten SCH-VG-8x120",
+   "laenge": 120,
+   "b": 8,
+   "h": 8,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1250,
+     0,
+     0
+    ],
+    "x": [
+     0,
+     0,
+     1
+    ],
+    "y": [
+     0,
+     -1,
+     0
+    ],
+    "z": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "W4-SU04",
+   "modul": "W4",
+   "schritt": "W4.01",
+   "reihenfolge": 11,
+   "rolle": "SU",
+   "rolle_name": "Schraube unten",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "A",
+   "material": "SCH-VG-8x120",
+   "name": "Schraube unten SCH-VG-8x120",
+   "laenge": 120,
+   "b": 8,
+   "h": 8,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1875,
+     0,
+     0
+    ],
+    "x": [
+     0,
+     0,
+     1
+    ],
+    "y": [
+     0,
+     -1,
+     0
+    ],
+    "z": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "W4-SU05",
+   "modul": "W4",
+   "schritt": "W4.01",
+   "reihenfolge": 12,
+   "rolle": "SU",
+   "rolle_name": "Schraube unten",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "A",
+   "material": "SCH-VG-8x120",
+   "name": "Schraube unten SCH-VG-8x120",
+   "laenge": 120,
+   "b": 8,
+   "h": 8,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     2460,
+     0,
+     0
+    ],
+    "x": [
+     0,
+     0,
+     1
+    ],
+    "y": [
+     0,
+     -1,
+     0
+    ],
+    "z": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "W4-SO01",
+   "modul": "W4",
+   "schritt": "W4.01",
+   "reihenfolge": 13,
+   "rolle": "SO",
+   "rolle_name": "Schraube oben",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "A",
+   "material": "SCH-VG-8x120",
+   "name": "Schraube oben SCH-VG-8x120",
+   "laenge": 120,
+   "b": 8,
+   "h": 8,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     40,
+     0,
+     2500
+    ],
+    "x": [
+     0,
+     0,
+     -1
+    ],
+    "y": [
+     0,
+     1,
+     0
+    ],
+    "z": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "W4-SO02",
+   "modul": "W4",
+   "schritt": "W4.01",
+   "reihenfolge": 14,
+   "rolle": "SO",
+   "rolle_name": "Schraube oben",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "A",
+   "material": "SCH-VG-8x120",
+   "name": "Schraube oben SCH-VG-8x120",
+   "laenge": 120,
+   "b": 8,
+   "h": 8,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     625,
+     0,
+     2500
+    ],
+    "x": [
+     0,
+     0,
+     -1
+    ],
+    "y": [
+     0,
+     1,
+     0
+    ],
+    "z": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "W4-SO03",
+   "modul": "W4",
+   "schritt": "W4.01",
+   "reihenfolge": 15,
+   "rolle": "SO",
+   "rolle_name": "Schraube oben",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "A",
+   "material": "SCH-VG-8x120",
+   "name": "Schraube oben SCH-VG-8x120",
+   "laenge": 120,
+   "b": 8,
+   "h": 8,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1250,
+     0,
+     2500
+    ],
+    "x": [
+     0,
+     0,
+     -1
+    ],
+    "y": [
+     0,
+     1,
+     0
+    ],
+    "z": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "W4-SO04",
+   "modul": "W4",
+   "schritt": "W4.01",
+   "reihenfolge": 16,
+   "rolle": "SO",
+   "rolle_name": "Schraube oben",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "A",
+   "material": "SCH-VG-8x120",
+   "name": "Schraube oben SCH-VG-8x120",
+   "laenge": 120,
+   "b": 8,
+   "h": 8,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1875,
+     0,
+     2500
+    ],
+    "x": [
+     0,
+     0,
+     -1
+    ],
+    "y": [
+     0,
+     1,
+     0
+    ],
+    "z": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "W4-SO05",
+   "modul": "W4",
+   "schritt": "W4.01",
+   "reihenfolge": 17,
+   "rolle": "SO",
+   "rolle_name": "Schraube oben",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "A",
+   "material": "SCH-VG-8x120",
+   "name": "Schraube oben SCH-VG-8x120",
+   "laenge": 120,
+   "b": 8,
+   "h": 8,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     2460,
+     0,
+     2500
+    ],
+    "x": [
+     0,
+     0,
+     -1
+    ],
+    "y": [
+     0,
+     1,
+     0
+    ],
+    "z": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "W4-PA01",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 1,
+   "rolle": "PA",
+   "rolle_name": "Beplankung außen",
+   "bauteilart": "Beplankung",
+   "buchstabe": "D",
+   "material": "OSB-3-15",
+   "name": "Beplankung außen OSB-3-15",
+   "laenge": 2500,
+   "b": 1250,
+   "h": 15,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     0,
+     -80,
+     0
+    ],
+    "x": [
+     0,
+     0,
+     1
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "W4-PA02",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 2,
+   "rolle": "PA",
+   "rolle_name": "Beplankung außen",
+   "bauteilart": "Beplankung",
+   "buchstabe": "D",
+   "material": "OSB-3-15",
+   "name": "Beplankung außen OSB-3-15",
+   "laenge": 2500,
+   "b": 1250,
+   "h": 15,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1250,
+     -80,
+     0
+    ],
+    "x": [
+     0,
+     0,
+     1
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "W4-NA01",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 3,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     40,
+     -95,
+     40
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA02",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 4,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     625,
+     -95,
+     40
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA03",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 5,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1230,
+     -95,
+     40
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA04",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 6,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     40,
+     -95,
+     625
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA05",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 7,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     625,
+     -95,
+     625
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA06",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 8,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1230,
+     -95,
+     625
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA07",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 9,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     40,
+     -95,
+     1250
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA08",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 10,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     625,
+     -95,
+     1250
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA09",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 11,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1230,
+     -95,
+     1250
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA10",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 12,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     40,
+     -95,
+     1875
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA11",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 13,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     625,
+     -95,
+     1875
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA12",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 14,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1230,
+     -95,
+     1875
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA13",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 15,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     40,
+     -95,
+     2460
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA14",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 16,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     625,
+     -95,
+     2460
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA15",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 17,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1230,
+     -95,
+     2460
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA16",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 18,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1270,
+     -95,
+     40
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA17",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 19,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1875,
+     -95,
+     40
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA18",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 20,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     2460,
+     -95,
+     40
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA19",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 21,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1270,
+     -95,
+     625
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA20",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 22,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1875,
+     -95,
+     625
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA21",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 23,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     2460,
+     -95,
+     625
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA22",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 24,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1270,
+     -95,
+     1250
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA23",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 25,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1875,
+     -95,
+     1250
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA24",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 26,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     2460,
+     -95,
+     1250
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA25",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 27,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1270,
+     -95,
+     1875
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA26",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 28,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1875,
+     -95,
+     1875
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA27",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 29,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     2460,
+     -95,
+     1875
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA28",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 30,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1270,
+     -95,
+     2460
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA29",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 31,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1875,
+     -95,
+     2460
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NA30",
+   "modul": "W4",
+   "schritt": "W4.02",
+   "reihenfolge": 32,
+   "rolle": "NA",
+   "rolle_name": "Schraube Beplankung außen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung außen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     2460,
+     -95,
+     2460
+    ],
+    "x": [
+     0,
+     1,
+     0
+    ],
+    "y": [
+     -1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-SB01",
+   "modul": "W4",
+   "schritt": "W4.04",
+   "reihenfolge": 1,
+   "rolle": "SB",
+   "rolle_name": "Bodenschraube",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "A",
+   "material": "SCH-VG-8x120",
+   "name": "Bodenschraube SCH-VG-8x120",
+   "laenge": 120,
+   "b": 8,
+   "h": 8,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     332.5,
+     0,
+     80
+    ],
+    "x": [
+     0,
+     0,
+     -1
+    ],
+    "y": [
+     0,
+     1,
+     0
+    ],
+    "z": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-SB02",
+   "modul": "W4",
+   "schritt": "W4.04",
+   "reihenfolge": 2,
+   "rolle": "SB",
+   "rolle_name": "Bodenschraube",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "A",
+   "material": "SCH-VG-8x120",
+   "name": "Bodenschraube SCH-VG-8x120",
+   "laenge": 120,
+   "b": 8,
+   "h": 8,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     937.5,
+     0,
+     80
+    ],
+    "x": [
+     0,
+     0,
+     -1
+    ],
+    "y": [
+     0,
+     1,
+     0
+    ],
+    "z": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-SB03",
+   "modul": "W4",
+   "schritt": "W4.04",
+   "reihenfolge": 3,
+   "rolle": "SB",
+   "rolle_name": "Bodenschraube",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "A",
+   "material": "SCH-VG-8x120",
+   "name": "Bodenschraube SCH-VG-8x120",
+   "laenge": 120,
+   "b": 8,
+   "h": 8,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1562.5,
+     0,
+     80
+    ],
+    "x": [
+     0,
+     0,
+     -1
+    ],
+    "y": [
+     0,
+     1,
+     0
+    ],
+    "z": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-SB04",
+   "modul": "W4",
+   "schritt": "W4.04",
+   "reihenfolge": 4,
+   "rolle": "SB",
+   "rolle_name": "Bodenschraube",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "A",
+   "material": "SCH-VG-8x120",
+   "name": "Bodenschraube SCH-VG-8x120",
+   "laenge": 120,
+   "b": 8,
+   "h": 8,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     2167.5,
+     0,
+     80
+    ],
+    "x": [
+     0,
+     0,
+     -1
+    ],
+    "y": [
+     0,
+     1,
+     0
+    ],
+    "z": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-ZA01",
+   "modul": "W4",
+   "schritt": "W4.04",
+   "reihenfolge": 5,
+   "rolle": "ZA",
+   "rolle_name": "Zuganker",
+   "bauteilart": "Zugverankerung",
+   "buchstabe": "F",
+   "material": "ZUG-WINKEL",
+   "name": "Zuganker ZUG-WINKEL",
+   "laenge": 420,
+   "b": 4,
+   "h": 60,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     2500,
+     65,
+     0
+    ],
+    "x": [
+     0,
+     0,
+     1
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ],
+   "fuss": {
+    "laenge": 90,
+    "richtung": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "W4-ZS01",
+   "modul": "W4",
+   "schritt": "W4.04",
+   "reihenfolge": 6,
+   "rolle": "ZS",
+   "rolle_name": "Schraube Zuganker",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Zuganker SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     2504,
+     35,
+     80
+    ],
+    "x": [
+     -1,
+     0,
+     0
+    ],
+    "y": [
+     0,
+     -1,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-ZS02",
+   "modul": "W4",
+   "schritt": "W4.04",
+   "reihenfolge": 7,
+   "rolle": "ZS",
+   "rolle_name": "Schraube Zuganker",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Zuganker SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     2504,
+     35,
+     130
+    ],
+    "x": [
+     -1,
+     0,
+     0
+    ],
+    "y": [
+     0,
+     -1,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-ZS03",
+   "modul": "W4",
+   "schritt": "W4.04",
+   "reihenfolge": 8,
+   "rolle": "ZS",
+   "rolle_name": "Schraube Zuganker",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Zuganker SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     2504,
+     35,
+     180
+    ],
+    "x": [
+     -1,
+     0,
+     0
+    ],
+    "y": [
+     0,
+     -1,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-ZS04",
+   "modul": "W4",
+   "schritt": "W4.04",
+   "reihenfolge": 9,
+   "rolle": "ZS",
+   "rolle_name": "Schraube Zuganker",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Zuganker SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     2504,
+     35,
+     230
+    ],
+    "x": [
+     -1,
+     0,
+     0
+    ],
+    "y": [
+     0,
+     -1,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-ZS05",
+   "modul": "W4",
+   "schritt": "W4.04",
+   "reihenfolge": 10,
+   "rolle": "ZS",
+   "rolle_name": "Schraube Zuganker",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Zuganker SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     2504,
+     35,
+     280
+    ],
+    "x": [
+     -1,
+     0,
+     0
+    ],
+    "y": [
+     0,
+     -1,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-ZS06",
+   "modul": "W4",
+   "schritt": "W4.04",
+   "reihenfolge": 11,
+   "rolle": "ZS",
+   "rolle_name": "Schraube Zuganker",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Zuganker SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     2504,
+     35,
+     330
+    ],
+    "x": [
+     -1,
+     0,
+     0
+    ],
+    "y": [
+     0,
+     -1,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-ZS07",
+   "modul": "W4",
+   "schritt": "W4.04",
+   "reihenfolge": 12,
+   "rolle": "ZS",
+   "rolle_name": "Schraube Zuganker",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Zuganker SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     2504,
+     35,
+     370
+    ],
+    "x": [
+     -1,
+     0,
+     0
+    ],
+    "y": [
+     0,
+     -1,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-ZS08",
+   "modul": "W4",
+   "schritt": "W4.04",
+   "reihenfolge": 13,
+   "rolle": "ZS",
+   "rolle_name": "Schraube Zuganker",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Zuganker SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     2504,
+     35,
+     410
+    ],
+    "x": [
+     -1,
+     0,
+     0
+    ],
+    "y": [
+     0,
+     -1,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-ZB01",
+   "modul": "W4",
+   "schritt": "W4.04",
+   "reihenfolge": 14,
+   "rolle": "ZB",
+   "rolle_name": "Schraube Zuganker Boden",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "A",
+   "material": "SCH-VG-8x120",
+   "name": "Schraube Zuganker Boden SCH-VG-8x120",
+   "laenge": 120,
+   "b": 8,
+   "h": 8,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     2570,
+     35,
+     4
+    ],
+    "x": [
+     -0.4819,
+     0,
+     -0.8762
+    ],
+    "y": [
+     0,
+     1,
+     0
+    ],
+    "z": [
+     -0.8762,
+     0,
+     0.4819
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-DA01",
+   "modul": "W4",
+   "schritt": "W4.05",
+   "reihenfolge": 1,
+   "rolle": "DA",
+   "rolle_name": "Dämmung",
+   "bauteilart": "Dämmung",
+   "buchstabe": "G",
+   "material": "DAE-MW-160",
+   "name": "Dämmung DAE-MW-160",
+   "laenge": 2340,
+   "b": 505,
+   "h": 160,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     80,
+     80,
+     80
+    ],
+    "x": [
+     0,
+     0,
+     1
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-DA02",
+   "modul": "W4",
+   "schritt": "W4.05",
+   "reihenfolge": 2,
+   "rolle": "DA",
+   "rolle_name": "Dämmung",
+   "bauteilart": "Dämmung",
+   "buchstabe": "G",
+   "material": "DAE-MW-160",
+   "name": "Dämmung DAE-MW-160",
+   "laenge": 2340,
+   "b": 545,
+   "h": 160,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     665,
+     80,
+     80
+    ],
+    "x": [
+     0,
+     0,
+     1
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-DA03",
+   "modul": "W4",
+   "schritt": "W4.05",
+   "reihenfolge": 3,
+   "rolle": "DA",
+   "rolle_name": "Dämmung",
+   "bauteilart": "Dämmung",
+   "buchstabe": "G",
+   "material": "DAE-MW-160",
+   "name": "Dämmung DAE-MW-160",
+   "laenge": 2340,
+   "b": 545,
+   "h": 160,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1290,
+     80,
+     80
+    ],
+    "x": [
+     0,
+     0,
+     1
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-DA04",
+   "modul": "W4",
+   "schritt": "W4.05",
+   "reihenfolge": 4,
+   "rolle": "DA",
+   "rolle_name": "Dämmung",
+   "bauteilart": "Dämmung",
+   "buchstabe": "G",
+   "material": "DAE-MW-160",
+   "name": "Dämmung DAE-MW-160",
+   "laenge": 2340,
+   "b": 505,
+   "h": 160,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1915,
+     80,
+     80
+    ],
+    "x": [
+     0,
+     0,
+     1
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-PI01",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 1,
+   "rolle": "PI",
+   "rolle_name": "Beplankung innen",
+   "bauteilart": "Beplankung",
+   "buchstabe": "D",
+   "material": "OSB-3-15",
+   "name": "Beplankung innen OSB-3-15",
+   "laenge": 2500,
+   "b": 1250,
+   "h": 15,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     0,
+     95,
+     0
+    ],
+    "x": [
+     0,
+     0,
+     1
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "W4-PI02",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 2,
+   "rolle": "PI",
+   "rolle_name": "Beplankung innen",
+   "bauteilart": "Beplankung",
+   "buchstabe": "D",
+   "material": "OSB-3-15",
+   "name": "Beplankung innen OSB-3-15",
+   "laenge": 2500,
+   "b": 1250,
+   "h": 15,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1250,
+     95,
+     0
+    ],
+    "x": [
+     0,
+     0,
+     1
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "hinweise": []
+  },
+  {
+   "id": "W4-NI01",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 3,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     40,
+     95,
+     40
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI02",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 4,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     625,
+     95,
+     40
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI03",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 5,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1230,
+     95,
+     40
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI04",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 6,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     40,
+     95,
+     625
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI05",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 7,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     625,
+     95,
+     625
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI06",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 8,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1230,
+     95,
+     625
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI07",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 9,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     40,
+     95,
+     1250
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI08",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 10,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     625,
+     95,
+     1250
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI09",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 11,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1230,
+     95,
+     1250
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI10",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 12,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     40,
+     95,
+     1875
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI11",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 13,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     625,
+     95,
+     1875
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI12",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 14,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1230,
+     95,
+     1875
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI13",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 15,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     40,
+     95,
+     2460
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI14",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 16,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     625,
+     95,
+     2460
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI15",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 17,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1230,
+     95,
+     2460
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI16",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 18,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1270,
+     95,
+     40
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI17",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 19,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1875,
+     95,
+     40
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI18",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 20,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     2460,
+     95,
+     40
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI19",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 21,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1270,
+     95,
+     625
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI20",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 22,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1875,
+     95,
+     625
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI21",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 23,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     2460,
+     95,
+     625
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI22",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 24,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1270,
+     95,
+     1250
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI23",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 25,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1875,
+     95,
+     1250
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI24",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 26,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     2460,
+     95,
+     1250
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI25",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 27,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1270,
+     95,
+     1875
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI26",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 28,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1875,
+     95,
+     1875
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI27",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 29,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     2460,
+     95,
+     1875
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI28",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 30,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1270,
+     95,
+     2460
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI29",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 31,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     1875,
+     95,
+     2460
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  },
+  {
+   "id": "W4-NI30",
+   "modul": "W4",
+   "schritt": "W4.06",
+   "reihenfolge": 32,
+   "rolle": "NI",
+   "rolle_name": "Schraube Beplankung innen",
+   "bauteilart": "Verbindungsmittel",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "name": "Schraube Beplankung innen SCH-SP-3.5x40",
+   "laenge": 40,
+   "b": 3.5,
+   "h": 3.5,
+   "menge": 1,
+   "einheit": "Stk",
+   "lage": {
+    "ursprung": [
+     2460,
+     95,
+     2460
+    ],
+    "x": [
+     0,
+     -1,
+     0
+    ],
+    "y": [
+     1,
+     0,
+     0
+    ],
+    "z": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "hinweise": [
+    "rolle_vorlaeufig"
+   ]
+  }
+ ],
+ "positionen": [
+  {
+   "modul": "W4",
+   "buchstabe": "A",
+   "material": "SCH-VG-8x120",
+   "bauteilart": "Verbindungsmittel",
+   "stueck": 15,
+   "lfm": null,
+   "m2": null,
+   "zuschnitte": [],
+   "schritte": [
+    "W4.01",
+    "W4.04"
+   ],
+   "bauteile": [
+    "W4-SU01",
+    "W4-SU02",
+    "W4-SU03",
+    "W4-SU04",
+    "W4-SU05",
+    "W4-SO01",
+    "W4-SO02",
+    "W4-SO03",
+    "W4-SO04",
+    "W4-SO05",
+    "W4-SB01",
+    "W4-SB02",
+    "W4-SB03",
+    "W4-SB04",
+    "W4-ZB01"
+   ]
+  },
+  {
+   "modul": "W4",
+   "buchstabe": "B",
+   "material": "KVH-C24-80x160",
+   "bauteilart": "Ständer",
+   "stueck": 5,
+   "lfm": 11.7,
+   "m2": null,
+   "zuschnitte": [
+    {
+     "laenge": 2340,
+     "stueck": 5
+    }
+   ],
+   "schritte": [
+    "W4.01"
+   ],
+   "bauteile": [
+    "W4-RS01",
+    "W4-ST01",
+    "W4-ST02",
+    "W4-ST03",
+    "W4-RS02"
+   ]
+  },
+  {
+   "modul": "W4",
+   "buchstabe": "C",
+   "material": "KVH-C24-80x160",
+   "bauteilart": "Schwelle/Rähm",
+   "stueck": 2,
+   "lfm": 5,
+   "m2": null,
+   "zuschnitte": [
+    {
+     "laenge": 2500,
+     "stueck": 2
+    }
+   ],
+   "schritte": [
+    "W4.01"
+   ],
+   "bauteile": [
+    "W4-SW01",
+    "W4-RA01"
+   ]
+  },
+  {
+   "modul": "W4",
+   "buchstabe": "D",
+   "material": "OSB-3-15",
+   "bauteilart": "Beplankung",
+   "stueck": 4,
+   "lfm": null,
+   "m2": 12.5,
+   "zuschnitte": [
+    {
+     "laenge": 2500,
+     "stueck": 4
+    }
+   ],
+   "schritte": [
+    "W4.02",
+    "W4.06"
+   ],
+   "bauteile": [
+    "W4-PA01",
+    "W4-PA02",
+    "W4-PI01",
+    "W4-PI02"
+   ]
+  },
+  {
+   "modul": "W4",
+   "buchstabe": "E",
+   "material": "SCH-SP-3.5x40",
+   "bauteilart": "Verbindungsmittel",
+   "stueck": 68,
+   "lfm": null,
+   "m2": null,
+   "zuschnitte": [],
+   "schritte": [
+    "W4.02",
+    "W4.04",
+    "W4.06"
+   ],
+   "bauteile": [
+    "W4-NA01",
+    "W4-NA02",
+    "W4-NA03",
+    "W4-NA04",
+    "W4-NA05",
+    "W4-NA06",
+    "W4-NA07",
+    "W4-NA08",
+    "W4-NA09",
+    "W4-NA10",
+    "W4-NA11",
+    "W4-NA12",
+    "W4-NA13",
+    "W4-NA14",
+    "W4-NA15",
+    "W4-NA16",
+    "W4-NA17",
+    "W4-NA18",
+    "W4-NA19",
+    "W4-NA20",
+    "W4-NA21",
+    "W4-NA22",
+    "W4-NA23",
+    "W4-NA24",
+    "W4-NA25",
+    "W4-NA26",
+    "W4-NA27",
+    "W4-NA28",
+    "W4-NA29",
+    "W4-NA30",
+    "W4-ZS01",
+    "W4-ZS02",
+    "W4-ZS03",
+    "W4-ZS04",
+    "W4-ZS05",
+    "W4-ZS06",
+    "W4-ZS07",
+    "W4-ZS08",
+    "W4-NI01",
+    "W4-NI02",
+    "W4-NI03",
+    "W4-NI04",
+    "W4-NI05",
+    "W4-NI06",
+    "W4-NI07",
+    "W4-NI08",
+    "W4-NI09",
+    "W4-NI10",
+    "W4-NI11",
+    "W4-NI12",
+    "W4-NI13",
+    "W4-NI14",
+    "W4-NI15",
+    "W4-NI16",
+    "W4-NI17",
+    "W4-NI18",
+    "W4-NI19",
+    "W4-NI20",
+    "W4-NI21",
+    "W4-NI22",
+    "W4-NI23",
+    "W4-NI24",
+    "W4-NI25",
+    "W4-NI26",
+    "W4-NI27",
+    "W4-NI28",
+    "W4-NI29",
+    "W4-NI30"
+   ]
+  },
+  {
+   "modul": "W4",
+   "buchstabe": "F",
+   "material": "ZUG-WINKEL",
+   "bauteilart": "Zugverankerung",
+   "stueck": 1,
+   "lfm": null,
+   "m2": null,
+   "zuschnitte": [],
+   "schritte": [
+    "W4.04"
+   ],
+   "bauteile": [
+    "W4-ZA01"
+   ]
+  },
+  {
+   "modul": "W4",
+   "buchstabe": "G",
+   "material": "DAE-MW-160",
+   "bauteilart": "Dämmung",
+   "stueck": 4,
+   "lfm": null,
+   "m2": 4.91,
+   "zuschnitte": [],
+   "schritte": [
+    "W4.05"
+   ],
+   "bauteile": [
+    "W4-DA01",
+    "W4-DA02",
+    "W4-DA03",
+    "W4-DA04"
+   ]
+  }
+ ],
+ "einkauf": [
+  {
+   "material": "DAE-MW-160",
+   "buchstaben": [
+    "G"
+   ],
+   "stueck": 4,
+   "m2": 4.91,
+   "lfm": null
+  },
+  {
+   "material": "KVH-C24-80x160",
+   "buchstaben": [
+    "B",
+    "C"
+   ],
+   "stueck": 7,
+   "m2": null,
+   "lfm": 16.7
+  },
+  {
+   "material": "OSB-3-15",
+   "buchstaben": [
+    "D"
+   ],
+   "stueck": 4,
+   "m2": 12.5,
+   "lfm": null
+  },
+  {
+   "material": "SCH-SP-3.5x40",
+   "buchstaben": [
+    "E"
+   ],
+   "stueck": 68,
+   "m2": null,
+   "lfm": null
+  },
+  {
+   "material": "SCH-VG-8x120",
+   "buchstaben": [
+    "A"
+   ],
+   "stueck": 15,
+   "m2": null,
+   "lfm": null
+  },
+  {
+   "material": "ZUG-WINKEL",
+   "buchstaben": [
+    "F"
+   ],
+   "stueck": 1,
+   "m2": null,
+   "lfm": null
+  }
+ ],
+ "meldungen": [
+  {
+   "stufe": "info",
+   "regel": "beispielexport",
+   "bauteil": null,
+   "text": "Beispielexport, von Hand aus der bisherigen App-Wand W4 erzeugt – nicht aus Revit."
+  },
+  {
+   "stufe": "info",
+   "regel": "rolle_vorlaeufig",
+   "bauteil": null,
+   "text": "Rollen NA, NI, SB, ZA, ZS, ZB, DA sind vorläufig (Generator erzeugt diese Bauteile noch nicht)."
+  }
+ ]
+}
