@@ -316,7 +316,7 @@ export function createWallScene(container, hooks = {}, source) {
       SL: { text: `Brüstungsriegel ${L_} unter der Öffnung einsetzen.` },
       QR: { text: `${n} Querriegel ${L_} am Plattenstoß einsetzen.` },
     }[key] || { text: `${n} × ${list[0].rolle_name || list[0].bauteilart} ${L_} einsetzen.` }
-    return [{ cam: liegend ? 'liegend' : 'boden', items, from, stagger, ...T_ }]
+    return [{ cam: liegend ? 'liegend' : key === 'BP' ? 'aufrichten' : 'boden', items, from, stagger, ...T_ }]
   }
 
   const STEPS = schritte.map((s, idx) => {
