@@ -1,8 +1,27 @@
 import { asset } from '../utils/asset'
 
+/**
+ * Projekt-Export aus Revit (BIY Export). Jede Wand darin, der schon Arbeitsschritte zugewiesen sind,
+ * erscheint automatisch als eigenes Modul (src/data/useModules.js). Neuen Export einfach hier ablegen.
+ */
+export const PROJEKT_EXPORT = '/data/project-automation/biy-export.json'
+
+/** Werkzeuge für Wandmodule (bis sie aus Revit/Regeln kommen) */
+export const wandWerkzeuge = [
+  { name: 'Wasserwaage', icon: asset('/icons/wasserwaage.jpg') },
+  { name: 'Leiter', icon: asset('/icons/leiter.jpg') },
+  { name: 'Nagelpistole', icon: asset('/icons/nagelpistole.jpg') },
+]
+
+/**
+ * Von Hand gepflegte Module. `platzhalter: 'W4'` = wird ausgeblendet, sobald der Projekt-Export
+ * eine Wand W4 mit Arbeitsschritten enthält.
+ */
+
 export const modules = [
   {
     id: 'w4',
+    platzhalter: 'W4',
     title: 'Bauteil W4 – Holzständerwand EG',
     shortTitle: 'W4 – Holzständerwand EG',
     category: 'Wände',
@@ -30,27 +49,6 @@ export const modules = [
       'W4.05': '/steps/w4_step_05.png',
       'W4.06': '/steps/w4_step_06.png',
     },
-  },
-  {
-    // Echte Wand aus dem Revit-Testmodell „Project Automation“ (BIY Export, 14.12.2026)
-    id: 'w1',
-    title: 'Bauteil W1 – Außenwand EG (aus Revit)',
-    shortTitle: 'W1 – Außenwand EG (Revit)',
-    category: 'Wände',
-    duration: 'folgt',
-    step: '02',
-    completed: false,
-    locked: false,
-    price: '89',
-    phase: 'tragwerk',
-    description:
-      'Erste Wand direkt aus dem Revit-Modell: Rahmen, OSB innen, Holzfaser außen. Bauteile, Mengen, Schritte und 3D kommen aus dem BIY Export.',
-    tools: [
-      { name: 'Wasserwaage', icon: asset('/icons/wasserwaage.jpg') },
-      { name: 'Leiter', icon: asset('/icons/leiter.jpg') },
-      { name: 'Nagelpistole', icon: asset('/icons/nagelpistole.jpg') },
-    ],
-    export: { datei: '/data/project-automation/biy-export.json', modul: 'W1' },
   },
   {
     id: 'd1',

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { modules } from '../data/modules'
+import { useModules } from '../data/useModules'
 
 // ── SVG Icons ─────────────────────────────────────────────────────────────────
 
@@ -229,9 +229,9 @@ const phases = [
 export default function MenuPage({ onOpenModule }) {
   const isDemoMode = typeof window !== 'undefined' && window.location.search.includes('demo=true')
 
-  const [unlockedModules, setUnlockedModules] = useState(
-    isDemoMode ? modules.map((m) => m.id) : modules.filter((m) => !m.locked).map((m) => m.id),
-  )
+  const { modules } = useModules()
+  // gekaufte Module (Demo); nicht gesperrte Module sind immer frei
+  const [unlockedModules, setUnlockedModules] = useState([])
   const [purchaseTarget, setPurchaseTarget] = useState(null)
   const [showModal, setShowModal] = useState(false)
   const [toastModuleId, setToastModuleId] = useState(null)
@@ -240,7 +240,7 @@ export default function MenuPage({ onOpenModule }) {
   const totalCount = modules.length
 
   function isUnlocked(mod) {
-    return unlockedModules.includes(mod.id) || !mod.locked
+    return isDemoMode || unlockedModules.includes(mod.id) || !mod.locked
   }
 
   function getStatus(mod) {

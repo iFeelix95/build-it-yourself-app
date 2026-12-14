@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { validateExport } from '../data/biyExport'
-import { modules } from '../data/modules'
+import { wandWerkzeuge } from '../data/modules'
 
 /**
  * Eigenen Revit-Export (biy-export.json) im Browser öffnen und als Anleitung ansehen.
@@ -24,7 +24,6 @@ export default function ExportPicker({ onOpenModule }) {
     }
   }
 
-  const wand = modules.find((m) => m.id === 'w4') || {}
   const walls = exp
     ? exp.module
       .filter((m) => m.typ === 'wand')
@@ -41,8 +40,8 @@ export default function ExportPicker({ onOpenModule }) {
       shortTitle: titel,
       category: 'Wände',
       duration: '–',
-      price: wand.price,
-      tools: wand.tools || [],
+      price: '89',
+      tools: wandWerkzeuge,
       description: `Aus ${exp.projekt?.revit_datei || file}, exportiert am ${exp.projekt?.exportiert_am || '–'}.`,
       export: { datei: `lokal:${file}:${exp.projekt?.exportiert_am || ''}`, inline: exp, modul: m.id },
     })
