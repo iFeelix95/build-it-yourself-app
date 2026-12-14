@@ -218,7 +218,11 @@ export function useGuideModule(meta) {
   useEffect(() => {
     if (!needs) return undefined
     let alive = true
-    loadExport(meta.export.datei)
+    // Export direkt im Speicher (vom Nutzer gewählte Datei) oder per URL laden
+    const src = meta.export.inline
+      ? Promise.resolve(meta.export.inline).then((exp) => { validateExport(exp); return exp })
+      : loadExport(meta.export.datei)
+    src
       .then((exp) => { if (alive) setState({ key, module: buildGuideModule(meta, exp), error: null }) })
       .catch((e) => { if (alive) setState({ key, module: null, error: e.message || String(e) }) })
     return () => { alive = false }

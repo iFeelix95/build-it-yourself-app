@@ -53,7 +53,7 @@ export default function App() {
       {screen === 'menu' && <MenuPage onOpenModule={openModule} />}
       {screen === 'guide' && selectedModule && <GuidePage module={selectedModule} onBack={() => navigateTo('menu')} />}
       {screen === 'guide' && !selectedModule && <MenuPage onOpenModule={openModule} />}
-      {screen === 'import-test' && <ImportTestPage />}
+      {screen === 'import-test' && <ImportTestPage onOpenModule={openModule} />}
     </div>
   )
 }

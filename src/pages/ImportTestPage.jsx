@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { asset } from '../utils/asset'
+import ExportPicker from '../components/ExportPicker'
 
 const APP_CODE_IMAGE_MAP = {
   A: {
@@ -131,7 +132,7 @@ function groupRecords(records) {
   }
 }
 
-export default function ImportTestPage() {
+export default function ImportTestPage({ onOpenModule }) {
   const [records, setRecords] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
@@ -188,6 +189,8 @@ export default function ImportTestPage() {
             Bauteil-Objekte um und zeigt sie gruppiert an.
           </p>
         </div>
+
+        {onOpenModule && <ExportPicker onOpenModule={onOpenModule} />}
 
         <div className="import-test-status">
           <span>{isLoading ? 'Lade CSV...' : `${records.length} CSV-Zeilen geladen`}</span>

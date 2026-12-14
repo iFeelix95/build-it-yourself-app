@@ -4729,3 +4729,4 @@ th {
   font-size: 0.9rem;
 }
 .gd-export-warn ul { margin: 6px 0 0; padding-left: 18px; }
+.export-picker-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
