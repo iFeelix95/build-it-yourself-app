@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { moduleForWall } from '../data/useModules'
 import { useModules } from '../data/useModules'
 
 // ── SVG Icons ─────────────────────────────────────────────────────────────────
@@ -235,6 +236,10 @@ export default function MenuPage({ onOpenModule }) {
   const [purchaseTarget, setPurchaseTarget] = useState(null)
   const [showModal, setShowModal] = useState(false)
   const [toastModuleId, setToastModuleId] = useState(null)
+  // gewählte Wand je Bauabschnitt ('' = alle Wände am Stück)
+  const [wandWahl, setWandWahl] = useState({})
+  const wahlVon = (mod) => (mod.wandAuswahl ? (wandWahl[mod.id] ?? mod.wandAuswahl[0]?.id ?? '') : '')
+  const open = (mod) => onOpenModule(moduleForWall(mod, wahlVon(mod)))
 
   const completedCount = modules.filter((m) => m.completed).length
   const totalCount = modules.length
@@ -320,10 +325,10 @@ export default function MenuPage({ onOpenModule }) {
                     {/* Card */}
                     <article
                       className={`mn-card mn-card--${status}`}
-                      onClick={() => unlocked && onOpenModule(mod)}
+                      onClick={() => unlocked && open(mod)}
                       aria-label={`${mod.shortTitle} — ${getStatusText(mod)}`}
                       tabIndex={unlocked ? 0 : -1}
-                      onKeyDown={(e) => e.key === 'Enter' && unlocked && onOpenModule(mod)}
+                      onKeyDown={(e) => e.key === 'Enter' && e.target.tagName !== 'SELECT' && unlocked && open(mod)}
                       role="button"
                     >
                       <div className="mn-card-body">
@@ -335,6 +340,22 @@ export default function MenuPage({ onOpenModule }) {
                         </div>
                         <h3 className="mn-card-title">{mod.shortTitle}</h3>
                         <p className="mn-card-desc">{mod.description}</p>
+                        {mod.wandAuswahl && mod.wandAuswahl.length > 1 && (
+                          <label className="mn-wall-pick" onClick={(e) => e.stopPropagation()}>
+                            <span>Wand</span>
+                            <select
+                              value={wahlVon(mod)}
+                              onChange={(e) => setWandWahl((w) => ({ ...w, [mod.id]: e.target.value }))}
+                              onKeyDown={(e) => e.stopPropagation()}
+                              aria-label={`Wand für ${mod.shortTitle} wählen`}
+                            >
+                              {mod.wandAuswahl.map((w) => (
+                                <option key={w.id} value={w.id}>{w.id} – {w.art} ({w.schritte} {w.schritte === 1 ? 'Schritt' : 'Schritte'})</option>
+                              ))}
+                              <option value="">Alle Wände am Stück</option>
+                            </select>
+                          </label>
+                        )}
                         <span className="mn-card-duration">{mod.duration}</span>
                       </div>
 
@@ -353,7 +374,7 @@ export default function MenuPage({ onOpenModule }) {
                           <button
                             type="button"
                             className="mn-btn mn-btn--completed"
-                            onClick={(e) => { e.stopPropagation(); onOpenModule(mod) }}
+                            onClick={(e) => { e.stopPropagation(); open(mod) }}
                             aria-label={`${mod.shortTitle} anzeigen`}
                           >
                             <CheckIcon /> Anzeigen
@@ -362,7 +383,7 @@ export default function MenuPage({ onOpenModule }) {
                           <button
                             type="button"
                             className="mn-btn mn-btn--active"
-                            onClick={(e) => { e.stopPropagation(); onOpenModule(mod) }}
+                            onClick={(e) => { e.stopPropagation(); open(mod) }}
                             aria-label={`${mod.shortTitle} starten`}
                           >
                             <ArrowIcon /> Starten

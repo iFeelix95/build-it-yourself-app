@@ -45,6 +45,11 @@ export function phaseModulesFromExport(exp, datei) {
       export: { datei, phase: ph.id, waende },
       ausExport: true,
       bauabschnitt: true,
+      // Auswahl in der Modulübersicht: jede Wand einzeln (weniger Seiten am Stück)
+      wandAuswahl: wn.map((id) => {
+        const m = exp.module.find((x) => x.id === id)
+        return { id, art: m && m.art === 'IW' ? 'Innenwand' : 'Außenwand', schritte: st.filter((s) => s.modul === id).length }
+      }),
     })
   })
   return out
@@ -74,6 +79,20 @@ export function modulesFromExport(exp, datei) {
         ausExport: true,
       }
     })
+}
+
+/** Bauabschnitt auf eine Wand eingeschränkt (Auswahl im Dropdown der Modulübersicht) */
+export function moduleForWall(mod, wall) {
+  if (!wall || !mod.wandAuswahl) return mod
+  const w = mod.wandAuswahl.find((x) => x.id === wall)
+  return {
+    ...mod,
+    id: `${mod.id}-${wall.toLowerCase()}`,
+    title: `${mod.title} · ${wall}`,
+    shortTitle: `${mod.shortTitle} · ${wall}`,
+    description: w ? `${wall} – ${w.art} · ${w.schritte} ${w.schritte === 1 ? 'Schritt' : 'Schritte'}` : mod.description,
+    export: { ...mod.export, waende: [wall] },
+  }
 }
 
 export function mergeModules(hand, fromExport) {
