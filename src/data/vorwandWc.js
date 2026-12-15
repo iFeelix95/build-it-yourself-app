@@ -33,7 +33,7 @@ const materials = [
   mat('S2', 'Befestigungsset Element', 'Bodenanker + Wandwinkel, Schrauben/Dübel', '1 Set'),
   mat('S3', 'Mehrschichtverbundrohr 16×2', 'mit Dämmschlauch', 'nach Aufmaß'),
   mat('S4', 'Pressfittings 16', 'Winkel, Wandscheibe, ggf. T-Stück', 'nach Aufmaß'),
-  mat('S5', 'WC-Abwasseranschluss DN 90/100', 'Anschlussbogen + Muffe an Grundleitung', '1 Satz'),
+  mat('S5', 'WC-Abwasseranschluss DN 90/100', 'schallgedämmtes PP-Abwasserrohr, Bogen + Muffe an Grundleitung', '1 Satz'),
   mat('S6', 'Vorwand-Unterkonstruktion', 'Holz oder Profilsystem, nach Planung', 'nach Aufmaß'),
   mat('S7', 'Gipskarton imprägniert (GKBI) 12,5', '2 Lagen, Fugen versetzt', 'nach Aufmaß'),
 ]
