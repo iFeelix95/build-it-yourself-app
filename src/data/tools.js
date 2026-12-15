@@ -20,6 +20,7 @@ export const WERKZEUGE = {
   hammer:          { name: 'Fäustel / Hammer', zweck: 'Element ausrichten, Keile treiben.', icon: svg('hammer') },
   keile:           { name: 'Montagekeile', zweck: 'Wand beim Ausrichten unterfüttern.', icon: svg('tool') },
   stuetzen:        { name: 'Schrägstützen (2 Stück)', zweck: 'Wand sichern, bis sie befestigt ist.', icon: svg('tool') },
+  diagonale:       { name: 'Latte für Montagediagonale', zweck: 'Rahmen rechtwinklig halten, bis die OSB drauf ist.', icon: svg('ruler-measure') },
   bohrhammer:      { name: 'Bohrhammer', zweck: 'Löcher in die Bodenplatte für die Verankerung.', icon: svg('hammer-drill') },
   leiter:          { name: 'Leiter / Gerüstbock', zweck: 'Sicher oben an der Wand arbeiten.', icon: asset('/icons/leiter.jpg') },
   lochsaege:       { name: 'Bohrmaschine mit Lochsäge', zweck: 'Einblasöffnungen in die Platte bohren.', icon: svg('hammer-drill') },
@@ -42,6 +43,11 @@ const NACH_VORLAGE = {
   'wand.daemmung':          ['lochsaege', 'einblas', 'psa'],
   'wand.schliessen':        ['plattenheber', 'cutter', 'akkuschrauber', 'spachtel', 'leiter'],
   'wand.beplankung_innen':         ['kreidschnur', 'massband', 'handkreissaege', 'leiter'],
+  'wand.leitungen':         ['akkuschrauber', 'massband', 'leiter'],
+  'wand.daemmung_klemmfilz': ['cutter', 'massband', 'psa'],
+  'wand.osb_innen':         ['kreidschnur', 'massband', 'handkreissaege', 'nagler', 'leiter'],
+  'wand.gk_seite1':         ['plattenheber', 'cutter', 'akkuschrauber', 'leiter'],
+  'wand.daemmung_hohlraum': ['cutter', 'psa'],
 }
 
 /** Werkzeug-IDs für einen Schritt: Vorlage + was die Bauteile des Schritts verlangen */

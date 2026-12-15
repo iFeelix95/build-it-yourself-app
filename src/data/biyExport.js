@@ -9,7 +9,7 @@ import { toolsForStep, toolList } from './tools'
 import { useEffect, useState } from 'react'
 import { asset } from '../utils/asset'
 import { catalog, fallbackIcon, formatEuro, formatMaterial } from './catalog'
-import { fallbackTemplate, stepTemplates } from './stepTemplates'
+import { fallbackTemplate, templateFor } from './stepTemplates'
 
 export const SCHEMA = 'biy-export/1'
 
@@ -192,79 +192,141 @@ function zuschnittText(p) {
   return p.zuschnitte.map((z) => `${z.stueck} × ${z.laenge}${z.b ? ` × ${z.b}` : ''} mm`).join(', ')
 }
 
-/**
- * Baut das GuidePage-Modul aus Meta-Daten (modules.js) und Export.
- * @param {object} meta  Eintrag aus modules.js mit `export: { datei, modul }`
- * @param {object} exp   geladener Export
- */
-export function buildGuideModule(meta, exp) {
-  const modul = meta.export.modul
-  if (!exp.module.some((m) => m.id === modul)) throw new Error(`Modul ${modul} fehlt im Export.`)
+/** Material-Eintrag der Liste (Katalog je Buchstabe + Mengen) */
+function materialEntry(exp, p) {
+  const kat = catalog[p.buchstabe] || {}
+  const preis = kat.preis ?? null
+  const total = preis == null ? null : Math.round(preis * p.stueck * 100) / 100
+  return {
+    key: p.buchstabe,
+    name: kat.name || p.name || p.bauteilart || 'Bauteil',
+    dimension: formatMaterial(p.material),
+    detail: zuschnittText(p) || formatMaterial(p.material),
+    material: p.material,
+    icon: kat.icon || fallbackIcon,
+    qty: p.stueck,
+    lfm: p.lfm,
+    m2: p.m2,
+    price: formatEuro(preis),
+    total: formatEuro(total),
+    totalValue: total || 0,
+    shopUrl: kat.shopUrl,
+    unmapped: !catalog[p.buchstabe],
+    // Beispielbauteil für das gerenderte Materialbild (Maße aus Revit)
+    sample: (() => {
+      const ids = new Set(p.bauteile || [])
+      const pool = exp.bauteile.filter((x) => ids.has(x.id))
+      // größtes Stück zeigen (bei Platten sonst evtl. ein schmaler Reststreifen)
+      const b = pool.reduce((m, x) => (!m || (x.laenge || 0) * (x.b || 0) > (m.laenge || 0) * (m.b || 0) ? x : m), null)
+      return b ? { bauteilart: b.bauteilart, material: b.material, laenge: b.laenge, b: b.b, h: b.h } : null
+    })(),
+  }
+}
 
-  const materials = exp.positionen
-    .filter((p) => p.modul === modul)
-    .sort((a, b) => a.buchstabe.length - b.buchstabe.length || a.buchstabe.localeCompare(b.buchstabe))
-    .map((p) => {
-      const kat = catalog[p.buchstabe] || {}
-      const preis = kat.preis ?? null
-      const total = preis == null ? null : Math.round(preis * p.stueck * 100) / 100
-      return {
-        key: p.buchstabe,
-        name: kat.name || p.name || p.bauteilart || 'Bauteil',
-        dimension: formatMaterial(p.material),
-        detail: zuschnittText(p) || formatMaterial(p.material),
-        material: p.material,
-        icon: kat.icon || fallbackIcon,
-        qty: p.stueck,
-        lfm: p.lfm,
-        m2: p.m2,
-        price: formatEuro(preis),
-        total: formatEuro(total),
-        totalValue: total || 0,
-        shopUrl: kat.shopUrl,
-        unmapped: !catalog[p.buchstabe],
-        // Beispielbauteil für das gerenderte Materialbild (Maße aus Revit)
-        sample: (() => {
-          const ids = new Set(p.bauteile || [])
-          const all = exp.bauteile.filter((x) => ids.has(x.id))
-          const pool = all.length ? all : exp.bauteile.filter((x) => x.modul === modul && x.buchstabe === p.buchstabe)
-          // größtes Stück zeigen (bei Platten sonst evtl. ein schmaler Reststreifen)
-          const b = pool.reduce((m, x) => (!m || (x.laenge || 0) * (x.b || 0) > (m.laenge || 0) * (m.b || 0) ? x : m), null)
-          return b ? { bauteilart: b.bauteilart, material: b.material, laenge: b.laenge, b: b.b, h: b.h } : null
-        })(),
-      }
-    })
+const byLetter = (a, b) => a.buchstabe.length - b.buchstabe.length || a.buchstabe.localeCompare(b.buchstabe)
 
-  const raster = rasterOf(exp, modul)
+/** Positionen (wie `positionen[]` im Export) für beliebige Bauteile, z. B. alle eines Bauabschnitts */
+export function positionsOf(teile) {
+  const groups = new Map()
+  for (const b of teile) {
+    if (!b.buchstabe) continue
+    if (!groups.has(b.buchstabe)) groups.set(b.buchstabe, [])
+    groups.get(b.buchstabe).push(b)
+  }
+  return [...groups.entries()].map(([buchstabe, list]) => {
+    const art = list[0].bauteilart
+    const how = art === 'Beplankung' ? 'm2' : ['Verbindungsmittel', 'Zugverankerung'].includes(art) ? 'stk' : 'lfm'
+    const cuts = new Map()
+    for (const b of list) {
+      const k = how === 'm2' ? `${b.laenge}|${b.b}` : how === 'lfm' ? `${b.laenge}` : null
+      if (k) cuts.set(k, (cuts.get(k) || 0) + (b.menge || 1))
+    }
+    const zuschnitte = [...cuts.entries()].map(([k, stueck]) => {
+      const [laenge, bb] = k.split('|').map(Number)
+      return how === 'm2' ? { laenge, b: bb, stueck } : { laenge, stueck }
+    }).sort((a, c) => c.laenge - a.laenge)
+    const r2 = (v) => Math.round(v * 100) / 100
+    return {
+      buchstabe, material: list[0].material, bauteilart: art, name: list[0].name,
+      stueck: list.reduce((n, b) => n + (b.menge || 1), 0),
+      lfm: how === 'lfm' ? r2(list.reduce((n, b) => n + (b.laenge || 0), 0) / 1000) : null,
+      m2: how === 'm2' ? r2(list.reduce((n, b) => n + (b.laenge || 0) * (b.b || 0), 0) / 1e6) : null,
+      zuschnitte, bauteile: list.map((b) => b.id),
+    }
+  }).sort(byLetter)
+}
+
+/** Bauabschnitt (Phase aus `ablauf[]`) eines Schritts: { id, nr, titel } */
+function phaseIndex(exp) {
+  const idx = new Map()
+  ;(exp.ablauf || []).forEach((ph, i) => ph.schritte.forEach((sid) => idx.set(sid, { id: ph.id, nr: i + 1, titel: ph.titel })))
+  return idx
+}
+
+/** Schritte (Export) → Anleitungsschritte der GuidePage. Szene je Wand nur einmal (gleiches source-Objekt). */
+function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
+  const v4 = parseFloat(exp.projekt?.regeln?.steps || '0') >= 4
+  const phasen = phaseIndex(exp)
+  const sources = new Map()
+  const sourceOf = (modul) => { if (!sources.has(modul)) sources.set(modul, { exp, modul }); return sources.get(modul) }
   const teileVon = (id) => exp.bauteile.filter((b) => b.schritt === id).sort((a, b) => a.reihenfolge - b.reihenfolge)
-  const schritte = exp.schritte.filter((s) => s.modul === modul).sort((a, b) => a.nr - b.nr)
-
-  const source = { exp, modul } // ein Objekt für alle Schritte → die 3D-Szene wird nur einmal gebaut
-  const steps = schritte.map((s) => {
-    const tpl = stepTemplates[s.vorlage] || fallbackTemplate
+  const wand = (modul) => exp.module.find((m) => m.id === modul)
+  return schritte.map((s, i) => {
+    const tpl = templateFor(s.vorlage, exp.projekt?.regeln?.steps) || fallbackTemplate
     const teile = teileVon(s.id)
     const letters = [...new Set(teile.map((b) => b.buchstabe).filter(Boolean))].sort()
+    const tools = toolsForStep(s.vorlage, teile)
+    if (v4 && s.vorlage === 'wand.aufrichten' && !tools.includes('diagonale')) tools.push('diagonale')
+    const ph = phasen.get(s.id)
+    const w = wand(s.modul)
+    const istWand = w && w.typ === 'wand'
     return {
       id: s.id,
-      no: String(s.nr).padStart(2, '0'),
-      title: s.titel,
+      no: String(mitWand ? i + 1 : s.nr).padStart(2, '0'),
+      title: mitWand && istWand ? `${s.modul} · ${s.titel}` : s.titel,
       vorlage: s.vorlage,
+      modul: s.modul,
+      phase: ph || null,
       time: tpl.time,
       focus: tpl.focus,
       image: meta.photos?.[s.id] ? asset(meta.photos[s.id]) : undefined,
-      animation: { scene: 'wand', steps: [s.nr], source },
+      animation: istWand ? { scene: 'wand', steps: [s.nr], source: sourceOf(s.modul) } : undefined,
       materials: letters,
-      tools: toolList(toolsForStep(s.vorlage, teile)),
-      text: fillText(tpl.text, { teile, raster, modul }),
+      tools: toolList(tools),
+      text: fillText(tpl.text, { teile, raster: istWand ? rasterOf(exp, s.modul) : null, modul: s.modul }),
       notes: tpl.notes,
-      missingTemplate: !stepTemplates[s.vorlage],
+      missingTemplate: !templateFor(s.vorlage, exp.projekt?.regeln?.steps),
     }
   })
+}
 
-  const meldungen = (exp.meldungen || []).filter(
-    (m) => !m.bauteil || m.bauteil.startsWith(modul + '-'),
-  )
-
+/**
+ * Baut das GuidePage-Modul aus Meta-Daten (modules.js / useModules.js) und Export.
+ * `export.modul`: eine Wand (Schritte nach Nummer).
+ * `export.phase`:  ein Bauabschnitt aus `ablauf[]` (steps.json v4): Schritte aller Wände in Bau-Reihenfolge.
+ * @param {object} meta  Eintrag mit `export: { datei, modul }` oder `export: { datei, phase, waende? }`
+ * @param {object} exp   geladener Export
+ */
+export function buildGuideModule(meta, exp) {
+  let schritte, materials, meldungen
+  if (meta.export.phase) {
+    const ph = (exp.ablauf || []).find((p) => p.id === meta.export.phase)
+    if (!ph) throw new Error(`Bauabschnitt ${meta.export.phase} fehlt im Export.`)
+    const nur = meta.export.waende ? new Set(meta.export.waende) : null
+    const byId = new Map(exp.schritte.map((s) => [s.id, s]))
+    schritte = ph.schritte.map((id) => byId.get(id)).filter((s) => s && (!nur || nur.has(s.modul) || !/^W\d+$/.test(s.modul)))
+    const ids = new Set(schritte.map((s) => s.id))
+    materials = positionsOf(exp.bauteile.filter((b) => ids.has(b.schritt))).map((p) => materialEntry(exp, p))
+    const mods = new Set(schritte.map((s) => s.modul))
+    meldungen = (exp.meldungen || []).filter((m) => !m.bauteil || mods.has(m.bauteil.split('-')[0]))
+  } else {
+    const modul = meta.export.modul
+    if (!exp.module.some((m) => m.id === modul)) throw new Error(`Modul ${modul} fehlt im Export.`)
+    materials = exp.positionen.filter((p) => p.modul === modul).sort(byLetter).map((p) => materialEntry(exp, p))
+    schritte = exp.schritte.filter((s) => s.modul === modul).sort((a, b) => a.nr - b.nr)
+    meldungen = (exp.meldungen || []).filter((m) => !m.bauteil || m.bauteil.startsWith(modul + '-'))
+  }
+  const steps = guideSteps(meta, exp, schritte, { mitWand: !!meta.export.phase })
   const tools = toolList(steps.flatMap((st) => st.tools.map((t) => t.id)))
   return { ...meta, materials, steps, tools, meldungen, projekt: exp.projekt }
 }

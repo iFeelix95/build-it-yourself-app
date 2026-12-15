@@ -10,7 +10,7 @@
  */
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { collisions, liftForRaise, standCheck } from './plausi'
+import { bracingCheck, collisions, liftForRaise, standCheck } from './plausi'
 import { buildingFootprint, rasterOf, wallGeometry } from '../data/biyExport'
 import { catalog, formatMaterial } from '../data/catalog'
 
@@ -388,12 +388,12 @@ export function createWallScene(container, hooks = {}, source) {
     return out.filter((g) => g.y0 > 0.01) // unterhalb der Schwelle ist kein Gefach
   }
   const fillMat = new THREE.MeshStandardMaterial({ color: 0xcfd3c4, roughness: 1, transparent: true, opacity: 1 })
-  function fillObj(g) { // wächst von unten nach oben (scale.y)
+  function fillObj(g, name = 'Einblasdämmung (aus den Gefachen berechnet)') { // wächst von unten nach oben (scale.y)
     const grp = new THREE.Group(), h = g.y1 - g.y0
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(g.x1 - g.x0 - 0.004, h - 0.004, Z1 - Z0 - 0.004), fillMat.clone())
     mesh.position.y = h / 2; mesh.userData.owner = grp; mesh.castShadow = true; pickables.push(mesh); grp.add(mesh)
     grp.position.copy(toLocal(V((g.x0 + g.x1) / 2, g.y0, (Z0 + Z1) / 2)))
-    grp.userData.data = { id: 'Gefach', letter: '·', name: 'Einblasdämmung (aus den Gefachen berechnet)', material: 'nicht im Revit-Modell', size: `${Math.round((g.x1 - g.x0) * 1000)} × ${Math.round(h * 1000)} mm` }
+    grp.userData.data = { id: 'Gefach', letter: '·', name, material: 'nicht im Revit-Modell', size: `${Math.round((g.x1 - g.x0) * 1000)} × ${Math.round(h * 1000)} mm` }
     grp.userData.grow = true; wall.add(grp); return grp
   }
   /** markierter Arbeitsbereich für Schritte ohne Bauteile im Modell */
@@ -418,6 +418,27 @@ export function createWallScene(container, hooks = {}, source) {
     grp.position.copy(toBase(c)); mesh.quaternion.setFromUnitVectors(V(0, 1, 0), top.clone().sub(foot).normalize())
     grp.userData.data = { id: 'Stütze', letter: '·', name: 'Schrägstütze (Hilfsmittel)', material: 'nicht im Revit-Modell', size: `${Math.round(len * 1000)} mm` }
     pickables.push(mesh); base.add(grp); return grp
+  }
+  /* Montagediagonale (Hilfsmittel, nicht im Modell): Latte schräg über die Innenseite des nackten Rahmens,
+     hält ihn rechtwinklig, bis die aussteifende OSB drauf ist (steps.json v4, Felix 15.12.2026) */
+  function diagObj(x0, x1) {
+    const grp = new THREE.Group()
+    const a = V(x0, RAHMEN_UK + 0.1, Z0 - 0.012), b = V(x1, H - 0.12, Z0 - 0.012)
+    const len = a.distanceTo(b)
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.1, len, 0.024), braceMat.clone())
+    mesh.castShadow = true; mesh.userData.owner = grp; grp.add(mesh)
+    grp.position.copy(toLocal(a.clone().add(b).multiplyScalar(0.5))); mesh.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize())
+    grp.userData.data = { id: 'Diagonale', letter: '·', name: 'Montagediagonale, Latte 24/100 (Hilfsmittel)', material: 'nicht im Revit-Modell', size: `${Math.round(len * 1000)} mm` }
+    grp.userData.x = [Math.min(x0, x1) - 0.05, Math.max(x0, x1) + 0.05]
+    pickables.push(mesh); wall.add(grp); return grp
+  }
+  /** Zwei Diagonalen gegenläufig (V) je im Endfeld: von Ständermitte zu Ständermitte, so bleiben die
+   *  mittleren Felder frei für die ersten OSB-Platten. Wenige Ständer: eine Diagonale über die ganze Wand. */
+  function diagonals() {
+    const xs = teile.filter((b) => b.bauteilart === 'Ständer').map((b) => { const bb = aabb(b); return (bb.min.x + bb.max.x) / 2 })
+      .sort((a, c) => a - c).filter((x, i, arr) => !i || x - arr[i - 1] > 0.1)
+    if (xs.length < 4) return [diagObj(0.06, L - 0.06)]
+    return [diagObj(xs[0], xs[1]), diagObj(xs[xs.length - 1], xs[xs.length - 2])]
   }
 
   /** Platte in Zellen ohne Aussparungen zerlegen (Plattenkoordinaten u = laenge, v = b, mm) */
@@ -524,6 +545,24 @@ export function createWallScene(container, hooks = {}, source) {
       return [{ cam: 'daemmung', items, from: V(0, 0, 0), stagger: Math.min(0.7, 4 / items.length), slow: 1.3, xray: true,
         text: `${gs.length} Gefache durch die Platten ausblasen: rund ${vol.toLocaleString('de-DE', { maximumFractionDigits: 2 })} m³ Einblasdämmung, dicht bis in jede Ecke. Die Platten sind hier durchsichtig gezeigt. Die Dämmung selbst ist noch nicht im Revit-Modell, die Gefache sind aus der Ständerlage berechnet.` }]
     }
+    if (s.vorlage === 'wand.daemmung_klemmfilz' || s.vorlage === 'wand.daemmung_hohlraum') {
+      const gs = gefache()
+      if (!gs.length) return null
+      const filz = s.vorlage === 'wand.daemmung_klemmfilz'
+      const items = gs.map((g) => fillObj(g, filz ? 'Mineralwolle-Klemmfilz (aus den Gefachen berechnet)' : 'Mineralwolle (aus den Gefachen berechnet)'))
+      return [{ cam: 'daemmung', items, from: V(0, 0, -0.5), stagger: Math.min(0.7, 4 / items.length), slow: 1.1,
+        text: filz
+          ? `${gs.length} Gefache von innen mit Klemmfilz füllen, pro Feld ein Stück etwas breiter als das Feld, damit es klemmt. Die Dämmung ist noch nicht im Revit-Modell, die Gefache sind aus der Ständerlage berechnet.`
+          : `${gs.length} Gefache von der offenen Seite mit Mineralwolle füllen, um die Leitungen herum. Noch nicht im Revit-Modell, aus der Ständerlage berechnet.` }]
+    }
+    if (s.vorlage === 'wand.leitungen') {
+      const zn = zoneObj(0, L, RAHMEN_UK, H, Z0 + 0.01, Z1 - 0.01, 'Leitungen im Gefach (Elektro, dünne Rohre)', 0xe08a2a)
+      return [{ cam: 'innen', items: [zn], from: V(0, 0, -0.5), stagger: 0, zone: true, text: 'Solange beide Seiten offen sind, werden Elektro und dünne Rohre im Gefach verlegt. Dicke Abwasserrohre gehören in die Vorwand.' + leer }]
+    }
+    if (s.vorlage === 'wand.gk_seite1') {
+      const zn = zoneObj(0, L, RAHMEN_UK, H, Z1 + 0.0005, Z1 + 0.013, 'Gipskarton erste Seite', 0xf2f0ea)
+      return [{ cam: 'aussen', items: [zn], from: V(0, 0, 0.7), stagger: 0, zone: true, text: 'Erste Seite mit Gipskarton schließen, die Montagediagonale auf der anderen Seite bleibt.' + leer }]
+    }
     if (s.vorlage === 'wand.schliessen' || s.vorlage === 'beplankung_innen') {
       const zn = zoneObj(0, L, RAHMEN_UK, H, OSB_IN - 0.0565, OSB_IN - 0.044, 'Gipskarton innen', 0xf2f0ea)
       return [{ cam: 'innen', items: [zn], from: V(0, 0, -0.7), stagger: 0, zone: true, text: 'Gipskarton auf die Installationsebene schrauben, Fugen spachteln.' + leer }]
@@ -531,6 +570,34 @@ export function createWallScene(container, hooks = {}, source) {
     return null
   }
 
+  /* Gewerke-Ablauf (steps.json v4): Rahmen wird nackt aufgerichtet → Montagediagonalen bis zur OSB */
+  const NACKT = raiseIdx >= 0 && !teile.some((b) => vorher.has(b.schritt) && b.bauteilart === 'Beplankung')
+  const BRACES = []
+  let DIAGS = []
+  /** OSB innen bei stehender Wand mit Diagonalen: erst die freien Platten, eine Diagonale erst abnehmen,
+   *  wenn eine Platte sie stört – und nur, solange noch etwas anderes aussteift (Prüfung: bracingCheck). */
+  function osbMitDiagonalen(grp) {
+    const xr = (b) => { const bb = aabb(b); return [bb.min.x, bb.max.x] }
+    const hits = (b, d) => { const [a0, a1] = xr(b); return !d.userData.removed && a0 < d.userData.x[1] && a1 > d.userData.x[0] }
+    const sorted = [...grp].sort((a, b) => (DIAGS.some((d) => hits(a, d)) ? 1 : 0) - (DIAGS.some((d) => hits(b, d)) ? 1 : 0) || xr(a)[0] - xr(b)[0])
+    const out = []
+    let batch = []
+    const flush = () => { if (batch.length) out.push(...phasesFor('PI', batch, false)); batch = [] }
+    for (const b of sorted) {
+      const stoert = DIAGS.filter((d) => hits(b, d))
+      if (stoert.length) {
+        flush()
+        stoert.forEach((d) => { d.userData.removed = true })
+        const ersteFrei = out.length > 0
+        out.push({ cam: 'innen', items: [], remove: stoert, events: stoert.map(() => 'diagonale_ab'), after: 1.0,
+          text: ersteFrei ? 'Die ersten OSB-Platten steifen jetzt aus: Montagediagonale im Endfeld abnehmen.' : 'Die andere Diagonale hält den Rahmen noch: diese Diagonale abnehmen und die Platte direkt verschrauben.' })
+      }
+      batch.push(b)
+    }
+    flush()
+    return out
+  }
+  const befestigtIdx = schritte.findIndex((s) => s.vorlage === 'wand.befestigen')
   const STEPS = schritte.map((s, idx) => {
     const lage = raiseIdx < 0 ? 'stehend' : idx < raiseIdx ? 'liegend' : idx === raiseIdx ? 'aufrichten' : 'stehend'
     const list = teile.filter((b) => b.schritt === s.id && OBJ.has(b.id)).sort((a, b) => a.reihenfolge - b.reihenfolge)
@@ -540,25 +607,67 @@ export function createWallScene(container, hooks = {}, source) {
     for (let i = 0; i < list.length;) {
       let j = i + 1
       while (j < list.length && gruppe(list[j]) === gruppe(list[i])) j++
-      phases.push(...phasesFor(gruppe(list[i]), list.slice(i, j), lage === 'liegend'))
+      const grp = list.slice(i, j)
+      if (DIAGS.some((d) => !d.userData.removed) && grp[0].bauteilart === 'Beplankung' && grp.some((b) => /^OSB/.test(b.material || ''))) phases.push(...osbMitDiagonalen(grp))
+      else phases.push(...phasesFor(gruppe(list[i]), grp, lage === 'liegend'))
       i = j
     }
     if (lage === 'aufrichten') {
       const warn = PRUEFUNG.filter((m) => m.stufe === 'fehler').map((m) => 'Achtung, Bauzustand nicht möglich: ' + m.text).join(' ')
       const ueber = PLATTEN.some((o) => { const bb = aabb(o.userData.teil); return bb.min.y < RAHMEN_UK - 0.005 && vorher.has(o.userData.teil.schritt) })
+      const kante = SG > 0 ? 'Innenkante' : 'Außenkante'
       const kippen = vorabTeile.length
-        ? `Wand über die Außenkante der unteren Schwelle aufrichten${ueber ? ': Der Plattenüberstand fasst dabei innen über die Schwelle' : ''}.`
+        ? `Wand über die ${kante} der unteren Schwelle aufrichten${ueber ? ': Der Plattenüberstand fasst dabei innen über die Schwelle' : ''}.` +
+          (SG > 0 ? ' Außen an der Schwelle verhindern zwei angeschraubte Anschlagklötze, dass sie über die Kante hinauskippt.' : '')
         : 'Wand aufrichten.'
       phases.push({ cam: 'aufrichten', items: [], raise: 5.5, after: 0.3,
         text: (warn ? warn + ' ' : '') + (HUB > 0 ? `Wand aufrichten und dabei ${Math.round(HUB * 1000)} mm anheben, damit nichts aneinanderstößt.` : kippen) })
       if (HUB > 0) phases.push({ cam: 'aufrichten', items: [], lower: 1.6, after: 0.6, text: 'Wand auf die untere Schwelle absetzen: lotrecht und bündig mit der Außenkante.' })
       const braces = [braceObj(Math.min(0.6, L * 0.2)), braceObj(Math.max(L - 0.6, L * 0.8))]
-      phases.push({ cam: 'stuetzen', items: braces, from: V(0, 0.4, -0.4), stagger: 0.6, text: 'Mit zwei Schrägstützen von innen abstützen, bis die Wand befestigt ist.' })
+      BRACES.push(...braces)
+      phases.push({ cam: 'stuetzen', items: braces, from: V(0, 0.4, -0.4), stagger: 0.6, events: ['stuetzen_an', 'stuetzen_an'],
+        text: NACKT ? 'Mit zwei Schrägstützen von innen abstützen. Sie bleiben, bis die Querwände stehen und das Kopfband liegt.' : 'Mit zwei Schrägstützen von innen abstützen, bis die Wand befestigt ist.' })
+      if (NACKT) {
+        DIAGS = diagonals()
+        phases.push({ cam: 'innen', items: DIAGS, from: V(0, 0, -0.6), stagger: 0.5, events: DIAGS.map(() => 'diagonale_an'),
+          text: `Rahmen rechtwinklig stellen (beide Diagonalen gleich lang) und innen ${DIAGS.length === 1 ? 'eine Latte' : 'zwei Latten gegenläufig in den Endfeldern'} schräg aufschrauben: Montagediagonale${DIAGS.length === 1 ? '' : 'n'}. Sie bleib${DIAGS.length === 1 ? 't' : 'en'}, bis die OSB drauf ist (Hilfsmittel, nicht im Revit-Modell).` })
+      }
+    }
+    // Stützen ab: erst wenn alle Wände stehen (erster Schritt nach dem Befestigen, im Gewerke-Ablauf nach dem Kopfband)
+    if (NACKT && BRACES.length && befestigtIdx >= 0 && idx === befestigtIdx + 1) {
+      phases.unshift({ cam: 'stuetzen', items: [], remove: BRACES.slice(), events: ['stuetzen_ab', 'stuetzen_ab'], after: 1.2,
+        text: 'Alle Wände stehen, das Kopfband liegt: Die Schrägstützen kommen ab. Die Montagediagonale bleibt.' })
     }
     if (!list.length && lage !== 'aufrichten') phases.push(...(emptyPhases(s) || [{ cam: lage === 'liegend' ? 'liegend' : 'fertig', text: s.titel + '.' + leer, items: [], after: 2.5 }]))
+    // Innenwand: Montagediagonalen vor der zweiten Gipskartonseite ab (keine OSB, Decke und Außenwände steifen aus)
+    const rest = DIAGS.filter((d) => !d.userData.removed)
+    if (rest.length && s.vorlage === 'wand.schliessen') {
+      rest.forEach((d) => { d.userData.removed = true })
+      phases.unshift({ cam: 'innen', items: [], remove: rest, events: rest.map(() => 'diagonale_ab'), after: 1.2,
+        text: 'Vor dem Schließen die Montagediagonalen abnehmen: Decke und Außenwände steifen das Haus jetzt aus.' })
+    }
     if (idx === schritte.length - 1) phases.push({ cam: 'fertig', text: `Fertig: Wand ${modul} steht.`, items: [], after: 3 })
     return { nr: s.nr, title: s.titel, lage, phases }
   })
+
+  /* Aussteifung im Bauzustand prüfen (plausi.bracingCheck): aus den Teilschritten der Animation */
+  {
+    const ev = []
+    if (raiseIdx >= 0 && !NACKT) ev.push({ type: 'platte' }) // v3: OSB liegend vor dem Aufrichten
+    STEPS.forEach((st, idx) => {
+      for (const ph of st.phases) {
+        if (ph.raise) ev.push({ type: 'aufrichten' })
+        ;(ph.events || []).forEach((type) => ev.push({ type, text: ph.text }))
+        if (st.lage !== 'liegend' && ph.items.some((o) => o.userData.teil && /^OSB/.test(o.userData.teil.material || ''))) ev.push({ type: 'platte' })
+      }
+      if (idx === befestigtIdx) ev.push({ type: 'befestigt' })
+      ev.push({ type: 'schritt_ende', text: `Schritt ${st.nr} – ${st.title}` })
+    })
+    bracingCheck(ev).forEach((m) => {
+      if (PRUEFUNG.some((x) => x.text === m.text)) return
+      PRUEFUNG.push(m); console.warn(`[BIY Prüfung ${modul}] ${m.stufe}: ${m.text}`)
+    })
+  }
 
   /* ── Zeitleiste ── */
   const tracks = [], phases = []
@@ -580,6 +689,7 @@ export function createWallScene(container, hooks = {}, source) {
         const tr = { obj, s, fade, hold, move, end: s + fade + hold + move, from, home: obj.position.clone(), screw: !!ph.screw, grow: !!obj.userData.grow, zone: !!obj.userData.zone, phase: ph }
         tracks.push(tr); end = Math.max(end, tr.end)
       })
+      if (ph.remove) ph.remove.forEach((obj) => { obj.userData.goneAt = tcur + lead })
       ph.t1 = end + (ph.after != null ? ph.after : 1.1)
       if (ph.xray) xrays.push([tcur + lead * 0.5, ph.t1])
       tcur = ph.t1; phases.push(ph)
@@ -647,7 +757,9 @@ export function createWallScene(container, hooks = {}, source) {
       const glow = t < tr.s ? 0 : t < tr.end ? 1 : clamp(1 - (t - tr.end) / 1.2)
       // markierte Bereiche sind keine Bauteile: nach ihrem Teilschritt wieder ausblenden
       const zf = tr.zone ? 0.7 * clamp(1 - (t - tr.phase.t1) / 0.8) : 1
-      setLook(tr.obj, op * zf, tr.zone ? 0 : glow)
+      // Hilfsmittel (Stützen, Diagonale) werden in ihrem Teilschritt wieder abgenommen
+      const gone = tr.obj.userData.goneAt != null ? clamp(1 - (t - tr.obj.userData.goneAt) / 0.9) : 1
+      setLook(tr.obj, op * zf * gone, tr.zone ? 0 : glow)
     }
     // Röntgenblick: Platten durchsichtig, solange die Gefache gefüllt werden
     let xr = 0

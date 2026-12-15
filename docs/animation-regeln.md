@@ -13,6 +13,8 @@ Jeder gezeigte Zwischenzustand muss physikalisch möglich sein. Das prüft die A
 - Fehler stehen im Text des betroffenen Teilschritts („Achtung, Bauzustand nicht möglich: …“) und in der Browser-Konsole (`[BIY Prüfung W1]`).
 - Neue Bauzustände (Decken, Dach) bekommen dieselbe Prüfung, bevor sie animiert werden.
 
+- **Aussteifung im Bauzustand (seit steps.json v4, Felix 15.12.2026):** Ein stehender Rahmen ist in seiner Ebene ein Gelenkviereck. Jede Wand braucht ab dem Aufrichten bis zur aussteifenden OSB eine **Montagediagonale** (oder eine schon montierte OSB) und bis zum Befestigen **Stützen**. Geprüft wird das an jedem Schrittende und bei jedem Abnehmen (`bracingCheck`).
+
 ## 1. Lage und Untergrund
 - Die Wand steht an ihrer **echten Revit-Lage**. Gerechnet wird in Wandkoordinaten (x entlang der Wand ab dem ersten Bauteil, y nach oben, z nach außen). Bodenplatte und Nachbarwände werden in dieses System umgerechnet, nicht umgekehrt.
 - **Bodenplatte:** Kontur, Aussparungen, Dicke und Oberkante kommen aus `decken[]` (Revit-Geschossdecke, unterste = `art: bodenplatte`).
@@ -23,6 +25,7 @@ Jeder gezeigte Zwischenzustand muss physikalisch möglich sein. Das prüft die A
 
 ## 2. Liegend vormontieren
 - Oben liegt die Seite, die **vor dem Aufrichten beplankt** wird (v3: OSB innen → Innenseite oben, Drehpunkt an der Außenkante).
+  **v4 (Gewerke-Ablauf):** Der Rahmen bleibt nackt, also liegt die Außenseite oben, das Element liegt auf der Platte und kippt über die **Innenkante** der unteren Schwelle. Außen halten Anschlagklötze an der Schwelle es auf, damit es nicht über die Kante hinauskippt (im Text genannt, nicht im Modell).
 - Liegt das Element dadurch außerhalb der Platte, tragen es **Unterleghölzer** auf Plattenhöhe. Nach dem Aufrichten werden sie ausgeblendet.
   Offene Frage an Felix: Wo genau soll in der Praxis vormontiert werden (neben der Platte, auf der Platte und dann drehen)?
 - Platten eines Schritts kommen **zusammen in einem Teilschritt**, zügig gestaffelt (nicht Platte für Platte).
@@ -33,7 +36,8 @@ Jeder gezeigte Zwischenzustand muss physikalisch möglich sein. Das prüft die A
 2. Das Element liegt schon beim Vormontieren auf Höhe des späteren Auflagers (Unterleghölzer), mit der Kippkante an der Außenkante der Schwelle.
 3. Gekippt wird über diese Kante. Ein Plattenüberstand an der oberen Seite schwenkt dabei innen an der Schwelle vorbei und fasst am Ende über sie.
    Nur wenn die Prüfung (§0) eine Kollision findet, wird zusätzlich angehoben und danach in einem eigenen Teilschritt **abgesetzt**.
-4. **Zwei Schrägstützen** von innen (Hilfsmittel, nicht im Modell, als solches gekennzeichnet) bleiben bis zum Schluss stehen.
+4. **Zwei Schrägstützen** von innen (Hilfsmittel, nicht im Modell, als solches gekennzeichnet). v3: bleiben bis zum Schluss. v4: kommen im ersten Schritt nach dem Befestigen ab (dann stehen alle Wände und das Kopfband liegt).
+5. **v4: Montagediagonalen** (Latten 24/100, Hilfsmittel, nicht im Modell): zwei gegenläufig in den Endfeldern auf der Innenseite, bei wenigen Ständern eine über die ganze Wand. Beim OSB-Schritt kommen zuerst Platten, die keine Diagonale stören; eine Diagonale wird erst abgenommen, wenn eine Platte sie stört und noch etwas anderes aussteift. Bei Innenwänden kommen sie vor der zweiten Gipskartonseite ab.
 
 ## 4. Schritte ohne Bauteile im Modell
 | Vorlage | Darstellung |
@@ -42,6 +46,9 @@ Jeder gezeigte Zwischenzustand muss physikalisch möglich sein. Das prüft die A
 | `wand.installationsebene` | Markierte Ebene innen vor der OSB (40 mm). **Keine Lattung zeichnen**, solange sie nicht im Modell ist |
 | `wand.daemmung` (ohne Dämmteile) | Gefache aus Ständern, Riegeln und Öffnungen berechnet, Füllung wächst von unten nach oben, Platten durchsichtig. Text nennt das Volumen und „nicht im Revit-Modell“ |
 | `wand.schliessen` | Markierte Gipskarton-Ebene innen (12,5 mm) |
+| `wand.daemmung_klemmfilz` (v4) | Gefache berechnet, Füllung von innen, keine durchsichtigen Platten nötig (OSB innen kommt erst danach) |
+| `wand.leitungen` (v4, Innenwand) | Markierter Bereich im Gefach |
+| `wand.gk_seite1` / `wand.daemmung_hohlraum` (v4, Innenwand) | Markierte Gipskarton-Ebene Seite 1 bzw. berechnete Füllung |
 
 Markierungen sind orange bzw. weiß, halbtransparent und verschwinden nach ihrem Teilschritt. Der Text sagt immer: „Dafür gibt es im Revit-Modell noch keine Bauteile.“
 Sobald die Teile im Modell und im Export sind, zeigt die Animation automatisch die echten Bauteile.

@@ -600,7 +600,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
   const showServiceCard =
     currentStep && (currentStep.vorlage
       // Handwerker-Angebot dort, wo die Installationen anfallen (Vorlage aus dem Export)
-      ? ['wand.daemmung', 'wand.installationsebene'].includes(currentStep.vorlage) &&
+      ? ['wand.daemmung', 'wand.installationsebene', 'wand.leitungen'].includes(currentStep.vorlage) &&
         !(currentStep.vorlage === 'wand.daemmung' && module.steps.some((st) => st.vorlage === 'wand.installationsebene'))
       : module.id === 'w4' && String(currentStep.no).replace(/^0+/, '') === '5')
 

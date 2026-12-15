@@ -4,11 +4,11 @@
     "name": "Project Automation",
     "revit_datei": "Project Automation.rvt",
     "revit_version": "2027",
-    "exportiert_am": "2026-12-15T06:16:55",
-    "generator_version": "hsb-export 1.1",
+    "exportiert_am": "2026-12-15T08:00:03",
+    "generator_version": "hsb-export 1.2",
     "regeln": {
-      "codes": "1.1",
-      "steps": "3.0"
+      "codes": "1.2",
+      "steps": "4.0"
     }
   },
   "einheiten": {
@@ -1001,13 +1001,229 @@
       }
     }
   ],
+  "ablauf": [
+    {
+      "id": "rohbau_waende",
+      "titel": "Rohbau: alle Wände als Rahmen stellen",
+      "schritte": [
+        "W1.01",
+        "W1.02",
+        "W1.03",
+        "W2.01",
+        "W2.02",
+        "W2.03",
+        "W3.01",
+        "W3.02",
+        "W3.03",
+        "W4.01",
+        "W4.02",
+        "W4.03",
+        "W5.01",
+        "W5.02",
+        "W5.03",
+        "W6.01",
+        "W6.02",
+        "W6.03",
+        "W7.01",
+        "W7.02",
+        "W7.03",
+        "W8.01",
+        "W8.02",
+        "W8.03",
+        "W9.01",
+        "W9.02",
+        "W9.03",
+        "W10.01",
+        "W10.02",
+        "W10.03",
+        "W11.01",
+        "W11.02",
+        "W11.03",
+        "W12.01",
+        "W12.02",
+        "W12.03",
+        "W13.01",
+        "W13.02",
+        "W13.03",
+        "W14.01",
+        "W14.02",
+        "W14.03",
+        "W15.01",
+        "W15.02",
+        "W15.03",
+        "W16.01",
+        "W16.02",
+        "W16.03",
+        "W17.01",
+        "W17.02",
+        "W17.03",
+        "W18.01",
+        "W18.02",
+        "W18.03",
+        "W19.01",
+        "W19.02",
+        "W19.03",
+        "W20.01",
+        "W20.02",
+        "W20.03",
+        "W21.01",
+        "W21.02",
+        "W21.03"
+      ]
+    },
+    {
+      "id": "aussen",
+      "titel": "Holzfaser außen (Wetterschutz)",
+      "schritte": [
+        "W1.04",
+        "W2.04",
+        "W3.04",
+        "W4.04",
+        "W5.04",
+        "W6.04",
+        "W7.04",
+        "W8.04",
+        "W9.04",
+        "W10.04",
+        "W11.04",
+        "W12.04",
+        "W13.04"
+      ]
+    },
+    {
+      "id": "leitungen",
+      "titel": "Leitungen in Innen- und Vorwänden",
+      "schritte": [
+        "W14.05",
+        "W15.05",
+        "W16.05",
+        "W17.05",
+        "W18.05",
+        "W19.05",
+        "W20.05",
+        "W21.05"
+      ]
+    },
+    {
+      "id": "daemmung_aw",
+      "titel": "Dämmung Außenwände (Hülle dicht)",
+      "schritte": [
+        "W1.06",
+        "W2.06",
+        "W3.06",
+        "W4.06",
+        "W5.06",
+        "W6.06",
+        "W7.06",
+        "W8.06",
+        "W9.06",
+        "W10.06",
+        "W11.06",
+        "W12.06",
+        "W13.06"
+      ]
+    },
+    {
+      "id": "luftdicht",
+      "titel": "OSB innen und luftdichte Ebene",
+      "schritte": [
+        "W1.07",
+        "W2.07",
+        "W3.07",
+        "W4.07",
+        "W5.07",
+        "W6.07",
+        "W7.07",
+        "W8.07",
+        "W9.07",
+        "W10.07",
+        "W11.07",
+        "W12.07",
+        "W13.07"
+      ]
+    },
+    {
+      "id": "installationsebene",
+      "titel": "Installationsebene und Abnahme",
+      "schritte": [
+        "W1.08",
+        "W2.08",
+        "W3.08",
+        "W4.08",
+        "W5.08",
+        "W6.08",
+        "W7.08",
+        "W8.08",
+        "W9.08",
+        "W10.08",
+        "W11.08",
+        "W12.08",
+        "W13.08"
+      ]
+    },
+    {
+      "id": "gk_seite1",
+      "titel": "Innenwände: Gipskarton erste Seite",
+      "schritte": [
+        "W14.09",
+        "W15.09",
+        "W16.09",
+        "W17.09",
+        "W18.09",
+        "W19.09",
+        "W20.09",
+        "W21.09"
+      ]
+    },
+    {
+      "id": "daemmung_innen",
+      "titel": "Dämmung Decke und Innenwände",
+      "schritte": [
+        "W14.10",
+        "W15.10",
+        "W16.10",
+        "W17.10",
+        "W18.10",
+        "W19.10",
+        "W20.10",
+        "W21.10"
+      ]
+    },
+    {
+      "id": "schliessen",
+      "titel": "Schließen (Gipskarton)",
+      "schritte": [
+        "W1.11",
+        "W2.11",
+        "W3.11",
+        "W4.11",
+        "W5.11",
+        "W6.11",
+        "W7.11",
+        "W8.11",
+        "W9.11",
+        "W10.11",
+        "W11.11",
+        "W12.11",
+        "W13.11",
+        "W14.11",
+        "W15.11",
+        "W16.11",
+        "W17.11",
+        "W18.11",
+        "W19.11",
+        "W20.11",
+        "W21.11"
+      ]
+    }
+  ],
   "schritte": [
     {
       "id": "W1.01",
       "modul": "W1",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
       "bauteile": [
         "W1-SW01",
         "W1-RS01",
@@ -1046,1162 +1262,1610 @@
         "W1-SO11",
         "W1-SO14",
         "W1-SO13"
-      ]
+      ],
+      "phase": "rohbau_waende",
+      "lfd": 1
     },
     {
       "id": "W1.02",
       "modul": "W1",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
       "bauteile": [
-        "W1-PI01",
-        "W1-PI02",
-        "W1-PI03",
-        "W1-PI04"
-      ]
+        "W1-SW02"
+      ],
+      "phase": "rohbau_waende",
+      "lfd": 2
     },
     {
       "id": "W1.03",
       "modul": "W1",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": [
-        "W1-SW02"
-      ]
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 3
     },
     {
       "id": "W1.04",
       "modul": "W1",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W1.05",
-      "modul": "W1",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
       "bauteile": [
         "W1-PA01",
         "W1-PA02",
         "W1-PA03"
-      ]
+      ],
+      "phase": "aussen",
+      "lfd": 64
     },
     {
       "id": "W1.06",
       "modul": "W1",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 85
     },
     {
       "id": "W1.07",
       "modul": "W1",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [
+        "W1-PI01",
+        "W1-PI02",
+        "W1-PI03",
+        "W1-PI04"
+      ],
+      "phase": "luftdicht",
+      "lfd": 98
     },
     {
       "id": "W1.08",
       "modul": "W1",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 111
+    },
+    {
+      "id": "W1.11",
+      "modul": "W1",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 140
     },
     {
       "id": "W2.01",
       "modul": "W2",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 4
     },
     {
       "id": "W2.02",
       "modul": "W2",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
-      "bauteile": []
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 5
     },
     {
       "id": "W2.03",
       "modul": "W2",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 6
     },
     {
       "id": "W2.04",
       "modul": "W2",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W2.05",
-      "modul": "W2",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
-      "bauteile": []
+      "bauteile": [],
+      "phase": "aussen",
+      "lfd": 65
     },
     {
       "id": "W2.06",
       "modul": "W2",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 86
     },
     {
       "id": "W2.07",
       "modul": "W2",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [],
+      "phase": "luftdicht",
+      "lfd": 99
     },
     {
       "id": "W2.08",
       "modul": "W2",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 112
+    },
+    {
+      "id": "W2.11",
+      "modul": "W2",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 141
     },
     {
       "id": "W3.01",
       "modul": "W3",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 7
     },
     {
       "id": "W3.02",
       "modul": "W3",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
-      "bauteile": []
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 8
     },
     {
       "id": "W3.03",
       "modul": "W3",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 9
     },
     {
       "id": "W3.04",
       "modul": "W3",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W3.05",
-      "modul": "W3",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
-      "bauteile": []
+      "bauteile": [],
+      "phase": "aussen",
+      "lfd": 66
     },
     {
       "id": "W3.06",
       "modul": "W3",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 87
     },
     {
       "id": "W3.07",
       "modul": "W3",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [],
+      "phase": "luftdicht",
+      "lfd": 100
     },
     {
       "id": "W3.08",
       "modul": "W3",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 113
+    },
+    {
+      "id": "W3.11",
+      "modul": "W3",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 142
     },
     {
       "id": "W4.01",
       "modul": "W4",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 10
     },
     {
       "id": "W4.02",
       "modul": "W4",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
-      "bauteile": []
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 11
     },
     {
       "id": "W4.03",
       "modul": "W4",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 12
     },
     {
       "id": "W4.04",
       "modul": "W4",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W4.05",
-      "modul": "W4",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
-      "bauteile": []
+      "bauteile": [],
+      "phase": "aussen",
+      "lfd": 67
     },
     {
       "id": "W4.06",
       "modul": "W4",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 88
     },
     {
       "id": "W4.07",
       "modul": "W4",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [],
+      "phase": "luftdicht",
+      "lfd": 101
     },
     {
       "id": "W4.08",
       "modul": "W4",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 114
+    },
+    {
+      "id": "W4.11",
+      "modul": "W4",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 143
     },
     {
       "id": "W5.01",
       "modul": "W5",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 13
     },
     {
       "id": "W5.02",
       "modul": "W5",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
-      "bauteile": []
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 14
     },
     {
       "id": "W5.03",
       "modul": "W5",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 15
     },
     {
       "id": "W5.04",
       "modul": "W5",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W5.05",
-      "modul": "W5",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
-      "bauteile": []
+      "bauteile": [],
+      "phase": "aussen",
+      "lfd": 68
     },
     {
       "id": "W5.06",
       "modul": "W5",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 89
     },
     {
       "id": "W5.07",
       "modul": "W5",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [],
+      "phase": "luftdicht",
+      "lfd": 102
     },
     {
       "id": "W5.08",
       "modul": "W5",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 115
+    },
+    {
+      "id": "W5.11",
+      "modul": "W5",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 144
     },
     {
       "id": "W6.01",
       "modul": "W6",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 16
     },
     {
       "id": "W6.02",
       "modul": "W6",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
-      "bauteile": []
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 17
     },
     {
       "id": "W6.03",
       "modul": "W6",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 18
     },
     {
       "id": "W6.04",
       "modul": "W6",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W6.05",
-      "modul": "W6",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
-      "bauteile": []
+      "bauteile": [],
+      "phase": "aussen",
+      "lfd": 69
     },
     {
       "id": "W6.06",
       "modul": "W6",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 90
     },
     {
       "id": "W6.07",
       "modul": "W6",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [],
+      "phase": "luftdicht",
+      "lfd": 103
     },
     {
       "id": "W6.08",
       "modul": "W6",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 116
+    },
+    {
+      "id": "W6.11",
+      "modul": "W6",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 145
     },
     {
       "id": "W7.01",
       "modul": "W7",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 19
     },
     {
       "id": "W7.02",
       "modul": "W7",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
-      "bauteile": []
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 20
     },
     {
       "id": "W7.03",
       "modul": "W7",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 21
     },
     {
       "id": "W7.04",
       "modul": "W7",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W7.05",
-      "modul": "W7",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
-      "bauteile": []
+      "bauteile": [],
+      "phase": "aussen",
+      "lfd": 70
     },
     {
       "id": "W7.06",
       "modul": "W7",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 91
     },
     {
       "id": "W7.07",
       "modul": "W7",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [],
+      "phase": "luftdicht",
+      "lfd": 104
     },
     {
       "id": "W7.08",
       "modul": "W7",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 117
+    },
+    {
+      "id": "W7.11",
+      "modul": "W7",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 146
     },
     {
       "id": "W8.01",
       "modul": "W8",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 22
     },
     {
       "id": "W8.02",
       "modul": "W8",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
-      "bauteile": []
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 23
     },
     {
       "id": "W8.03",
       "modul": "W8",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 24
     },
     {
       "id": "W8.04",
       "modul": "W8",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W8.05",
-      "modul": "W8",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
-      "bauteile": []
+      "bauteile": [],
+      "phase": "aussen",
+      "lfd": 71
     },
     {
       "id": "W8.06",
       "modul": "W8",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 92
     },
     {
       "id": "W8.07",
       "modul": "W8",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [],
+      "phase": "luftdicht",
+      "lfd": 105
     },
     {
       "id": "W8.08",
       "modul": "W8",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 118
+    },
+    {
+      "id": "W8.11",
+      "modul": "W8",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 147
     },
     {
       "id": "W9.01",
       "modul": "W9",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 25
     },
     {
       "id": "W9.02",
       "modul": "W9",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
-      "bauteile": []
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 26
     },
     {
       "id": "W9.03",
       "modul": "W9",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 27
     },
     {
       "id": "W9.04",
       "modul": "W9",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W9.05",
-      "modul": "W9",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
-      "bauteile": []
+      "bauteile": [],
+      "phase": "aussen",
+      "lfd": 72
     },
     {
       "id": "W9.06",
       "modul": "W9",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 93
     },
     {
       "id": "W9.07",
       "modul": "W9",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [],
+      "phase": "luftdicht",
+      "lfd": 106
     },
     {
       "id": "W9.08",
       "modul": "W9",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 119
+    },
+    {
+      "id": "W9.11",
+      "modul": "W9",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 148
     },
     {
       "id": "W10.01",
       "modul": "W10",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 28
     },
     {
       "id": "W10.02",
       "modul": "W10",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
-      "bauteile": []
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 29
     },
     {
       "id": "W10.03",
       "modul": "W10",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 30
     },
     {
       "id": "W10.04",
       "modul": "W10",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W10.05",
-      "modul": "W10",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
-      "bauteile": []
+      "bauteile": [],
+      "phase": "aussen",
+      "lfd": 73
     },
     {
       "id": "W10.06",
       "modul": "W10",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 94
     },
     {
       "id": "W10.07",
       "modul": "W10",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [],
+      "phase": "luftdicht",
+      "lfd": 107
     },
     {
       "id": "W10.08",
       "modul": "W10",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 120
+    },
+    {
+      "id": "W10.11",
+      "modul": "W10",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 149
     },
     {
       "id": "W11.01",
       "modul": "W11",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 31
     },
     {
       "id": "W11.02",
       "modul": "W11",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
-      "bauteile": []
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 32
     },
     {
       "id": "W11.03",
       "modul": "W11",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 33
     },
     {
       "id": "W11.04",
       "modul": "W11",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W11.05",
-      "modul": "W11",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
-      "bauteile": []
+      "bauteile": [],
+      "phase": "aussen",
+      "lfd": 74
     },
     {
       "id": "W11.06",
       "modul": "W11",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 95
     },
     {
       "id": "W11.07",
       "modul": "W11",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [],
+      "phase": "luftdicht",
+      "lfd": 108
     },
     {
       "id": "W11.08",
       "modul": "W11",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 121
+    },
+    {
+      "id": "W11.11",
+      "modul": "W11",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 150
     },
     {
       "id": "W12.01",
       "modul": "W12",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 34
     },
     {
       "id": "W12.02",
       "modul": "W12",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
-      "bauteile": []
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 35
     },
     {
       "id": "W12.03",
       "modul": "W12",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 36
     },
     {
       "id": "W12.04",
       "modul": "W12",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W12.05",
-      "modul": "W12",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
-      "bauteile": []
+      "bauteile": [],
+      "phase": "aussen",
+      "lfd": 75
     },
     {
       "id": "W12.06",
       "modul": "W12",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 96
     },
     {
       "id": "W12.07",
       "modul": "W12",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [],
+      "phase": "luftdicht",
+      "lfd": 109
     },
     {
       "id": "W12.08",
       "modul": "W12",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 122
+    },
+    {
+      "id": "W12.11",
+      "modul": "W12",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 151
     },
     {
       "id": "W13.01",
       "modul": "W13",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 37
     },
     {
       "id": "W13.02",
       "modul": "W13",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
-      "bauteile": []
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 38
     },
     {
       "id": "W13.03",
       "modul": "W13",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 39
     },
     {
       "id": "W13.04",
       "modul": "W13",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W13.05",
-      "modul": "W13",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
-      "bauteile": []
+      "bauteile": [],
+      "phase": "aussen",
+      "lfd": 76
     },
     {
       "id": "W13.06",
       "modul": "W13",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 97
     },
     {
       "id": "W13.07",
       "modul": "W13",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [],
+      "phase": "luftdicht",
+      "lfd": 110
     },
     {
       "id": "W13.08",
       "modul": "W13",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 123
+    },
+    {
+      "id": "W13.11",
+      "modul": "W13",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 152
     },
     {
       "id": "W14.01",
       "modul": "W14",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 40
+    },
+    {
+      "id": "W14.02",
+      "modul": "W14",
+      "nr": 2,
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 41
     },
     {
       "id": "W14.03",
       "modul": "W14",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
-    },
-    {
-      "id": "W14.04",
-      "modul": "W14",
-      "nr": 4,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 42
     },
     {
-      "id": "W14.07",
+      "id": "W14.05",
       "modul": "W14",
-      "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "nr": 5,
+      "vorlage": "wand.leitungen",
+      "titel": "Leitungen im Gefach verlegen (Elektro, dünne Rohre)",
+      "bauteile": [],
+      "phase": "leitungen",
+      "lfd": 77
     },
     {
-      "id": "W14.08",
+      "id": "W14.09",
       "modul": "W14",
-      "nr": 8,
+      "nr": 9,
+      "vorlage": "wand.gk_seite1",
+      "titel": "Gipskarton erste Seite",
+      "bauteile": [],
+      "phase": "gk_seite1",
+      "lfd": 124
+    },
+    {
+      "id": "W14.10",
+      "modul": "W14",
+      "nr": 10,
+      "vorlage": "wand.daemmung_hohlraum",
+      "titel": "Mineralwolle in den Hohlraum (Schallschutz)",
+      "bauteile": [],
+      "phase": "daemmung_innen",
+      "lfd": 132
+    },
+    {
+      "id": "W14.11",
+      "modul": "W14",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 153
     },
     {
       "id": "W15.01",
       "modul": "W15",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 43
+    },
+    {
+      "id": "W15.02",
+      "modul": "W15",
+      "nr": 2,
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 44
     },
     {
       "id": "W15.03",
       "modul": "W15",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
-    },
-    {
-      "id": "W15.04",
-      "modul": "W15",
-      "nr": 4,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 45
     },
     {
-      "id": "W15.07",
+      "id": "W15.05",
       "modul": "W15",
-      "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "nr": 5,
+      "vorlage": "wand.leitungen",
+      "titel": "Leitungen im Gefach verlegen (Elektro, dünne Rohre)",
+      "bauteile": [],
+      "phase": "leitungen",
+      "lfd": 78
     },
     {
-      "id": "W15.08",
+      "id": "W15.09",
       "modul": "W15",
-      "nr": 8,
+      "nr": 9,
+      "vorlage": "wand.gk_seite1",
+      "titel": "Gipskarton erste Seite",
+      "bauteile": [],
+      "phase": "gk_seite1",
+      "lfd": 125
+    },
+    {
+      "id": "W15.10",
+      "modul": "W15",
+      "nr": 10,
+      "vorlage": "wand.daemmung_hohlraum",
+      "titel": "Mineralwolle in den Hohlraum (Schallschutz)",
+      "bauteile": [],
+      "phase": "daemmung_innen",
+      "lfd": 133
+    },
+    {
+      "id": "W15.11",
+      "modul": "W15",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 154
     },
     {
       "id": "W16.01",
       "modul": "W16",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 46
+    },
+    {
+      "id": "W16.02",
+      "modul": "W16",
+      "nr": 2,
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 47
     },
     {
       "id": "W16.03",
       "modul": "W16",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
-    },
-    {
-      "id": "W16.04",
-      "modul": "W16",
-      "nr": 4,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 48
     },
     {
-      "id": "W16.07",
+      "id": "W16.05",
       "modul": "W16",
-      "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "nr": 5,
+      "vorlage": "wand.leitungen",
+      "titel": "Leitungen im Gefach verlegen (Elektro, dünne Rohre)",
+      "bauteile": [],
+      "phase": "leitungen",
+      "lfd": 79
     },
     {
-      "id": "W16.08",
+      "id": "W16.09",
       "modul": "W16",
-      "nr": 8,
+      "nr": 9,
+      "vorlage": "wand.gk_seite1",
+      "titel": "Gipskarton erste Seite",
+      "bauteile": [],
+      "phase": "gk_seite1",
+      "lfd": 126
+    },
+    {
+      "id": "W16.10",
+      "modul": "W16",
+      "nr": 10,
+      "vorlage": "wand.daemmung_hohlraum",
+      "titel": "Mineralwolle in den Hohlraum (Schallschutz)",
+      "bauteile": [],
+      "phase": "daemmung_innen",
+      "lfd": 134
+    },
+    {
+      "id": "W16.11",
+      "modul": "W16",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 155
     },
     {
       "id": "W17.01",
       "modul": "W17",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 49
+    },
+    {
+      "id": "W17.02",
+      "modul": "W17",
+      "nr": 2,
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 50
     },
     {
       "id": "W17.03",
       "modul": "W17",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
-    },
-    {
-      "id": "W17.04",
-      "modul": "W17",
-      "nr": 4,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 51
     },
     {
-      "id": "W17.07",
+      "id": "W17.05",
       "modul": "W17",
-      "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "nr": 5,
+      "vorlage": "wand.leitungen",
+      "titel": "Leitungen im Gefach verlegen (Elektro, dünne Rohre)",
+      "bauteile": [],
+      "phase": "leitungen",
+      "lfd": 80
     },
     {
-      "id": "W17.08",
+      "id": "W17.09",
       "modul": "W17",
-      "nr": 8,
+      "nr": 9,
+      "vorlage": "wand.gk_seite1",
+      "titel": "Gipskarton erste Seite",
+      "bauteile": [],
+      "phase": "gk_seite1",
+      "lfd": 127
+    },
+    {
+      "id": "W17.10",
+      "modul": "W17",
+      "nr": 10,
+      "vorlage": "wand.daemmung_hohlraum",
+      "titel": "Mineralwolle in den Hohlraum (Schallschutz)",
+      "bauteile": [],
+      "phase": "daemmung_innen",
+      "lfd": 135
+    },
+    {
+      "id": "W17.11",
+      "modul": "W17",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 156
     },
     {
       "id": "W18.01",
       "modul": "W18",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 52
+    },
+    {
+      "id": "W18.02",
+      "modul": "W18",
+      "nr": 2,
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 53
     },
     {
       "id": "W18.03",
       "modul": "W18",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
-    },
-    {
-      "id": "W18.04",
-      "modul": "W18",
-      "nr": 4,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 54
     },
     {
-      "id": "W18.07",
+      "id": "W18.05",
       "modul": "W18",
-      "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "nr": 5,
+      "vorlage": "wand.leitungen",
+      "titel": "Leitungen im Gefach verlegen (Elektro, dünne Rohre)",
+      "bauteile": [],
+      "phase": "leitungen",
+      "lfd": 81
     },
     {
-      "id": "W18.08",
+      "id": "W18.09",
       "modul": "W18",
-      "nr": 8,
+      "nr": 9,
+      "vorlage": "wand.gk_seite1",
+      "titel": "Gipskarton erste Seite",
+      "bauteile": [],
+      "phase": "gk_seite1",
+      "lfd": 128
+    },
+    {
+      "id": "W18.10",
+      "modul": "W18",
+      "nr": 10,
+      "vorlage": "wand.daemmung_hohlraum",
+      "titel": "Mineralwolle in den Hohlraum (Schallschutz)",
+      "bauteile": [],
+      "phase": "daemmung_innen",
+      "lfd": 136
+    },
+    {
+      "id": "W18.11",
+      "modul": "W18",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 157
     },
     {
       "id": "W19.01",
       "modul": "W19",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 55
+    },
+    {
+      "id": "W19.02",
+      "modul": "W19",
+      "nr": 2,
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 56
     },
     {
       "id": "W19.03",
       "modul": "W19",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
-    },
-    {
-      "id": "W19.04",
-      "modul": "W19",
-      "nr": 4,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 57
     },
     {
-      "id": "W19.07",
+      "id": "W19.05",
       "modul": "W19",
-      "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "nr": 5,
+      "vorlage": "wand.leitungen",
+      "titel": "Leitungen im Gefach verlegen (Elektro, dünne Rohre)",
+      "bauteile": [],
+      "phase": "leitungen",
+      "lfd": 82
     },
     {
-      "id": "W19.08",
+      "id": "W19.09",
       "modul": "W19",
-      "nr": 8,
+      "nr": 9,
+      "vorlage": "wand.gk_seite1",
+      "titel": "Gipskarton erste Seite",
+      "bauteile": [],
+      "phase": "gk_seite1",
+      "lfd": 129
+    },
+    {
+      "id": "W19.10",
+      "modul": "W19",
+      "nr": 10,
+      "vorlage": "wand.daemmung_hohlraum",
+      "titel": "Mineralwolle in den Hohlraum (Schallschutz)",
+      "bauteile": [],
+      "phase": "daemmung_innen",
+      "lfd": 137
+    },
+    {
+      "id": "W19.11",
+      "modul": "W19",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 158
     },
     {
       "id": "W20.01",
       "modul": "W20",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 58
+    },
+    {
+      "id": "W20.02",
+      "modul": "W20",
+      "nr": 2,
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 59
     },
     {
       "id": "W20.03",
       "modul": "W20",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
-    },
-    {
-      "id": "W20.04",
-      "modul": "W20",
-      "nr": 4,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 60
     },
     {
-      "id": "W20.07",
+      "id": "W20.05",
       "modul": "W20",
-      "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "nr": 5,
+      "vorlage": "wand.leitungen",
+      "titel": "Leitungen im Gefach verlegen (Elektro, dünne Rohre)",
+      "bauteile": [],
+      "phase": "leitungen",
+      "lfd": 83
     },
     {
-      "id": "W20.08",
+      "id": "W20.09",
       "modul": "W20",
-      "nr": 8,
+      "nr": 9,
+      "vorlage": "wand.gk_seite1",
+      "titel": "Gipskarton erste Seite",
+      "bauteile": [],
+      "phase": "gk_seite1",
+      "lfd": 130
+    },
+    {
+      "id": "W20.10",
+      "modul": "W20",
+      "nr": 10,
+      "vorlage": "wand.daemmung_hohlraum",
+      "titel": "Mineralwolle in den Hohlraum (Schallschutz)",
+      "bauteile": [],
+      "phase": "daemmung_innen",
+      "lfd": 138
+    },
+    {
+      "id": "W20.11",
+      "modul": "W20",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 159
     },
     {
       "id": "W21.01",
       "modul": "W21",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 61
+    },
+    {
+      "id": "W21.02",
+      "modul": "W21",
+      "nr": 2,
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 62
     },
     {
       "id": "W21.03",
       "modul": "W21",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
-    },
-    {
-      "id": "W21.04",
-      "modul": "W21",
-      "nr": 4,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 63
     },
     {
-      "id": "W21.07",
+      "id": "W21.05",
       "modul": "W21",
-      "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "nr": 5,
+      "vorlage": "wand.leitungen",
+      "titel": "Leitungen im Gefach verlegen (Elektro, dünne Rohre)",
+      "bauteile": [],
+      "phase": "leitungen",
+      "lfd": 84
     },
     {
-      "id": "W21.08",
+      "id": "W21.09",
       "modul": "W21",
-      "nr": 8,
+      "nr": 9,
+      "vorlage": "wand.gk_seite1",
+      "titel": "Gipskarton erste Seite",
+      "bauteile": [],
+      "phase": "gk_seite1",
+      "lfd": 131
+    },
+    {
+      "id": "W21.10",
+      "modul": "W21",
+      "nr": 10,
+      "vorlage": "wand.daemmung_hohlraum",
+      "titel": "Mineralwolle in den Hohlraum (Schallschutz)",
+      "bauteile": [],
+      "phase": "daemmung_innen",
+      "lfd": 139
+    },
+    {
+      "id": "W21.11",
+      "modul": "W21",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 160
     }
   ],
   "bauteile": [
@@ -3871,189 +4535,9 @@
       }
     },
     {
-      "id": "W1-PI01",
-      "modul": "W1",
-      "schritt": "W1.02",
-      "reihenfolge": 1,
-      "rolle": "PI",
-      "rolle_name": "Beplankung innen",
-      "bauteilart": "Beplankung",
-      "buchstabe": "D",
-      "material": "OSB-3-15",
-      "name": "OSB innen 450x2750x15",
-      "laenge": 2750,
-      "b": 450,
-      "h": 15,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": {
-        "ursprung": [
-          26090,
-          7325,
-          0
-        ],
-        "x": [
-          0,
-          0,
-          1
-        ],
-        "y": [
-          0,
-          -1,
-          0
-        ],
-        "z": [
-          -1,
-          0,
-          0
-        ]
-      },
-      "hinweise": [],
-      "revit": {
-        "element_id": 464386,
-        "unique_id": "0ec74fe5-5ff9-40f9-b0dd-e4c3408b5cd8-00071602",
-        "kategorie": "Generic Models"
-      }
-    },
-    {
-      "id": "W1-PI02",
-      "modul": "W1",
-      "schritt": "W1.02",
-      "reihenfolge": 2,
-      "rolle": "PI",
-      "rolle_name": "Beplankung innen",
-      "bauteilart": "Beplankung",
-      "buchstabe": "D",
-      "material": "OSB-3-15",
-      "name": "OSB innen 1250x2750x15",
-      "laenge": 2750,
-      "b": 1250,
-      "h": 15,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": {
-        "ursprung": [
-          26090,
-          6875,
-          0
-        ],
-        "x": [
-          0,
-          0,
-          1
-        ],
-        "y": [
-          0,
-          -1,
-          0
-        ],
-        "z": [
-          -1,
-          0,
-          0
-        ]
-      },
-      "hinweise": [],
-      "revit": {
-        "element_id": 464387,
-        "unique_id": "0ec74fe5-5ff9-40f9-b0dd-e4c3408b5cd8-00071603",
-        "kategorie": "Generic Models"
-      }
-    },
-    {
-      "id": "W1-PI03",
-      "modul": "W1",
-      "schritt": "W1.02",
-      "reihenfolge": 3,
-      "rolle": "PI",
-      "rolle_name": "Beplankung innen",
-      "bauteilart": "Beplankung",
-      "buchstabe": "D",
-      "material": "OSB-3-15",
-      "name": "OSB innen 1250x2750x15",
-      "laenge": 2750,
-      "b": 1250,
-      "h": 15,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": {
-        "ursprung": [
-          26090,
-          5625,
-          0
-        ],
-        "x": [
-          0,
-          0,
-          1
-        ],
-        "y": [
-          0,
-          -1,
-          0
-        ],
-        "z": [
-          -1,
-          0,
-          0
-        ]
-      },
-      "hinweise": [],
-      "revit": {
-        "element_id": 464388,
-        "unique_id": "0ec74fe5-5ff9-40f9-b0dd-e4c3408b5cd8-00071604",
-        "kategorie": "Generic Models"
-      }
-    },
-    {
-      "id": "W1-PI04",
-      "modul": "W1",
-      "schritt": "W1.02",
-      "reihenfolge": 4,
-      "rolle": "PI",
-      "rolle_name": "Beplankung innen",
-      "bauteilart": "Beplankung",
-      "buchstabe": "D",
-      "material": "OSB-3-15",
-      "name": "OSB innen 585x2750x15",
-      "laenge": 2750,
-      "b": 585,
-      "h": 15,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": {
-        "ursprung": [
-          26090,
-          4375,
-          0
-        ],
-        "x": [
-          0,
-          0,
-          1
-        ],
-        "y": [
-          0,
-          -1,
-          0
-        ],
-        "z": [
-          -1,
-          0,
-          0
-        ]
-      },
-      "hinweise": [],
-      "revit": {
-        "element_id": 464389,
-        "unique_id": "0ec74fe5-5ff9-40f9-b0dd-e4c3408b5cd8-00071605",
-        "kategorie": "Generic Models"
-      }
-    },
-    {
       "id": "W1-SW02",
       "modul": "W1",
-      "schritt": "W1.03",
+      "schritt": "W1.02",
       "reihenfolge": 1,
       "rolle": "BP",
       "rolle_name": "Schwelle",
@@ -4098,7 +4582,7 @@
     {
       "id": "W1-PA01",
       "modul": "W1",
-      "schritt": "W1.05",
+      "schritt": "W1.04",
       "reihenfolge": 1,
       "rolle": "PA",
       "rolle_name": "Beplankung außen",
@@ -4143,7 +4627,7 @@
     {
       "id": "W1-PA02",
       "modul": "W1",
-      "schritt": "W1.05",
+      "schritt": "W1.04",
       "reihenfolge": 2,
       "rolle": "PA",
       "rolle_name": "Beplankung außen",
@@ -4188,7 +4672,7 @@
     {
       "id": "W1-PA03",
       "modul": "W1",
-      "schritt": "W1.05",
+      "schritt": "W1.04",
       "reihenfolge": 3,
       "rolle": "PA",
       "rolle_name": "Beplankung außen",
@@ -4227,6 +4711,186 @@
       "revit": {
         "element_id": 464385,
         "unique_id": "0ec74fe5-5ff9-40f9-b0dd-e4c3408b5cd8-00071601",
+        "kategorie": "Generic Models"
+      }
+    },
+    {
+      "id": "W1-PI01",
+      "modul": "W1",
+      "schritt": "W1.07",
+      "reihenfolge": 1,
+      "rolle": "PI",
+      "rolle_name": "Beplankung innen",
+      "bauteilart": "Beplankung",
+      "buchstabe": "D",
+      "material": "OSB-3-15",
+      "name": "OSB innen 450x2750x15",
+      "laenge": 2750,
+      "b": 450,
+      "h": 15,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          26090,
+          7325,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          0,
+          -1,
+          0
+        ],
+        "z": [
+          -1,
+          0,
+          0
+        ]
+      },
+      "hinweise": [],
+      "revit": {
+        "element_id": 464386,
+        "unique_id": "0ec74fe5-5ff9-40f9-b0dd-e4c3408b5cd8-00071602",
+        "kategorie": "Generic Models"
+      }
+    },
+    {
+      "id": "W1-PI02",
+      "modul": "W1",
+      "schritt": "W1.07",
+      "reihenfolge": 2,
+      "rolle": "PI",
+      "rolle_name": "Beplankung innen",
+      "bauteilart": "Beplankung",
+      "buchstabe": "D",
+      "material": "OSB-3-15",
+      "name": "OSB innen 1250x2750x15",
+      "laenge": 2750,
+      "b": 1250,
+      "h": 15,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          26090,
+          6875,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          0,
+          -1,
+          0
+        ],
+        "z": [
+          -1,
+          0,
+          0
+        ]
+      },
+      "hinweise": [],
+      "revit": {
+        "element_id": 464387,
+        "unique_id": "0ec74fe5-5ff9-40f9-b0dd-e4c3408b5cd8-00071603",
+        "kategorie": "Generic Models"
+      }
+    },
+    {
+      "id": "W1-PI03",
+      "modul": "W1",
+      "schritt": "W1.07",
+      "reihenfolge": 3,
+      "rolle": "PI",
+      "rolle_name": "Beplankung innen",
+      "bauteilart": "Beplankung",
+      "buchstabe": "D",
+      "material": "OSB-3-15",
+      "name": "OSB innen 1250x2750x15",
+      "laenge": 2750,
+      "b": 1250,
+      "h": 15,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          26090,
+          5625,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          0,
+          -1,
+          0
+        ],
+        "z": [
+          -1,
+          0,
+          0
+        ]
+      },
+      "hinweise": [],
+      "revit": {
+        "element_id": 464388,
+        "unique_id": "0ec74fe5-5ff9-40f9-b0dd-e4c3408b5cd8-00071604",
+        "kategorie": "Generic Models"
+      }
+    },
+    {
+      "id": "W1-PI04",
+      "modul": "W1",
+      "schritt": "W1.07",
+      "reihenfolge": 4,
+      "rolle": "PI",
+      "rolle_name": "Beplankung innen",
+      "bauteilart": "Beplankung",
+      "buchstabe": "D",
+      "material": "OSB-3-15",
+      "name": "OSB innen 585x2750x15",
+      "laenge": 2750,
+      "b": 585,
+      "h": 15,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          26090,
+          4375,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          0,
+          -1,
+          0
+        ],
+        "z": [
+          -1,
+          0,
+          0
+        ]
+      },
+      "hinweise": [],
+      "revit": {
+        "element_id": 464389,
+        "unique_id": "0ec74fe5-5ff9-40f9-b0dd-e4c3408b5cd8-00071605",
         "kategorie": "Generic Models"
       }
     },
@@ -26838,7 +27502,7 @@
       ],
       "schritte": [
         "W1.01",
-        "W1.03"
+        "W1.02"
       ],
       "bauteile": [
         "W1-SW01",
@@ -26873,7 +27537,7 @@
         }
       ],
       "schritte": [
-        "W1.02"
+        "W1.07"
       ],
       "bauteile": [
         "W1-PI01",
@@ -26904,7 +27568,7 @@
         }
       ],
       "schritte": [
-        "W1.05"
+        "W1.04"
       ],
       "bauteile": [
         "W1-PA01",

@@ -29,3 +29,20 @@ assert.deepEqual(st.hits, []); assert.ok(Math.abs(st.spalt) < 1e-9); assert.equa
 const ohne = standCheck([frame, osb], [slab], new Set(['Rahmen']))
 assert.ok(Math.abs(ohne.spalt - 0.08) < 1e-9)
 console.log('plausi: alle Prüfungen ok (Anhebung bei Hindernis', r.lift, 'm)')
+
+// 4. Aussteifung im Bauzustand (Gewerke-Ablauf v4): nackter Rahmen braucht Diagonale bis zur OSB, Stützen bis befestigt
+import { bracingCheck } from '../src/anim/plausi.js'
+const E = { type: 'schritt_ende' }
+const ok = [
+  { type: 'aufrichten' }, { type: 'stuetzen_an' }, { type: 'stuetzen_an' }, { type: 'diagonale_an' }, E,
+  { type: 'befestigt' }, E, { type: 'stuetzen_ab' }, { type: 'stuetzen_ab' }, E, { type: 'platte' }, { type: 'diagonale_ab' }, E,
+]
+assert.deepEqual(bracingCheck(ok), [])
+// Diagonale vor der ersten OSB-Platte abgenommen → Fehler
+assert.ok(bracingCheck([...ok.slice(0, 10), { type: 'diagonale_ab' }, { type: 'platte' }, E]).some((m) => /Aussteifung in ihrer Ebene/.test(m.text)))
+// Stützen ab, bevor die Wand befestigt ist → Fehler
+assert.ok(bracingCheck([ok[0], ok[1], ok[3], E, { type: 'stuetzen_ab' }, { type: 'befestigt' }, E]).some((m) => /ohne Stützen/.test(m.text)))
+// aufgerichtet, aber ohne Diagonale und ohne OSB bis zum Schrittende → Fehler
+assert.ok(bracingCheck([ok[0], ok[1], E]).some((m) => /Aussteifung in ihrer Ebene/.test(m.text)))
+// v3: OSB vor dem Aufrichten → keine Diagonale nötig
+assert.deepEqual(bracingCheck([{ type: 'platte' }, E, { type: 'aufrichten' }, { type: 'stuetzen_an' }, E, { type: 'befestigt' }, E]), [])
