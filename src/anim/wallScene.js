@@ -10,6 +10,7 @@
  */
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { collisions, liftForRaise, standCheck } from './plausi'
 import { buildingFootprint, rasterOf, wallGeometry } from '../data/biyExport'
 import { catalog, formatMaterial } from '../data/catalog'
 
@@ -134,7 +135,12 @@ export function createWallScene(container, hooks = {}, source) {
   const SG = liegendInnen ? -1 : 1 // +1: außen oben (Drehpunkt innen), -1: innen oben (Drehpunkt außen)
   const PIVOT = SG > 0 ? Z0 : Z1
   const LIE = SG > 0 ? -Math.PI / 2 : Math.PI / 2
-  const ZC = PIVOT - SG * H / 2 // Mitte der liegenden Wand (Welt-z)
+  // Bauteile des Aufricht-Schritts (untere Schwelle) liegen vorher fest auf der Platte; YB = Unterkante des tragenden Rahmens
+  const raiseStepId = raiseIdx >= 0 ? schritte[raiseIdx].id : null
+  const rahmenY = teile.filter((b) => HOLZ.has(b.bauteilart) && b.schritt !== raiseStepId).map((b) => aabb(b).min.y)
+  const RAHMEN_UK = rahmenY.length ? Math.min(...rahmenY) : 0
+  const YB = raiseIdx >= 0 ? RAHMEN_UK : 0 // Drehpunkt = Außen-/Innenkante Unterseite Rahmen (liegt auf dem Auflager)
+  const ZC = PIVOT - SG * (H / 2 - YB) // Mitte der liegenden Wand (Welt-z)
 
   /* ── Kamerapositionen (Welt) ── */
   const CAM = {
@@ -238,25 +244,56 @@ export function createWallScene(container, hooks = {}, source) {
     }
   }
   // Liegt die Wand zum Vormontieren außerhalb der Platte (innen oben → Element liegt außen), tragen Unterleghölzer sie auf Plattenhöhe
-  const lieZ0 = Math.min(PIVOT, PIVOT - SG * H), lieZ1 = Math.max(PIVOT, PIVOT - SG * H)
+  /* ── Plausibilität der Bauzustände (docs/animation-regeln.md §0) ──
+     Koordinaten: Drehpunkt (Unterkante Rahmen an der Kippkante) im Ursprung. */
+  const PRUEFUNG = []
+  let HUB = 0 // nötige Anhebung beim Aufrichten (m)
+  if (raiseIdx >= 0) {
+    const vorStep = new Set(schritte.slice(0, raiseIdx).map((x) => x.id))
+    const pb = (b) => { const bb = aabb(b); return { id: b.id, box: { min: [bb.min.x, bb.min.y - YB, bb.min.z - PIVOT], max: [bb.max.x, bb.max.y - YB, bb.max.z - PIVOT] } } }
+    const moving = teile.filter((b) => vorStep.has(b.schritt) && b.bauteilart !== 'Verbindungsmittel').map(pb)
+    const slabTop = BP && BP.oberkante != null ? (BP.oberkante - s0[2]) / 1000 : 0
+    const fixed = teile.filter((b) => b.schritt === raiseStepId && b.bauteilart !== 'Verbindungsmittel').map(pb)
+      .concat([{ id: 'Bodenplatte', box: { min: [SX0, slabTop - 0.3 - YB, SZ0 - PIVOT], max: [SX1, slabTop - YB, SZ1 - PIVOT] } }])
+    const r = liftForRaise(moving, fixed, LIE)
+    if (r.lift == null) PRUEFUNG.push({ stufe: 'fehler', text: `Aufrichten nicht kollisionsfrei möglich (${r.hits.slice(0, 3).map((h) => `${h.teil} gegen ${h.gegen}`).join(', ')}).` })
+    else HUB = r.lift
+    const st = standCheck(moving, fixed, new Set(teile.filter((b) => HOLZ.has(b.bauteilart)).map((b) => b.id)))
+    if (st.hits.length) PRUEFUNG.push({ stufe: 'fehler', text: `Nach dem Absetzen durchdringen sich Bauteile: ${st.hits.slice(0, 3).map((h) => `${h.teil} / ${h.gegen}`).join(', ')}.` })
+    if (st.spalt > 0.002) PRUEFUNG.push({ stufe: 'fehler', text: st.ueberstand
+      ? `Die Wand stünde auf dem Plattenrand: Der Rahmen hängt ${Math.round(st.spalt * 1000)} mm in der Luft. Die untere Schwelle muss vor dem Aufrichten liegen (Schritt ${schritte[raiseIdx].nr}).`
+      : `Die Wand hat kein Auflager: ${Math.round(st.spalt * 1000)} mm Luft unter dem Rahmen.` })
+  }
+  { // Endzustand: keine zwei Bauteile (ohne Verbindungsmittel) dürfen sich durchdringen
+    const fest = teile.filter((b) => !['Verbindungsmittel', 'Zugverankerung'].includes(b.bauteilart))
+      .map((b) => { const bb = aabb(b); return { id: b.id, box: { min: bb.min.toArray(), max: bb.max.toArray() } } })
+    const hits = []
+    fest.forEach((m, i) => collisions([m], fest.slice(i + 1), 0, 0).forEach((h) => hits.push(h)))
+    if (hits.length) PRUEFUNG.push({ stufe: 'warnung', text: `Bauteile durchdringen sich im fertigen Zustand: ${hits.slice(0, 4).map((h) => `${h.teil} / ${h.gegen}`).join(', ')}${hits.length > 4 ? ` und ${hits.length - 4} weitere` : ''}.` })
+  }
+  PRUEFUNG.forEach((m) => console.warn(`[BIY Prüfung ${modul}] ${m.stufe}: ${m.text}`))
+  const PY_UP = YB + HUB // Höhe des Drehpunkts beim Liegen und Aufrichten; danach Absetzen auf YB
+  const lieA = PIVOT + SG * YB, lieB = PIVOT - SG * (H - YB)
+  const lieZ0 = Math.min(lieA, lieB), lieZ1 = Math.max(lieA, lieB)
   const SLEEPER_MATS = []
-  const SLEEPERS = raiseIdxPre >= 0 && (lieZ0 < SZ0 - 0.01 || lieZ1 > SZ1 + 0.01)
+  const SLEEPERS = raiseIdxPre >= 0 && (lieZ0 < SZ0 - 0.01 || lieZ1 > SZ1 + 0.01 || PY_UP > 0.005)
   if (SLEEPERS) {
     const sleeperMat = new THREE.MeshStandardMaterial({ map: tex.woodH, roughness: 0.9, color: 0x9c8a74, transparent: true })
     SLEEPER_MATS.push(sleeperMat)
     const n = Math.max(2, Math.ceil(L / 1.25) + 1)
     for (let i = 0; i < n; i++) {
       const x = (L * i) / (n - 1)
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.25, lieZ1 - lieZ0 + 0.3), sleeperMat)
-      m.position.set(Math.min(L - 0.05, Math.max(0.05, x)), -0.125, (lieZ0 + lieZ1) / 2); m.castShadow = m.receiveShadow = true; scene.add(m)
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.25 + PY_UP, lieZ1 - lieZ0 + 0.3), sleeperMat)
+      m.position.set(Math.min(L - 0.05, Math.max(0.05, x)), (PY_UP - 0.25) / 2, (lieZ0 + lieZ1) / 2); m.castShadow = m.receiveShadow = true; scene.add(m)
     }
   }
 
   /* Wandgruppe: Drehpunkt = Unterkante der Seite, die beim Vormontieren unten liegt. */
-  const wall = new THREE.Group(); wall.position.set(0, 0, PIVOT); scene.add(wall)
+  const wall = new THREE.Group(); wall.position.set(0, YB, PIVOT); scene.add(wall)
   // Bauteile, die schon vor dem Aufrichten fest auf der Platte liegen (untere Schwelle): eigene, feste Gruppe
   const base = new THREE.Group(); base.position.set(0, 0, PIVOT); scene.add(base)
-  const toLocal = (p) => V(p.x, p.y, p.z - PIVOT)
+  const toLocal = (p) => V(p.x, p.y - YB, p.z - PIVOT) // in der Wandgruppe
+  const toBase = (p) => V(p.x, p.y, p.z - PIVOT) // in der festen Gruppe
   const pickables = [slab]
   const mat = (map, opts) => new THREE.MeshStandardMaterial(Object.assign({ map, roughness: 0.75, transparent: true, opacity: 1 }, opts || {}))
 
@@ -324,13 +361,10 @@ export function createWallScene(container, hooks = {}, source) {
     OBJ.set(b.id, obj)
   }
   // Bauteile des Aufricht-Schritts werden vorher gesetzt (Entscheidung 7: untere Schwelle zuerst) → fest, nicht mitdrehen
-  const raiseStepId = raiseIdx >= 0 ? schritte[raiseIdx].id : null
   const vorabTeile = teile.filter((b) => b.schritt === raiseStepId && OBJ.has(b.id))
   vorabTeile.forEach((b) => base.add(OBJ.get(b.id)))
   // Beim Aufrichten so weit anheben, dass das Element über die vorab gesetzten Teile schwenkt, dann absetzen
-  const LIFT = vorabTeile.length ? Math.max(...vorabTeile.map((b) => aabb(b).max.y)) + 0.03 : 0
-  const rahmenY = teile.filter((b) => HOLZ.has(b.bauteilart) && b.schritt !== raiseStepId).map((b) => aabb(b).min.y)
-  const RAHMEN_UK = rahmenY.length ? Math.min(...rahmenY) : 0
+  vorabTeile.forEach((b) => { OBJ.get(b.id).position.y += YB })
   const PLATTEN = teile.filter((b) => b.bauteilart === 'Beplankung' && OBJ.has(b.id)).map((b) => OBJ.get(b.id))
 
   /* Gefache (für Einblasdämmung, aus der Ständerlage berechnet) */
@@ -381,7 +415,7 @@ export function createWallScene(container, hooks = {}, source) {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.045, len, 0.07), braceMat)
     mesh.castShadow = true; mesh.userData.owner = grp; grp.add(mesh)
     const c = top.clone().add(foot).multiplyScalar(0.5)
-    grp.position.copy(toLocal(c)); mesh.quaternion.setFromUnitVectors(V(0, 1, 0), top.clone().sub(foot).normalize())
+    grp.position.copy(toBase(c)); mesh.quaternion.setFromUnitVectors(V(0, 1, 0), top.clone().sub(foot).normalize())
     grp.userData.data = { id: 'Stütze', letter: '·', name: 'Schrägstütze (Hilfsmittel)', material: 'nicht im Revit-Modell', size: `${Math.round(len * 1000)} mm` }
     pickables.push(mesh); base.add(grp); return grp
   }
@@ -510,9 +544,14 @@ export function createWallScene(container, hooks = {}, source) {
       i = j
     }
     if (lage === 'aufrichten') {
+      const warn = PRUEFUNG.filter((m) => m.stufe === 'fehler').map((m) => 'Achtung, Bauzustand nicht möglich: ' + m.text).join(' ')
+      const ueber = PLATTEN.some((o) => { const bb = aabb(o.userData.teil); return bb.min.y < RAHMEN_UK - 0.005 && vorher.has(o.userData.teil.schritt) })
+      const kippen = vorabTeile.length
+        ? `Wand über die Außenkante der unteren Schwelle aufrichten${ueber ? ': Der Plattenüberstand fasst dabei innen über die Schwelle' : ''}.`
+        : 'Wand aufrichten.'
       phases.push({ cam: 'aufrichten', items: [], raise: 5.5, after: 0.3,
-        text: LIFT ? 'Wand aufrichten und dabei leicht anheben, damit sie über die untere Schwelle schwenkt.' : 'Wand aufrichten.' })
-      if (LIFT) phases.push({ cam: 'aufrichten', items: [], lower: 1.8, after: 0.6, text: 'Wand auf die untere Schwelle absetzen: lotrecht und bündig mit der Außenkante.' })
+        text: (warn ? warn + ' ' : '') + (HUB > 0 ? `Wand aufrichten und dabei ${Math.round(HUB * 1000)} mm anheben, damit nichts aneinanderstößt.` : kippen) })
+      if (HUB > 0) phases.push({ cam: 'aufrichten', items: [], lower: 1.6, after: 0.6, text: 'Wand auf die untere Schwelle absetzen: lotrecht und bündig mit der Außenkante.' })
       const braces = [braceObj(Math.min(0.6, L * 0.2)), braceObj(Math.max(L - 0.6, L * 0.8))]
       phases.push({ cam: 'stuetzen', items: braces, from: V(0, 0.4, -0.4), stagger: 0.6, text: 'Mit zwei Schrägstützen von innen abstützen, bis die Wand befestigt ist.' })
     }
@@ -620,8 +659,10 @@ export function createWallScene(container, hooks = {}, source) {
     if (raiseAt != null) { const so = clamp(1 - (t - raiseAt - raiseDur) / 1.2); SLEEPER_MATS.forEach((m) => { m.opacity = so; m.depthWrite = so > 0.98 }) }
     wall.rotation.x = raiseAt == null ? 0 : LIE * (1 - easeIO((t - raiseAt) / raiseDur))
     // Anheben zu Beginn des Aufrichtens, Absetzen im eigenen Teilschritt
-    wall.position.y = raiseAt == null || !LIFT ? 0
-      : LIFT * ease((t - raiseAt) / (raiseDur * 0.25)) * (lowerAt == null ? 1 : 1 - easeIO((t - lowerAt) / lowerDur))
+    // liegend und beim Kippen auf PY_UP (Drehpunkt auf dem Auflager), dann auf YB absetzen
+    wall.position.y = raiseAt == null ? YB
+      : lowerAt == null ? (t < raiseAt + raiseDur ? PY_UP : YB)
+        : PY_UP + (YB - PY_UP) * easeIO((t - lowerAt) / lowerDur)
     const ph = currentPhase()
     if (!state.free) {
       const a = CAM[ph.camFrom], b = CAM[ph.cam], k = ease((t - ph.t0) / CAMDUR)
@@ -679,6 +720,8 @@ export function createWallScene(container, hooks = {}, source) {
   /* ── Steuerung von außen ── */
   return {
     TOTAL,
+    /** Ergebnis der Plausibilitätsprüfung der Bauzustände: [{ stufe, text }] */
+    pruefung: PRUEFUNG,
     steps: STEPS.map((s) => ({ nr: s.nr, title: s.title, t0: s.t0, t1: s.t1 })),
     phases: phases.map((p) => ({ t0: p.t0, t1: p.t1, step: p.step.nr, text: p.text })),
     /** Abschnitt für die angegebenen Anleitungsschritte (z. B. [3, 4]); springt an den Anfang. */

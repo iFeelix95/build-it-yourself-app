@@ -3,6 +3,16 @@
 Stand 15.12.2026, nach Felix' Durchsicht von W1. Diese Regeln gelten für **jede** Wand aus `biy-export.json`.
 Grundsatz: **Revit ist die Wahrheit.** Was nicht im Modell ist, wird nicht erfunden. Es wird höchstens als Arbeitsbereich markiert oder aus Modelldaten berechnet und dann klar so gekennzeichnet.
 
+## 0. Plausibilität: kein unmöglicher Bauzustand (Felix, 15.12.2026)
+Jeder gezeigte Zwischenzustand muss physikalisch möglich sein. Das prüft die App **automatisch** beim Aufbau jeder Animation (`src/anim/plausi.js`, Test: `node scripts/test-plausi.mjs`). Felix soll solche Fehler nicht selbst finden müssen.
+- **Auflager:** Ein abgesetztes Element steht mit seinen tragenden Hölzern auf etwas (untere Schwelle oder Bodenplatte), nie auf einem Plattenrand in der Luft.
+  Beispiel W1: Die OSB steht 80 mm über den Rahmen. Deshalb muss die untere Schwelle **vor** dem Aufrichten auf der Platte liegen. Kommt sie später, meldet die Prüfung „Bauzustand nicht möglich“.
+- **Keine Durchdringung beim Aufrichten:** Das Kippen wird in 1°-Schritten gegen alle schon liegenden Teile und die Bodenplatte geprüft. Gekippt wird über die **Kippkante = Unterkante des Rahmens auf dem Auflager** (nicht über einen Punkt in der Luft).
+  Kollidiert etwas, sucht die Prüfung die kleinste nötige Anhebung (in 5-mm-Schritten). Erst dann zeigt die Animation „anheben, kippen, absetzen“. Ohne Kollision wird direkt gekippt.
+- **Fertiger Zustand:** Keine zwei Bauteile (außer Verbindungsmitteln) dürfen sich durchdringen.
+- Fehler stehen im Text des betroffenen Teilschritts („Achtung, Bauzustand nicht möglich: …“) und in der Browser-Konsole (`[BIY Prüfung W1]`).
+- Neue Bauzustände (Decken, Dach) bekommen dieselbe Prüfung, bevor sie animiert werden.
+
 ## 1. Lage und Untergrund
 - Die Wand steht an ihrer **echten Revit-Lage**. Gerechnet wird in Wandkoordinaten (x entlang der Wand ab dem ersten Bauteil, y nach oben, z nach außen). Bodenplatte und Nachbarwände werden in dieses System umgerechnet, nicht umgekehrt.
 - **Bodenplatte:** Kontur, Aussparungen, Dicke und Oberkante kommen aus `decken[]` (Revit-Geschossdecke, unterste = `art: bodenplatte`).
@@ -20,8 +30,9 @@ Grundsatz: **Revit ist die Wahrheit.** Was nicht im Modell ist, wird nicht erfun
 
 ## 3. Aufrichten (Vorlage `wand.aufrichten`)
 1. Bauteile des Schritts (untere Schwelle) werden **zuerst** auf die Platte gesetzt und bleiben fest.
-2. Die Wand dreht um die Unterkante ihrer unten liegenden Seite und wird dabei um **Höhe der vorab gesetzten Teile + 3 cm angehoben**, damit sie über die Schwelle schwenkt und nichts durchdringt.
-3. Danach folgt ein eigener Teilschritt **Absetzen** (die Anhebung geht auf 0).
+2. Das Element liegt schon beim Vormontieren auf Höhe des späteren Auflagers (Unterleghölzer), mit der Kippkante an der Außenkante der Schwelle.
+3. Gekippt wird über diese Kante. Ein Plattenüberstand an der oberen Seite schwenkt dabei innen an der Schwelle vorbei und fasst am Ende über sie.
+   Nur wenn die Prüfung (§0) eine Kollision findet, wird zusätzlich angehoben und danach in einem eigenen Teilschritt **abgesetzt**.
 4. **Zwei Schrägstützen** von innen (Hilfsmittel, nicht im Modell, als solches gekennzeichnet) bleiben bis zum Schluss stehen.
 
 ## 4. Schritte ohne Bauteile im Modell
