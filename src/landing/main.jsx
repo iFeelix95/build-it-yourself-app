@@ -1,0 +1,13 @@
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import '@fontsource-variable/archivo/wdth.css'
+import '@fontsource-variable/archivo/wdth-italic.css'
+import '@fontsource/ibm-plex-mono/400.css'
+import './landing.css'
+import ScrollLanding from './ScrollLanding'
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <ScrollLanding />
+  </React.StrictMode>,
+)

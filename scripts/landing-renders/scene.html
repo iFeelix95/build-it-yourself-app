@@ -1,0 +1,131 @@
+<!doctype html>
+<!-- Renderings für die Test-Landingpage: Bungalow aus dem Revit-Export (Wandachsen, Öffnungen).
+     Aufruf über render.mjs (Playwright). ?shot=hero|frame|haus&w=..&h=.. -->
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script></head>
+<body><script type="module">
+import * as THREE from 'three'
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js'
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+const q = new URLSearchParams(location.search)
+const SHOT = q.get('shot') || 'hero', W = +q.get('w') || 1600, H = +q.get('h') || 1000
+const exp = await (await fetch('/public/data/project-automation/biy-export.json')).json()
+
+function rnd(seed){let s=seed>>>0;return()=>((s=(s*1664525+1013904223)>>>0)/4294967296)}
+function tex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(rep)t.repeat.set(...rep);return t}
+const wood = tex(128,512,(g,w,h)=>{const r=rnd(7);g.fillStyle='#cfa478';g.fillRect(0,0,w,h);for(let i=0;i<60;i++){const x=r()*w,a=.06+r()*.16;g.strokeStyle=r()>.5?`rgba(100,58,25,${a})`:`rgba(226,184,128,${a})`;g.lineWidth=.6+r()*2;g.beginPath();g.moveTo(x,0);for(let y=0;y<=h;y+=16)g.lineTo(x+Math.sin(y/70+i)*3,y);g.stroke()}})
+const osb = tex(512,512,(g,w,h)=>{const r=rnd(11);g.fillStyle='#d2b48c';g.fillRect(0,0,w,h);for(let i=0;i<3000;i++){const t=120+r()*100;g.fillStyle=`rgba(${(t+45)|0},${(t+18)|0},${(t*.7)|0},${.3+r()*.35})`;g.save();g.translate(r()*w,r()*h);g.rotate(r()*Math.PI);g.fillRect(-12,-4,22+r()*26,7+r()*5);g.restore()}},[3,3])
+const clad = tex(512,512,(g,w,h)=>{const r=rnd(5);for(let i=0;i<16;i++){const v=r();g.fillStyle=`rgb(${(176+v*18)|0},${(132+v*14)|0},${(92+v*10)|0})`;g.fillRect(i*32,0,32,h);g.fillStyle='rgba(60,36,18,.45)';g.fillRect(i*32+31,0,1,h);for(let k=0;k<14;k++){g.strokeStyle=`rgba(80,46,20,${.05+r()*.1})`;g.beginPath();const x=i*32+r()*28;g.moveTo(x,0);g.lineTo(x+(r()-.5)*4,h);g.stroke()}}},[1,1])
+const grass = tex(256,256,(g,w,h)=>{const r=rnd(3);g.fillStyle='#5d6e3c';g.fillRect(0,0,w,h);for(let i=0;i<9000;i++){g.fillStyle=r()>.5?`rgba(150,160,85,${.25+r()*.3})`:`rgba(45,58,26,${.25+r()*.3})`;g.fillRect(r()*w,r()*h,1+r()*2,2+r()*4)}},[160,160])
+const conc = tex(256,256,(g,w,h)=>{const r=rnd(9);g.fillStyle='#a9a7a1';g.fillRect(0,0,w,h);for(let i=0;i<6000;i++){const v=(130+r()*70)|0;g.fillStyle=`rgba(${v},${v-2},${v-6},.25)`;g.fillRect(r()*w,r()*h,1.5,1.5)}},[6,6])
+
+const renderer = new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
+renderer.setPixelRatio(1); renderer.setSize(W,H)
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = SHOT==='haus'?1.05:1.0
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.VSMShadowMap
+document.body.appendChild(renderer.domElement)
+const scene = new THREE.Scene()
+
+// Studio-Look: einfarbiger Grund, Boden in gleicher Farbe (nur Schatten), keine Landschaft
+const DARK = SHOT==='hero'
+const BG = new THREE.Color(DARK ? 0x1c130c : 0xe9dcc8)
+scene.background = BG
+scene.fog = new THREE.Fog(BG, DARK?34:38, DARK?70:90)
+scene.add(new THREE.HemisphereLight(DARK?0x8a6a4a:0xfff3e2, DARK?0x120c08:0x8a7660, DARK?.55:1.25))
+const sun = new THREE.DirectionalLight(DARK?0xffc285:0xfff0dc, DARK?3.4:2.2)
+sun.position.set(DARK?38:30, DARK?13:26, DARK?22:18); sun.target.position.set(20.6,0,-3.7)
+sun.castShadow=true; sun.shadow.mapSize.set(4096,4096); const sc=sun.shadow.camera; sc.left=-20;sc.right=20;sc.top=20;sc.bottom=-20;sc.near=1;sc.far=120; sun.shadow.bias=-.0003; sun.shadow.normalBias=.015; sun.shadow.radius=3
+scene.add(sun, sun.target)
+const M = {
+  wood: new THREE.MeshStandardMaterial({map:wood,roughness:.78}),
+  osb: new THREE.MeshStandardMaterial({map:osb,roughness:.9,color:0xf2e2c8}),
+  clad: new THREE.MeshStandardMaterial({map:clad,roughness:.85}),
+  plaster: new THREE.MeshStandardMaterial({color:0xf1ebe1,roughness:.95}),
+  glass: new THREE.MeshStandardMaterial({color:0x39424a,roughness:.15,metalness:.1,emissive:0x2a2a28,emissiveIntensity:.6}),
+  frame: new THREE.MeshStandardMaterial({color:0x2a2520,roughness:.6}),
+  conc: new THREE.MeshStandardMaterial({color:DARK?0x3a3029:0xcfc6b8,roughness:.95}),
+  grass: new THREE.MeshStandardMaterial({map:grass,roughness:1}),
+  door: new THREE.MeshStandardMaterial({color:0x5a3d26,roughness:.7}),
+  roof: new THREE.MeshStandardMaterial({color:0x3a332c,roughness:.8}),
+}
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(400,400), new THREE.MeshStandardMaterial({color:BG.clone().multiplyScalar(DARK?1.15:1.0),roughness:1})); ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground)
+
+// Plan (mm) → Welt (m): X = x, Z = -y
+const P = (x,y) => new THREE.Vector3(x/1000, 0, -y/1000)
+const xs = exp.module.flatMap(m=>[m.achse.start[0],m.achse.ende[0]]), ys = exp.module.flatMap(m=>[m.achse.start[1],m.achse.ende[1]])
+const minX=Math.min(...xs)-186, maxX=Math.max(...xs)+186, minY=Math.min(...ys)-186, maxY=Math.max(...ys)+186
+const SLAB = .25
+{ const g=new THREE.BoxGeometry((maxX-minX)/1000+.5, SLAB, (maxY-minY)/1000+.5); const m=new THREE.Mesh(g,M.conc); m.position.set((minX+maxX)/2000, SLAB/2-.02, -(minY+maxY)/2000); m.receiveShadow=m.castShadow=true; scene.add(m) }
+
+function box(len, hgt, dep, mat, pos, rotY){ const m=new THREE.Mesh(new THREE.BoxGeometry(len,hgt,dep),mat); m.position.copy(pos); m.rotation.y=rotY; m.castShadow=m.receiveShadow=true; scene.add(m); return m }
+
+const RASTER = .625
+for (const w of exp.module) {
+  const a = P(...w.achse.start), b = P(...w.achse.ende)
+  const dir = b.clone().sub(a); const L = dir.length(); dir.normalize()
+  const rot = Math.atan2(-dir.z, dir.x)
+  const at = (u, y, z=0) => a.clone().addScaledVector(dir,u).add(new THREE.Vector3(0,SLAB+y,0)).add(new THREE.Vector3(-dir.z,0,dir.x).multiplyScalar(z))
+  const aw = w.art==='AW', D = aw?.16:.1, S = aw?.08:.06, Hh = w.hoehe/1000
+  const ops = w.oeffnungen.map(o=>({u0:o.u0/1000,u1:o.u1/1000,zs:o.zs/1000,zh:o.zh/1000}))
+  if (SHOT !== 'haus' || !aw) {
+    // Holzrahmen: Schwelle, Rähm, Ständer im 62,5er Raster, Sturz/Brüstung
+    box(L, S, D, M.wood, at(L/2, S/2), rot)
+    box(L, S, D, M.wood, at(L/2, Hh-S/2), rot)
+    const studs = new Set([S/2, L-S/2])
+    for (let u=RASTER; u<L-S; u+=RASTER) studs.add(+u.toFixed(3))
+    ops.forEach(o=>{ studs.add(o.u0-S/2); studs.add(o.u1+S/2) })
+    for (const u of studs) {
+      const inOp = ops.find(o=>u>o.u0 && u<o.u1)
+      if (!inOp) { box(S, Hh-2*S, D, M.wood, at(u, Hh/2), rot); continue }
+      if (inOp.zs > .05) box(S, inOp.zs-S, D, M.wood, at(u, S+(inOp.zs-S)/2), rot)
+      box(S, Hh-S-inOp.zh-.16, D, M.wood, at(u, inOp.zh+.16+(Hh-S-inOp.zh-.16)/2), rot)
+    }
+    ops.forEach(o=>{ const l=o.u1-o.u0; box(l, .16, D, M.wood, at((o.u0+o.u1)/2, o.zh+.08), rot); if (o.zs>.05) box(l, S, D, M.wood, at((o.u0+o.u1)/2, o.zs-S/2), rot) })
+    // Rohbau-Szene: ein Teil der Außenwände schon innen beplankt (OSB)
+    if (SHOT==='frame' && aw && ['W1','W3','W4','W5','W2'].includes(w.id)) {
+      const segs=[]; let u=0; const cuts=[...ops].sort((p,q)=>p.u0-q.u0)
+      for (const o of cuts){ if(o.u0>u) segs.push([u,o.u0,0,Hh]); if(o.zs>.05) segs.push([o.u0,o.u1,0,o.zs]); segs.push([o.u0,o.u1,o.zh,Hh]); u=o.u1 }
+      if (u<L) segs.push([u,L,0,Hh])
+      segs.forEach(([u0,u1,z0,z1])=>box(u1-u0-.004, z1-z0-.004, .015, M.osb, at((u0+u1)/2,(z0+z1)/2, -(D/2+.008)), rot))
+    }
+  } else {
+    // Fertiges Haus: Außenwand massiv mit Holzschalung außen, Fenster
+    const T = .372
+    const segs=[]; let u=0; const cuts=[...ops].sort((p,q)=>p.u0-q.u0)
+    for (const o of cuts){ if(o.u0>u) segs.push([u,o.u0,0,Hh]); if(o.zs>.05) segs.push([o.u0,o.u1,0,o.zs]); segs.push([o.u0,o.u1,o.zh,Hh]); u=o.u1 }
+    if (u<L) segs.push([u,L,0,Hh])
+    const out = new THREE.Vector3(w.aussen[0],0,-w.aussen[1])
+    segs.forEach(([u0,u1,z0,z1])=>{
+      const ext = (u0===0?T/2:0) + (u1>=L-1e-6?T/2:0)
+      const um = (u0+u1)/2 + ((u1>=L-1e-6?T/2:0)-(u0===0?T/2:0))/2
+      const m = box(u1-u0+ext, z1-z0, T, [M.clad,M.clad,M.plaster,M.plaster,M.clad,M.clad], at(um,(z0+z1)/2), rot)
+      const s = (u1-u0+ext)/1.2, t=(z1-z0)/1.2; m.geometry.attributes.uv.array.forEach((v,i,arr)=>{}) ; m.material=m.material.map(x=>{ if(x!==M.clad) return x; const c=x.clone(); c.map=x.map.clone(); c.map.needsUpdate=true; c.map.repeat.set(s,t); return c })
+    })
+    ops.forEach(o=>{ const l=o.u1-o.u0, h=o.zh-o.zs, c=at((o.u0+o.u1)/2,(o.zs+o.zh)/2)
+      const door = o.zs < .05 && l < 1.3; const g = box(l-.02, h-.02, .03, door ? M.door : M.glass, c, rot); g.position.addScaledVector(out, .05)
+      for (const [dx,dy,ww,hh] of [[0,h/2-.03,l,.06],[0,-h/2+.03,l,.06],[-l/2+.03,0,.06,h],[l/2-.03,0,.06,h]]) { const f=box(ww,hh,.07,M.frame,c.clone().addScaledVector(dir,dx).add(new THREE.Vector3(0,dy,0)),rot); f.position.addScaledVector(out,.06) }
+    })
+  }
+}
+if (SHOT==='haus') {
+  // Dach vereinfacht: flach geneigtes Pultdach mit Überstand (Platzhalter)
+  const ov=.6, Wd=(maxX-minX)/1000+2*ov, Dd=(maxY-minY)/1000+2*ov
+  const r = box(Wd, .28, Dd, M.roof, new THREE.Vector3((minX+maxX)/2000, SLAB+2.75+.14+.05, -(minY+maxY)/2000), 0)
+  r.rotation.x = .045
+  const fascia = box(Wd+.02, .22, .04, M.roof, new THREE.Vector3((minX+maxX)/2000, SLAB+2.75+.1, -(minY)/1000+ov+.01), 0)
+}
+
+
+const cam = new THREE.PerspectiveCamera(36, W/H, .1, 400)
+const C = { hero:[[30.5,5.0,12.5],[17.2,1.6,-4.6]], frame:[[30.5,7.2,4.5],[21.2,.6,-4.4]], haus:[[31.5,3.6,10.4],[20.4,1.4,-3.9]] }[SHOT]
+cam.position.set(...C[0]); cam.lookAt(new THREE.Vector3(...C[1]))
+const comp = new EffectComposer(renderer)
+comp.setPixelRatio(1); comp.setSize(W,H)
+comp.addPass(new RenderPass(scene, cam))
+const ao = new GTAOPass(scene, cam, W, H); ao.updateGtaoMaterial({ radius: .45, distanceExponent: 1.5, thickness: 1.2, scale: 1.4, samples: 16 }); ao.blendIntensity = .85
+comp.addPass(ao); comp.addPass(new OutputPass())
+comp.render()
+window.__done = true
+</script></body></html>
