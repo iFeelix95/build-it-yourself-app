@@ -3293,6 +3293,12 @@ th {
   flex-shrink: 0;
 }
 
+.gd-prof-badge--offen {
+  background: rgba(196, 131, 42, 0.15);
+  color: #E0A458;
+  border-color: rgba(196, 131, 42, 0.35);
+}
+
 .gd-header-progress {
   display: flex;
   align-items: center;

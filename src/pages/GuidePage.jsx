@@ -619,9 +619,16 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
             <h1 className="gd-module-title">{module.title}</h1>
           </div>
 
-          <span className="gd-prof-badge" aria-label="Statik geprüft von Experten">
-            <ShieldCheckIcon /> Statik-geprüft
-          </span>
+          {/* Nur zeigen, wenn der Revit-Export keine unbemessenen Bauteile meldet */}
+          {!(module.meldungen || []).some((m) => /nicht bemessen/i.test(m.text || '')) ? (
+            <span className="gd-prof-badge" aria-label="Statik geprüft von Experten">
+              <ShieldCheckIcon /> Statik-geprüft
+            </span>
+          ) : (
+            <span className="gd-prof-badge gd-prof-badge--offen" aria-label="Statik noch nicht vollständig geprüft">
+              Statik offen
+            </span>
+          )}
         </div>
 
         <div className="gd-header-progress">

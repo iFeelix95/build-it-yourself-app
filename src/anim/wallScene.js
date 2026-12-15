@@ -643,7 +643,8 @@ export function createWallScene(container, hooks = {}, source) {
     const rest = DIAGS.filter((d) => !d.userData.removed)
     if (rest.length && s.vorlage === 'wand.schliessen') {
       rest.forEach((d) => { d.userData.removed = true })
-      phases.unshift({ cam: 'innen', items: [], remove: rest, events: rest.map(() => 'diagonale_ab'), after: 1.2,
+      // 'gehalten': Wand oben an der Decke und seitlich an den Wänden befestigt, Haus über Decke + OSB der Außenwände ausgesteift
+      phases.unshift({ cam: 'innen', items: [], remove: rest, events: ['gehalten', ...rest.map(() => 'diagonale_ab')], after: 1.2,
         text: 'Vor dem Schließen die Montagediagonalen abnehmen: Decke und Außenwände steifen das Haus jetzt aus.' })
     }
     if (idx === schritte.length - 1) phases.push({ cam: 'fertig', text: `Fertig: Wand ${modul} steht.`, items: [], after: 3 })

@@ -44,5 +44,9 @@ assert.ok(bracingCheck([...ok.slice(0, 10), { type: 'diagonale_ab' }, { type: 'p
 assert.ok(bracingCheck([ok[0], ok[1], ok[3], E, { type: 'stuetzen_ab' }, { type: 'befestigt' }, E]).some((m) => /ohne Stützen/.test(m.text)))
 // aufgerichtet, aber ohne Diagonale und ohne OSB bis zum Schrittende → Fehler
 assert.ok(bracingCheck([ok[0], ok[1], E]).some((m) => /Aussteifung in ihrer Ebene/.test(m.text)))
+// Innenwand: Diagonale ab, wenn sie befestigt und im Gebäude gehalten ist (Decke, Wände) → ok
+assert.deepEqual(bracingCheck([...ok.slice(0, 10), { type: 'gehalten' }, { type: 'diagonale_ab' }, E]), [])
+// 'gehalten' vor dem Befestigen zählt nicht → Fehler
+assert.ok(bracingCheck([ok[0], ok[1], ok[3], E, { type: 'gehalten' }, { type: 'diagonale_ab' }, E]).some((m) => /Aussteifung in ihrer Ebene/.test(m.text)))
 // v3: OSB vor dem Aufrichten → keine Diagonale nötig
 assert.deepEqual(bracingCheck([{ type: 'platte' }, E, { type: 'aufrichten' }, { type: 'stuetzen_an' }, E, { type: 'befestigt' }, E]), [])
