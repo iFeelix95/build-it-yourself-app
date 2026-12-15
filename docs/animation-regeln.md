@@ -42,7 +42,7 @@ Jeder gezeigte Zwischenzustand muss physikalisch möglich sein. Das prüft die A
 ## 4. Schritte ohne Bauteile im Modell
 | Vorlage | Darstellung |
 |---|---|
-| `wand.befestigen` | Markierter Bereich am Wandfuß, danach an beiden Wandenden (Elementstoß, Zugverankerung) |
+| `wand.befestigen` | Fuge Rahmen-Schwelle/untere Schwelle markiert (dünnes Band, nicht als Block). Anschlüsse nur an Wände, die zu diesem Zeitpunkt schon stehen, an der echten Berührstelle der Rahmen; ohne stehende Nachbarwand ein Hinweis statt Markierung |
 | `wand.installationsebene` | Markierte Ebene innen vor der OSB (40 mm). **Keine Lattung zeichnen**, solange sie nicht im Modell ist |
 | `wand.daemmung` (ohne Dämmteile) | Gefache aus Ständern, Riegeln und Öffnungen berechnet, Füllung wächst von unten nach oben, Platten durchsichtig. Text nennt das Volumen und „nicht im Revit-Modell“ |
 | `wand.schliessen` | Markierte Gipskarton-Ebene innen (12,5 mm) |
@@ -52,6 +52,15 @@ Jeder gezeigte Zwischenzustand muss physikalisch möglich sein. Das prüft die A
 
 Markierungen sind orange bzw. weiß, halbtransparent und verschwinden nach ihrem Teilschritt. Der Text sagt immer: „Dafür gibt es im Revit-Modell noch keine Bauteile.“
 Sobald die Teile im Modell und im Export sind, zeigt die Animation automatisch die echten Bauteile.
+
+## 4b. Feedback Felix 15.12.2026 (Regeln)
+- **Nichts erscheint aus dem Nichts:** Hilfsmittel (Unterleghölzer, Stützen, Diagonalen) werden in einem eigenen Teilschritt sichtbar ausgelegt und benannt, nach Gebrauch weggeräumt.
+- **Untere Schwelle** wird flach von der freien Seite eingeschoben, nicht von oben eingeflogen; danach Verankerungsfuge markiert (Anker noch nicht im Modell).
+- **Stehende Wände bleiben stehen:** Andere Wände erscheinen ab ihrem Aufrichten (laufende Nummer `lfd` im Gewerke-Ablauf), mit ihren Stützen bis zum Schritt nach dem Befestigen und ihren Diagonalen bis OSB innen/Gipskarton.
+- **Stützen brauchen einen Fußpunkt:** oben Lasche am Ständer, unten Fußklotz mit Betonschrauben **auf der Bodenplatte** (Punkt-in-Kontur-Prüfung); sonst andere Seite, steiler, oder Prüfungsfehler.
+- **Prüfung Vormontage:** Liegt die Wand zum Vormontieren dort, wo eine andere Wand schon steht → Fehler.
+- **Maße und Details:** Maßkette der Ständerachsen (Werte aus Revit, cm) nach dem Auslegen; Nahaufnahme einer Schraube mit Typ und Einbaurichtung vor dem Verschrauben.
+- **Vollbild** für die 3D-Ansicht.
 
 ## 5. Werkzeuge (`src/data/tools.js`)
 Je Schritt per Regel: Grundausstattung nach Vorlage, dazu was die Bauteile verlangen (Schrauben ab 6 mm → Akku-Schlagschrauber, kleinere → Akkuschrauber, Nägel/Klammern → Nagelgerät, Zugverankerung → Bohrhammer, Platten ohne Befestigungsmittel im Modell → Akkuschrauber). Die Modulliste ist die Vereinigung aller Schritte.

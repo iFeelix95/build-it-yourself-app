@@ -4483,6 +4483,41 @@ th {
   background: #bac4ca;
 }
 
+.sa--full {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #2c1a0e;
+  width: 100vw;
+  height: 100vh;
+}
+
+.sa:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  background: #2c1a0e;
+}
+
+.sa-fs {
+  position: absolute;
+  right: 10px;
+  top: 54px;
+  z-index: 3;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 239, 230, 0.35);
+  background: rgba(44, 26, 14, 0.72);
+  color: #f5efe6;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sa-fs:hover {
+  background: rgba(196, 131, 42, 0.9);
+}
+
 .sa-view canvas {
   position: absolute;
   inset: 0;

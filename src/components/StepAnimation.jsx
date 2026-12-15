@@ -25,6 +25,20 @@ function fmt(s) {
  */
 export default function StepAnimation({ scene = 'wand', steps, source, label }) {
   const viewRef = useRef(null)
+  const rootRef = useRef(null)
+  const [full, setFull] = useState(false)
+  useEffect(() => {
+    const on = () => setFull(document.fullscreenElement === rootRef.current)
+    document.addEventListener('fullscreenchange', on)
+    return () => document.removeEventListener('fullscreenchange', on)
+  }, [])
+  const toggleFull = () => {
+    const el = rootRef.current
+    if (!el) return
+    if (document.fullscreenElement) document.exitFullscreen()
+    else if (el.requestFullscreen) el.requestFullscreen().catch(() => setFull((f) => !f))
+    else setFull((f) => !f) // ohne Fullscreen-API (iPhone): als Overlay über die Seite
+  }
   const ctrlRef = useRef(null)
   const [ready, setReady] = useState(false)
   const [error, setError] = useState(null)
@@ -78,7 +92,7 @@ export default function StepAnimation({ scene = 'wand', steps, source, label }) 
   if (error) return <div className="gd-no-media" role="status"><span>{error}</span></div>
 
   return (
-    <div className="sa">
+    <div className={`sa${full ? ' sa--full' : ''}`} ref={rootRef}>
       <div className="sa-view" ref={viewRef} aria-label={label || '3D-Animation'}>
         {frame && frame.selected ? (
           <div className="sa-info">
@@ -89,6 +103,10 @@ export default function StepAnimation({ scene = 'wand', steps, source, label }) 
         ) : (
           !touched && <div className="sa-hint">Ziehen: drehen · Zwei Finger: zoomen · Antippen: Bauteil</div>
         )}
+
+        <button type="button" className="sa-fs" onClick={toggleFull} aria-label={full ? 'Vollbild beenden' : 'Vollbild'} title={full ? 'Vollbild beenden' : 'Vollbild'}>
+          {full ? '✕' : '⛶'}
+        </button>
 
         {frame && frame.free && (
           <button type="button" className="sa-follow" onClick={() => ctrl && ctrl.follow()}>

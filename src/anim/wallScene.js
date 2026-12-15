@@ -109,6 +109,8 @@ export function createWallScene(container, hooks = {}, source) {
   const teile = exp.bauteile.filter((b) => b.modul === modul && b.lage)
   const schritte = exp.schritte.filter((s) => s.modul === modul).sort((a, b) => a.nr - b.nr)
   const raster = rasterOf(exp, modul)
+  // Gewerke-Ablauf: laufende Nummer jedes Schritts im ganzen Haus (hsb-export 1.2) → was steht schon?
+  const LFD = new Map(exp.schritte.filter((s) => s.lfd != null).map((s) => [s.id, s.lfd]))
 
   /** Quader aus `lage` (ggf. Teilstück u0..u1 × v0..v1) als achsparallele Box in Wandkoordinaten */
   function aabb(b, u0 = 0, u1 = b.laenge, v0 = 0, v1 = b.b) {
@@ -225,6 +227,20 @@ export function createWallScene(container, hooks = {}, source) {
     material: BP ? `aus Revit${BP.dicke ? `, ${Math.round(BP.dicke)} mm` : ''}` : 'nicht im Revit-Modell', size: `${((SX1 - SX0)).toFixed(2).replace('.', ',')} × ${((SZ1 - SZ0)).toFixed(2).replace('.', ',')} m` }
   slab.userData.owner = slab
   const SLAB = { c: V((SX0 + SX1) / 2, 0, (SZ0 + SZ1) / 2), size: Math.max(SX1 - SX0, SZ1 - SZ0, L) }
+  const SLAB_TOP = BP && BP.oberkante != null ? (BP.oberkante - s0[2]) / 1000 : 0
+  // Plattenumriss in Wandkoordinaten (x, z) – für die Prüfung, ob ein Fußpunkt auf der Platte steht
+  const SLAB_POLY = BP ? BP.kontur.map(toW2).map((v) => [v.x, v.z]) : [[SX0, SZ0], [SX1, SZ0], [SX1, SZ1], [SX0, SZ1]]
+  const SLAB_HOLES = BP ? (BP.aussparungen || []).map((h) => h.map(toW2).map((v) => [v.x, v.z])) : []
+  const inPoly = (x, z, poly) => {
+    let c = false
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, zi] = poly[i], [xj, zj] = poly[j]
+      if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c
+    }
+    return c
+  }
+  const onSlab = (x, z, rand = 0.05) => [[0, 0], [rand, 0], [-rand, 0], [0, rand], [0, -rand]]
+    .every(([dx, dz]) => inPoly(x + dx, z + dz, SLAB_POLY) && !SLAB_HOLES.some((h) => inPoly(x + dx, z + dz, h)))
   {
     const d = SLAB.size * 1.05
     CAM.start = { p: V(SLAB.c.x + 0.3 * d, 0.95 * d, Math.max(SLAB.c.z, Z1) + 0.8 * d), t: SLAB.c.clone() }
@@ -252,7 +268,7 @@ export function createWallScene(container, hooks = {}, source) {
     const vorStep = new Set(schritte.slice(0, raiseIdx).map((x) => x.id))
     const pb = (b) => { const bb = aabb(b); return { id: b.id, box: { min: [bb.min.x, bb.min.y - YB, bb.min.z - PIVOT], max: [bb.max.x, bb.max.y - YB, bb.max.z - PIVOT] } } }
     const moving = teile.filter((b) => vorStep.has(b.schritt) && b.bauteilart !== 'Verbindungsmittel').map(pb)
-    const slabTop = BP && BP.oberkante != null ? (BP.oberkante - s0[2]) / 1000 : 0
+    const slabTop = SLAB_TOP
     const fixed = teile.filter((b) => b.schritt === raiseStepId && b.bauteilart !== 'Verbindungsmittel').map(pb)
       .concat([{ id: 'Bodenplatte', box: { min: [SX0, slabTop - 0.3 - YB, SZ0 - PIVOT], max: [SX1, slabTop - YB, SZ1 - PIVOT] } }])
     const r = liftForRaise(moving, fixed, LIE)
@@ -275,16 +291,23 @@ export function createWallScene(container, hooks = {}, source) {
   const PY_UP = YB + HUB // Höhe des Drehpunkts beim Liegen und Aufrichten; danach Absetzen auf YB
   const lieA = PIVOT + SG * YB, lieB = PIVOT - SG * (H - YB)
   const lieZ0 = Math.min(lieA, lieB), lieZ1 = Math.max(lieA, lieB)
-  const SLEEPER_MATS = []
+  // Unterleghölzer (Hilfsmittel, nicht im Modell): werden im ersten Teilschritt sichtbar ausgelegt, nach dem Aufrichten weggeräumt
+  const SLEEPER_OBJS = []
   const SLEEPERS = raiseIdxPre >= 0 && (lieZ0 < SZ0 - 0.01 || lieZ1 > SZ1 + 0.01 || PY_UP > 0.005)
+  const SLEEPER_N = Math.max(2, Math.ceil(L / 1.25) + 1)
   if (SLEEPERS) {
-    const sleeperMat = new THREE.MeshStandardMaterial({ map: tex.woodH, roughness: 0.9, color: 0x9c8a74, transparent: true })
-    SLEEPER_MATS.push(sleeperMat)
-    const n = Math.max(2, Math.ceil(L / 1.25) + 1)
-    for (let i = 0; i < n; i++) {
-      const x = (L * i) / (n - 1)
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.25 + PY_UP, lieZ1 - lieZ0 + 0.3), sleeperMat)
-      m.position.set(Math.min(L - 0.05, Math.max(0.05, x)), (PY_UP - 0.25) / 2, (lieZ0 + lieZ1) / 2); m.castShadow = m.receiveShadow = true; scene.add(m)
+    for (let i = 0; i < SLEEPER_N; i++) {
+      const x = Math.min(L - 0.05, Math.max(0.05, (L * i) / (SLEEPER_N - 1)))
+      const zc = (lieZ0 + lieZ1) / 2, len = lieZ1 - lieZ0 + 0.3
+      // steht auf der Platte, wo Platte ist, sonst auf dem Gelände (0,25 m tiefer)
+      const fuss = onSlab(x, zc, 0) ? SLAB_TOP : -0.25
+      if (PY_UP - fuss < 0.02) continue // liegt dort direkt auf der Platte
+      const h = PY_UP - fuss
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, h, len), new THREE.MeshStandardMaterial({ map: tex.woodH, roughness: 0.9, color: 0x9c8a74, transparent: true }))
+      m.castShadow = m.receiveShadow = true
+      const g = new THREE.Group(); g.add(m); g.position.set(x, fuss + h / 2, zc); m.userData.owner = g
+      g.userData.data = { id: 'Unterlegholz', letter: '·', name: `Unterlegholz, Kantholz ${Math.round(h * 1000)} mm hoch (Hilfsmittel)`, material: 'nicht im Revit-Modell', size: `${Math.round(len * 1000)} mm` }
+      scene.add(g); SLEEPER_OBJS.push(g)
     }
   }
 
@@ -367,6 +390,111 @@ export function createWallScene(container, hooks = {}, source) {
   vorabTeile.forEach((b) => { OBJ.get(b.id).position.y += YB })
   const PLATTEN = teile.filter((b) => b.bauteilart === 'Beplankung' && OBJ.has(b.id)).map((b) => OBJ.get(b.id))
 
+  /* ── Umgebung: die anderen Wände des Hauses, so weit sie zum gezeigten Zeitpunkt schon stehen ──
+     Gewerke-Ablauf (lfd je Schritt): ein Bauteil einer anderen Wand ist da, wenn sein Schritt vor dem gezeigten liegt.
+     Hilfsmittel stehender Wände (Stützen, Montagediagonalen) nach denselben Regeln wie bei der eigenen Wand. */
+  const CTX = [] // { obj, von, bis } – sichtbar, solange von < lfd < bis
+  const CTX_WAENDE = [] // { id, von, box } – Rahmen stehender Wände (für Anschlüsse)
+  if (LFD.size) {
+    const opaque = (m) => { m.transparent = false; return m }
+    const cm = { v: opaque(mat(tex.woodV)), h: opaque(mat(tex.woodH)), osb: opaque(mat(tex.osb, { roughness: 0.85 })), hfu: opaque(mat(tex.osb, { roughness: 0.95, color: 0x8a6a48 })),
+      latte: opaque(new THREE.MeshStandardMaterial({ map: tex.woodH, color: 0xb9a27f, roughness: 0.9 })) }
+    const add = (mesh, von, bis, data) => {
+      mesh.castShadow = mesh.receiveShadow = true; mesh.userData.owner = mesh; mesh.userData.data = data
+      mesh.visible = false; pickables.push(mesh); scene.add(mesh); CTX.push({ obj: mesh, von, bis })
+    }
+    const beam = (a, b, w, t, m) => { // Latte zwischen zwei Punkten (Wandkoordinaten)
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, a.distanceTo(b), t), m)
+      mesh.position.copy(a.clone().add(b).multiplyScalar(0.5)); mesh.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize())
+      return mesh
+    }
+    for (const om of exp.module.filter((m) => m.id !== modul && (m.typ || 'wand') === 'wand')) {
+      const os = exp.schritte.filter((x) => x.modul === om.id && x.lfd != null).sort((a, b) => a.nr - b.nr)
+      const auf = os.find((x) => x.vorlage === 'wand.aufrichten')
+      if (!auf) continue
+      const ot = exp.bauteile.filter((b) => b.modul === om.id && b.lage && b.bauteilart !== 'Verbindungsmittel' && LFD.has(b.schritt))
+      let box = null
+      for (const b of ot) {
+        const bb = aabb(b), size = bb.max.clone().sub(bb.min)
+        const m = b.bauteilart === 'Beplankung' ? (/^HFU/.test(b.material || '') ? cm.hfu : cm.osb) : Math.abs(wVec(b.lage.x).y) > 0.7 ? cm.v : cm.h
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(Math.max(size.x, 0.001), Math.max(size.y, 0.001), Math.max(size.z, 0.001)), m)
+        mesh.position.copy(bb.min.clone().add(bb.max).multiplyScalar(0.5))
+        const info = infoOf(b)
+        // Rahmen steht ab dem Aufrichten (vormontiert wird er neben der Platte – das zeigt die eigene Anleitung der Wand)
+        add(mesh, Math.max(LFD.get(b.schritt), auf.lfd), Infinity, { ...info, name: `${om.id}: ${info.name}` })
+        if (HOLZ.has(b.bauteilart)) box = box ? { min: box.min.min(bb.min), max: box.max.max(bb.max) } : { min: bb.min.clone(), max: bb.max.clone() }
+      }
+      if (!box) continue
+      CTX_WAENDE.push({ id: om.id, von: auf.lfd, box })
+      // Hilfsmittel: in der Ebene der anderen Wand (deren Achse, außen-Vektor)
+      const og = wallGeometry(exp, om.id), oDir = og.dir, oOut = og.out
+      const gp = (u, y, w) => wPt([0, 1, 2].map((i) => og.start[i] + oDir[i] * u + oOut[i] * w + (i === 2 ? y : 0)))
+      const rel = (p) => [0, 1, 2].map((i) => p[i] - og.start[i])
+      const holz = ot.filter((b) => HOLZ.has(b.bauteilart))
+      const ecken = (b) => { const r = []; for (const a of [0, b.laenge]) for (const c of [0, b.b]) for (const d of [0, b.h]) r.push([0, 1, 2].map((i) => b.lage.ursprung[i] + b.lage.x[i] * a + b.lage.y[i] * c + b.lage.z[i] * d)); return r }
+      const all = holz.flatMap(ecken).map(rel)
+      const w0 = Math.min(...all.map((q) => dot(q, oOut))), w1 = Math.max(...all.map((q) => dot(q, oOut)))
+      const u0 = Math.min(...all.map((q) => dot(q, oDir))), u1 = Math.max(...all.map((q) => dot(q, oDir)))
+      const oH = Math.max(...all.map((q) => q[2])), oUK = Math.min(...holz.filter((b) => b.schritt !== auf.id).flatMap(ecken).map((q) => rel(q)[2]))
+      const sx = holz.filter((b) => b.bauteilart === 'Ständer').map((b) => { const e = ecken(b).map(rel).map((q) => dot(q, oDir)); return (Math.min(...e) + Math.max(...e)) / 2 })
+        .sort((a, b) => a - b).filter((x, i, arr) => !i || x - arr[i - 1] > 100)
+      const nachAuf = (v) => { const x = os.find((st) => st.vorlage === v); return x ? x.lfd : Infinity }
+      const diagBis = Math.min(nachAuf('wand.osb_innen'), nachAuf('wand.schliessen'))
+      const bef = os.findIndex((x) => x.vorlage === 'wand.befestigen')
+      const stuetzBis = bef >= 0 && os[bef + 1] ? os[bef + 1].lfd : Infinity
+      // Montagediagonalen (innen, Endfelder gegenläufig) wie bei der eigenen Wand
+      const pairs = sx.length >= 4 ? [[sx[0], sx[1]], [sx[sx.length - 1], sx[sx.length - 2]]] : [[u0 + 60, u1 - 60]]
+      for (const [a, b] of pairs) {
+        const pa = gp(a, oUK + 100, w0 - 12), pb = gp(b, oH - 120, w0 - 12)
+        add(beam(pa, pb, 0.1, 0.024, cm.latte), auf.lfd, diagBis, { id: 'Diagonale', letter: '·', name: `${om.id}: Montagediagonale (Hilfsmittel)`, material: 'nicht im Revit-Modell', size: '' })
+      }
+      // Schrägstützen mit Fußpunkt auf der Platte
+      for (const u of [Math.min(u0 + 600, u0 + (u1 - u0) * 0.2), Math.max(u1 - 600, u0 + (u1 - u0) * 0.8)]) {
+        const zi = gp(u, 0, w0), zo = gp(u, 0, w1), hh = oH / 1000
+        // in Wandkoordinaten dieser Szene liegt die andere Wand quer: Fußpunkt entlang ihrer Normalen suchen
+        const n = zo.clone().sub(zi).setY(0).normalize()
+        let g = null
+        for (const [p0, sd] of [[zi, -1], [zo, 1]]) {
+          for (const k of [0.75, 0.6, 0.45]) {
+            const f = p0.clone().addScaledVector(n, sd * hh * k)
+            if (onSlab(f.x, f.z, 0.1)) { g = { top: p0.clone().addScaledVector(n, sd * 0.035).setY(hh * 0.7 + p0.y), foot: f.setY(SLAB_TOP + 0.03) }; break }
+          }
+          if (g) break
+        }
+        if (!g) continue
+        add(beam(g.foot, g.top, 0.045, 0.07, cm.latte), auf.lfd, stuetzBis, { id: 'Stütze', letter: '·', name: `${om.id}: Schrägstütze (Hilfsmittel)`, material: 'nicht im Revit-Modell', size: '' })
+        const kl = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.06, 0.2), cm.latte); kl.position.copy(g.foot)
+        add(kl, auf.lfd, stuetzBis, { id: 'Fußklotz', letter: '·', name: `${om.id}: Fußklotz der Stütze (Hilfsmittel)`, material: 'nicht im Revit-Modell', size: '' })
+      }
+    }
+  }
+  // Rahmen dieser Wand (stehend) und Anschlüsse an Wände, die vor dem Befestigen schon stehen
+  const OWN_BOX = (() => {
+    const bbs = teile.filter((b) => HOLZ.has(b.bauteilart)).map(aabb)
+    return bbs.length ? { min: bbs.reduce((a, c) => a.min(c.min), bbs[0].min.clone()), max: bbs.reduce((a, c) => a.max(c.max), bbs[0].max.clone()) } : null
+  })()
+  const befSchritt = schritte.find((x) => x.vorlage === 'wand.befestigen')
+  const ANSCHLUESSE = OWN_BOX && befSchritt && befSchritt.lfd != null
+    ? CTX_WAENDE.filter((w) => w.von < befSchritt.lfd).map((w) => {
+      const tol = 0.03
+      const lo = V(Math.max(OWN_BOX.min.x, w.box.min.x) - tol, Math.max(OWN_BOX.min.y, w.box.min.y), Math.max(OWN_BOX.min.z, w.box.min.z) - tol)
+      const hi = V(Math.min(OWN_BOX.max.x, w.box.max.x) + tol, Math.min(OWN_BOX.max.y, w.box.max.y), Math.min(OWN_BOX.max.z, w.box.max.z) + tol)
+      return lo.x <= hi.x && lo.z <= hi.z && lo.y < hi.y ? { id: w.id, lo, hi } : null
+    }).filter(Boolean)
+    : []
+  // Prüfung: Liegt die Wand zum Vormontieren dort, wo schon eine andere Wand steht?
+  if (raiseIdx >= 0 && schritte[0].lfd != null) {
+    const im = CTX_WAENDE.filter((w) => w.von < schritte[0].lfd && w.box.min.x < L - 0.02 && w.box.max.x > 0.02 && w.box.min.z < lieZ1 - 0.02 && w.box.max.z > lieZ0 + 0.02)
+    if (im.length) {
+      const m = { stufe: 'fehler', text: `Vormontage nicht möglich: Die liegende Wand liegt dort, wo ${im.map((w) => w.id).join(', ')} schon steht.` }
+      PRUEFUNG.push(m); console.warn(`[BIY Prüfung ${modul}] ${m.stufe}: ${m.text}`)
+    }
+  }
+  /** Umgebung für den Zeitpunkt „vor Schritt mit laufender Nummer lfd“ zeigen */
+  function showContext(lfd) {
+    for (const c of CTX) c.obj.visible = lfd != null && c.von < lfd && lfd < c.bis
+  }
+
   /* Gefache (für Einblasdämmung, aus der Ständerlage berechnet) */
   function gefache() {
     const bbs = teile.filter((b) => HOLZ.has(b.bauteilart)).map((b) => ({ b, bb: aabb(b) }))
@@ -398,26 +526,54 @@ export function createWallScene(container, hooks = {}, source) {
   }
   /** markierter Arbeitsbereich für Schritte ohne Bauteile im Modell */
   const zoneMat = new THREE.MeshStandardMaterial({ color: 0xe0a04a, roughness: 1, transparent: true, opacity: 0.4, depthWrite: false })
-  function zoneObj(x0, x1, y0, y1, z0, z1, label, color) {
+  function zoneObj(x0, x1, y0, y1, z0, z1, label, color, fest = false) {
     const grp = new THREE.Group(), m = zoneMat.clone()
     if (color) m.color.setHex(color)
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m)
     mesh.userData.owner = grp; pickables.push(mesh); grp.add(mesh)
-    grp.position.copy(toLocal(V((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)))
+    const c = V((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)
+    grp.position.copy(fest ? toBase(c) : toLocal(c))
     grp.userData.data = { id: 'Bereich', letter: '·', name: label, material: 'noch keine Bauteile im Revit-Modell', size: '' }
-    grp.userData.zone = true; wall.add(grp); return grp
+    grp.userData.zone = true; (fest ? base : wall).add(grp); return grp
   }
   /* Abstützung (Hilfsmittel, nicht im Modell): zwei Schrägstützen von innen */
   const braceMat = new THREE.MeshStandardMaterial({ map: tex.woodH, color: 0xb9a27f, roughness: 0.9, transparent: true, opacity: 1 })
-  function braceObj(x) {
-    const grp = new THREE.Group(), top = V(x, H * 0.7, OSB_IN - 0.04), foot = V(x, 0, OSB_IN - H * 0.75)
-    const len = top.distanceTo(foot)
+  /** Lage einer Schrägstütze: oben an der Rahmenfläche, unten mit Fußklotz auf der Platte.
+   *  Erst die Innenseite, sonst die Außenseite, notfalls steiler – immer mit Fußpunkt auf der Bodenplatte. */
+  function braceGeom(x, zIn, zOut, h) {
+    for (const [zf, side] of [[zIn, -1], [zOut, 1]]) {
+      for (const k of [0.75, 0.6, 0.45]) {
+        const fz = zf + side * h * k
+        if (onSlab(x, fz, 0.1)) return { top: V(x, h * 0.7, zf + side * 0.035), foot: V(x, SLAB_TOP + 0.03, fz), side }
+      }
+    }
+    return null
+  }
+  const braceFootMat = new THREE.MeshStandardMaterial({ map: tex.woodH, color: 0x9c8a74, roughness: 0.9, transparent: true, opacity: 1 })
+  function braceMesh(g, parentGrp, data) {
+    const len = g.top.distanceTo(g.foot)
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.045, len, 0.07), braceMat)
-    mesh.castShadow = true; mesh.userData.owner = grp; grp.add(mesh)
-    const c = top.clone().add(foot).multiplyScalar(0.5)
-    grp.position.copy(toBase(c)); mesh.quaternion.setFromUnitVectors(V(0, 1, 0), top.clone().sub(foot).normalize())
-    grp.userData.data = { id: 'Stütze', letter: '·', name: 'Schrägstütze (Hilfsmittel)', material: 'nicht im Revit-Modell', size: `${Math.round(len * 1000)} mm` }
-    pickables.push(mesh); base.add(grp); return grp
+    const c = g.top.clone().add(g.foot).multiplyScalar(0.5)
+    mesh.quaternion.setFromUnitVectors(V(0, 1, 0), g.top.clone().sub(g.foot).normalize())
+    // Fußklotz (Kantholz, mit zwei Betonschrauben auf der Platte) und Kopflasche am Ständer
+    const klotz = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.06, 0.2), braceFootMat)
+    klotz.position.copy(V(g.foot.x, SLAB_TOP + 0.03, g.foot.z).sub(c))
+    const lasche = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.25, 0.024), braceFootMat)
+    lasche.position.copy(V(g.top.x, g.top.y, g.top.z - g.side * 0.0235).sub(c))
+    for (const m of [mesh, klotz, lasche]) { m.castShadow = true; m.userData.owner = parentGrp; parentGrp.add(m); pickables.push(m) }
+    parentGrp.userData.data = data(len)
+    return c
+  }
+  const STUETZ_FEHLER = []
+  function braceObj(x) {
+    const zIn = NACKT ? Z0 : OSB_IN, zOut = Z1
+    const g = braceGeom(x, zIn, zOut, H)
+    if (!g) { STUETZ_FEHLER.push(x); return null }
+    const grp = new THREE.Group()
+    const c = braceMesh(g, grp, (len) => ({ id: 'Stütze', letter: '·', name: 'Schrägstütze mit Fußklotz (Hilfsmittel)', material: 'nicht im Revit-Modell, Fußklotz auf der Platte verschraubt', size: `${Math.round(len * 1000)} mm` }))
+    grp.children.forEach((m) => m.position.add(c)); grp.position.copy(toBase(V(0, 0, 0)))
+    grp.userData.side = g.side
+    base.add(grp); return grp
   }
   /* Montagediagonale (Hilfsmittel, nicht im Modell): Latte schräg über die Innenseite des nackten Rahmens,
      hält ihn rechtwinklig, bis die aussteifende OSB drauf ist (steps.json v4, Felix 15.12.2026) */
@@ -467,6 +623,33 @@ export function createWallScene(container, hooks = {}, source) {
   const rasterTxt = raster ? (raster / 10).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' cm' : null
   const gruppe = (b) => (b.bauteilart === 'Ständer' ? 'ST*' : b.rolle)
 
+  /** Maßkette der senkrechten Hölzer (Achsabstände aus Revit) neben dem Rahmen, in der Ebene der oberen Seite */
+  function textPlane(txt, w, h) {
+    const t = canvasTex(256, 96, (g, cw, ch) => {
+      g.fillStyle = 'rgba(44,26,14,0.82)'; g.fillRect(0, 0, cw, ch)
+      g.fillStyle = '#f5efe6'; g.font = 'bold 54px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, cw / 2, ch / 2 + 2)
+    })
+    disposables.push(t)
+    return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }))
+  }
+  function dimChain() {
+    const xs = teile.filter((b) => b.bauteilart === 'Ständer').map((b) => { const bb = aabb(b); return (bb.min.x + bb.max.x) / 2 })
+      .sort((a, c) => a - c).filter((x, i, arr) => !i || x - arr[i - 1] > 0.02)
+    if (xs.length < 2) return null
+    const grp = new THREE.Group(), lm = new THREE.MeshBasicMaterial({ color: 0x2c1a0e, transparent: true })
+    const zf = (SG > 0 ? Z1 : Z0) + SG * 0.004, y = RAHMEN_UK - 0.22
+    const put = (m, x, yy) => { m.position.copy(toLocal(V(x, yy, zf))); if (SG < 0) m.rotation.y = Math.PI; m.userData.owner = grp; grp.add(m) }
+    put(new THREE.Mesh(new THREE.BoxGeometry(xs[xs.length - 1] - xs[0], 0.012, 0.002), lm), (xs[0] + xs[xs.length - 1]) / 2, y)
+    xs.forEach((x) => put(new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.14, 0.002), lm), x, y + 0.04))
+    for (let i = 0; i < xs.length - 1; i++) {
+      const d = (xs[i + 1] - xs[i]) * 100
+      if (xs[i + 1] - xs[i] < 0.12) continue
+      put(textPlane(d.toLocaleString('de-DE', { maximumFractionDigits: 1 }), 0.3, 0.11), (xs[i] + xs[i + 1]) / 2, y - 0.1)
+    }
+    grp.userData.data = { id: 'Maß', letter: '·', name: 'Achsabstände der Ständer in cm (aus dem Revit-Modell)', material: '', size: '' }
+    grp.userData.zone = true; grp.userData.keep = 2.5; wall.add(grp); return grp
+  }
+
   /** Teilschritte für eine Gruppe gleichartiger Bauteile */
   function phasesFor(key, list, liegend) {
     const n = list.reduce((s, b) => s + (b.menge || 1), 0), L_ = chips(list), items = list.map((b) => OBJ.get(b.id))
@@ -483,6 +666,25 @@ export function createWallScene(container, hooks = {}, source) {
         ZS: { cam: 'anker', text: `Mit ${n} kurzen Schrauben ${L_} am Ständer befestigen.` },
         ZB: { cam: 'anker', text: `${n === 1 ? 'Eine lange Schraube' : n + ' lange Schrauben'} ${L_} schräg durch die Verankerung in den Boden.` },
       }[key] || { cam: liegend ? 'liegend' : 'fertig', text: `${n} × ${list[0].rolle_name || 'Verbindungsmittel'} ${L_} setzen.` }
+      // Erste Schraube der Schwelle in Nahaufnahme: welche Schraube, wo genau, in welcher Richtung
+      if (key === 'SU' && liegend && n > 1) {
+        // die Schraube, die am freiesten liegt (nicht über einem Unterlegholz), zuerst
+        const sx = SLEEPER_OBJS.map((o) => o.position.x)
+        const frei = (b) => { const x = wPt(b.lage.ursprung).x; return sx.length ? Math.min(...sx.map((v) => Math.abs(v - x))) : -Math.abs(x - L / 2) }
+        const i0 = list.reduce((best, b, i) => (frei(b) > frei(list[best]) ? i : best), 0)
+        const b0 = list[i0], o0 = items[i0]
+        const rest = items.filter((_, i) => i !== i0)
+        const q = new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), LIE)
+        const pos = o0.position.clone().applyQuaternion(q).add(V(0, PY_UP, PIVOT))
+        const dir = wVec(b0.lage.x).normalize().applyQuaternion(q)
+        CAM.zoomSU = { p: pos.clone().addScaledVector(dir, -0.6).add(V(pos.x > L / 2 ? -0.28 : 0.28, 0.22, 0)), t: pos.clone().addScaledVector(dir, 0.06) }
+        const nm = (catalog[b0.buchstabe] && catalog[b0.buchstabe].name) || 'Schraube'
+        return [
+          { ...base, items: [o0], stagger: 0, quick: false, slow: 1.6, cam: 'zoomSU', after: 1.6,
+            text: `Nahaufnahme, eine Schraube: ${nm} ${formatMaterial(b0.material)} (${b0.buchstabe}). Von der Unterseite der Schwelle mittig in das Hirnholz des Ständers, rechtwinklig, Kopf bündig.` },
+          { ...base, ...T_, items: rest, text: `Genauso bei jedem Ständer: noch ${n - 1} Schrauben ${L_}, je eine mittig pro Ständer.` },
+        ]
+      }
       return [{ ...base, ...T_ }]
     }
     if (list[0].bauteilart === 'Beplankung') { // jede Platte ein eigener Teilschritt
@@ -507,6 +709,17 @@ export function createWallScene(container, hooks = {}, source) {
     if (list[0].bauteilart === 'Dämmung') {
       return [{ cam: 'daemmung', items, from: V(0, 0, -0.9), stagger: 1.2, text: `${n} Dämmplatten ${L_} passgenau zwischen die Ständer setzen: bündig, ohne Fugen.` }]
     }
+    if (key === 'BP' && !liegend) {
+      // untere Schwelle: von der freien Seite her flach auf der Platte an ihre Stelle schieben (nicht von oben)
+      const bb = list.map(aabb).reduce((a, c) => ({ min: a.min.clone().min(c.min), max: a.max.clone().max(c.max) }))
+      const anker = zoneObj(bb.min.x, bb.max.x, SLAB_TOP, SLAB_TOP + 0.012, bb.min.z - 0.01, bb.max.z + 0.01, 'Verankerung untere Schwelle – Bodenplatte', 0xd9822b, true)
+      return [
+        { cam: 'aufrichten', items, from: V(0, 0.01, 0.9 * SG), stagger: n <= 2 ? 0.9 : 0.5, slow: 1.2,
+          text: `Untere Schwelle ${L_} von der Seite flach auf der Platte an ihre Stelle schieben und an der Anrisslinie ausrichten.` },
+        { cam: 'aufrichten', items: [anker], from: V(0, 0, 0), stagger: 0, zone: true,
+          text: 'Untere Schwelle mit der Bodenplatte verankern (Fuge markiert). Art und Abstand der Anker legt die Statik fest; sie sind noch nicht im Revit-Modell.' },
+      ]
+    }
     const from = liegend ? V(0, 0, up * 0.7) : V(0, 0.6, 0)
     const stagger = n <= 2 ? 1.3 : n <= 6 ? 1.0 : 0.55
     const T_ = {
@@ -517,7 +730,14 @@ export function createWallScene(container, hooks = {}, source) {
       SL: { text: `Brüstungsriegel ${L_} unter der Öffnung einsetzen.` },
       QR: { text: `${n} Querriegel ${L_} am Plattenstoß einsetzen.` },
     }[key] || { text: `${n} × ${list[0].rolle_name || list[0].bauteilart} ${L_} einsetzen.` }
-    return [{ cam: liegend ? 'liegend' : key === 'BP' ? 'aufrichten' : 'boden', items, from, stagger, ...T_ }]
+    const out = [{ cam: liegend ? 'liegend' : key === 'BP' ? 'aufrichten' : 'boden', items, from, stagger, ...T_ }]
+    if (key === 'ST*' && liegend) {
+      const dims = dimChain()
+      CAM.mass = { p: V(L / 2, 2.2 * K, ZC + SG * (H / 2 + 1.0 * K)), t: V(L / 2, 0, ZC + SG * (H / 2 - 0.1)) }
+      if (dims) out.push({ cam: 'mass', items: [dims], from: V(0, 0, 0), stagger: 0, zone: true, after: 2.5,
+        text: `Achsmaße nachmessen (Maße in cm, aus dem Revit-Modell)${rasterTxt ? `: Regelabstand ${rasterTxt}, an Rändern, Öffnungen und Anschlüssen abweichend` : ''}. Erst dann verschrauben.` })
+    }
+    return out
   }
 
   /* Schritte ohne Bauteile im Modell: sichtbarer Arbeitsbereich bzw. berechnete Füllung statt erfundener Teile */
@@ -526,12 +746,24 @@ export function createWallScene(container, hooks = {}, source) {
   function emptyPhases(s) {
     const z = (lo, hi) => [Math.min(lo, hi), Math.max(lo, hi)]
     if (s.vorlage === 'wand.befestigen') {
-      const fuss = zoneObj(0, L, 0, Math.max(RAHMEN_UK, 0.08) + 0.1, OSB_IN - 0.05, Z1 + 0.05, 'Anschluss Wandfuß: Wand mit unterer Schwelle verbinden')
-      const enden = [zoneObj(-0.04, 0.1, 0, H, ...z(OSB_IN - 0.03, Z1 + 0.03), 'Elementstoß / Zugverankerung'), zoneObj(L - 0.1, L + 0.04, 0, H, ...z(OSB_IN - 0.03, Z1 + 0.03), 'Elementstoß / Zugverankerung')]
-      return [
-        { cam: 'fuss', items: [fuss], from: V(0, 0, 0), stagger: 0, zone: true, text: 'Wandfuß mit der unteren Schwelle verschrauben.' + leer },
-        { cam: 'stoss', items: enden, from: V(0, 0, 0), stagger: 0.4, zone: true, text: 'Elementstöße zu den Nachbarwänden verschrauben, Zugverankerung an den Wandenden setzen.' + leer },
-      ]
+      void z
+      // Wandfuß = Fuge zwischen der Schwelle des Rahmens und der unteren Schwelle (beide aus Revit)
+      const fy = RAHMEN_UK
+      const fuss = zoneObj(0, L, fy - 0.006, fy + 0.006, Z0 - 0.01, Z1 + 0.01, 'Wandfuß: Fuge Rahmen-Schwelle / untere Schwelle')
+      const out = [{ cam: 'fuss', items: [fuss], from: V(0, 0, 0), stagger: 0, zone: true,
+        text: 'Wandfuß: Die Schwelle des Rahmens liegt auf der unteren Schwelle. Beide werden von oben miteinander verschraubt (Fuge markiert). Schraubentyp und Abstand legt die Statik fest; diese Schrauben sind noch nicht im Revit-Modell.' }]
+      if (ANSCHLUESSE.length) {
+        const zs = ANSCHLUESSE.map((a) => zoneObj(a.lo.x, a.hi.x, Math.max(a.lo.y, RAHMEN_UK), Math.min(a.hi.y, H), a.lo.z, a.hi.z, `Anschluss an ${a.id}`))
+        const c = ANSCHLUESSE[0].lo.clone().add(ANSCHLUESSE[0].hi).multiplyScalar(0.5)
+        const side = c.z > (Z0 + Z1) / 2 ? 1 : -1
+        CAM.stoss = { p: V(c.x + (c.x > L / 2 ? 1.6 : -1.6), 1.9, c.z + side * 2.4), t: V(c.x, 1.1, c.z) }
+        out.push({ cam: 'stoss', items: zs, from: V(0, 0, 0), stagger: 0.4, zone: true,
+          text: `Mit ${ANSCHLUESSE.map((a) => a.id).join(', ')} verschrauben: Endständer an den Ständer der Wand, die schon steht (Anschluss markiert). Die Schrauben sind noch nicht im Revit-Modell. Wände, die erst später kommen, werden in deren Schritt angeschlossen.` })
+      } else {
+        out.push({ cam: 'fertig', items: [], after: 2.2,
+          text: 'An diese Wand stößt noch keine stehende Wand: Sie wird angeschlossen, sobald die Nachbarwand steht. Zuganker folgen nach der Bemessung durch die Statik.' })
+      }
+      return out
     }
     if (s.vorlage === 'wand.installationsebene') {
       const zn = zoneObj(0, L, RAHMEN_UK, H, OSB_IN - 0.04, OSB_IN - 0.002, 'Installationsebene innen (Lattung, Leitungen)', 0xe08a2a)
@@ -602,8 +834,17 @@ export function createWallScene(container, hooks = {}, source) {
     const lage = raiseIdx < 0 ? 'stehend' : idx < raiseIdx ? 'liegend' : idx === raiseIdx ? 'aufrichten' : 'stehend'
     const list = teile.filter((b) => b.schritt === s.id && OBJ.has(b.id)).sort((a, b) => a.reihenfolge - b.reihenfolge)
     const phases = []
-    if (idx === 0 && lage === 'liegend') phases.push({ cam: 'start', items: [], after: 1.8,
-      text: SLEEPERS ? 'Die Wand wird liegend neben der Bodenplatte auf Unterleghölzern vormontiert, direkt an ihrer späteren Stelle (orange markiert).' : 'Die Wand wird liegend auf der Bodenplatte vormontiert, direkt an ihrer späteren Stelle (orange markiert).' })
+    if (idx === 0 && lage === 'liegend') {
+      phases.push({ cam: 'start', items: [], after: 1.6,
+        text: `Die Wand wird liegend vormontiert, direkt neben ihrer späteren Stelle (orange markiert). Von dort wird sie nur noch aufgekippt.` })
+      if (SLEEPER_OBJS.length) {
+        const draussen = lieZ0 < SZ0 - 0.01 || lieZ1 > SZ1 + 0.01
+        phases.push({ cam: 'liegend', items: SLEEPER_OBJS, from: V(0, 0.5, 0), stagger: 0.35, after: 1.2,
+          text: `Zuerst ${SLEEPER_OBJS.length} Unterleghölzer (Kanthölzer, Hilfsmittel) quer auslegen, etwa alle ${(L / (SLEEPER_N - 1)).toLocaleString('de-DE', { maximumFractionDigits: 2 })} m. ` +
+            (draussen ? 'Die Wand ragt beim Liegen über den Plattenrand: Die Hölzer tragen sie dort auf Plattenhöhe, damit sie eben liegt.' : 'Sie heben die Wand so weit an, dass sie beim Aufkippen über die untere Schwelle schwenkt.') +
+            ' Nach dem Aufrichten werden sie weggeräumt.' })
+      }
+    }
     for (let i = 0; i < list.length;) {
       let j = i + 1
       while (j < list.length && gruppe(list[j]) === gruppe(list[i])) j++
@@ -623,10 +864,17 @@ export function createWallScene(container, hooks = {}, source) {
       phases.push({ cam: 'aufrichten', items: [], raise: 5.5, after: 0.3,
         text: (warn ? warn + ' ' : '') + (HUB > 0 ? `Wand aufrichten und dabei ${Math.round(HUB * 1000)} mm anheben, damit nichts aneinanderstößt.` : kippen) })
       if (HUB > 0) phases.push({ cam: 'aufrichten', items: [], lower: 1.6, after: 0.6, text: 'Wand auf die untere Schwelle absetzen: lotrecht und bündig mit der Außenkante.' })
-      const braces = [braceObj(Math.min(0.6, L * 0.2)), braceObj(Math.max(L - 0.6, L * 0.8))]
+      const braces = [braceObj(Math.min(0.6, L * 0.2)), braceObj(Math.max(L - 0.6, L * 0.8))].filter(Boolean)
       BRACES.push(...braces)
-      phases.push({ cam: 'stuetzen', items: braces, from: V(0, 0.4, -0.4), stagger: 0.6, events: ['stuetzen_an', 'stuetzen_an'],
-        text: NACKT ? 'Mit zwei Schrägstützen von innen abstützen. Sie bleiben, bis die Querwände stehen und das Kopfband liegt.' : 'Mit zwei Schrägstützen von innen abstützen, bis die Wand befestigt ist.' })
+      if (STUETZ_FEHLER.length) {
+        const m = { stufe: 'fehler', text: 'Schrägstütze ohne Fußpunkt: Weder innen noch außen liegt die Bodenplatte unter dem Stützenfuß.' }
+        PRUEFUNG.push(m); console.warn(`[BIY Prüfung ${modul}] ${m.stufe}: ${m.text}`)
+      }
+      const bs = braces.length && braces.every((b) => b.userData.side > 0) ? 1 : -1
+      CAM.stuetzen = { p: V(L + 2.2 * K, 2.4, (bs > 0 ? Z1 : Z0) + bs * 4.6 * K), t: V(L / 2, 0.9, (bs > 0 ? Z1 : Z0) + bs * 1.0) }
+      phases.push({ cam: 'stuetzen', items: braces, from: V(0, 0.4, 0.4 * bs), stagger: 0.6, events: braces.map(() => 'stuetzen_an'),
+        text: `Mit ${braces.length === 1 ? 'einer Schrägstütze' : 'zwei Schrägstützen'} ${bs > 0 ? 'von außen' : 'von innen'} abstützen: oben mit einer Lasche an den Ständer geschraubt, unten auf einem Fußklotz, der mit zwei Betonschrauben auf der Bodenplatte sitzt. ` +
+          (NACKT ? 'Sie bleiben, bis die Querwände stehen und das Kopfband liegt.' : 'Sie bleiben, bis die Wand befestigt ist.') })
       if (NACKT) {
         DIAGS = diagonals()
         phases.push({ cam: 'innen', items: DIAGS, from: V(0, 0, -0.6), stagger: 0.5, events: DIAGS.map(() => 'diagonale_an'),
@@ -635,7 +883,7 @@ export function createWallScene(container, hooks = {}, source) {
     }
     // Stützen ab: erst wenn alle Wände stehen (erster Schritt nach dem Befestigen, im Gewerke-Ablauf nach dem Kopfband)
     if (NACKT && BRACES.length && befestigtIdx >= 0 && idx === befestigtIdx + 1) {
-      phases.unshift({ cam: 'stuetzen', items: [], remove: BRACES.slice(), events: ['stuetzen_ab', 'stuetzen_ab'], after: 1.2,
+      phases.unshift({ cam: 'stuetzen', items: [], remove: BRACES.slice(), events: BRACES.map(() => 'stuetzen_ab'), after: 1.2,
         text: 'Alle Wände stehen, das Kopfband liegt: Die Schrägstützen kommen ab. Die Montagediagonale bleibt.' })
     }
     if (!list.length && lage !== 'aufrichten') phases.push(...(emptyPhases(s) || [{ cam: lage === 'liegend' ? 'liegend' : 'fertig', text: s.titel + '.' + leer, items: [], after: 2.5 }]))
@@ -698,6 +946,7 @@ export function createWallScene(container, hooks = {}, source) {
     st.t1 = tcur
   }
   const TOTAL = tcur
+  if (raiseAt != null) SLEEPER_OBJS.forEach((o) => { o.userData.goneAt = raiseAt + raiseDur + 0.3 })
 
   /* ── Zustand ── */
   const state = { t: 0, playing: false, speed: 1, free: false, selected: null, range: [0, TOTAL] }
@@ -769,7 +1018,6 @@ export function createWallScene(container, hooks = {}, source) {
       if (!m.isMesh) return
       m.material.opacity *= 1 - 0.8 * xr; setTransparent(m.material, true); m.material.depthWrite = false
     }))
-    if (raiseAt != null) { const so = clamp(1 - (t - raiseAt - raiseDur) / 1.2); SLEEPER_MATS.forEach((m) => { m.opacity = so; m.depthWrite = so > 0.98 }) }
     wall.rotation.x = raiseAt == null ? 0 : LIE * (1 - easeIO((t - raiseAt) / raiseDur))
     // Anheben zu Beginn des Aufrichtens, Absetzen im eigenen Teilschritt
     // liegend und beim Kippen auf PY_UP (Drehpunkt auf dem Auflager), dann auf YB absetzen
@@ -827,6 +1075,7 @@ export function createWallScene(container, hooks = {}, source) {
     renderer.render(scene, camera)
     raf = requestAnimationFrame(loop)
   }
+  showContext(schritte.length && schritte[0].lfd != null ? schritte[0].lfd : null)
   resize(); apply()
   raf = requestAnimationFrame(loop)
 
@@ -841,6 +1090,8 @@ export function createWallScene(container, hooks = {}, source) {
     setRange(stepNrs) {
       const sel = STEPS.filter((s) => stepNrs.includes(s.nr))
       state.range = sel.length ? [Math.min(...sel.map((s) => s.t0)), Math.max(...sel.map((s) => s.t1))] : [0, TOTAL]
+      const lf = schritte.filter((s) => stepNrs.includes(s.nr) && s.lfd != null).map((s) => s.lfd)
+      showContext(lf.length ? Math.min(...lf) : null)
       state.t = state.range[0]; state.free = false; state.selected = null; apply()
       return state.range
     },
