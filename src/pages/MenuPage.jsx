@@ -82,7 +82,7 @@ function PurchaseModal({ isOpen, onClose, module, onPurchaseComplete }) {
   const benefits = [
     'Schritt-für-Schritt 3D-Anleitung',
     'Komplette Materialliste mit Preisen',
-    'Professor-validierte Statik',
+    'Bauteilbuchstaben für jedes Teil',
     'Video-Tutorials',
     'Lebenslanger Zugriff',
   ]

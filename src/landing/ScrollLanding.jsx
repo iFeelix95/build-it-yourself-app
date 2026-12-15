@@ -1,5 +1,5 @@
 /**
- * Test-Landingpage für Kunden (eigener Einstieg landing.html, die App bleibt unberührt).
+ * Landingpage für Kunden (Startseite index.html; die App liegt unter app.html).
  *
  * Aufbau: vier gepinnte Scroll-Bühnen, danach drei normale Bänder.
  *   1 Hero: Holzrahmen des Bungalows (Parallax), Wortmarke hebt sich ab
@@ -75,7 +75,7 @@ const FAQ = [
   },
   {
     q: 'Wer prüft die Statik?',
-    a: 'Die Grundrisse werden von einem Tragwerksplaner geprüft. Bemessen wird nach Eurocode 5 für den Holzbau.',
+    a: 'Bemessen wird nach Eurocode 5 für den Holzbau. Die Statik der Grundrisse wird von einem Tragwerksplaner geprüft, bevor gebaut wird.',
   },
   {
     q: 'Kann ich den Grundriss ändern?',
@@ -233,7 +233,7 @@ export default function ScrollLanding() {
             <a key={n.href} href={n.href} className="sl-mono sl-navlink" data-rev style={{ '--d': i }}>{n.label}</a>
           ))}
         </nav>
-        <a className="sl-btn sl-btn--small" href={asset('/')}>App öffnen</a>
+        <a className="sl-btn sl-btn--small" href={asset('/app.html')}>App öffnen</a>
       </header>
 
       <main id="top">
@@ -256,10 +256,10 @@ export default function ScrollLanding() {
               </p>
               <div className="sl-hero-actions">
                 <a className="sl-btn" href="#ablauf" data-rev style={{ '--d': 2 }}>So funktioniert es</a>
-                <a className="sl-btn sl-btn--ghost" href={asset('/')} data-rev style={{ '--d': 3 }}>App öffnen</a>
+                <a className="sl-btn sl-btn--ghost" href={asset('/app.html')} data-rev style={{ '--d': 3 }}>App öffnen</a>
               </div>
               <ul className="sl-straps" aria-label="Eckdaten">
-                {['Eurocode 5', 'C24-Vollholz', 'Raster 62,5 cm', 'Statik geprüft'].map((s, i) => (
+                {['Eurocode 5', 'C24-Vollholz', 'Raster 62,5 cm', 'Holzrahmenbau'].map((s, i) => (
                   <li key={s} className="sl-mono" data-rev style={{ '--d': i + 4 }}>{s}</li>
                 ))}
               </ul>
@@ -411,7 +411,7 @@ export default function ScrollLanding() {
             <h2 id="sl-h-end" className="sl-display sl-h2" data-rev>
               <Words parts={['Fang mit der', { em: 'ersten' }, 'Wand an.']} />
             </h2>
-            <a className="sl-btn" href={asset('/')} data-rev style={{ '--d': 2 }}>Anleitung W1 ansehen</a>
+            <a className="sl-btn" href={asset('/app.html')} data-rev style={{ '--d': 2 }}>Anleitung W1 ansehen</a>
           </div>
         </section>
       </main>
