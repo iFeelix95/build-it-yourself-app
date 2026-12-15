@@ -604,6 +604,9 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
         !(currentStep.vorlage === 'wand.daemmung' && module.steps.some((st) => st.vorlage === 'wand.installationsebene'))
       : module.id === 'w4' && String(currentStep.no).replace(/^0+/, '') === '5')
 
+  const meldungen = (module.meldungen || []).filter((m) => m.stufe !== 'info')
+  const statikOffen = meldungen.some((m) => /nicht bemessen/i.test(m.text || ''))
+
   return (
     <div className="gd-container">
 
@@ -620,7 +623,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
           </div>
 
           {/* Nur zeigen, wenn der Revit-Export keine unbemessenen Bauteile meldet */}
-          {!(module.meldungen || []).some((m) => /nicht bemessen/i.test(m.text || '')) ? (
+          {!statikOffen ? (
             <span className="gd-prof-badge" aria-label="Statik geprüft von Experten">
               <ShieldCheckIcon /> Statik-geprüft
             </span>
@@ -654,18 +657,6 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
         </div>
       </header>
 
-      {/* Meldungen aus dem Revit-Export (BIY Check): Fehler und Warnungen sichtbar machen */}
-      {module.meldungen && module.meldungen.some((m) => m.stufe !== 'info') && (
-        <div className="gd-export-warn" role="alert">
-          <strong>Hinweis zu den Bauteildaten:</strong>
-          <ul>
-            {module.meldungen.filter((m) => m.stufe !== 'info').map((m, i) => (
-              <li key={i}>{m.bauteil ? `${m.bauteil}: ` : ''}{m.text}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-
       {/* ── Material Overview (Schritt -1) ─────────────── */}
       {currentStepIndex === -1 && (
         <div className="material-overview-page">
@@ -677,8 +668,21 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
               <div className="overview-summary">
                 <span>Gesamtkosten: <strong>{totalCost}</strong></span>
                 <span>Gesamtdauer: <strong>{module.duration}</strong></span>
-                <span className="gd-prof-inline"><ShieldCheckIcon /> Professor-validiert</span>
               </div>
+              {/* Meldungen aus dem Revit-Export (BIY Check): nur hier, eingeklappt */}
+              {meldungen.length > 0 && (
+                <details className="gd-export-warn">
+                  <summary>
+                    {meldungen.length} {meldungen.length === 1 ? 'Hinweis' : 'Hinweise'} zu den Bauteildaten
+                    {statikOffen ? ' (Statik noch offen)' : ''}
+                  </summary>
+                  <ul>
+                    {meldungen.map((m, i) => (
+                      <li key={i}>{m.bauteil ? `${m.bauteil}: ` : ''}{m.text}</li>
+                    ))}
+                  </ul>
+                </details>
+              )}
             </div>
           </div>
 

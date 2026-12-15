@@ -4757,6 +4757,9 @@ th {
   font-size: 0.9rem;
 }
 .gd-export-warn ul { margin: 6px 0 0; padding-left: 18px; }
+.gd-export-warn { margin: 14px 0 0; max-width: none; }
+.gd-export-warn summary { cursor: pointer; font-weight: 600; }
+.gd-export-warn ul { max-height: 240px; overflow: auto; }
 .export-picker-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
 /* Werkzeuge (Regel-Katalog src/data/tools.js) */
