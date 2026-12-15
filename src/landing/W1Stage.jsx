@@ -36,8 +36,13 @@ export default function W1Stage({ progressRef }) {
       const target = progressRef.current.p
       cur = reduce ? target : cur + (target - cur) * 0.18
       if (Math.abs(target - cur) < 0.0005) cur = target
-      const [r0, r1] = ctrl.range
-      ctrl.seek(r0 + cur * (r1 - r0))
+      // Jeder Arbeitsschritt bekommt gleich viel Scrollweg (passend zu den Zeilen links),
+      // innerhalb des Schritts läuft die Animation linear
+      const st = ctrl.steps
+      const x = cur * st.length
+      const i = Math.min(st.length - 1, Math.floor(x))
+      const s = st[i]
+      ctrl.seek(s.t0 + Math.min(1, x - i) * (s.t1 - s.t0))
       if (cur !== target) raf = requestAnimationFrame(tick)
     }
     const kick = () => { if (!raf) raf = requestAnimationFrame(tick) }
