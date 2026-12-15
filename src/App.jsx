@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import GuidePage from './pages/GuidePage'
 import ImportTestPage from './pages/ImportTestPage'
-import LandingPage from './pages/LandingPage'
 import MenuPage from './pages/MenuPage'
 import { asset } from './utils/asset'
 
@@ -18,7 +17,7 @@ function HouseLogo() {
 
 export default function App() {
   const getInitialScreen = () =>
-    window.location.hash === '#import-test' ? 'import-test' : 'landing'
+    window.location.hash === '#import-test' ? 'import-test' : 'menu'
 
   const [screen, setScreen] = useState(getInitialScreen)
   const [selectedModule, setSelectedModule] = useState(null)
@@ -38,12 +37,11 @@ export default function App() {
       <div className="top-accent" />
       <div className="topbar-positioner">
         <nav className="topbar" aria-label="Hauptnavigation">
-          <button className="brand-button" onClick={() => navigateTo('landing')} aria-label="Zur Startseite">
+          <a className="brand-button" href={asset('/')} aria-label="Zur Startseite">
             <HouseLogo />
             <span>Build it yourself</span>
-          </button>
+          </a>
           <div className="nav-actions">
-            <a className="landing-link" href={asset('/landing.html')}>Über BIY</a>
             <button className="text-btn" onClick={() => navigateTo('menu')}>Module</button>
             <button className="text-btn" onClick={() => navigateTo('guide')} disabled={!selectedModule}>Anleitung</button>
             <button className="text-btn" onClick={() => navigateTo('import-test')}>Import Test</button>
@@ -51,7 +49,6 @@ export default function App() {
         </nav>
       </div>
 
-      {screen === 'landing' && <LandingPage onStart={() => navigateTo('menu')} />}
       {screen === 'menu' && <MenuPage onOpenModule={openModule} />}
       {screen === 'guide' && selectedModule && <GuidePage module={selectedModule} onBack={() => navigateTo('menu')} />}
       {screen === 'guide' && !selectedModule && <MenuPage onOpenModule={openModule} />}

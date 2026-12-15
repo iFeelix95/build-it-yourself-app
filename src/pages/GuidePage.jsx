@@ -116,15 +116,6 @@ function TipIcon() {
   )
 }
 
-function ShieldCheckIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
-      <path d="M8 1.5L2.5 4v4c0 3 2.5 5.5 5.5 6 3-0.5 5.5-3 5.5-6V4L8 1.5z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
-      <path d="M5.5 8l1.8 1.8 3.2-3.2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
 function MaterialIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
@@ -622,12 +613,8 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
             <h1 className="gd-module-title">{module.title}</h1>
           </div>
 
-          {/* Nur zeigen, wenn der Revit-Export keine unbemessenen Bauteile meldet */}
-          {!statikOffen ? (
-            <span className="gd-prof-badge" aria-label="Statik geprüft von Experten">
-              <ShieldCheckIcon /> Statik-geprüft
-            </span>
-          ) : (
+          {/* Kein „geprüft“-Siegel, solange keine Prüfung belegt ist; nur Hinweis, wenn der Export unbemessene Bauteile meldet */}
+          {statikOffen && (
             <span className="gd-prof-badge gd-prof-badge--offen" aria-label="Statik noch nicht vollständig geprüft">
               Statik offen
             </span>

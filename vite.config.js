@@ -7,10 +7,10 @@ export default defineConfig({
   base: '/build-it-yourself-app/',
   build: {
     rollupOptions: {
-      // App (index.html) und die Test-Landingpage (landing.html) als getrennte Einstiege
+      // Landingpage (index.html, Startseite) und App (app.html) als getrennte Einstiege
       input: {
         main: resolve(__dirname, 'index.html'),
-        landing: resolve(__dirname, 'landing.html'),
+        app: resolve(__dirname, 'app.html'),
       },
     },
   },
