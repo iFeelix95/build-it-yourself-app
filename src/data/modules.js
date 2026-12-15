@@ -1,4 +1,5 @@
 import { asset } from '../utils/asset'
+import { vorwandWcModul } from './vorwandWc'
 
 /**
  * Projekt-Export aus Revit (BIY Export). Jede Wand darin, der schon Arbeitsschritte zugewiesen sind,
@@ -84,4 +85,6 @@ export const modules = [
     materials: [],
     tools: [],
   },
+  // Prototyp Sanitär (Beispiel, noch nicht im Revit-Modell)
+  vorwandWcModul,
 ]

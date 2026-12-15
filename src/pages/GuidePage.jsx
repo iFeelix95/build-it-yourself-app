@@ -555,9 +555,10 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
   const isLastStep = currentStepIndex === totalSteps - 1
 
   const totalCost = useMemo(() => {
+    if (module.beispiel) return 'folgt (Beispiel)'
     const sum = module.materials.reduce((acc, item) => acc + (item.totalValue || 0), 0)
     return sum.toFixed(2).replace('.', ',') + ' EUR'
-  }, [module.materials])
+  }, [module.materials, module.beispiel])
 
   const progressWidth = currentStepIndex === -1
     ? 0
@@ -975,7 +976,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
               )}
               {visualTab === 'photo' && !currentStep.image && (
                 <div className="gd-no-media" role="status">
-                  <span>Kein Foto für diesen Schritt</span>
+                  <span>{module.beispiel ? 'Beispielschritt: noch nicht im Revit-Modell, 3D-Ansicht folgt' : 'Kein Foto für diesen Schritt'}</span>
                 </div>
               )}
             </div>

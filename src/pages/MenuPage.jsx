@@ -223,6 +223,7 @@ function SuccessToast({ moduleId, onDismiss }) {
 const phases = [
   { key: 'tragwerk', label: 'Phase 1 — Tragwerk', desc: 'Fundament & tragende Wände' },
   { key: 'decken-dach', label: 'Phase 2 — Decken & Dach', desc: 'Rohbau abschließen' },
+  { key: 'ausbau', label: 'Phase 3 — Haustechnik & Ausbau', desc: 'Leitungen in den Vorwänden, dann schließen' },
 ]
 
 // ── Main Component ────────────────────────────────────────────────────────────
