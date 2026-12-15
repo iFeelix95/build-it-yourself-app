@@ -134,14 +134,65 @@ export function createWallScene(container, hooks = {}, source) {
   const raiseIdxPre = raiseIdx
   const vorher = new Set(raiseIdx >= 0 ? schritte.slice(0, raiseIdx).map((s) => s.id) : [])
   const liegendInnen = teile.some((b) => vorher.has(b.schritt) && b.bauteilart === 'Beplankung' && aabb(b).max.z <= Z0 + 0.001)
-  const SG = liegendInnen ? -1 : 1 // +1: außen oben (Drehpunkt innen), -1: innen oben (Drehpunkt außen)
-  const PIVOT = SG > 0 ? Z0 : Z1
-  const LIE = SG > 0 ? -Math.PI / 2 : Math.PI / 2
+  const liegendAussen = teile.some((b) => vorher.has(b.schritt) && b.bauteilart === 'Beplankung' && aabb(b).min.z >= Z1 - 0.001)
   // Bauteile des Aufricht-Schritts (untere Schwelle) liegen vorher fest auf der Platte; YB = Unterkante des tragenden Rahmens
   const raiseStepId = raiseIdx >= 0 ? schritte[raiseIdx].id : null
   const rahmenY = teile.filter((b) => HOLZ.has(b.bauteilart) && b.schritt !== raiseStepId).map((b) => aabb(b).min.y)
   const RAHMEN_UK = rahmenY.length ? Math.min(...rahmenY) : 0
   const YB = raiseIdx >= 0 ? RAHMEN_UK : 0 // Drehpunkt = Außen-/Innenkante Unterseite Rahmen (liegt auf dem Auflager)
+
+  /* Liegeplatz zum Vormontieren (Regel Felix 15.12.2026): neben der Wand, aber nie dort, wo schon eine Wand steht.
+     Bevorzugt innen (Drehpunkt innen, wie bisher), sonst auf der anderen Seite; geht beides nicht, wird die Wand an
+     einer freien Stelle vormontiert, dort aufgerichtet und stehend eingesetzt ('extern'). */
+  const STAND = [] // Rahmen der Wände, die vor dem ersten Schritt dieser Wand schon stehen (Wandkoordinaten)
+  if (LFD.size && schritte.length && schritte[0].lfd != null) {
+    for (const om of exp.module.filter((m) => m.id !== modul && (m.typ || 'wand') === 'wand')) {
+      const auf = exp.schritte.find((x) => x.modul === om.id && x.vorlage === 'wand.aufrichten' && x.lfd != null)
+      if (!auf || auf.lfd >= schritte[0].lfd) continue
+      let box = null
+      for (const b of exp.bauteile.filter((b) => b.modul === om.id && b.lage && HOLZ.has(b.bauteilart) && LFD.has(b.schritt))) {
+        const bb = aabb(b)
+        box = box ? { min: box.min.min(bb.min), max: box.max.max(bb.max) } : bb
+      }
+      if (box) STAND.push({ id: om.id, box })
+    }
+  }
+  // liegend ist nur der Rahmen da (Platten, die über die Ecke reichen, kommen später): Länge = Rahmen
+  let FX0 = Infinity, FX1 = -Infinity
+  teile.filter((b) => HOLZ.has(b.bauteilart) && b.schritt !== raiseStepId).forEach((b) => { const bb = aabb(b); FX0 = Math.min(FX0, bb.min.x); FX1 = Math.max(FX1, bb.max.x) })
+  if (!isFinite(FX0)) { FX0 = 0; FX1 = L }
+  const lieRange = (sg) => { const pv = sg > 0 ? Z0 : Z1, a = pv + sg * YB, b = pv - sg * (H - YB); return [Math.min(a, b), Math.max(a, b)] }
+  const blockers = (sg, dx = 0, dz = 0) => {
+    const [z0, z1] = lieRange(sg)
+    return STAND.filter((w) => w.box.min.x < dx + FX1 - 0.02 && w.box.max.x > dx + FX0 + 0.02 && w.box.min.z < dz + z1 - 0.02 && w.box.max.z > dz + z0 + 0.02)
+  }
+  // Welche Seite oben liegen muss: die vor dem Aufrichten beplankte; nackte Wände dürfen auf beide Seiten
+  const SIDES = raiseIdx < 0 ? [1] : liegendInnen ? [-1] : liegendAussen ? [1] : [1, -1]
+  let SG = SIDES[0], VORMONTAGE = 'innen', EXT = V(0, 0, 0), EXT_IM = []
+  if (raiseIdx >= 0 && STAND.length) {
+    const frei = SIDES.find((sg) => !blockers(sg).length)
+    if (frei != null) { SG = frei; VORMONTAGE = frei === SIDES[0] ? 'innen' : 'gegenseite' }
+    else {
+      EXT_IM = blockers(SIDES[0]).map((w) => w.id)
+      VORMONTAGE = 'extern'
+      // nächste freie Stelle mit freiem Tragweg: entlang der Wand oder quer dazu verschoben (Raster 0,25 m)
+      search: for (let d = 0.5; d <= 40; d += 0.25) {
+        for (const [dx, dz] of [[-d, 0], [d, 0], [0, -d], [0, d]]) {
+          for (const sg of SIDES) {
+            // darf auch über der eigenen Stelle liegen: die Unterleghölzer tragen sie über die untere Schwelle
+            if (blockers(sg, dx, dz).length) continue
+            // Tragweg: die stehende Wand fährt von der freien Stelle gerade an ihre Stelle – nichts darf im Weg stehen
+            const px0 = FX0 + Math.min(dx, 0), px1 = FX1 + Math.max(dx, 0), pz0 = Z0 + Math.min(dz, 0), pz1 = Z1 + Math.max(dz, 0)
+            const weg = STAND.filter((w) => w.box.min.x < px1 - 0.02 && w.box.max.x > px0 + 0.02 && w.box.min.z < pz1 - 0.02 && w.box.max.z > pz0 + 0.02)
+            if (!weg.length) { SG = sg; EXT = V(dx, 0, dz); break search }
+          }
+        }
+      }
+    }
+  }
+  const EXTERN = VORMONTAGE === 'extern'
+  const PIVOT = SG > 0 ? Z0 : Z1
+  const LIE = SG > 0 ? -Math.PI / 2 : Math.PI / 2
   const ZC = PIVOT - SG * (H / 2 - YB) // Mitte der liegenden Wand (Welt-z)
 
   /* ── Kamerapositionen (Welt) ── */
@@ -293,12 +344,12 @@ export function createWallScene(container, hooks = {}, source) {
   const lieZ0 = Math.min(lieA, lieB), lieZ1 = Math.max(lieA, lieB)
   // Unterleghölzer (Hilfsmittel, nicht im Modell): werden im ersten Teilschritt sichtbar ausgelegt, nach dem Aufrichten weggeräumt
   const SLEEPER_OBJS = []
-  const SLEEPERS = raiseIdxPre >= 0 && (lieZ0 < SZ0 - 0.01 || lieZ1 > SZ1 + 0.01 || PY_UP > 0.005)
+  const SLEEPERS = raiseIdxPre >= 0 && (EXTERN || lieZ0 < SZ0 - 0.01 || lieZ1 > SZ1 + 0.01 || PY_UP > 0.005)
   const SLEEPER_N = Math.max(2, Math.ceil(L / 1.25) + 1)
   if (SLEEPERS) {
     for (let i = 0; i < SLEEPER_N; i++) {
-      const x = Math.min(L - 0.05, Math.max(0.05, (L * i) / (SLEEPER_N - 1)))
-      const zc = (lieZ0 + lieZ1) / 2, len = lieZ1 - lieZ0 + 0.3
+      const x = EXT.x + Math.min(L - 0.05, Math.max(0.05, (L * i) / (SLEEPER_N - 1)))
+      const zc = EXT.z + (lieZ0 + lieZ1) / 2, len = lieZ1 - lieZ0 + 0.3
       // steht auf der Platte, wo Platte ist, sonst auf dem Gelände (0,25 m tiefer)
       const fuss = onSlab(x, zc, 0) ? SLAB_TOP : -0.25
       if (PY_UP - fuss < 0.02) continue // liegt dort direkt auf der Platte
@@ -482,13 +533,12 @@ export function createWallScene(container, hooks = {}, source) {
       return lo.x <= hi.x && lo.z <= hi.z && lo.y < hi.y ? { id: w.id, lo, hi } : null
     }).filter(Boolean)
     : []
-  // Prüfung: Liegt die Wand zum Vormontieren dort, wo schon eine andere Wand steht?
-  if (raiseIdx >= 0 && schritte[0].lfd != null) {
-    const im = CTX_WAENDE.filter((w) => w.von < schritte[0].lfd && w.box.min.x < L - 0.02 && w.box.max.x > 0.02 && w.box.min.z < lieZ1 - 0.02 && w.box.max.z > lieZ0 + 0.02)
-    if (im.length) {
-      const m = { stufe: 'fehler', text: `Vormontage nicht möglich: Die liegende Wand liegt dort, wo ${im.map((w) => w.id).join(', ')} schon steht.` }
-      PRUEFUNG.push(m); console.warn(`[BIY Prüfung ${modul}] ${m.stufe}: ${m.text}`)
-    }
+  // Prüfung: Liegeplatz zum Vormontieren (Seite oben/neben der Wand oder freie Stelle, s. o.)
+  if (EXTERN) {
+    const m = EXT.lengthSq() > 0
+      ? { stufe: 'warnung', text: `Kein freier Liegeplatz neben der Wand (${EXT_IM.join(', ')} steht schon): Sie wird ${EXT.length().toLocaleString('de-DE', { maximumFractionDigits: 2 })} m versetzt vormontiert, dort aufgerichtet und stehend eingesetzt (Tragweg geprüft, frei).` }
+      : { stufe: 'fehler', text: `Vormontage nicht möglich: Neben der Wand steht schon ${EXT_IM.join(', ')}, und es gibt keine freie Stelle.` }
+    PRUEFUNG.push(m); console.warn(`[BIY Prüfung ${modul}] ${m.stufe}: ${m.text}`)
   }
   /** Umgebung für den Zeitpunkt „vor Schritt mit laufender Nummer lfd“ zeigen */
   function showContext(lfd) {
@@ -836,12 +886,17 @@ export function createWallScene(container, hooks = {}, source) {
     const phases = []
     if (idx === 0 && lage === 'liegend') {
       phases.push({ cam: 'start', items: [], after: 1.6,
-        text: `Die Wand wird liegend vormontiert, direkt neben ihrer späteren Stelle (orange markiert). Von dort wird sie nur noch aufgekippt.` })
+        text: EXTERN
+          ? `Neben dieser Wand (orange markiert) ist kein Platz zum Liegen: Dort steht schon ${EXT_IM.join(', ')}. Sie wird deshalb ${EXT.length().toLocaleString('de-DE', { maximumFractionDigits: 2 })} m versetzt vormontiert, wo der Platz reicht, dort aufgerichtet und dann stehend eingesetzt.`
+          : VORMONTAGE === 'gegenseite'
+            ? `Die Wand wird liegend vormontiert, direkt neben ihrer späteren Stelle (orange markiert), und zwar auf der anderen Seite: Auf der üblichen Seite steht schon eine Wand.`
+            : `Die Wand wird liegend vormontiert, direkt neben ihrer späteren Stelle (orange markiert). Von dort wird sie nur noch aufgekippt.` })
       if (SLEEPER_OBJS.length) {
-        const draussen = lieZ0 < SZ0 - 0.01 || lieZ1 > SZ1 + 0.01
+        const draussen = EXTERN ? SLEEPER_OBJS.some((o) => !onSlab(o.position.x, o.position.z, 0)) : lieZ0 < SZ0 - 0.01 || lieZ1 > SZ1 + 0.01
         phases.push({ cam: 'liegend', items: SLEEPER_OBJS, from: V(0, 0.5, 0), stagger: 0.35, after: 1.2,
           text: `Zuerst ${SLEEPER_OBJS.length} Unterleghölzer (Kanthölzer, Hilfsmittel) quer auslegen, etwa alle ${(L / (SLEEPER_N - 1)).toLocaleString('de-DE', { maximumFractionDigits: 2 })} m. ` +
-            (draussen ? 'Die Wand ragt beim Liegen über den Plattenrand: Die Hölzer tragen sie dort auf Plattenhöhe, damit sie eben liegt.' : 'Sie heben die Wand so weit an, dass sie beim Aufkippen über die untere Schwelle schwenkt.') +
+            (draussen ? 'Die Wand ragt beim Liegen über den Plattenrand: Die Hölzer tragen sie dort auf Plattenhöhe, damit sie eben liegt.'
+              : EXTERN ? 'Auf ihnen wird die Wand zusammengebaut und aufgekippt.' : 'Sie heben die Wand so weit an, dass sie beim Aufkippen über die untere Schwelle schwenkt.') +
             ' Nach dem Aufrichten werden sie weggeräumt.' })
       }
     }
@@ -859,11 +914,19 @@ export function createWallScene(container, hooks = {}, source) {
       const kante = SG > 0 ? 'Innenkante' : 'Außenkante'
       const kippen = vorabTeile.length
         ? `Wand über die ${kante} der unteren Schwelle aufrichten${ueber ? ': Der Plattenüberstand fasst dabei innen über die Schwelle' : ''}.` +
-          (SG > 0 ? ' Außen an der Schwelle verhindern zwei angeschraubte Anschlagklötze, dass sie über die Kante hinauskippt.' : '')
+          ` ${SG > 0 ? 'Außen' : 'Innen'} an der Schwelle verhindern zwei angeschraubte Anschlagklötze, dass sie über die Kante hinauskippt.`
         : 'Wand aufrichten.'
-      phases.push({ cam: 'aufrichten', items: [], raise: 5.5, after: 0.3,
+      if (EXTERN) {
+        phases.push({ cam: 'aufrichten', items: [], raise: 5.5, after: 0.3,
+          text: (warn ? warn + ' ' : '') + 'Die Wand an der freien Stelle aufkippen (über die Kante der Unterleghölzer) und senkrecht halten.' })
+        const weit = EXT.length(), m_ = weit.toLocaleString('de-DE', { maximumFractionDigits: 2 })
+        phases.push({ cam: 'einsetzen', items: [], carry: Math.min(4.5, 1.5 + weit), after: 0.3,
+          text: (EXT.z !== 0 ? `Die Wand stehend ${m_} m seitlich an ihre Stelle rücken` : `Die Wand stehend ${m_} m in Längsrichtung an ihre Stelle tragen`) +
+            ' (mehrere Personen, oben und unten halten) und über die untere Schwelle stellen.' })
+        phases.push({ cam: 'aufrichten', items: [], lower: 1.6, after: 0.6, text: 'Wand auf die untere Schwelle absetzen: lotrecht und bündig mit der Außenkante.' })
+      } else phases.push({ cam: 'aufrichten', items: [], raise: 5.5, after: 0.3,
         text: (warn ? warn + ' ' : '') + (HUB > 0 ? `Wand aufrichten und dabei ${Math.round(HUB * 1000)} mm anheben, damit nichts aneinanderstößt.` : kippen) })
-      if (HUB > 0) phases.push({ cam: 'aufrichten', items: [], lower: 1.6, after: 0.6, text: 'Wand auf die untere Schwelle absetzen: lotrecht und bündig mit der Außenkante.' })
+      if (HUB > 0 && !EXTERN) phases.push({ cam: 'aufrichten', items: [], lower: 1.6, after: 0.6, text: 'Wand auf die untere Schwelle absetzen: lotrecht und bündig mit der Außenkante.' })
       const braces = [braceObj(Math.min(0.6, L * 0.2)), braceObj(Math.max(L - 0.6, L * 0.8))].filter(Boolean)
       BRACES.push(...braces)
       if (STUETZ_FEHLER.length) {
@@ -898,6 +961,20 @@ export function createWallScene(container, hooks = {}, source) {
     if (idx === schritte.length - 1) phases.push({ cam: 'fertig', text: `Fertig: Wand ${modul} steht.`, items: [], after: 3 })
     return { nr: s.nr, title: s.titel, lage, phases }
   })
+  // freie Stelle: Kameras bis zum Einsetzen mitverschieben; Kamera fürs Tragen zeigt Start und Ziel
+  if (EXTERN && EXT.lengthSq() > 0) {
+    let vorher = true
+    for (const st of STEPS) for (const ph of st.phases) {
+      if (ph.carry) vorher = false
+      if (!vorher || ph.cam === 'start' || !CAM[ph.cam] || ph.items.some((o) => o.parent === base)) continue
+      const key = ph.cam + '@frei'
+      if (!CAM[key]) CAM[key] = { p: CAM[ph.cam].p.clone().add(EXT), t: CAM[ph.cam].t.clone().add(EXT) }
+      ph.cam = key
+    }
+    const t = V(L / 2 + EXT.x / 2, 1.2, (Z0 + Z1) / 2 + EXT.z / 2), d = 4 * K + EXT.length() * 0.8
+    CAM.einsetzen = { p: EXT.x !== 0 ? t.clone().add(V(0.6 * d, 5.5, -0.5 * d)) : t.clone().add(V(L / 2 + 0.5 * d, 5.5, -0.6 * d)), t } // schräg von oben: über die stehenden Wände hinweg
+  }
+  if (!CAM.einsetzen) CAM.einsetzen = CAM.aufrichten
 
   /* Aussteifung im Bauzustand prüfen (plausi.bracingCheck): aus den Teilschritten der Animation */
   {
@@ -920,7 +997,7 @@ export function createWallScene(container, hooks = {}, source) {
 
   /* ── Zeitleiste ── */
   const tracks = [], phases = []
-  let tcur = 0, prevCam = 'start', raiseAt = null, raiseDur = 0, lowerAt = null, lowerDur = 0
+  let tcur = 0, prevCam = 'start', raiseAt = null, raiseDur = 0, lowerAt = null, lowerDur = 0, carryAt = null, carryDur = 0
   const xrays = []
   for (const st of STEPS) {
     st.t0 = tcur
@@ -930,6 +1007,7 @@ export function createWallScene(container, hooks = {}, source) {
       let end = tcur + lead
       if (ph.raise) { raiseAt = tcur + lead; raiseDur = ph.raise; end = raiseAt + ph.raise }
       if (ph.lower) { lowerAt = tcur + lead; lowerDur = ph.lower; end = lowerAt + ph.lower }
+      if (ph.carry) { carryAt = tcur + lead; carryDur = ph.carry; end = carryAt + ph.carry }
       const k = ph.slow || (ph.quick ? 0.45 : 1)
       ph.items.forEach((obj, i) => {
         const fade = T.fade * k, hold = T.hold * k, move = T.move * k * (ph.screw ? 0.9 : 1)
@@ -1019,6 +1097,9 @@ export function createWallScene(container, hooks = {}, source) {
       m.material.opacity *= 1 - 0.8 * xr; setTransparent(m.material, true); m.material.depthWrite = false
     }))
     wall.rotation.x = raiseAt == null ? 0 : LIE * (1 - easeIO((t - raiseAt) / raiseDur))
+    // freie Stelle: bis zum Einsetzen um EXT verschoben, dann stehend an die Stelle getragen
+    const ex = carryAt == null ? 0 : 1 - easeIO((t - carryAt) / carryDur)
+    wall.position.x = EXT.x * ex; wall.position.z = PIVOT + EXT.z * ex
     // Anheben zu Beginn des Aufrichtens, Absetzen im eigenen Teilschritt
     // liegend und beim Kippen auf PY_UP (Drehpunkt auf dem Auflager), dann auf YB absetzen
     wall.position.y = raiseAt == null ? YB
@@ -1084,6 +1165,8 @@ export function createWallScene(container, hooks = {}, source) {
     TOTAL,
     /** Ergebnis der Plausibilitätsprüfung der Bauzustände: [{ stufe, text }] */
     pruefung: PRUEFUNG,
+    /** Liegeplatz zum Vormontieren: 'innen' | 'gegenseite' | 'extern' */
+    vormontage: VORMONTAGE,
     steps: STEPS.map((s) => ({ nr: s.nr, title: s.title, t0: s.t0, t1: s.t1 })),
     phases: phases.map((p) => ({ t0: p.t0, t1: p.t1, step: p.step.nr, text: p.text })),
     /** Abschnitt für die angegebenen Anleitungsschritte (z. B. [3, 4]); springt an den Anfang. */
