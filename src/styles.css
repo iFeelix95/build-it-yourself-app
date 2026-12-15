@@ -135,6 +135,8 @@ img {
 }
 
 .topbar {
+  /* Der Positionierer lässt Klicks durch (pointer-events: none), die Leiste selbst muss sie annehmen */
+  pointer-events: auto;
   width: 100%;
   padding: 14px 18px;
   display: flex;
