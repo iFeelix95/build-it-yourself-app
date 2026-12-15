@@ -5,6 +5,7 @@
  * Mengen, Buchstaben, Schritte und Reihenfolge kommen ausschließlich aus dem Export.
  * Aus der App kommen nur: Katalog je Buchstabe (Bild, Preis) und Schrittvorlagen (Texte, Hinweise).
  */
+import { toolsForStep, toolList } from './tools'
 import { useEffect, useState } from 'react'
 import { asset } from '../utils/asset'
 import { catalog, fallbackIcon, formatEuro, formatMaterial } from './catalog'
@@ -244,6 +245,7 @@ export function buildGuideModule(meta, exp) {
       image: meta.photos?.[s.id] ? asset(meta.photos[s.id]) : undefined,
       animation: { scene: 'wand', steps: [s.nr], source },
       materials: letters,
+      tools: toolList(toolsForStep(s.vorlage, teile)),
       text: fillText(tpl.text, { teile, raster, modul }),
       notes: tpl.notes,
       missingTemplate: !stepTemplates[s.vorlage],
@@ -254,7 +256,8 @@ export function buildGuideModule(meta, exp) {
     (m) => !m.bauteil || m.bauteil.startsWith(modul + '-'),
   )
 
-  return { ...meta, materials, steps, meldungen, projekt: exp.projekt }
+  const tools = toolList(steps.flatMap((st) => st.tools.map((t) => t.id)))
+  return { ...meta, materials, steps, tools, meldungen, projekt: exp.projekt }
 }
 
 /**

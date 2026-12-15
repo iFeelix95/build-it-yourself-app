@@ -674,7 +674,7 @@ function GuideView({ module, onBack, onScroll }) {
               <h3>Werkzeuge</h3>
               <div className="tool-list">
                 {module.tools.map((tool) => (
-                  <div key={tool.name} className="icon-card">
+                  <div key={tool.name} className={`icon-card${tool.zweck ? ' icon-card--tool' : ''}`}>
                     {tool.name === 'Nagelpistole' && (
                       <button
                         type="button"
@@ -685,7 +685,9 @@ function GuideView({ module, onBack, onScroll }) {
                         <CartIcon />
                       </button>
                     )}
-                    <img src={tool.icon} alt={tool.name} className="icon-image" />
+                    <img src={tool.icon} alt={tool.name} className={`icon-image${/\.svg$/.test(tool.icon) ? ' icon-image--svg' : ''}`} />
+                    {tool.zweck && <span className="tool-name">{tool.name}</span>}
+                    {tool.zweck && <div className="tool-tooltip">{tool.name}: {tool.zweck}</div>}
                     {tool.name === 'Nagelpistole' && (
                       <div className="tool-tooltip">
                         Nagelpistole — wird verwendet, um OSB-Platten und Holzverbindungen
@@ -845,6 +847,21 @@ function GuideView({ module, onBack, onScroll }) {
                           </button>
                         )
                       })}
+                  </div>
+                </div>
+              )}
+
+              {/* Werkzeuge für diesen Schritt (per Regel aus Vorlage und Bauteilen) */}
+              {currentStep.tools && currentStep.tools.length > 0 && (
+                <div className="gd-tool-section" aria-label="Werkzeug für diesen Schritt">
+                  <span className="gd-mat-label">Werkzeug</span>
+                  <div className="gd-tool-chips">
+                    {currentStep.tools.map((t) => (
+                      <span key={t.id} className="gd-tool-chip" title={t.zweck}>
+                        <img src={t.icon} alt="" aria-hidden="true" />
+                        {t.name}
+                      </span>
+                    ))}
                   </div>
                 </div>
               )}
