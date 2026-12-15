@@ -223,6 +223,15 @@ export function buildGuideModule(meta, exp) {
         totalValue: total || 0,
         shopUrl: kat.shopUrl,
         unmapped: !catalog[p.buchstabe],
+        // Beispielbauteil für das gerenderte Materialbild (Maße aus Revit)
+        sample: (() => {
+          const ids = new Set(p.bauteile || [])
+          const all = exp.bauteile.filter((x) => ids.has(x.id))
+          const pool = all.length ? all : exp.bauteile.filter((x) => x.modul === modul && x.buchstabe === p.buchstabe)
+          // größtes Stück zeigen (bei Platten sonst evtl. ein schmaler Reststreifen)
+          const b = pool.reduce((m, x) => (!m || (x.laenge || 0) * (x.b || 0) > (m.laenge || 0) * (m.b || 0) ? x : m), null)
+          return b ? { bauteilart: b.bauteilart, material: b.material, laenge: b.laenge, b: b.b, h: b.h } : null
+        })(),
       }
     })
 

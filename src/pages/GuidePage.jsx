@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import StepAnimation from '../components/StepAnimation'
 import { useGuideModule } from '../data/biyExport'
+import { partThumb } from '../anim/partThumb'
 
 // ── Data ─────────────────────────────────────────────────────────────────────
 
@@ -539,7 +540,12 @@ export default function GuidePage({ module: meta, onBack, onScroll }) {
   return <GuideView module={module} onBack={onBack} onScroll={onScroll} />
 }
 
-function GuideView({ module, onBack, onScroll }) {
+function GuideView({ module: rawModule, onBack, onScroll }) {
+  // Materialbilder aus der Revit-Geometrie (Beispielbauteil je Buchstabe), sonst das hinterlegte Bild
+  const module = useMemo(() => ({
+    ...rawModule,
+    materials: rawModule.materials.map((m) => (m.sample ? { ...m, icon: partThumb(m.sample) || m.icon } : m)),
+  }), [rawModule])
   const [isServiceModalOpen, setIsServiceModalOpen] = useState(false)
   const [activeTrade, setActiveTrade] = useState('Elektro')
   const [selectedServiceSlots, setSelectedServiceSlots] = useState({
