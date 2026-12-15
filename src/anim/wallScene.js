@@ -555,11 +555,14 @@ export function createWallScene(container, hooks = {}, source) {
   const glowCol = new THREE.Color(0xc4832a), black = new THREE.Color(0)
   const tmpV = V(0, 0, 0)
 
+  // `transparent` ist Teil des Shaders (OPAQUE): beim Umschalten neu übersetzen lassen
+  function setTransparent(m, on) { if (m.transparent !== on) { m.transparent = on; m.needsUpdate = true } }
+
   function setLook(obj, op, glow) {
     obj.visible = op > 0.002
     obj.traverse((o) => {
       if (!o.isMesh) return
-      o.material.opacity = op; o.material.depthWrite = op > 0.98; o.material.transparent = op < 0.999
+      o.material.opacity = op; o.material.depthWrite = op > 0.98; setTransparent(o.material, op < 0.999)
       if (!o.material.emissive) return
       o.material.emissive.copy(glow > 0 ? glowCol : black); o.material.emissiveIntensity = 0.45 * glow
       if (state.selected === obj) { o.material.emissive.setHex(0x8a4d10); o.material.emissiveIntensity = 0.6 }
@@ -612,7 +615,7 @@ export function createWallScene(container, hooks = {}, source) {
     for (const [a0, a1] of xrays) xr = Math.max(xr, Math.min(clamp((t - a0) / 0.8), clamp((a1 - t) / 0.8)))
     if (xr > 0) PLATTEN.forEach((o) => o.visible && o.traverse((m) => {
       if (!m.isMesh) return
-      m.material.opacity *= 1 - 0.8 * xr; m.material.transparent = true; m.material.depthWrite = false
+      m.material.opacity *= 1 - 0.8 * xr; setTransparent(m.material, true); m.material.depthWrite = false
     }))
     if (raiseAt != null) { const so = clamp(1 - (t - raiseAt - raiseDur) / 1.2); SLEEPER_MATS.forEach((m) => { m.opacity = so; m.depthWrite = so > 0.98 }) }
     wall.rotation.x = raiseAt == null ? 0 : LIE * (1 - easeIO((t - raiseAt) / raiseDur))
