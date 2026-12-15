@@ -97,6 +97,57 @@ export function wallGeometry(exp, modul) {
   return { start, dir, out, laenge: u1 - u0, hoehe: z1 - z0, rahmentiefe: Math.max(...hw) - Math.min(...hw), abgeleitet: true }
 }
 
+/**
+ * Grundriss aus allen Wandmodulen des Exports (Revit-Koordinaten, mm).
+ * Kern je Wand = Achse ± Rahmentiefe; bei Außenwänden wird die Lage des Kerns zur Achse aus einer Wand
+ * mit Bauteilen übernommen (Revit-Achse liegt nicht immer in Kernmitte), sonst mittig.
+ * @returns {{ min: number[], max: number[], waende: { id: string, art: string, ecken: number[][] }[] } | null}
+ */
+export function buildingFootprint(exp) {
+  const walls = exp.module.filter((m) => m.typ === 'wand' && m.achse && m.achse.start && m.achse.ende)
+  if (!walls.length) return null
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+  // Versatz Kern ↔ Achse (in Richtung außen) aus einer Außenwand mit Bauteilen
+  let versatz = null
+  for (const m of walls.filter((w) => w.art !== 'IW')) {
+    const holz = exp.bauteile.filter((b) => b.modul === m.id && b.lage && ['Ständer', 'Schwelle/Rähm'].includes(b.bauteilart))
+    if (!holz.length) continue
+    const ws = holz.flatMap((b) => [0, b.h].flatMap((d) => [0, b.b].map((c) =>
+      dot([0, 1, 2].map((i) => b.lage.ursprung[i] + b.lage.y[i] * c + b.lage.z[i] * d - m.achse.start[i]), m.aussen))))
+    versatz = [Math.min(...ws), Math.max(...ws)]
+    break
+  }
+  const waende = walls.map((m) => {
+    const s = m.achse.start, e = m.achse.ende
+    const out = m.aussen || [0, 0, 0], t = m.rahmentiefe || 160
+    const [w0, w1] = m.art !== 'IW' && versatz ? versatz : [-t / 2, t / 2]
+    const p = (pt, w) => [pt[0] + out[0] * w, pt[1] + out[1] * w]
+    return { id: m.id, art: m.art, ecken: [p(s, w0), p(e, w0), p(e, w1), p(s, w1)] }
+  })
+  const aw = waende.filter((w) => w.art !== 'IW')
+  const pts = (aw.length ? aw : waende).flatMap((w) => w.ecken)
+  const fp = {
+    min: [Math.min(...pts.map((q) => q[0])), Math.min(...pts.map((q) => q[1]))],
+    max: [Math.max(...pts.map((q) => q[0])), Math.max(...pts.map((q) => q[1]))],
+    waende,
+    platte: null,
+  }
+  // Echte Bodenplatte aus Revit (decken[], seit hsb-export 1.1) hat Vorrang vor dem abgeleiteten Umriss
+  const bp = bodenplatte(exp)
+  if (bp) {
+    fp.platte = bp
+    fp.min = [Math.min(...bp.kontur.map((q) => q[0])), Math.min(...bp.kontur.map((q) => q[1]))]
+    fp.max = [Math.max(...bp.kontur.map((q) => q[0])), Math.max(...bp.kontur.map((q) => q[1]))]
+  }
+  return fp
+}
+
+/** Bodenplatte aus `decken[]` (unterste Decke), oder null */
+export function bodenplatte(exp) {
+  const d = (exp.decken || []).filter((x) => x.kontur && x.kontur.length >= 3)
+  return d.find((x) => x.art === 'bodenplatte') || null
+}
+
 /** Häufigstes Achsmaß der Ständer (mm) aus ihren Lagen, für {raster} */
 export function rasterOf(exp, modul) {
   const g = wallGeometry(exp, modul)

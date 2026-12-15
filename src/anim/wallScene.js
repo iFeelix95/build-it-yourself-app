@@ -10,7 +10,7 @@
  */
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { rasterOf, wallGeometry } from '../data/biyExport'
+import { buildingFootprint, rasterOf, wallGeometry } from '../data/biyExport'
 import { catalog, formatMaterial } from '../data/catalog'
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z)
@@ -87,12 +87,22 @@ export function createWallScene(container, hooks = {}, source) {
 
   /* ── Export → Wandkoordinaten (m): x entlang der Wand, y Höhe, z Tiefe (außen = +z) ── */
   const geo = wallGeometry(exp, modul)
-  const s0 = geo.start, DIR = geo.dir, OUT = geo.out
+  const DIR = geo.dir, OUT = geo.out
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+  // Ursprung der Wandkoordinaten = Anfang der Bauteile (u), Achse (w), Fußpunkt (z)
+  let U0 = Infinity, U1 = -Infinity
+  exp.bauteile.filter((b) => b.modul === modul && b.lage).forEach((b) => {
+    for (const a of [0, b.laenge]) for (const c of [0, b.b]) for (const d of [0, b.h]) {
+      const q = [0, 1, 2].map((i) => b.lage.ursprung[i] + b.lage.x[i] * a + b.lage.y[i] * c + b.lage.z[i] * d - geo.start[i])
+      const u = dot(q, DIR); U0 = Math.min(U0, u); U1 = Math.max(U1, u)
+    }
+  })
+  if (!isFinite(U0)) { U0 = 0; U1 = geo.laenge }
+  const s0 = [0, 1, 2].map((i) => geo.start[i] + DIR[i] * U0)
   const wVec = (v) => V(dot(v, DIR), v[2], dot(v, OUT))
   const wPt = (p) => { const d = [p[0] - s0[0], p[1] - s0[1], p[2] - s0[2]]; return wVec(d).multiplyScalar(0.001) }
 
-  const L = geo.laenge / 1000, H = geo.hoehe / 1000
+  const L = (U1 - U0) / 1000, H = geo.hoehe / 1000
   const K = Math.max(1, L / 2.5) // Kamera-Maßstab für lange Wände
 
   const teile = exp.bauteile.filter((b) => b.modul === modul && b.lage)
@@ -118,6 +128,7 @@ export function createWallScene(container, hooks = {}, source) {
 
   /* Welche Seite liegt beim Vormontieren oben? Die Seite, die vor dem Aufrichten beplankt wird. */
   const raiseIdx = schritte.findIndex((s) => s.vorlage === 'wand.aufrichten')
+  const raiseIdxPre = raiseIdx
   const vorher = new Set(raiseIdx >= 0 ? schritte.slice(0, raiseIdx).map((s) => s.id) : [])
   const liegendInnen = teile.some((b) => vorher.has(b.schritt) && b.bauteilart === 'Beplankung' && aabb(b).max.z <= Z0 + 0.001)
   const SG = liegendInnen ? -1 : 1 // +1: außen oben (Drehpunkt innen), -1: innen oben (Drehpunkt außen)
@@ -127,7 +138,7 @@ export function createWallScene(container, hooks = {}, source) {
 
   /* ── Kamerapositionen (Welt) ── */
   const CAM = {
-    start:      { p: V(L / 2 + 3.4 * K, 4.6 * K, ZC + SG * 4.3 * K), t: V(L / 2, 0, ZC) },
+    start:      null, // ganze Bodenplatte, s. u.
     liegend:    { p: V(L + 1.7 * K, 3.1 * K, ZC + SG * 2.6 * K),   t: V(L / 2, 0.05, ZC) },
     schwelle:   { p: V(L / 2 + 1.2, 1.25, ZC + SG * 2.43),        t: V(L / 2, 0.08, ZC + SG * 0.88) },
     raehm:      { p: V(L / 2 + 1.2, 1.25, ZC - SG * 2.57),        t: V(L / 2, 0.08, ZC - SG * 0.92) },
@@ -135,6 +146,9 @@ export function createWallScene(container, hooks = {}, source) {
     schrauben:  { p: V(L / 2 + 1.3, 2.7 * K, ZC + SG * 1.9 * K),   t: V(L / 2, 0.15, ZC) },
     aufrichten: { p: V(L + 4.3 * K, 1.6, ZC / 1.2),                t: V(L / 2, 0.95, ZC / 1.2) },
     boden:      { p: V(L / 2 + 0.9, 1.5, Z0 - 1.8),                t: V(L / 2, 0.1, 0) },
+    stuetzen:   { p: V(L + 2.2 * K, 2.4, Z0 - 4.6 * K),            t: V(L / 2, 0.9, Z0 - 1.0) },
+    fuss:       { p: V(L / 2 + 1.4, 1.5, Z0 - 3.6 * K),            t: V(L / 2, 0.35, Z0) },
+    stoss:      { p: V(L / 2 + 1.8, 2.3, Z0 - 5.2 * K),            t: V(L / 2, 1.1, Z0) },
     anker:      null, // aus der Lage der Zugverankerung, s. u.
     daemmung:   { p: V(L / 2 + 1.5, 1.7, -3.7 * K),                t: V(L / 2, 1.2, 0) },
     innen:      { p: V(L / 2 - 1.3, 1.7, -4.1 * K),                t: V(L / 2, 1.25, 0) },
@@ -169,15 +183,81 @@ export function createWallScene(container, hooks = {}, source) {
   scene.add(sun, sun.target)
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ map: tex.grass, roughness: 1 }))
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.25; ground.receiveShadow = true; scene.add(ground)
-  // Bodenplatte: Außenkante bündig mit der Wand, nach innen so tief, dass die liegende Wand Platz hat
-  const slabZ0 = Math.min(Z1 - (H + 1.1), PIVOT - SG * (H + 0.4)), slabZ1 = Math.max(Z1, PIVOT - SG * (H + 0.4))
-  const slab = new THREE.Mesh(new THREE.BoxGeometry(L + 1.4, 0.25, slabZ1 - slabZ0), new THREE.MeshStandardMaterial({ map: tex.conc, roughness: 0.9 }))
-  slab.position.set(L / 2, -0.125, (slabZ0 + slabZ1) / 2); slab.receiveShadow = true; scene.add(slab)
+  // Bodenplatte = Grundriss aus allen Wänden des Exports (Außenkante = Außenseite Kern der Außenwände)
+  // nur mit einem echten Grundriss (mind. 3 Außenwände); sonst Platte unter der Wand
+  const fp0 = buildingFootprint(exp)
+  const fp = fp0 && (fp0.platte || fp0.waende.filter((w) => w.art === 'AW').length >= 3) ? fp0 : null
+  const BP = fp && fp.platte // echte Bodenplatte aus Revit
+  const toW2 = (q) => wPt([q[0], q[1], s0[2]]) // Grundrisspunkt (mm) → Wandkoordinaten (m)
+  let SX0, SX1, SZ0, SZ1
+  if (fp) {
+    const c = [[fp.min[0], fp.min[1]], [fp.max[0], fp.min[1]], [fp.max[0], fp.max[1]], [fp.min[0], fp.max[1]]].map(toW2)
+    SX0 = Math.min(...c.map((v) => v.x)); SX1 = Math.max(...c.map((v) => v.x)); SZ0 = Math.min(...c.map((v) => v.z)); SZ1 = Math.max(...c.map((v) => v.z))
+  } else { // ohne Grundriss: Platte unter der Wand
+    SX0 = -0.7; SX1 = L + 0.7; SZ0 = Z1 - (H + 1.1); SZ1 = Z1
+  }
+  let slab
+  const slabMat = new THREE.MeshStandardMaterial({ map: tex.conc, roughness: 0.9 })
+  if (BP) { // Kontur und Dicke aus Revit; Oberkante relativ zur Wandunterkante
+    const dk = (BP.dicke || 250) / 1000, top = BP.oberkante != null ? (BP.oberkante - s0[2]) / 1000 : 0
+    const shp = (loop) => loop.map((q) => { const w = toW2(q); return new THREE.Vector2(w.x, -w.z) })
+    const shape = new THREE.Shape(shp(BP.kontur))
+    ;(BP.aussparungen || []).forEach((h) => shape.holes.push(new THREE.Path(shp(h))))
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: dk, bevelEnabled: false })
+    geo.rotateX(-Math.PI / 2) // Form liegt in x/z, Extrusion nach oben
+    // UVs der Betontextur in Metern
+    const uv = geo.attributes.uv, pos = geo.attributes.position
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / 2.5 + pos.getY(i) / 2.5, pos.getZ(i) / 2.5)
+    slab = new THREE.Mesh(geo, slabMat); slab.position.y = top - dk
+  } else {
+    slab = new THREE.Mesh(new THREE.BoxGeometry(SX1 - SX0, 0.25, SZ1 - SZ0), slabMat)
+    slab.position.set((SX0 + SX1) / 2, -0.125, (SZ0 + SZ1) / 2)
+  }
+  slab.receiveShadow = true; scene.add(slab)
+  // Die Bodenplatte ist (noch) kein Bauteil im Revit-Modell: abgeleitet aus der Außenkontur der Außenwände, antippbar mit Hinweis
+  slab.userData.data = { id: 'Bodenplatte', letter: '·', name: BP ? `Bodenplatte ${BP.name || ''}`.trim() : fp ? 'Bodenplatte (abgeleitet aus den Außenwänden)' : 'Bodenplatte (Platzhalter)',
+    material: BP ? `aus Revit${BP.dicke ? `, ${Math.round(BP.dicke)} mm` : ''}` : 'nicht im Revit-Modell', size: `${((SX1 - SX0)).toFixed(2).replace('.', ',')} × ${((SZ1 - SZ0)).toFixed(2).replace('.', ',')} m` }
+  slab.userData.owner = slab
+  const SLAB = { c: V((SX0 + SX1) / 2, 0, (SZ0 + SZ1) / 2), size: Math.max(SX1 - SX0, SZ1 - SZ0, L) }
+  {
+    const d = SLAB.size * 1.05
+    CAM.start = { p: V(SLAB.c.x + 0.3 * d, 0.95 * d, Math.max(SLAB.c.z, Z1) + 0.8 * d), t: SLAB.c.clone() }
+    sun.position.set(SLAB.c.x + 5, 12, SLAB.c.z + 7); sun.target.position.copy(SLAB.c)
+    const r = SLAB.size * 0.75 + 3
+    Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, far: 60 }); sun.shadow.camera.updateProjectionMatrix()
+  }
+  // angerissene Wandlagen aller Wände; die aktuelle Wand in der Akzentfarbe
+  if (fp) {
+    const lineMat = new THREE.MeshBasicMaterial({ color: 0x6f6a62 }), hereMat = new THREE.MeshBasicMaterial({ color: 0xc4832a })
+    for (const w of fp.waende) {
+      const c = w.ecken.map(toW2)
+      const x0 = Math.min(...c.map((v) => v.x)), x1 = Math.max(...c.map((v) => v.x)), z0 = Math.min(...c.map((v) => v.z)), z1 = Math.max(...c.map((v) => v.z))
+      const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.002, z1 - z0), w.id === modul ? hereMat : lineMat)
+      m.position.set((x0 + x1) / 2, 0.001, (z0 + z1) / 2); m.material.transparent = true; m.material.opacity = w.id === modul ? 0.55 : 0.35
+      scene.add(m)
+    }
+  }
+  // Liegt die Wand zum Vormontieren außerhalb der Platte (innen oben → Element liegt außen), tragen Unterleghölzer sie auf Plattenhöhe
+  const lieZ0 = Math.min(PIVOT, PIVOT - SG * H), lieZ1 = Math.max(PIVOT, PIVOT - SG * H)
+  const SLEEPER_MATS = []
+  const SLEEPERS = raiseIdxPre >= 0 && (lieZ0 < SZ0 - 0.01 || lieZ1 > SZ1 + 0.01)
+  if (SLEEPERS) {
+    const sleeperMat = new THREE.MeshStandardMaterial({ map: tex.woodH, roughness: 0.9, color: 0x9c8a74, transparent: true })
+    SLEEPER_MATS.push(sleeperMat)
+    const n = Math.max(2, Math.ceil(L / 1.25) + 1)
+    for (let i = 0; i < n; i++) {
+      const x = (L * i) / (n - 1)
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.25, lieZ1 - lieZ0 + 0.3), sleeperMat)
+      m.position.set(Math.min(L - 0.05, Math.max(0.05, x)), -0.125, (lieZ0 + lieZ1) / 2); m.castShadow = m.receiveShadow = true; scene.add(m)
+    }
+  }
 
   /* Wandgruppe: Drehpunkt = Unterkante der Seite, die beim Vormontieren unten liegt. */
   const wall = new THREE.Group(); wall.position.set(0, 0, PIVOT); scene.add(wall)
+  // Bauteile, die schon vor dem Aufrichten fest auf der Platte liegen (untere Schwelle): eigene, feste Gruppe
+  const base = new THREE.Group(); base.position.set(0, 0, PIVOT); scene.add(base)
   const toLocal = (p) => V(p.x, p.y, p.z - PIVOT)
-  const pickables = []
+  const pickables = [slab]
   const mat = (map, opts) => new THREE.MeshStandardMaterial(Object.assign({ map, roughness: 0.75, transparent: true, opacity: 1 }, opts || {}))
 
   /** Bauteil aus einer oder mehreren Boxen (Wandkoordinaten) */
@@ -243,6 +323,68 @@ export function createWallScene(container, hooks = {}, source) {
     obj.userData.teil = b
     OBJ.set(b.id, obj)
   }
+  // Bauteile des Aufricht-Schritts werden vorher gesetzt (Entscheidung 7: untere Schwelle zuerst) → fest, nicht mitdrehen
+  const raiseStepId = raiseIdx >= 0 ? schritte[raiseIdx].id : null
+  const vorabTeile = teile.filter((b) => b.schritt === raiseStepId && OBJ.has(b.id))
+  vorabTeile.forEach((b) => base.add(OBJ.get(b.id)))
+  // Beim Aufrichten so weit anheben, dass das Element über die vorab gesetzten Teile schwenkt, dann absetzen
+  const LIFT = vorabTeile.length ? Math.max(...vorabTeile.map((b) => aabb(b).max.y)) + 0.03 : 0
+  const rahmenY = teile.filter((b) => HOLZ.has(b.bauteilart) && b.schritt !== raiseStepId).map((b) => aabb(b).min.y)
+  const RAHMEN_UK = rahmenY.length ? Math.min(...rahmenY) : 0
+  const PLATTEN = teile.filter((b) => b.bauteilart === 'Beplankung' && OBJ.has(b.id)).map((b) => OBJ.get(b.id))
+
+  /* Gefache (für Einblasdämmung, aus der Ständerlage berechnet) */
+  function gefache() {
+    const bbs = teile.filter((b) => HOLZ.has(b.bauteilart)).map((b) => ({ b, bb: aabb(b) }))
+    const st = bbs.filter((x) => x.b.bauteilart === 'Ständer').map((x) => x.bb).sort((a, c) => a.min.x - c.min.x)
+    const horiz = bbs.filter((x) => x.b.bauteilart !== 'Ständer').map((x) => x.bb)
+    const out = []
+    const oeff = (mod.oeffnungen || []).map((o) => ({ x0: (o.u0 - U0) / 1000, x1: (o.u1 - U0) / 1000, y0: o.zs / 1000, y1: o.zh / 1000 }))
+    for (let i = 0; i < st.length - 1; i++) {
+      const x0 = st[i].max.x, x1 = st[i + 1].min.x
+      if (x1 - x0 < 0.04) continue
+      // waagerechte Hölzer und Öffnungen in diesem Feld teilen es in Abschnitte
+      const block = horiz.filter((h) => h.min.x < x1 - 0.01 && h.max.x > x0 + 0.01).map((h) => [h.min.y, h.max.y])
+        .concat(oeff.filter((o) => o.x0 < x1 - 0.01 && o.x1 > x0 + 0.01).map((o) => [o.y0, o.y1]))
+        .sort((a, c) => a[0] - c[0])
+      let y = 0
+      for (const [b0, b1] of block) { if (b0 - y > 0.05) out.push({ x0, x1, y0: y, y1: b0 }); y = Math.max(y, b1) }
+      if (H - y > 0.05) out.push({ x0, x1, y0: y, y1: H })
+    }
+    return out.filter((g) => g.y0 > 0.01) // unterhalb der Schwelle ist kein Gefach
+  }
+  const fillMat = new THREE.MeshStandardMaterial({ color: 0xcfd3c4, roughness: 1, transparent: true, opacity: 1 })
+  function fillObj(g) { // wächst von unten nach oben (scale.y)
+    const grp = new THREE.Group(), h = g.y1 - g.y0
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(g.x1 - g.x0 - 0.004, h - 0.004, Z1 - Z0 - 0.004), fillMat.clone())
+    mesh.position.y = h / 2; mesh.userData.owner = grp; mesh.castShadow = true; pickables.push(mesh); grp.add(mesh)
+    grp.position.copy(toLocal(V((g.x0 + g.x1) / 2, g.y0, (Z0 + Z1) / 2)))
+    grp.userData.data = { id: 'Gefach', letter: '·', name: 'Einblasdämmung (aus den Gefachen berechnet)', material: 'nicht im Revit-Modell', size: `${Math.round((g.x1 - g.x0) * 1000)} × ${Math.round(h * 1000)} mm` }
+    grp.userData.grow = true; wall.add(grp); return grp
+  }
+  /** markierter Arbeitsbereich für Schritte ohne Bauteile im Modell */
+  const zoneMat = new THREE.MeshStandardMaterial({ color: 0xe0a04a, roughness: 1, transparent: true, opacity: 0.4, depthWrite: false })
+  function zoneObj(x0, x1, y0, y1, z0, z1, label, color) {
+    const grp = new THREE.Group(), m = zoneMat.clone()
+    if (color) m.color.setHex(color)
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m)
+    mesh.userData.owner = grp; pickables.push(mesh); grp.add(mesh)
+    grp.position.copy(toLocal(V((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)))
+    grp.userData.data = { id: 'Bereich', letter: '·', name: label, material: 'noch keine Bauteile im Revit-Modell', size: '' }
+    grp.userData.zone = true; wall.add(grp); return grp
+  }
+  /* Abstützung (Hilfsmittel, nicht im Modell): zwei Schrägstützen von innen */
+  const braceMat = new THREE.MeshStandardMaterial({ map: tex.woodH, color: 0xb9a27f, roughness: 0.9, transparent: true, opacity: 1 })
+  function braceObj(x) {
+    const grp = new THREE.Group(), top = V(x, H * 0.7, OSB_IN - 0.04), foot = V(x, 0, OSB_IN - H * 0.75)
+    const len = top.distanceTo(foot)
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.045, len, 0.07), braceMat)
+    mesh.castShadow = true; mesh.userData.owner = grp; grp.add(mesh)
+    const c = top.clone().add(foot).multiplyScalar(0.5)
+    grp.position.copy(toLocal(c)); mesh.quaternion.setFromUnitVectors(V(0, 1, 0), top.clone().sub(foot).normalize())
+    grp.userData.data = { id: 'Stütze', letter: '·', name: 'Schrägstütze (Hilfsmittel)', material: 'nicht im Revit-Modell', size: `${Math.round(len * 1000)} mm` }
+    pickables.push(mesh); base.add(grp); return grp
+  }
 
   /** Platte in Zellen ohne Aussparungen zerlegen (Plattenkoordinaten u = laenge, v = b, mm) */
   function plateCells(b) {
@@ -293,12 +435,16 @@ export function createWallScene(container, hooks = {}, source) {
       const cam = liegend ? 'platten' : innen ? 'innen' : 'aussen'
       const from = V(0, 0, liegend ? up * 0.9 : innen ? -0.9 : 0.9)
       const verb = liegend ? 'auflegen' : 'ansetzen'
-      return list.map((b, i) => ({
-        cam, from, items: [OBJ.get(b.id)], stagger: 0, slow: 1.4,
-        text: i === 0
-          ? `Erste ${plattenName(b)} ${chips([b])} ${verb}, bündig mit der Unterkante der Schwelle.`
-          : `Nächste ${plattenName(b)} ${chips([b])} daneben: Der Stoß liegt mittig auf einem Ständer.`,
-      }))
+      // Überstand unten: Platte reicht tiefer als der schon montierte Rahmen (überdeckt später die untere Schwelle)
+      const ueber = Math.round((RAHMEN_UK - Math.min(...list.map((b) => aabb(b).min.y))) * 1000)
+      const name = plattenName(list[0]) + (n > 1 ? (/e$/.test(plattenName(list[0])) ? 'n' : 'en') : '')
+      const unten = liegend && ueber > 5
+        ? ` Unten stehen sie ${ueber} mm über den Rahmen: Damit überdecken sie später die untere Schwelle.`
+        : ' Unten bündig mit der Schwelle.'
+      return [{
+        cam, from, items, stagger: n > 4 ? 0.35 : 0.5, slow: 0.7,
+        text: `${n} ${name} ${L_} ${verb}, Stöße mittig auf einem Ständer.${unten}`,
+      }]
     }
     if (list[0].bauteilart === 'Zugverankerung') {
       return [{ cam: 'anker', items, from: V(0.35 * aSide, 0, 0), stagger: 0, text: `Zugverankerung ${L_} seitlich am Endständer ansetzen.` }]
@@ -319,26 +465,66 @@ export function createWallScene(container, hooks = {}, source) {
     return [{ cam: liegend ? 'liegend' : key === 'BP' ? 'aufrichten' : 'boden', items, from, stagger, ...T_ }]
   }
 
+  /* Schritte ohne Bauteile im Modell: sichtbarer Arbeitsbereich bzw. berechnete Füllung statt erfundener Teile */
+  const OSB_IN = Math.min(Z0, ...teile.filter((b) => b.bauteilart === 'Beplankung').map((b) => aabb(b).min.z))
+  const leer = ' Dafür gibt es im Revit-Modell noch keine Bauteile, darum ist hier nur der Arbeitsbereich markiert.'
+  function emptyPhases(s) {
+    const z = (lo, hi) => [Math.min(lo, hi), Math.max(lo, hi)]
+    if (s.vorlage === 'wand.befestigen') {
+      const fuss = zoneObj(0, L, 0, Math.max(RAHMEN_UK, 0.08) + 0.1, OSB_IN - 0.05, Z1 + 0.05, 'Anschluss Wandfuß: Wand mit unterer Schwelle verbinden')
+      const enden = [zoneObj(-0.04, 0.1, 0, H, ...z(OSB_IN - 0.03, Z1 + 0.03), 'Elementstoß / Zugverankerung'), zoneObj(L - 0.1, L + 0.04, 0, H, ...z(OSB_IN - 0.03, Z1 + 0.03), 'Elementstoß / Zugverankerung')]
+      return [
+        { cam: 'fuss', items: [fuss], from: V(0, 0, 0), stagger: 0, zone: true, text: 'Wandfuß mit der unteren Schwelle verschrauben.' + leer },
+        { cam: 'stoss', items: enden, from: V(0, 0, 0), stagger: 0.4, zone: true, text: 'Elementstöße zu den Nachbarwänden verschrauben, Zugverankerung an den Wandenden setzen.' + leer },
+      ]
+    }
+    if (s.vorlage === 'wand.installationsebene') {
+      const zn = zoneObj(0, L, RAHMEN_UK, H, OSB_IN - 0.04, OSB_IN - 0.002, 'Installationsebene innen (Lattung, Leitungen)', 0xe08a2a)
+      return [{ cam: 'innen', items: [zn], from: V(0, 0, -0.5), stagger: 0, zone: true, text: 'Installationsebene innen vor der OSB-Platte: Lattung, Leitungen und Dosen. Die OSB-Ebene bleibt dabei unverletzt (luftdicht).' + leer }]
+    }
+    if (s.vorlage === 'wand.daemmung' || s.vorlage === 'daemmung') {
+      const gs = gefache()
+      if (!gs.length) return null
+      const vol = gs.reduce((v, g) => v + (g.x1 - g.x0) * (g.y1 - g.y0) * (Z1 - Z0), 0)
+      const items = gs.map(fillObj)
+      return [{ cam: 'daemmung', items, from: V(0, 0, 0), stagger: Math.min(0.7, 4 / items.length), slow: 1.3, xray: true,
+        text: `${gs.length} Gefache durch die Platten ausblasen: rund ${vol.toLocaleString('de-DE', { maximumFractionDigits: 2 })} m³ Einblasdämmung, dicht bis in jede Ecke. Die Platten sind hier durchsichtig gezeigt. Die Dämmung selbst ist noch nicht im Revit-Modell, die Gefache sind aus der Ständerlage berechnet.` }]
+    }
+    if (s.vorlage === 'wand.schliessen' || s.vorlage === 'beplankung_innen') {
+      const zn = zoneObj(0, L, RAHMEN_UK, H, OSB_IN - 0.0565, OSB_IN - 0.044, 'Gipskarton innen', 0xf2f0ea)
+      return [{ cam: 'innen', items: [zn], from: V(0, 0, -0.7), stagger: 0, zone: true, text: 'Gipskarton auf die Installationsebene schrauben, Fugen spachteln.' + leer }]
+    }
+    return null
+  }
+
   const STEPS = schritte.map((s, idx) => {
     const lage = raiseIdx < 0 ? 'stehend' : idx < raiseIdx ? 'liegend' : idx === raiseIdx ? 'aufrichten' : 'stehend'
     const list = teile.filter((b) => b.schritt === s.id && OBJ.has(b.id)).sort((a, b) => a.reihenfolge - b.reihenfolge)
     const phases = []
-    if (idx === 0 && lage === 'liegend') phases.push({ cam: 'start', text: 'Die Wand wird liegend auf der Bodenplatte vormontiert.', items: [], after: 1.6 })
-    if (lage === 'aufrichten') phases.push({ cam: 'aufrichten', text: 'Wand über die Schwelle aufrichten, lotrecht und bündig zur Außenkante der Bodenplatte stellen.', raise: 5.5, items: [], after: 1.2 })
+    if (idx === 0 && lage === 'liegend') phases.push({ cam: 'start', items: [], after: 1.8,
+      text: SLEEPERS ? 'Die Wand wird liegend neben der Bodenplatte auf Unterleghölzern vormontiert, direkt an ihrer späteren Stelle (orange markiert).' : 'Die Wand wird liegend auf der Bodenplatte vormontiert, direkt an ihrer späteren Stelle (orange markiert).' })
     for (let i = 0; i < list.length;) {
       let j = i + 1
       while (j < list.length && gruppe(list[j]) === gruppe(list[i])) j++
       phases.push(...phasesFor(gruppe(list[i]), list.slice(i, j), lage === 'liegend'))
       i = j
     }
-    if (!phases.length) phases.push({ cam: lage === 'liegend' ? 'liegend' : 'fertig', text: s.titel, items: [], after: 2.5 })
+    if (lage === 'aufrichten') {
+      phases.push({ cam: 'aufrichten', items: [], raise: 5.5, after: 0.3,
+        text: LIFT ? 'Wand aufrichten und dabei leicht anheben, damit sie über die untere Schwelle schwenkt.' : 'Wand aufrichten.' })
+      if (LIFT) phases.push({ cam: 'aufrichten', items: [], lower: 1.8, after: 0.6, text: 'Wand auf die untere Schwelle absetzen: lotrecht und bündig mit der Außenkante.' })
+      const braces = [braceObj(Math.min(0.6, L * 0.2)), braceObj(Math.max(L - 0.6, L * 0.8))]
+      phases.push({ cam: 'stuetzen', items: braces, from: V(0, 0.4, -0.4), stagger: 0.6, text: 'Mit zwei Schrägstützen von innen abstützen, bis die Wand befestigt ist.' })
+    }
+    if (!list.length && lage !== 'aufrichten') phases.push(...(emptyPhases(s) || [{ cam: lage === 'liegend' ? 'liegend' : 'fertig', text: s.titel + '.' + leer, items: [], after: 2.5 }]))
     if (idx === schritte.length - 1) phases.push({ cam: 'fertig', text: `Fertig: Wand ${modul} steht.`, items: [], after: 3 })
     return { nr: s.nr, title: s.titel, lage, phases }
   })
 
   /* ── Zeitleiste ── */
   const tracks = [], phases = []
-  let tcur = 0, prevCam = 'start', raiseAt = null, raiseDur = 0
+  let tcur = 0, prevCam = 'start', raiseAt = null, raiseDur = 0, lowerAt = null, lowerDur = 0
+  const xrays = []
   for (const st of STEPS) {
     st.t0 = tcur
     for (const ph of st.phases) {
@@ -346,15 +532,17 @@ export function createWallScene(container, hooks = {}, source) {
       const lead = ph.camFrom !== ph.cam ? CAMDUR + 0.3 : 0.5
       let end = tcur + lead
       if (ph.raise) { raiseAt = tcur + lead; raiseDur = ph.raise; end = raiseAt + ph.raise }
+      if (ph.lower) { lowerAt = tcur + lead; lowerDur = ph.lower; end = lowerAt + ph.lower }
       const k = ph.slow || (ph.quick ? 0.45 : 1)
       ph.items.forEach((obj, i) => {
         const fade = T.fade * k, hold = T.hold * k, move = T.move * k * (ph.screw ? 0.9 : 1)
         const s = tcur + lead + i * ph.stagger
         const from = ph.screw ? V(0, -1, 0).applyQuaternion(obj.userData.base).multiplyScalar(-ph.dist) : ph.from.clone()
-        const tr = { obj, s, fade, hold, move, end: s + fade + hold + move, from, home: obj.position.clone(), screw: !!ph.screw, phase: ph }
+        const tr = { obj, s, fade, hold, move, end: s + fade + hold + move, from, home: obj.position.clone(), screw: !!ph.screw, grow: !!obj.userData.grow, zone: !!obj.userData.zone, phase: ph }
         tracks.push(tr); end = Math.max(end, tr.end)
       })
       ph.t1 = end + (ph.after != null ? ph.after : 1.1)
+      if (ph.xray) xrays.push([tcur + lead * 0.5, ph.t1])
       tcur = ph.t1; phases.push(ph)
     }
     st.t1 = tcur
@@ -372,6 +560,7 @@ export function createWallScene(container, hooks = {}, source) {
     obj.traverse((o) => {
       if (!o.isMesh) return
       o.material.opacity = op; o.material.depthWrite = op > 0.98; o.material.transparent = op < 0.999
+      if (!o.material.emissive) return
       o.material.emissive.copy(glow > 0 ? glowCol : black); o.material.emissiveIntensity = 0.45 * glow
       if (state.selected === obj) { o.material.emissive.setHex(0x8a4d10); o.material.emissiveIntensity = 0.6 }
     })
@@ -411,11 +600,25 @@ export function createWallScene(container, hooks = {}, source) {
       const kf = (t - tr.s) / tr.fade, km = (t - tr.s - tr.fade - tr.hold) / tr.move
       const op = t < tr.s ? 0 : ease(kf), f = 1 - easeIO(km)
       tr.obj.position.copy(tr.home).addScaledVector(tr.from, f)
+      if (tr.grow) tr.obj.scale.y = t < tr.s + tr.fade ? 0.02 : Math.max(0.02, 1 - f)
       if (tr.screw) { spinQ.setFromAxisAngle(yAxis, f * Math.PI * 10); tr.obj.quaternion.copy(tr.obj.userData.base).multiply(spinQ) }
       const glow = t < tr.s ? 0 : t < tr.end ? 1 : clamp(1 - (t - tr.end) / 1.2)
-      setLook(tr.obj, op, glow)
+      // markierte Bereiche sind keine Bauteile: nach ihrem Teilschritt wieder ausblenden
+      const zf = tr.zone ? 0.7 * clamp(1 - (t - tr.phase.t1) / 0.8) : 1
+      setLook(tr.obj, op * zf, tr.zone ? 0 : glow)
     }
+    // Röntgenblick: Platten durchsichtig, solange die Gefache gefüllt werden
+    let xr = 0
+    for (const [a0, a1] of xrays) xr = Math.max(xr, Math.min(clamp((t - a0) / 0.8), clamp((a1 - t) / 0.8)))
+    if (xr > 0) PLATTEN.forEach((o) => o.visible && o.traverse((m) => {
+      if (!m.isMesh) return
+      m.material.opacity *= 1 - 0.8 * xr; m.material.transparent = true; m.material.depthWrite = false
+    }))
+    if (raiseAt != null) { const so = clamp(1 - (t - raiseAt - raiseDur) / 1.2); SLEEPER_MATS.forEach((m) => { m.opacity = so; m.depthWrite = so > 0.98 }) }
     wall.rotation.x = raiseAt == null ? 0 : LIE * (1 - easeIO((t - raiseAt) / raiseDur))
+    // Anheben zu Beginn des Aufrichtens, Absetzen im eigenen Teilschritt
+    wall.position.y = raiseAt == null || !LIFT ? 0
+      : LIFT * ease((t - raiseAt) / (raiseDur * 0.25)) * (lowerAt == null ? 1 : 1 - easeIO((t - lowerAt) / lowerDur))
     const ph = currentPhase()
     if (!state.free) {
       const a = CAM[ph.camFrom], b = CAM[ph.cam], k = ease((t - ph.t0) / CAMDUR)
