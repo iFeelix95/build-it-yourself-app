@@ -3,6 +3,7 @@ import GuidePage from './pages/GuidePage'
 import ImportTestPage from './pages/ImportTestPage'
 import LandingPage from './pages/LandingPage'
 import MenuPage from './pages/MenuPage'
+import { asset } from './utils/asset'
 
 function HouseLogo() {
   return (
@@ -42,6 +43,7 @@ export default function App() {
             <span>Build it yourself</span>
           </button>
           <div className="nav-actions">
+            <a className="landing-link" href={asset('/landing.html')}>Über BIY</a>
             <button className="text-btn" onClick={() => navigateTo('menu')}>Module</button>
             <button className="text-btn" onClick={() => navigateTo('guide')} disabled={!selectedModule}>Anleitung</button>
             <button className="text-btn" onClick={() => navigateTo('import-test')}>Import Test</button>

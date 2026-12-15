@@ -205,7 +205,7 @@ export default function ScrollLanding() {
             <a key={n.href} href={n.href} className="sl-mono sl-navlink" data-rev style={{ '--d': i }}>{n.label}</a>
           ))}
         </nav>
-        <a className="sl-btn sl-btn--small" href={asset('/')}>Zur App</a>
+        <a className="sl-btn sl-btn--small" href={asset('/')}>App öffnen</a>
       </header>
 
       <main id="top">
@@ -228,7 +228,7 @@ export default function ScrollLanding() {
               </p>
               <div className="sl-hero-actions">
                 <a className="sl-btn" href="#ablauf" data-rev style={{ '--d': 2 }}>So funktioniert es</a>
-                <a className="sl-btn sl-btn--ghost" href={asset('/')} data-rev style={{ '--d': 3 }}>Anleitung ansehen</a>
+                <a className="sl-btn sl-btn--ghost" href={asset('/')} data-rev style={{ '--d': 3 }}>App öffnen</a>
               </div>
               <ul className="sl-straps" aria-label="Eckdaten">
                 {['Eurocode 5', 'C24-Vollholz', 'Raster 62,5 cm', 'Statik geprüft'].map((s, i) => (
