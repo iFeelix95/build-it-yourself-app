@@ -700,6 +700,15 @@ export function createWallScene(container, hooks = {}, source) {
     grp.userData.zone = true; grp.userData.keep = 2.5; wall.add(grp); return grp
   }
 
+  /** Kamera auf die Wand-an-Wand-Schrauben (Mitte der Köpfe, von innen schräg) */
+  function svCam(list) {
+    const ps = list.map((b) => wPt(b.lage.ursprung))
+    const c = ps.reduce((a, p) => a.add(p), V(0, 0, 0)).multiplyScalar(1 / ps.length)
+    const side = c.x < L / 2 ? 1 : -1 // vom Wandinneren her auf das Ende schauen
+    CAM.sv = { p: V(c.x + side * 2.2, 2.0, Z0 - 2.6), t: V(c.x, c.y, (Z0 + Z1) / 2) }
+    return 'sv'
+  }
+
   /** Teilschritte für eine Gruppe gleichartiger Bauteile */
   function phasesFor(key, list, liegend) {
     const n = list.reduce((s, b) => s + (b.menge || 1), 0), L_ = chips(list), items = list.map((b) => OBJ.get(b.id))
@@ -712,7 +721,9 @@ export function createWallScene(container, hooks = {}, source) {
         SO: { cam: 'raehm', text: `Ebenso durch den Rähm: ${n} Schrauben ${L_}.` },
         NA: { cam: liegend ? 'schrauben' : 'aussen', text: `${n} Schrauben ${L_} im Raster durch die Platten in Schwelle, Rähm und Ständer.` },
         NI: { cam: liegend ? 'schrauben' : 'innenSchr', text: `${n} Schrauben ${L_} im Raster, wie auf der anderen Seite.` },
-        SB: { cam: 'boden', text: `${n} Schrauben ${L_} mittig durch die Schwelle in den Boden.` },
+        SB: { cam: 'boden', text: `${n} Betonschrauben ${L_} mittig durch die untere Schwelle in die Bodenplatte (vorbohren, Bohrmehl ausblasen). Erst danach kommt der Rahmen drauf.` },
+        SF: { cam: 'fuss', text: `Wandfuß: ${n} Schrauben ${L_} von oben durch die obere in die untere Schwelle, je Gefach eine in der Mitte.` },
+        SV: { cam: svCam(list), text: `Wand an Wand: ${n} Schrauben ${L_} waagrecht durch den Endständer in den Ständer der Nachbarwand, gleichmäßig über die Höhe.` },
         ZS: { cam: 'anker', text: `Mit ${n} kurzen Schrauben ${L_} am Ständer befestigen.` },
         ZB: { cam: 'anker', text: `${n === 1 ? 'Eine lange Schraube' : n + ' lange Schrauben'} ${L_} schräg durch die Verankerung in den Boden.` },
       }[key] || { cam: liegend ? 'liegend' : 'fertig', text: `${n} × ${list[0].rolle_name || 'Verbindungsmittel'} ${L_} setzen.` }
@@ -762,6 +773,10 @@ export function createWallScene(container, hooks = {}, source) {
     if (key === 'BP' && !liegend) {
       // untere Schwelle: von der freien Seite her flach auf der Platte an ihre Stelle schieben (nicht von oben)
       const bb = list.map(aabb).reduce((a, c) => ({ min: a.min.clone().min(c.min), max: a.max.clone().max(c.max) }))
+      const slide = { cam: 'aufrichten', items, from: V(0, 0.01, 0.9 * SG), stagger: n <= 2 ? 0.9 : 0.5, slow: 1.2,
+        text: `Untere Schwelle ${L_} von der Seite flach auf der Platte an ihre Stelle schieben und an der Anrisslinie ausrichten.` }
+      // Betonschrauben im Modell (Rolle SB, gleicher Schritt): die zeigen die Verankerung, keine markierte Fuge
+      if (teile.some((b) => b.rolle === 'SB' && b.schritt === list[0].schritt)) return [slide]
       const anker = zoneObj(bb.min.x, bb.max.x, SLAB_TOP, SLAB_TOP + 0.012, bb.min.z - 0.01, bb.max.z + 0.01, 'Verankerung untere Schwelle – Bodenplatte', 0xd9822b, true)
       return [
         { cam: 'aufrichten', items, from: V(0, 0.01, 0.9 * SG), stagger: n <= 2 ? 0.9 : 0.5, slow: 1.2,
