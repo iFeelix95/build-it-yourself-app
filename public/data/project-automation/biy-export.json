@@ -5,10 +5,10 @@
     "revit_datei": "Project Automation.rvt",
     "revit_version": "2027",
     "exportiert_am": "2026-12-15T06:16:55",
-    "generator_version": "hsb-export 1.1",
+    "generator_version": "hsb-export 1.2 (aus 1.1 auf steps.json v4 umgeschrieben, bis zum neuen Export aus Revit)",
     "regeln": {
       "codes": "1.1",
-      "steps": "3.0"
+      "steps": "4.0"
     }
   },
   "einheiten": {
@@ -24,18 +24,18 @@
       "art": "AW",
       "ebene": "01.Ergeschoss",
       "wandtyp": "BIY AW 372 Holzfaser",
-      "laenge": 3668.1999999999998,
+      "laenge": 3668.2,
       "hoehe": 2750,
       "rahmentiefe": 160,
       "achse": {
         "ende": [
-          26208.200000000001,
+          26208.2,
           3790,
           0
         ],
         "start": [
-          26208.200000000001,
-          7458.1999999999998,
+          26208.2,
+          7458.2,
           0
         ]
       },
@@ -61,18 +61,18 @@
       "art": "AW",
       "ebene": "01.Ergeschoss",
       "wandtyp": "BIY AW 372 Holzfaser",
-      "laenge": 3083.3000000000002,
+      "laenge": 3083.3,
       "hoehe": 2750,
       "rahmentiefe": 160,
       "achse": {
         "ende": [
-          26208.200000000001,
-          7458.1999999999998,
+          26208.2,
+          7458.2,
           0
         ],
         "start": [
           23125,
-          7458.1999999999998,
+          7458.2,
           0
         ]
       },
@@ -106,17 +106,17 @@
       "art": "AW",
       "ebene": "01.Ergeschoss",
       "wandtyp": "BIY AW 372 Holzfaser",
-      "laenge": 3748.1999999999998,
+      "laenge": 3748.2,
       "hoehe": 2750,
       "rahmentiefe": 160,
       "achse": {
         "ende": [
-          26208.200000000001,
-          41.799999999999997,
+          26208.2,
+          41.8,
           0
         ],
         "start": [
-          26208.200000000001,
+          26208.2,
           3790,
           0
         ]
@@ -150,18 +150,18 @@
       "art": "AW",
       "ebene": "01.Ergeschoss",
       "wandtyp": "BIY AW 372 Holzfaser",
-      "laenge": 2418.3000000000002,
+      "laenge": 2418.3,
       "hoehe": 2750,
       "rahmentiefe": 160,
       "achse": {
         "ende": [
           23790,
-          41.799999999999997,
+          41.8,
           0
         ],
         "start": [
-          26208.200000000001,
-          41.799999999999997,
+          26208.2,
+          41.8,
           0
         ]
       },
@@ -172,8 +172,8 @@
       ],
       "oeffnungen": [
         {
-          "u0": 668.20000000000005,
-          "u1": 1748.2000000000000,
+          "u0": 668.2,
+          "u1": 1748.2,
           "zs": 1075,
           "zh": 2460,
           "name": "FE 1 tlg - DrehKipp : BIY 1080 x 1385"
@@ -200,12 +200,12 @@
       "achse": {
         "ende": [
           20625,
-          41.799999999999997,
+          41.8,
           0
         ],
         "start": [
           23790,
-          41.799999999999997,
+          41.8,
           0
         ]
       },
@@ -243,12 +243,12 @@
       "achse": {
         "ende": [
           18125,
-          41.799999999999997,
+          41.8,
           0
         ],
         "start": [
           20625,
-          41.799999999999997,
+          41.8,
           0
         ]
       },
@@ -281,18 +281,18 @@
       "art": "AW",
       "ebene": "01.Ergeschoss",
       "wandtyp": "BIY AW 372 Holzfaser",
-      "laenge": 3083.1999999999998,
+      "laenge": 3083.2,
       "hoehe": 2750,
       "rahmentiefe": 160,
       "achse": {
         "ende": [
-          15041.799999999999,
-          41.799999999999997,
+          15041.8,
+          41.8,
           0
         ],
         "start": [
           18125,
-          41.799999999999997,
+          41.8,
           0
         ]
       },
@@ -325,18 +325,18 @@
       "art": "AW",
       "ebene": "01.Ergeschoss",
       "wandtyp": "BIY AW 372 Holzfaser",
-      "laenge": 2458.1999999999998,
+      "laenge": 2458.2,
       "hoehe": 2750,
       "rahmentiefe": 160,
       "achse": {
         "ende": [
-          15041.799999999999,
+          15041.8,
           2500,
           0
         ],
         "start": [
-          15041.799999999999,
-          41.799999999999997,
+          15041.8,
+          41.8,
           0
         ]
       },
@@ -366,12 +366,12 @@
       "rahmentiefe": 160,
       "achse": {
         "ende": [
-          15041.799999999999,
+          15041.8,
           4960,
           0
         ],
         "start": [
-          15041.799999999999,
+          15041.8,
           2500,
           0
         ]
@@ -397,17 +397,17 @@
       "art": "AW",
       "ebene": "01.Ergeschoss",
       "wandtyp": "BIY AW 372 Holzfaser",
-      "laenge": 2498.1999999999998,
+      "laenge": 2498.2,
       "hoehe": 2750,
       "rahmentiefe": 160,
       "achse": {
         "ende": [
-          15041.799999999999,
-          7458.1999999999998,
+          15041.8,
+          7458.2,
           0
         ],
         "start": [
-          15041.799999999999,
+          15041.8,
           4960,
           0
         ]
@@ -441,18 +441,18 @@
       "art": "AW",
       "ebene": "01.Ergeschoss",
       "wandtyp": "BIY AW 372 Holzfaser",
-      "laenge": 2458.1999999999998,
+      "laenge": 2458.2,
       "hoehe": 2750,
       "rahmentiefe": 160,
       "achse": {
         "ende": [
           17500,
-          7458.1999999999998,
+          7458.2,
           0
         ],
         "start": [
-          15041.799999999999,
-          7458.1999999999998,
+          15041.8,
+          7458.2,
           0
         ]
       },
@@ -483,12 +483,12 @@
       "achse": {
         "ende": [
           20625,
-          7458.1999999999998,
+          7458.2,
           0
         ],
         "start": [
           17500,
-          7458.1999999999998,
+          7458.2,
           0
         ]
       },
@@ -520,12 +520,12 @@
       "achse": {
         "ende": [
           23125,
-          7458.1999999999998,
+          7458.2,
           0
         ],
         "start": [
           20625,
-          7458.1999999999998,
+          7458.2,
           0
         ]
       },
@@ -564,12 +564,12 @@
       "achse": {
         "ende": [
           18750,
-          7458.1999999999998,
+          7458.2,
           0
         ],
         "start": [
           18750,
-          41.799999999999997,
+          41.8,
           0
         ]
       },
@@ -580,15 +580,15 @@
       ],
       "oeffnungen": [
         {
-          "u0": 2265.6999999999998,
-          "u1": 3150.6999999999998,
+          "u0": 2265.7,
+          "u1": 3150.7,
           "zs": 0,
           "zh": 2185,
           "name": "TU DF 1 - Rahmenstock flächenbündig : BIY 885 x 2185"
         },
         {
-          "u0": 5815.6999999999998,
-          "u1": 6700.6999999999998,
+          "u0": 5815.7,
+          "u1": 6700.7,
           "zs": 0,
           "zh": 2185,
           "name": "TU DF 1 - Rahmenstock flächenbündig : BIY 885 x 2185"
@@ -611,13 +611,13 @@
       "art": "IW",
       "ebene": "01.Ergeschoss",
       "wandtyp": "BIY IW 125",
-      "laenge": 5583.3000000000002,
+      "laenge": 5583.3,
       "hoehe": 2750,
       "rahmentiefe": 100,
       "achse": {
         "ende": [
           20000,
-          7458.3000000000002,
+          7458.3,
           0
         ],
         "start": [
@@ -701,7 +701,7 @@
       "art": "IW",
       "ebene": "01.Ergeschoss",
       "wandtyp": "BIY IW 125",
-      "laenge": 3708.1999999999998,
+      "laenge": 3708.2,
       "hoehe": 2750,
       "rahmentiefe": 100,
       "achse": {
@@ -711,7 +711,7 @@
           0
         ],
         "start": [
-          15041.799999999999,
+          15041.8,
           3750,
           0
         ]
@@ -737,13 +737,13 @@
       "art": "IW",
       "ebene": "01.Ergeschoss",
       "wandtyp": "BIY IW 125",
-      "laenge": 3083.1999999999998,
+      "laenge": 3083.2,
       "hoehe": 2750,
       "rahmentiefe": 100,
       "achse": {
         "ende": [
           22500,
-          7458.1999999999998,
+          7458.2,
           0
         ],
         "start": [
@@ -773,13 +773,13 @@
       "art": "IW",
       "ebene": "01.Ergeschoss",
       "wandtyp": "BIY IW 125",
-      "laenge": 3083.1999999999998,
+      "laenge": 3083.2,
       "hoehe": 2750,
       "rahmentiefe": 100,
       "achse": {
         "ende": [
           24375,
-          7458.1999999999998,
+          7458.2,
           0
         ],
         "start": [
@@ -810,12 +810,12 @@
       "art": "IW",
       "ebene": "01.Ergeschoss",
       "wandtyp": "BIY IW 125",
-      "laenge": 1833.2000000000000,
+      "laenge": 1833.2,
       "hoehe": 2750,
       "rahmentiefe": 100,
       "achse": {
         "ende": [
-          26208.200000000001,
+          26208.2,
           5000,
           0
         ],
@@ -903,7 +903,7 @@
       "oberkante": 0,
       "unterkante": -300,
       "dicke": 300,
-      "flaeche": 84.370000000000005,
+      "flaeche": 84.37,
       "kontur": [
         [
           15000,
@@ -974,7 +974,7 @@
       "oberkante": 3090,
       "unterkante": 2698.5,
       "dicke": 391.5,
-      "flaeche": 78.480000000000004,
+      "flaeche": 78.48,
       "kontur": [
         [
           26090,
@@ -1001,13 +1001,229 @@
       }
     }
   ],
+  "ablauf": [
+    {
+      "id": "rohbau_waende",
+      "titel": "Rohbau: alle Wände als Rahmen stellen",
+      "schritte": [
+        "W1.01",
+        "W1.02",
+        "W1.03",
+        "W2.01",
+        "W2.02",
+        "W2.03",
+        "W3.01",
+        "W3.02",
+        "W3.03",
+        "W4.01",
+        "W4.02",
+        "W4.03",
+        "W5.01",
+        "W5.02",
+        "W5.03",
+        "W6.01",
+        "W6.02",
+        "W6.03",
+        "W7.01",
+        "W7.02",
+        "W7.03",
+        "W8.01",
+        "W8.02",
+        "W8.03",
+        "W9.01",
+        "W9.02",
+        "W9.03",
+        "W10.01",
+        "W10.02",
+        "W10.03",
+        "W11.01",
+        "W11.02",
+        "W11.03",
+        "W12.01",
+        "W12.02",
+        "W12.03",
+        "W13.01",
+        "W13.02",
+        "W13.03",
+        "W14.01",
+        "W14.02",
+        "W14.03",
+        "W15.01",
+        "W15.02",
+        "W15.03",
+        "W16.01",
+        "W16.02",
+        "W16.03",
+        "W17.01",
+        "W17.02",
+        "W17.03",
+        "W18.01",
+        "W18.02",
+        "W18.03",
+        "W19.01",
+        "W19.02",
+        "W19.03",
+        "W20.01",
+        "W20.02",
+        "W20.03",
+        "W21.01",
+        "W21.02",
+        "W21.03"
+      ]
+    },
+    {
+      "id": "aussen",
+      "titel": "Holzfaser außen (Wetterschutz)",
+      "schritte": [
+        "W1.04",
+        "W2.04",
+        "W3.04",
+        "W4.04",
+        "W5.04",
+        "W6.04",
+        "W7.04",
+        "W8.04",
+        "W9.04",
+        "W10.04",
+        "W11.04",
+        "W12.04",
+        "W13.04"
+      ]
+    },
+    {
+      "id": "leitungen",
+      "titel": "Leitungen in Innen- und Vorwänden",
+      "schritte": [
+        "W14.05",
+        "W15.05",
+        "W16.05",
+        "W17.05",
+        "W18.05",
+        "W19.05",
+        "W20.05",
+        "W21.05"
+      ]
+    },
+    {
+      "id": "daemmung_aw",
+      "titel": "Dämmung Außenwände (Hülle dicht)",
+      "schritte": [
+        "W1.06",
+        "W2.06",
+        "W3.06",
+        "W4.06",
+        "W5.06",
+        "W6.06",
+        "W7.06",
+        "W8.06",
+        "W9.06",
+        "W10.06",
+        "W11.06",
+        "W12.06",
+        "W13.06"
+      ]
+    },
+    {
+      "id": "luftdicht",
+      "titel": "OSB innen und luftdichte Ebene",
+      "schritte": [
+        "W1.07",
+        "W2.07",
+        "W3.07",
+        "W4.07",
+        "W5.07",
+        "W6.07",
+        "W7.07",
+        "W8.07",
+        "W9.07",
+        "W10.07",
+        "W11.07",
+        "W12.07",
+        "W13.07"
+      ]
+    },
+    {
+      "id": "installationsebene",
+      "titel": "Installationsebene und Abnahme",
+      "schritte": [
+        "W1.08",
+        "W2.08",
+        "W3.08",
+        "W4.08",
+        "W5.08",
+        "W6.08",
+        "W7.08",
+        "W8.08",
+        "W9.08",
+        "W10.08",
+        "W11.08",
+        "W12.08",
+        "W13.08"
+      ]
+    },
+    {
+      "id": "gk_seite1",
+      "titel": "Innenwände: Gipskarton erste Seite",
+      "schritte": [
+        "W14.09",
+        "W15.09",
+        "W16.09",
+        "W17.09",
+        "W18.09",
+        "W19.09",
+        "W20.09",
+        "W21.09"
+      ]
+    },
+    {
+      "id": "daemmung_innen",
+      "titel": "Dämmung Decke und Innenwände",
+      "schritte": [
+        "W14.10",
+        "W15.10",
+        "W16.10",
+        "W17.10",
+        "W18.10",
+        "W19.10",
+        "W20.10",
+        "W21.10"
+      ]
+    },
+    {
+      "id": "schliessen",
+      "titel": "Schließen (Gipskarton)",
+      "schritte": [
+        "W1.11",
+        "W2.11",
+        "W3.11",
+        "W4.11",
+        "W5.11",
+        "W6.11",
+        "W7.11",
+        "W8.11",
+        "W9.11",
+        "W10.11",
+        "W11.11",
+        "W12.11",
+        "W13.11",
+        "W14.11",
+        "W15.11",
+        "W16.11",
+        "W17.11",
+        "W18.11",
+        "W19.11",
+        "W20.11",
+        "W21.11"
+      ]
+    }
+  ],
   "schritte": [
     {
       "id": "W1.01",
       "modul": "W1",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
       "bauteile": [
         "W1-SW01",
         "W1-RS01",
@@ -1046,1162 +1262,1610 @@
         "W1-SO11",
         "W1-SO14",
         "W1-SO13"
-      ]
+      ],
+      "phase": "rohbau_waende",
+      "lfd": 1
     },
     {
       "id": "W1.02",
       "modul": "W1",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
       "bauteile": [
-        "W1-PI01",
-        "W1-PI02",
-        "W1-PI03",
-        "W1-PI04"
-      ]
+        "W1-SW02"
+      ],
+      "phase": "rohbau_waende",
+      "lfd": 2
     },
     {
       "id": "W1.03",
       "modul": "W1",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": [
-        "W1-SW02"
-      ]
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 3
     },
     {
       "id": "W1.04",
       "modul": "W1",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W1.05",
-      "modul": "W1",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
       "bauteile": [
         "W1-PA01",
         "W1-PA02",
         "W1-PA03"
-      ]
+      ],
+      "phase": "aussen",
+      "lfd": 64
     },
     {
       "id": "W1.06",
       "modul": "W1",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 85
     },
     {
       "id": "W1.07",
       "modul": "W1",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [
+        "W1-PI01",
+        "W1-PI02",
+        "W1-PI03",
+        "W1-PI04"
+      ],
+      "phase": "luftdicht",
+      "lfd": 98
     },
     {
       "id": "W1.08",
       "modul": "W1",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 111
+    },
+    {
+      "id": "W1.11",
+      "modul": "W1",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 140
     },
     {
       "id": "W2.01",
       "modul": "W2",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 4
     },
     {
       "id": "W2.02",
       "modul": "W2",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
-      "bauteile": []
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 5
     },
     {
       "id": "W2.03",
       "modul": "W2",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 6
     },
     {
       "id": "W2.04",
       "modul": "W2",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W2.05",
-      "modul": "W2",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
-      "bauteile": []
+      "bauteile": [],
+      "phase": "aussen",
+      "lfd": 65
     },
     {
       "id": "W2.06",
       "modul": "W2",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 86
     },
     {
       "id": "W2.07",
       "modul": "W2",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [],
+      "phase": "luftdicht",
+      "lfd": 99
     },
     {
       "id": "W2.08",
       "modul": "W2",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 112
+    },
+    {
+      "id": "W2.11",
+      "modul": "W2",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 141
     },
     {
       "id": "W3.01",
       "modul": "W3",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 7
     },
     {
       "id": "W3.02",
       "modul": "W3",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
-      "bauteile": []
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 8
     },
     {
       "id": "W3.03",
       "modul": "W3",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 9
     },
     {
       "id": "W3.04",
       "modul": "W3",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W3.05",
-      "modul": "W3",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
-      "bauteile": []
+      "bauteile": [],
+      "phase": "aussen",
+      "lfd": 66
     },
     {
       "id": "W3.06",
       "modul": "W3",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 87
     },
     {
       "id": "W3.07",
       "modul": "W3",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [],
+      "phase": "luftdicht",
+      "lfd": 100
     },
     {
       "id": "W3.08",
       "modul": "W3",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 113
+    },
+    {
+      "id": "W3.11",
+      "modul": "W3",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 142
     },
     {
       "id": "W4.01",
       "modul": "W4",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 10
     },
     {
       "id": "W4.02",
       "modul": "W4",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
-      "bauteile": []
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 11
     },
     {
       "id": "W4.03",
       "modul": "W4",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 12
     },
     {
       "id": "W4.04",
       "modul": "W4",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W4.05",
-      "modul": "W4",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
-      "bauteile": []
+      "bauteile": [],
+      "phase": "aussen",
+      "lfd": 67
     },
     {
       "id": "W4.06",
       "modul": "W4",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 88
     },
     {
       "id": "W4.07",
       "modul": "W4",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [],
+      "phase": "luftdicht",
+      "lfd": 101
     },
     {
       "id": "W4.08",
       "modul": "W4",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 114
+    },
+    {
+      "id": "W4.11",
+      "modul": "W4",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 143
     },
     {
       "id": "W5.01",
       "modul": "W5",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 13
     },
     {
       "id": "W5.02",
       "modul": "W5",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
-      "bauteile": []
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 14
     },
     {
       "id": "W5.03",
       "modul": "W5",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 15
     },
     {
       "id": "W5.04",
       "modul": "W5",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W5.05",
-      "modul": "W5",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
-      "bauteile": []
+      "bauteile": [],
+      "phase": "aussen",
+      "lfd": 68
     },
     {
       "id": "W5.06",
       "modul": "W5",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 89
     },
     {
       "id": "W5.07",
       "modul": "W5",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [],
+      "phase": "luftdicht",
+      "lfd": 102
     },
     {
       "id": "W5.08",
       "modul": "W5",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 115
+    },
+    {
+      "id": "W5.11",
+      "modul": "W5",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 144
     },
     {
       "id": "W6.01",
       "modul": "W6",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 16
     },
     {
       "id": "W6.02",
       "modul": "W6",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
-      "bauteile": []
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 17
     },
     {
       "id": "W6.03",
       "modul": "W6",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 18
     },
     {
       "id": "W6.04",
       "modul": "W6",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W6.05",
-      "modul": "W6",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
-      "bauteile": []
+      "bauteile": [],
+      "phase": "aussen",
+      "lfd": 69
     },
     {
       "id": "W6.06",
       "modul": "W6",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 90
     },
     {
       "id": "W6.07",
       "modul": "W6",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [],
+      "phase": "luftdicht",
+      "lfd": 103
     },
     {
       "id": "W6.08",
       "modul": "W6",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 116
+    },
+    {
+      "id": "W6.11",
+      "modul": "W6",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 145
     },
     {
       "id": "W7.01",
       "modul": "W7",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 19
     },
     {
       "id": "W7.02",
       "modul": "W7",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
-      "bauteile": []
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 20
     },
     {
       "id": "W7.03",
       "modul": "W7",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 21
     },
     {
       "id": "W7.04",
       "modul": "W7",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W7.05",
-      "modul": "W7",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
-      "bauteile": []
+      "bauteile": [],
+      "phase": "aussen",
+      "lfd": 70
     },
     {
       "id": "W7.06",
       "modul": "W7",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 91
     },
     {
       "id": "W7.07",
       "modul": "W7",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [],
+      "phase": "luftdicht",
+      "lfd": 104
     },
     {
       "id": "W7.08",
       "modul": "W7",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 117
+    },
+    {
+      "id": "W7.11",
+      "modul": "W7",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 146
     },
     {
       "id": "W8.01",
       "modul": "W8",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 22
     },
     {
       "id": "W8.02",
       "modul": "W8",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
-      "bauteile": []
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 23
     },
     {
       "id": "W8.03",
       "modul": "W8",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 24
     },
     {
       "id": "W8.04",
       "modul": "W8",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W8.05",
-      "modul": "W8",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
-      "bauteile": []
+      "bauteile": [],
+      "phase": "aussen",
+      "lfd": 71
     },
     {
       "id": "W8.06",
       "modul": "W8",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 92
     },
     {
       "id": "W8.07",
       "modul": "W8",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [],
+      "phase": "luftdicht",
+      "lfd": 105
     },
     {
       "id": "W8.08",
       "modul": "W8",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 118
+    },
+    {
+      "id": "W8.11",
+      "modul": "W8",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 147
     },
     {
       "id": "W9.01",
       "modul": "W9",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 25
     },
     {
       "id": "W9.02",
       "modul": "W9",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
-      "bauteile": []
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 26
     },
     {
       "id": "W9.03",
       "modul": "W9",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 27
     },
     {
       "id": "W9.04",
       "modul": "W9",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W9.05",
-      "modul": "W9",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
-      "bauteile": []
+      "bauteile": [],
+      "phase": "aussen",
+      "lfd": 72
     },
     {
       "id": "W9.06",
       "modul": "W9",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 93
     },
     {
       "id": "W9.07",
       "modul": "W9",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [],
+      "phase": "luftdicht",
+      "lfd": 106
     },
     {
       "id": "W9.08",
       "modul": "W9",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 119
+    },
+    {
+      "id": "W9.11",
+      "modul": "W9",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 148
     },
     {
       "id": "W10.01",
       "modul": "W10",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 28
     },
     {
       "id": "W10.02",
       "modul": "W10",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
-      "bauteile": []
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 29
     },
     {
       "id": "W10.03",
       "modul": "W10",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 30
     },
     {
       "id": "W10.04",
       "modul": "W10",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W10.05",
-      "modul": "W10",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
-      "bauteile": []
+      "bauteile": [],
+      "phase": "aussen",
+      "lfd": 73
     },
     {
       "id": "W10.06",
       "modul": "W10",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 94
     },
     {
       "id": "W10.07",
       "modul": "W10",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [],
+      "phase": "luftdicht",
+      "lfd": 107
     },
     {
       "id": "W10.08",
       "modul": "W10",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 120
+    },
+    {
+      "id": "W10.11",
+      "modul": "W10",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 149
     },
     {
       "id": "W11.01",
       "modul": "W11",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 31
     },
     {
       "id": "W11.02",
       "modul": "W11",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
-      "bauteile": []
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 32
     },
     {
       "id": "W11.03",
       "modul": "W11",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 33
     },
     {
       "id": "W11.04",
       "modul": "W11",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W11.05",
-      "modul": "W11",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
-      "bauteile": []
+      "bauteile": [],
+      "phase": "aussen",
+      "lfd": 74
     },
     {
       "id": "W11.06",
       "modul": "W11",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 95
     },
     {
       "id": "W11.07",
       "modul": "W11",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [],
+      "phase": "luftdicht",
+      "lfd": 108
     },
     {
       "id": "W11.08",
       "modul": "W11",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 121
+    },
+    {
+      "id": "W11.11",
+      "modul": "W11",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 150
     },
     {
       "id": "W12.01",
       "modul": "W12",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 34
     },
     {
       "id": "W12.02",
       "modul": "W12",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
-      "bauteile": []
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 35
     },
     {
       "id": "W12.03",
       "modul": "W12",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 36
     },
     {
       "id": "W12.04",
       "modul": "W12",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W12.05",
-      "modul": "W12",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
-      "bauteile": []
+      "bauteile": [],
+      "phase": "aussen",
+      "lfd": 75
     },
     {
       "id": "W12.06",
       "modul": "W12",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 96
     },
     {
       "id": "W12.07",
       "modul": "W12",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [],
+      "phase": "luftdicht",
+      "lfd": 109
     },
     {
       "id": "W12.08",
       "modul": "W12",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 122
+    },
+    {
+      "id": "W12.11",
+      "modul": "W12",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 151
     },
     {
       "id": "W13.01",
       "modul": "W13",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 37
     },
     {
       "id": "W13.02",
       "modul": "W13",
       "nr": 2,
-      "vorlage": "wand.aussteifung",
-      "titel": "Aussteifende Beplankung (OSB) liegend aufbringen",
-      "bauteile": []
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 38
     },
     {
       "id": "W13.03",
       "modul": "W13",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
+      "vorlage": "wand.befestigen",
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 39
     },
     {
       "id": "W13.04",
       "modul": "W13",
       "nr": 4,
-      "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
-    },
-    {
-      "id": "W13.05",
-      "modul": "W13",
-      "nr": 5,
       "vorlage": "wand.wetterschutz",
       "titel": "Holzfaserplatte außen (Wetterschutz)",
-      "bauteile": []
+      "bauteile": [],
+      "phase": "aussen",
+      "lfd": 76
     },
     {
       "id": "W13.06",
       "modul": "W13",
       "nr": 6,
-      "vorlage": "wand.installationsebene",
-      "titel": "Installationsebene (Lattung) innen",
-      "bauteile": []
+      "vorlage": "wand.daemmung_klemmfilz",
+      "titel": "Mineralwolle-Klemmfilz ins Gefach einsetzen",
+      "bauteile": [],
+      "phase": "daemmung_aw",
+      "lfd": 97
     },
     {
       "id": "W13.07",
       "modul": "W13",
       "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "vorlage": "wand.osb_innen",
+      "titel": "OSB innen: aussteifend und luftdicht, Stöße und Anschlüsse verkleben, dann Montagediagonale abnehmen",
+      "bauteile": [],
+      "phase": "luftdicht",
+      "lfd": 110
     },
     {
       "id": "W13.08",
       "modul": "W13",
       "nr": 8,
+      "vorlage": "wand.installationsebene",
+      "titel": "Installationsebene: Lattung 40 mm, Leitungen verlegen",
+      "bauteile": [],
+      "phase": "installationsebene",
+      "lfd": 123
+    },
+    {
+      "id": "W13.11",
+      "modul": "W13",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 152
     },
     {
       "id": "W14.01",
       "modul": "W14",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 40
+    },
+    {
+      "id": "W14.02",
+      "modul": "W14",
+      "nr": 2,
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 41
     },
     {
       "id": "W14.03",
       "modul": "W14",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
-    },
-    {
-      "id": "W14.04",
-      "modul": "W14",
-      "nr": 4,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 42
     },
     {
-      "id": "W14.07",
+      "id": "W14.05",
       "modul": "W14",
-      "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "nr": 5,
+      "vorlage": "wand.leitungen",
+      "titel": "Leitungen im Gefach verlegen (Elektro, dünne Rohre)",
+      "bauteile": [],
+      "phase": "leitungen",
+      "lfd": 77
     },
     {
-      "id": "W14.08",
+      "id": "W14.09",
       "modul": "W14",
-      "nr": 8,
+      "nr": 9,
+      "vorlage": "wand.gk_seite1",
+      "titel": "Gipskarton erste Seite",
+      "bauteile": [],
+      "phase": "gk_seite1",
+      "lfd": 124
+    },
+    {
+      "id": "W14.10",
+      "modul": "W14",
+      "nr": 10,
+      "vorlage": "wand.daemmung_hohlraum",
+      "titel": "Mineralwolle in den Hohlraum (Schallschutz)",
+      "bauteile": [],
+      "phase": "daemmung_innen",
+      "lfd": 132
+    },
+    {
+      "id": "W14.11",
+      "modul": "W14",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 153
     },
     {
       "id": "W15.01",
       "modul": "W15",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 43
+    },
+    {
+      "id": "W15.02",
+      "modul": "W15",
+      "nr": 2,
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 44
     },
     {
       "id": "W15.03",
       "modul": "W15",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
-    },
-    {
-      "id": "W15.04",
-      "modul": "W15",
-      "nr": 4,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 45
     },
     {
-      "id": "W15.07",
+      "id": "W15.05",
       "modul": "W15",
-      "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "nr": 5,
+      "vorlage": "wand.leitungen",
+      "titel": "Leitungen im Gefach verlegen (Elektro, dünne Rohre)",
+      "bauteile": [],
+      "phase": "leitungen",
+      "lfd": 78
     },
     {
-      "id": "W15.08",
+      "id": "W15.09",
       "modul": "W15",
-      "nr": 8,
+      "nr": 9,
+      "vorlage": "wand.gk_seite1",
+      "titel": "Gipskarton erste Seite",
+      "bauteile": [],
+      "phase": "gk_seite1",
+      "lfd": 125
+    },
+    {
+      "id": "W15.10",
+      "modul": "W15",
+      "nr": 10,
+      "vorlage": "wand.daemmung_hohlraum",
+      "titel": "Mineralwolle in den Hohlraum (Schallschutz)",
+      "bauteile": [],
+      "phase": "daemmung_innen",
+      "lfd": 133
+    },
+    {
+      "id": "W15.11",
+      "modul": "W15",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 154
     },
     {
       "id": "W16.01",
       "modul": "W16",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 46
+    },
+    {
+      "id": "W16.02",
+      "modul": "W16",
+      "nr": 2,
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 47
     },
     {
       "id": "W16.03",
       "modul": "W16",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
-    },
-    {
-      "id": "W16.04",
-      "modul": "W16",
-      "nr": 4,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 48
     },
     {
-      "id": "W16.07",
+      "id": "W16.05",
       "modul": "W16",
-      "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "nr": 5,
+      "vorlage": "wand.leitungen",
+      "titel": "Leitungen im Gefach verlegen (Elektro, dünne Rohre)",
+      "bauteile": [],
+      "phase": "leitungen",
+      "lfd": 79
     },
     {
-      "id": "W16.08",
+      "id": "W16.09",
       "modul": "W16",
-      "nr": 8,
+      "nr": 9,
+      "vorlage": "wand.gk_seite1",
+      "titel": "Gipskarton erste Seite",
+      "bauteile": [],
+      "phase": "gk_seite1",
+      "lfd": 126
+    },
+    {
+      "id": "W16.10",
+      "modul": "W16",
+      "nr": 10,
+      "vorlage": "wand.daemmung_hohlraum",
+      "titel": "Mineralwolle in den Hohlraum (Schallschutz)",
+      "bauteile": [],
+      "phase": "daemmung_innen",
+      "lfd": 134
+    },
+    {
+      "id": "W16.11",
+      "modul": "W16",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 155
     },
     {
       "id": "W17.01",
       "modul": "W17",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 49
+    },
+    {
+      "id": "W17.02",
+      "modul": "W17",
+      "nr": 2,
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 50
     },
     {
       "id": "W17.03",
       "modul": "W17",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
-    },
-    {
-      "id": "W17.04",
-      "modul": "W17",
-      "nr": 4,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 51
     },
     {
-      "id": "W17.07",
+      "id": "W17.05",
       "modul": "W17",
-      "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "nr": 5,
+      "vorlage": "wand.leitungen",
+      "titel": "Leitungen im Gefach verlegen (Elektro, dünne Rohre)",
+      "bauteile": [],
+      "phase": "leitungen",
+      "lfd": 80
     },
     {
-      "id": "W17.08",
+      "id": "W17.09",
       "modul": "W17",
-      "nr": 8,
+      "nr": 9,
+      "vorlage": "wand.gk_seite1",
+      "titel": "Gipskarton erste Seite",
+      "bauteile": [],
+      "phase": "gk_seite1",
+      "lfd": 127
+    },
+    {
+      "id": "W17.10",
+      "modul": "W17",
+      "nr": 10,
+      "vorlage": "wand.daemmung_hohlraum",
+      "titel": "Mineralwolle in den Hohlraum (Schallschutz)",
+      "bauteile": [],
+      "phase": "daemmung_innen",
+      "lfd": 135
+    },
+    {
+      "id": "W17.11",
+      "modul": "W17",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 156
     },
     {
       "id": "W18.01",
       "modul": "W18",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 52
+    },
+    {
+      "id": "W18.02",
+      "modul": "W18",
+      "nr": 2,
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 53
     },
     {
       "id": "W18.03",
       "modul": "W18",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
-    },
-    {
-      "id": "W18.04",
-      "modul": "W18",
-      "nr": 4,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 54
     },
     {
-      "id": "W18.07",
+      "id": "W18.05",
       "modul": "W18",
-      "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "nr": 5,
+      "vorlage": "wand.leitungen",
+      "titel": "Leitungen im Gefach verlegen (Elektro, dünne Rohre)",
+      "bauteile": [],
+      "phase": "leitungen",
+      "lfd": 81
     },
     {
-      "id": "W18.08",
+      "id": "W18.09",
       "modul": "W18",
-      "nr": 8,
+      "nr": 9,
+      "vorlage": "wand.gk_seite1",
+      "titel": "Gipskarton erste Seite",
+      "bauteile": [],
+      "phase": "gk_seite1",
+      "lfd": 128
+    },
+    {
+      "id": "W18.10",
+      "modul": "W18",
+      "nr": 10,
+      "vorlage": "wand.daemmung_hohlraum",
+      "titel": "Mineralwolle in den Hohlraum (Schallschutz)",
+      "bauteile": [],
+      "phase": "daemmung_innen",
+      "lfd": 136
+    },
+    {
+      "id": "W18.11",
+      "modul": "W18",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 157
     },
     {
       "id": "W19.01",
       "modul": "W19",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 55
+    },
+    {
+      "id": "W19.02",
+      "modul": "W19",
+      "nr": 2,
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 56
     },
     {
       "id": "W19.03",
       "modul": "W19",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
-    },
-    {
-      "id": "W19.04",
-      "modul": "W19",
-      "nr": 4,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 57
     },
     {
-      "id": "W19.07",
+      "id": "W19.05",
       "modul": "W19",
-      "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "nr": 5,
+      "vorlage": "wand.leitungen",
+      "titel": "Leitungen im Gefach verlegen (Elektro, dünne Rohre)",
+      "bauteile": [],
+      "phase": "leitungen",
+      "lfd": 82
     },
     {
-      "id": "W19.08",
+      "id": "W19.09",
       "modul": "W19",
-      "nr": 8,
+      "nr": 9,
+      "vorlage": "wand.gk_seite1",
+      "titel": "Gipskarton erste Seite",
+      "bauteile": [],
+      "phase": "gk_seite1",
+      "lfd": 129
+    },
+    {
+      "id": "W19.10",
+      "modul": "W19",
+      "nr": 10,
+      "vorlage": "wand.daemmung_hohlraum",
+      "titel": "Mineralwolle in den Hohlraum (Schallschutz)",
+      "bauteile": [],
+      "phase": "daemmung_innen",
+      "lfd": 137
+    },
+    {
+      "id": "W19.11",
+      "modul": "W19",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 158
     },
     {
       "id": "W20.01",
       "modul": "W20",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 58
+    },
+    {
+      "id": "W20.02",
+      "modul": "W20",
+      "nr": 2,
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 59
     },
     {
       "id": "W20.03",
       "modul": "W20",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
-    },
-    {
-      "id": "W20.04",
-      "modul": "W20",
-      "nr": 4,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 60
     },
     {
-      "id": "W20.07",
+      "id": "W20.05",
       "modul": "W20",
-      "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "nr": 5,
+      "vorlage": "wand.leitungen",
+      "titel": "Leitungen im Gefach verlegen (Elektro, dünne Rohre)",
+      "bauteile": [],
+      "phase": "leitungen",
+      "lfd": 83
     },
     {
-      "id": "W20.08",
+      "id": "W20.09",
       "modul": "W20",
-      "nr": 8,
+      "nr": 9,
+      "vorlage": "wand.gk_seite1",
+      "titel": "Gipskarton erste Seite",
+      "bauteile": [],
+      "phase": "gk_seite1",
+      "lfd": 130
+    },
+    {
+      "id": "W20.10",
+      "modul": "W20",
+      "nr": 10,
+      "vorlage": "wand.daemmung_hohlraum",
+      "titel": "Mineralwolle in den Hohlraum (Schallschutz)",
+      "bauteile": [],
+      "phase": "daemmung_innen",
+      "lfd": 138
+    },
+    {
+      "id": "W20.11",
+      "modul": "W20",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 159
     },
     {
       "id": "W21.01",
       "modul": "W21",
       "nr": 1,
       "vorlage": "wand.vormontage",
-      "titel": "Ständerwand liegend vormontieren",
-      "bauteile": []
+      "titel": "Rahmen liegend vormontieren (Schwelle, Ständer, Rähm verschrauben)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 61
+    },
+    {
+      "id": "W21.02",
+      "modul": "W21",
+      "nr": 2,
+      "vorlage": "wand.aufrichten",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 62
     },
     {
       "id": "W21.03",
       "modul": "W21",
       "nr": 3,
-      "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Wand aufrichten, ausrichten und abstützen",
-      "bauteile": []
-    },
-    {
-      "id": "W21.04",
-      "modul": "W21",
-      "nr": 4,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen, Elementstoß verschrauben, Zugverankerung",
-      "bauteile": []
+      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zugverankerung",
+      "bauteile": [],
+      "phase": "rohbau_waende",
+      "lfd": 63
     },
     {
-      "id": "W21.07",
+      "id": "W21.05",
       "modul": "W21",
-      "nr": 7,
-      "vorlage": "wand.daemmung",
-      "titel": "Dämmung (Außenwand: Gefach einblasen, Innenwand: Hohlraum)",
-      "bauteile": []
+      "nr": 5,
+      "vorlage": "wand.leitungen",
+      "titel": "Leitungen im Gefach verlegen (Elektro, dünne Rohre)",
+      "bauteile": [],
+      "phase": "leitungen",
+      "lfd": 84
     },
     {
-      "id": "W21.08",
+      "id": "W21.09",
       "modul": "W21",
-      "nr": 8,
+      "nr": 9,
+      "vorlage": "wand.gk_seite1",
+      "titel": "Gipskarton erste Seite",
+      "bauteile": [],
+      "phase": "gk_seite1",
+      "lfd": 131
+    },
+    {
+      "id": "W21.10",
+      "modul": "W21",
+      "nr": 10,
+      "vorlage": "wand.daemmung_hohlraum",
+      "titel": "Mineralwolle in den Hohlraum (Schallschutz)",
+      "bauteile": [],
+      "phase": "daemmung_innen",
+      "lfd": 139
+    },
+    {
+      "id": "W21.11",
+      "modul": "W21",
+      "nr": 11,
       "vorlage": "wand.schliessen",
-      "titel": "Gipskarton – Wand schließen",
-      "bauteile": []
+      "titel": "Gipskarton – Wand schließen (Innenwand: vorher Montagediagonale abnehmen)",
+      "bauteile": [],
+      "phase": "schliessen",
+      "lfd": 160
     }
   ],
   "bauteile": [
@@ -3873,7 +4537,7 @@
     {
       "id": "W1-PI01",
       "modul": "W1",
-      "schritt": "W1.02",
+      "schritt": "W1.07",
       "reihenfolge": 1,
       "rolle": "PI",
       "rolle_name": "Beplankung innen",
@@ -3918,7 +4582,7 @@
     {
       "id": "W1-PI02",
       "modul": "W1",
-      "schritt": "W1.02",
+      "schritt": "W1.07",
       "reihenfolge": 2,
       "rolle": "PI",
       "rolle_name": "Beplankung innen",
@@ -3963,7 +4627,7 @@
     {
       "id": "W1-PI03",
       "modul": "W1",
-      "schritt": "W1.02",
+      "schritt": "W1.07",
       "reihenfolge": 3,
       "rolle": "PI",
       "rolle_name": "Beplankung innen",
@@ -4008,7 +4672,7 @@
     {
       "id": "W1-PI04",
       "modul": "W1",
-      "schritt": "W1.02",
+      "schritt": "W1.07",
       "reihenfolge": 4,
       "rolle": "PI",
       "rolle_name": "Beplankung innen",
@@ -4053,7 +4717,7 @@
     {
       "id": "W1-SW02",
       "modul": "W1",
-      "schritt": "W1.03",
+      "schritt": "W1.02",
       "reihenfolge": 1,
       "rolle": "BP",
       "rolle_name": "Schwelle",
@@ -4098,7 +4762,7 @@
     {
       "id": "W1-PA01",
       "modul": "W1",
-      "schritt": "W1.05",
+      "schritt": "W1.04",
       "reihenfolge": 1,
       "rolle": "PA",
       "rolle_name": "Beplankung außen",
@@ -4143,7 +4807,7 @@
     {
       "id": "W1-PA02",
       "modul": "W1",
-      "schritt": "W1.05",
+      "schritt": "W1.04",
       "reihenfolge": 2,
       "rolle": "PA",
       "rolle_name": "Beplankung außen",
@@ -4188,7 +4852,7 @@
     {
       "id": "W1-PA03",
       "modul": "W1",
-      "schritt": "W1.05",
+      "schritt": "W1.04",
       "reihenfolge": 3,
       "rolle": "PA",
       "rolle_name": "Beplankung außen",
@@ -5059,8 +5723,8 @@
       "lage": {
         "ursprung": [
           14380,
-          8022.8000000000002,
-          2889.0999999999999
+          8022.8,
+          2889.1
         ],
         "x": [
           1,
@@ -5106,8 +5770,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          8022.8000000000002,
-          2889.0999999999999
+          8022.8,
+          2889.1
         ],
         "x": [
           1,
@@ -5153,8 +5817,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          8022.8000000000002,
-          2889.0999999999999
+          8022.8,
+          2889.1
         ],
         "x": [
           1,
@@ -5201,7 +5865,7 @@
         "ursprung": [
           14380,
           7901.5,
-          2959.0999999999999
+          2959.1
         ],
         "x": [
           1,
@@ -5248,7 +5912,7 @@
         "ursprung": [
           17812.5,
           7901.5,
-          2959.0999999999999
+          2959.1
         ],
         "x": [
           1,
@@ -5295,7 +5959,7 @@
         "ursprung": [
           20312.5,
           7901.5,
-          2959.0999999999999
+          2959.1
         ],
         "x": [
           1,
@@ -5342,7 +6006,7 @@
         "ursprung": [
           23437.5,
           7901.5,
-          2959.0999999999999
+          2959.1
         ],
         "x": [
           1,
@@ -5388,8 +6052,8 @@
       "lage": {
         "ursprung": [
           14380,
-          7780.3000000000002,
-          3029.0999999999999
+          7780.3,
+          3029.1
         ],
         "x": [
           1,
@@ -5435,8 +6099,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          7780.3000000000002,
-          3029.0999999999999
+          7780.3,
+          3029.1
         ],
         "x": [
           1,
@@ -5482,8 +6146,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          7780.3000000000002,
-          3029.0999999999999
+          7780.3,
+          3029.1
         ],
         "x": [
           1,
@@ -5530,7 +6194,7 @@
         "ursprung": [
           14380,
           7659,
-          3099.0999999999999
+          3099.1
         ],
         "x": [
           1,
@@ -5577,7 +6241,7 @@
         "ursprung": [
           17812.5,
           7659,
-          3099.0999999999999
+          3099.1
         ],
         "x": [
           1,
@@ -5624,7 +6288,7 @@
         "ursprung": [
           20312.5,
           7659,
-          3099.0999999999999
+          3099.1
         ],
         "x": [
           1,
@@ -5671,7 +6335,7 @@
         "ursprung": [
           23437.5,
           7659,
-          3099.0999999999999
+          3099.1
         ],
         "x": [
           1,
@@ -5717,8 +6381,8 @@
       "lage": {
         "ursprung": [
           14380,
-          7537.8000000000002,
-          3169.0999999999999
+          7537.8,
+          3169.1
         ],
         "x": [
           1,
@@ -5764,8 +6428,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          7537.8000000000002,
-          3169.0999999999999
+          7537.8,
+          3169.1
         ],
         "x": [
           1,
@@ -5811,8 +6475,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          7537.8000000000002,
-          3169.0999999999999
+          7537.8,
+          3169.1
         ],
         "x": [
           1,
@@ -5859,7 +6523,7 @@
         "ursprung": [
           14380,
           7416.5,
-          3239.0999999999999
+          3239.1
         ],
         "x": [
           1,
@@ -5906,7 +6570,7 @@
         "ursprung": [
           17812.5,
           7416.5,
-          3239.0999999999999
+          3239.1
         ],
         "x": [
           1,
@@ -5953,7 +6617,7 @@
         "ursprung": [
           20312.5,
           7416.5,
-          3239.0999999999999
+          3239.1
         ],
         "x": [
           1,
@@ -6000,7 +6664,7 @@
         "ursprung": [
           23437.5,
           7416.5,
-          3239.0999999999999
+          3239.1
         ],
         "x": [
           1,
@@ -6046,8 +6710,8 @@
       "lage": {
         "ursprung": [
           14380,
-          7295.3000000000002,
-          3309.0999999999999
+          7295.3,
+          3309.1
         ],
         "x": [
           1,
@@ -6093,8 +6757,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          7295.3000000000002,
-          3309.0999999999999
+          7295.3,
+          3309.1
         ],
         "x": [
           1,
@@ -6140,8 +6804,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          7295.3000000000002,
-          3309.0999999999999
+          7295.3,
+          3309.1
         ],
         "x": [
           1,
@@ -6187,8 +6851,8 @@
       "lage": {
         "ursprung": [
           14380,
-          7174.1000000000004,
-          3379.0999999999999
+          7174.1,
+          3379.1
         ],
         "x": [
           1,
@@ -6234,8 +6898,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          7174.1000000000004,
-          3379.0999999999999
+          7174.1,
+          3379.1
         ],
         "x": [
           1,
@@ -6281,8 +6945,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          7174.1000000000004,
-          3379.0999999999999
+          7174.1,
+          3379.1
         ],
         "x": [
           1,
@@ -6328,8 +6992,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          7174.1000000000004,
-          3379.0999999999999
+          7174.1,
+          3379.1
         ],
         "x": [
           1,
@@ -6375,8 +7039,8 @@
       "lage": {
         "ursprung": [
           14380,
-          7052.8000000000002,
-          3449.0999999999999
+          7052.8,
+          3449.1
         ],
         "x": [
           1,
@@ -6422,8 +7086,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          7052.8000000000002,
-          3449.0999999999999
+          7052.8,
+          3449.1
         ],
         "x": [
           1,
@@ -6469,8 +7133,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          7052.8000000000002,
-          3449.0999999999999
+          7052.8,
+          3449.1
         ],
         "x": [
           1,
@@ -6516,8 +7180,8 @@
       "lage": {
         "ursprung": [
           14380,
-          6931.6000000000004,
-          3519.0999999999999
+          6931.6,
+          3519.1
         ],
         "x": [
           1,
@@ -6563,8 +7227,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          6931.6000000000004,
-          3519.0999999999999
+          6931.6,
+          3519.1
         ],
         "x": [
           1,
@@ -6610,8 +7274,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          6931.6000000000004,
-          3519.0999999999999
+          6931.6,
+          3519.1
         ],
         "x": [
           1,
@@ -6657,8 +7321,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          6931.6000000000004,
-          3519.0999999999999
+          6931.6,
+          3519.1
         ],
         "x": [
           1,
@@ -6704,8 +7368,8 @@
       "lage": {
         "ursprung": [
           14380,
-          6810.3000000000002,
-          3589.0999999999999
+          6810.3,
+          3589.1
         ],
         "x": [
           1,
@@ -6751,8 +7415,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          6810.3000000000002,
-          3589.0999999999999
+          6810.3,
+          3589.1
         ],
         "x": [
           1,
@@ -6798,8 +7462,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          6810.3000000000002,
-          3589.0999999999999
+          6810.3,
+          3589.1
         ],
         "x": [
           1,
@@ -6845,8 +7509,8 @@
       "lage": {
         "ursprung": [
           14380,
-          6689.1000000000004,
-          3659.0999999999999
+          6689.1,
+          3659.1
         ],
         "x": [
           1,
@@ -6892,8 +7556,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          6689.1000000000004,
-          3659.0999999999999
+          6689.1,
+          3659.1
         ],
         "x": [
           1,
@@ -6939,8 +7603,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          6689.1000000000004,
-          3659.0999999999999
+          6689.1,
+          3659.1
         ],
         "x": [
           1,
@@ -6986,8 +7650,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          6689.1000000000004,
-          3659.0999999999999
+          6689.1,
+          3659.1
         ],
         "x": [
           1,
@@ -7033,8 +7697,8 @@
       "lage": {
         "ursprung": [
           14380,
-          6567.8000000000002,
-          3729.0999999999999
+          6567.8,
+          3729.1
         ],
         "x": [
           1,
@@ -7080,8 +7744,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          6567.8000000000002,
-          3729.0999999999999
+          6567.8,
+          3729.1
         ],
         "x": [
           1,
@@ -7127,8 +7791,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          6567.8000000000002,
-          3729.0999999999999
+          6567.8,
+          3729.1
         ],
         "x": [
           1,
@@ -7174,8 +7838,8 @@
       "lage": {
         "ursprung": [
           14380,
-          6446.6000000000004,
-          3799.0999999999999
+          6446.6,
+          3799.1
         ],
         "x": [
           1,
@@ -7221,8 +7885,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          6446.6000000000004,
-          3799.0999999999999
+          6446.6,
+          3799.1
         ],
         "x": [
           1,
@@ -7268,8 +7932,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          6446.6000000000004,
-          3799.0999999999999
+          6446.6,
+          3799.1
         ],
         "x": [
           1,
@@ -7315,8 +7979,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          6446.6000000000004,
-          3799.0999999999999
+          6446.6,
+          3799.1
         ],
         "x": [
           1,
@@ -7362,8 +8026,8 @@
       "lage": {
         "ursprung": [
           14380,
-          6325.3000000000002,
-          3869.0999999999999
+          6325.3,
+          3869.1
         ],
         "x": [
           1,
@@ -7409,8 +8073,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          6325.3000000000002,
-          3869.0999999999999
+          6325.3,
+          3869.1
         ],
         "x": [
           1,
@@ -7456,8 +8120,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          6325.3000000000002,
-          3869.0999999999999
+          6325.3,
+          3869.1
         ],
         "x": [
           1,
@@ -7503,8 +8167,8 @@
       "lage": {
         "ursprung": [
           14380,
-          6204.1000000000004,
-          3939.0999999999999
+          6204.1,
+          3939.1
         ],
         "x": [
           1,
@@ -7550,8 +8214,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          6204.1000000000004,
-          3939.0999999999999
+          6204.1,
+          3939.1
         ],
         "x": [
           1,
@@ -7597,8 +8261,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          6204.1000000000004,
-          3939.0999999999999
+          6204.1,
+          3939.1
         ],
         "x": [
           1,
@@ -7644,8 +8308,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          6204.1000000000004,
-          3939.0999999999999
+          6204.1,
+          3939.1
         ],
         "x": [
           1,
@@ -7691,8 +8355,8 @@
       "lage": {
         "ursprung": [
           14380,
-          6082.8999999999996,
-          4009.0999999999999
+          6082.9,
+          4009.1
         ],
         "x": [
           1,
@@ -7738,8 +8402,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          6082.8999999999996,
-          4009.0999999999999
+          6082.9,
+          4009.1
         ],
         "x": [
           1,
@@ -7785,8 +8449,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          6082.8999999999996,
-          4009.0999999999999
+          6082.9,
+          4009.1
         ],
         "x": [
           1,
@@ -7832,8 +8496,8 @@
       "lage": {
         "ursprung": [
           14380,
-          5961.6000000000004,
-          4079.0999999999999
+          5961.6,
+          4079.1
         ],
         "x": [
           1,
@@ -7879,8 +8543,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          5961.6000000000004,
-          4079.0999999999999
+          5961.6,
+          4079.1
         ],
         "x": [
           1,
@@ -7926,8 +8590,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          5961.6000000000004,
-          4079.0999999999999
+          5961.6,
+          4079.1
         ],
         "x": [
           1,
@@ -7973,8 +8637,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          5961.6000000000004,
-          4079.0999999999999
+          5961.6,
+          4079.1
         ],
         "x": [
           1,
@@ -8020,8 +8684,8 @@
       "lage": {
         "ursprung": [
           14380,
-          5840.3999999999996,
-          4149.1000000000004
+          5840.4,
+          4149.1
         ],
         "x": [
           1,
@@ -8067,8 +8731,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          5840.3999999999996,
-          4149.1000000000004
+          5840.4,
+          4149.1
         ],
         "x": [
           1,
@@ -8114,8 +8778,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          5840.3999999999996,
-          4149.1000000000004
+          5840.4,
+          4149.1
         ],
         "x": [
           1,
@@ -8161,8 +8825,8 @@
       "lage": {
         "ursprung": [
           14380,
-          5719.1000000000004,
-          4219.1000000000004
+          5719.1,
+          4219.1
         ],
         "x": [
           1,
@@ -8208,8 +8872,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          5719.1000000000004,
-          4219.1000000000004
+          5719.1,
+          4219.1
         ],
         "x": [
           1,
@@ -8255,8 +8919,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          5719.1000000000004,
-          4219.1000000000004
+          5719.1,
+          4219.1
         ],
         "x": [
           1,
@@ -8302,8 +8966,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          5719.1000000000004,
-          4219.1000000000004
+          5719.1,
+          4219.1
         ],
         "x": [
           1,
@@ -8349,8 +9013,8 @@
       "lage": {
         "ursprung": [
           14380,
-          5597.8999999999996,
-          4289.1000000000004
+          5597.9,
+          4289.1
         ],
         "x": [
           1,
@@ -8396,8 +9060,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          5597.8999999999996,
-          4289.1000000000004
+          5597.9,
+          4289.1
         ],
         "x": [
           1,
@@ -8443,8 +9107,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          5597.8999999999996,
-          4289.1000000000004
+          5597.9,
+          4289.1
         ],
         "x": [
           1,
@@ -8490,8 +9154,8 @@
       "lage": {
         "ursprung": [
           14380,
-          5476.6000000000004,
-          4359.1000000000004
+          5476.6,
+          4359.1
         ],
         "x": [
           1,
@@ -8537,8 +9201,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          5476.6000000000004,
-          4359.1000000000004
+          5476.6,
+          4359.1
         ],
         "x": [
           1,
@@ -8584,8 +9248,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          5476.6000000000004,
-          4359.1000000000004
+          5476.6,
+          4359.1
         ],
         "x": [
           1,
@@ -8631,8 +9295,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          5476.6000000000004,
-          4359.1000000000004
+          5476.6,
+          4359.1
         ],
         "x": [
           1,
@@ -8678,8 +9342,8 @@
       "lage": {
         "ursprung": [
           14380,
-          5355.3999999999996,
-          4429.1000000000004
+          5355.4,
+          4429.1
         ],
         "x": [
           1,
@@ -8725,8 +9389,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          5355.3999999999996,
-          4429.1000000000004
+          5355.4,
+          4429.1
         ],
         "x": [
           1,
@@ -8772,8 +9436,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          5355.3999999999996,
-          4429.1000000000004
+          5355.4,
+          4429.1
         ],
         "x": [
           1,
@@ -8819,8 +9483,8 @@
       "lage": {
         "ursprung": [
           14380,
-          5234.1999999999998,
-          4499.1000000000004
+          5234.2,
+          4499.1
         ],
         "x": [
           1,
@@ -8866,8 +9530,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          5234.1999999999998,
-          4499.1000000000004
+          5234.2,
+          4499.1
         ],
         "x": [
           1,
@@ -8913,8 +9577,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          5234.1999999999998,
-          4499.1000000000004
+          5234.2,
+          4499.1
         ],
         "x": [
           1,
@@ -8960,8 +9624,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          5234.1999999999998,
-          4499.1000000000004
+          5234.2,
+          4499.1
         ],
         "x": [
           1,
@@ -9007,8 +9671,8 @@
       "lage": {
         "ursprung": [
           14380,
-          5112.8999999999996,
-          4569.1000000000004
+          5112.9,
+          4569.1
         ],
         "x": [
           1,
@@ -9054,8 +9718,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          5112.8999999999996,
-          4569.1000000000004
+          5112.9,
+          4569.1
         ],
         "x": [
           1,
@@ -9101,8 +9765,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          5112.8999999999996,
-          4569.1000000000004
+          5112.9,
+          4569.1
         ],
         "x": [
           1,
@@ -9148,8 +9812,8 @@
       "lage": {
         "ursprung": [
           14380,
-          4991.6999999999998,
-          4639.1000000000004
+          4991.7,
+          4639.1
         ],
         "x": [
           1,
@@ -9195,8 +9859,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          4991.6999999999998,
-          4639.1000000000004
+          4991.7,
+          4639.1
         ],
         "x": [
           1,
@@ -9242,8 +9906,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          4991.6999999999998,
-          4639.1000000000004
+          4991.7,
+          4639.1
         ],
         "x": [
           1,
@@ -9289,8 +9953,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          4991.6999999999998,
-          4639.1000000000004
+          4991.7,
+          4639.1
         ],
         "x": [
           1,
@@ -9336,8 +10000,8 @@
       "lage": {
         "ursprung": [
           14380,
-          4870.3999999999996,
-          4709.1000000000004
+          4870.4,
+          4709.1
         ],
         "x": [
           1,
@@ -9383,8 +10047,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          4870.3999999999996,
-          4709.1000000000004
+          4870.4,
+          4709.1
         ],
         "x": [
           1,
@@ -9430,8 +10094,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          4870.3999999999996,
-          4709.1000000000004
+          4870.4,
+          4709.1
         ],
         "x": [
           1,
@@ -9477,8 +10141,8 @@
       "lage": {
         "ursprung": [
           14380,
-          4749.1999999999998,
-          4779.1000000000004
+          4749.2,
+          4779.1
         ],
         "x": [
           1,
@@ -9524,8 +10188,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          4749.1999999999998,
-          4779.1000000000004
+          4749.2,
+          4779.1
         ],
         "x": [
           1,
@@ -9571,8 +10235,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          4749.1999999999998,
-          4779.1000000000004
+          4749.2,
+          4779.1
         ],
         "x": [
           1,
@@ -9618,8 +10282,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          4749.1999999999998,
-          4779.1000000000004
+          4749.2,
+          4779.1
         ],
         "x": [
           1,
@@ -9665,8 +10329,8 @@
       "lage": {
         "ursprung": [
           14380,
-          4627.8999999999996,
-          4849.1000000000004
+          4627.9,
+          4849.1
         ],
         "x": [
           1,
@@ -9712,8 +10376,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          4627.8999999999996,
-          4849.1000000000004
+          4627.9,
+          4849.1
         ],
         "x": [
           1,
@@ -9759,8 +10423,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          4627.8999999999996,
-          4849.1000000000004
+          4627.9,
+          4849.1
         ],
         "x": [
           1,
@@ -9806,8 +10470,8 @@
       "lage": {
         "ursprung": [
           14380,
-          4506.6999999999998,
-          4919.1000000000004
+          4506.7,
+          4919.1
         ],
         "x": [
           1,
@@ -9853,8 +10517,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          4506.6999999999998,
-          4919.1000000000004
+          4506.7,
+          4919.1
         ],
         "x": [
           1,
@@ -9900,8 +10564,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          4506.6999999999998,
-          4919.1000000000004
+          4506.7,
+          4919.1
         ],
         "x": [
           1,
@@ -9947,8 +10611,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          4506.6999999999998,
-          4919.1000000000004
+          4506.7,
+          4919.1
         ],
         "x": [
           1,
@@ -9994,8 +10658,8 @@
       "lage": {
         "ursprung": [
           14380,
-          4385.3999999999996,
-          4989.1000000000004
+          4385.4,
+          4989.1
         ],
         "x": [
           1,
@@ -10041,8 +10705,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          4385.3999999999996,
-          4989.1000000000004
+          4385.4,
+          4989.1
         ],
         "x": [
           1,
@@ -10088,8 +10752,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          4385.3999999999996,
-          4989.1000000000004
+          4385.4,
+          4989.1
         ],
         "x": [
           1,
@@ -10135,8 +10799,8 @@
       "lage": {
         "ursprung": [
           14380,
-          4264.1999999999998,
-          5059.1000000000004
+          4264.2,
+          5059.1
         ],
         "x": [
           1,
@@ -10182,8 +10846,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          4264.1999999999998,
-          5059.1000000000004
+          4264.2,
+          5059.1
         ],
         "x": [
           1,
@@ -10229,8 +10893,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          4264.1999999999998,
-          5059.1000000000004
+          4264.2,
+          5059.1
         ],
         "x": [
           1,
@@ -10276,8 +10940,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          4264.1999999999998,
-          5059.1000000000004
+          4264.2,
+          5059.1
         ],
         "x": [
           1,
@@ -10324,7 +10988,7 @@
         "ursprung": [
           14380,
           4143,
-          5129.1000000000004
+          5129.1
         ],
         "x": [
           1,
@@ -10371,7 +11035,7 @@
         "ursprung": [
           18437.5,
           4143,
-          5129.1000000000004
+          5129.1
         ],
         "x": [
           1,
@@ -10418,7 +11082,7 @@
         "ursprung": [
           22812.5,
           4143,
-          5129.1000000000004
+          5129.1
         ],
         "x": [
           1,
@@ -10464,8 +11128,8 @@
       "lage": {
         "ursprung": [
           14380,
-          4021.6999999999998,
-          5199.1000000000004
+          4021.7,
+          5199.1
         ],
         "x": [
           1,
@@ -10511,8 +11175,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          4021.6999999999998,
-          5199.1000000000004
+          4021.7,
+          5199.1
         ],
         "x": [
           1,
@@ -10558,8 +11222,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          4021.6999999999998,
-          5199.1000000000004
+          4021.7,
+          5199.1
         ],
         "x": [
           1,
@@ -10605,8 +11269,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          4021.6999999999998,
-          5199.1000000000004
+          4021.7,
+          5199.1
         ],
         "x": [
           1,
@@ -10653,7 +11317,7 @@
         "ursprung": [
           14380,
           3900.5,
-          5269.1000000000004
+          5269.1
         ],
         "x": [
           1,
@@ -10700,7 +11364,7 @@
         "ursprung": [
           18437.5,
           3900.5,
-          5269.1000000000004
+          5269.1
         ],
         "x": [
           1,
@@ -10747,7 +11411,7 @@
         "ursprung": [
           22812.5,
           3900.5,
-          5269.1000000000004
+          5269.1
         ],
         "x": [
           1,
@@ -10787,14 +11451,14 @@
       "name": "Dachschalung 128x24",
       "laenge": 3432.5,
       "b": 24,
-      "h": 127.59999999999999,
+      "h": 127.6,
       "menge": 1,
       "einheit": "Stk",
       "lage": {
         "ursprung": [
           14380,
           3790,
-          5339.1000000000004
+          5339.1
         ],
         "x": [
           1,
@@ -10834,14 +11498,14 @@
       "name": "Dachschalung 128x24",
       "laenge": 2500,
       "b": 24,
-      "h": 127.59999999999999,
+      "h": 127.6,
       "menge": 1,
       "einheit": "Stk",
       "lage": {
         "ursprung": [
           17812.5,
           3790,
-          5339.1000000000004
+          5339.1
         ],
         "x": [
           1,
@@ -10881,14 +11545,14 @@
       "name": "Dachschalung 128x24",
       "laenge": 3125,
       "b": 24,
-      "h": 127.59999999999999,
+      "h": 127.6,
       "menge": 1,
       "einheit": "Stk",
       "lage": {
         "ursprung": [
           20312.5,
           3790,
-          5339.1000000000004
+          5339.1
         ],
         "x": [
           1,
@@ -10928,14 +11592,14 @@
       "name": "Dachschalung 128x24",
       "laenge": 3432.5,
       "b": 24,
-      "h": 127.59999999999999,
+      "h": 127.6,
       "menge": 1,
       "einheit": "Stk",
       "lage": {
         "ursprung": [
           23437.5,
           3790,
-          5339.1000000000004
+          5339.1
         ],
         "x": [
           1,
@@ -10982,7 +11646,7 @@
         "ursprung": [
           14380,
           -656,
-          2889.0999999999999
+          2889.1
         ],
         "x": [
           1,
@@ -11029,7 +11693,7 @@
         "ursprung": [
           18437.5,
           -656,
-          2889.0999999999999
+          2889.1
         ],
         "x": [
           1,
@@ -11076,7 +11740,7 @@
         "ursprung": [
           22812.5,
           -656,
-          2889.0999999999999
+          2889.1
         ],
         "x": [
           1,
@@ -11122,8 +11786,8 @@
       "lage": {
         "ursprung": [
           14380,
-          -534.79999999999995,
-          2959.0999999999999
+          -534.8,
+          2959.1
         ],
         "x": [
           1,
@@ -11169,8 +11833,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          -534.79999999999995,
-          2959.0999999999999
+          -534.8,
+          2959.1
         ],
         "x": [
           1,
@@ -11216,8 +11880,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          -534.79999999999995,
-          2959.0999999999999
+          -534.8,
+          2959.1
         ],
         "x": [
           1,
@@ -11263,8 +11927,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          -534.79999999999995,
-          2959.0999999999999
+          -534.8,
+          2959.1
         ],
         "x": [
           1,
@@ -11311,7 +11975,7 @@
         "ursprung": [
           14380,
           -413.5,
-          3029.0999999999999
+          3029.1
         ],
         "x": [
           1,
@@ -11358,7 +12022,7 @@
         "ursprung": [
           18437.5,
           -413.5,
-          3029.0999999999999
+          3029.1
         ],
         "x": [
           1,
@@ -11405,7 +12069,7 @@
         "ursprung": [
           22812.5,
           -413.5,
-          3029.0999999999999
+          3029.1
         ],
         "x": [
           1,
@@ -11451,8 +12115,8 @@
       "lage": {
         "ursprung": [
           14380,
-          -292.30000000000001,
-          3099.0999999999999
+          -292.3,
+          3099.1
         ],
         "x": [
           1,
@@ -11498,8 +12162,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          -292.30000000000001,
-          3099.0999999999999
+          -292.3,
+          3099.1
         ],
         "x": [
           1,
@@ -11545,8 +12209,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          -292.30000000000001,
-          3099.0999999999999
+          -292.3,
+          3099.1
         ],
         "x": [
           1,
@@ -11592,8 +12256,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          -292.30000000000001,
-          3099.0999999999999
+          -292.3,
+          3099.1
         ],
         "x": [
           1,
@@ -11640,7 +12304,7 @@
         "ursprung": [
           14380,
           -171,
-          3169.0999999999999
+          3169.1
         ],
         "x": [
           1,
@@ -11687,7 +12351,7 @@
         "ursprung": [
           18437.5,
           -171,
-          3169.0999999999999
+          3169.1
         ],
         "x": [
           1,
@@ -11734,7 +12398,7 @@
         "ursprung": [
           22812.5,
           -171,
-          3169.0999999999999
+          3169.1
         ],
         "x": [
           1,
@@ -11780,8 +12444,8 @@
       "lage": {
         "ursprung": [
           14380,
-          -49.799999999999997,
-          3239.0999999999999
+          -49.8,
+          3239.1
         ],
         "x": [
           1,
@@ -11827,8 +12491,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          -49.799999999999997,
-          3239.0999999999999
+          -49.8,
+          3239.1
         ],
         "x": [
           1,
@@ -11874,8 +12538,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          -49.799999999999997,
-          3239.0999999999999
+          -49.8,
+          3239.1
         ],
         "x": [
           1,
@@ -11921,8 +12585,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          -49.799999999999997,
-          3239.0999999999999
+          -49.8,
+          3239.1
         ],
         "x": [
           1,
@@ -11969,7 +12633,7 @@
         "ursprung": [
           14380,
           71.5,
-          3309.0999999999999
+          3309.1
         ],
         "x": [
           1,
@@ -12016,7 +12680,7 @@
         "ursprung": [
           18437.5,
           71.5,
-          3309.0999999999999
+          3309.1
         ],
         "x": [
           1,
@@ -12063,7 +12727,7 @@
         "ursprung": [
           22812.5,
           71.5,
-          3309.0999999999999
+          3309.1
         ],
         "x": [
           1,
@@ -12109,8 +12773,8 @@
       "lage": {
         "ursprung": [
           14380,
-          192.69999999999999,
-          3379.0999999999999
+          192.7,
+          3379.1
         ],
         "x": [
           1,
@@ -12156,8 +12820,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          192.69999999999999,
-          3379.0999999999999
+          192.7,
+          3379.1
         ],
         "x": [
           1,
@@ -12203,8 +12867,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          192.69999999999999,
-          3379.0999999999999
+          192.7,
+          3379.1
         ],
         "x": [
           1,
@@ -12250,8 +12914,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          192.69999999999999,
-          3379.0999999999999
+          192.7,
+          3379.1
         ],
         "x": [
           1,
@@ -12297,8 +12961,8 @@
       "lage": {
         "ursprung": [
           14380,
-          313.89999999999998,
-          3449.0999999999999
+          313.9,
+          3449.1
         ],
         "x": [
           1,
@@ -12344,8 +13008,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          313.89999999999998,
-          3449.0999999999999
+          313.9,
+          3449.1
         ],
         "x": [
           1,
@@ -12391,8 +13055,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          313.89999999999998,
-          3449.0999999999999
+          313.9,
+          3449.1
         ],
         "x": [
           1,
@@ -12438,8 +13102,8 @@
       "lage": {
         "ursprung": [
           14380,
-          435.19999999999999,
-          3519.0999999999999
+          435.2,
+          3519.1
         ],
         "x": [
           1,
@@ -12485,8 +13149,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          435.19999999999999,
-          3519.0999999999999
+          435.2,
+          3519.1
         ],
         "x": [
           1,
@@ -12532,8 +13196,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          435.19999999999999,
-          3519.0999999999999
+          435.2,
+          3519.1
         ],
         "x": [
           1,
@@ -12579,8 +13243,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          435.19999999999999,
-          3519.0999999999999
+          435.2,
+          3519.1
         ],
         "x": [
           1,
@@ -12626,8 +13290,8 @@
       "lage": {
         "ursprung": [
           14380,
-          556.39999999999998,
-          3589.0999999999999
+          556.4,
+          3589.1
         ],
         "x": [
           1,
@@ -12673,8 +13337,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          556.39999999999998,
-          3589.0999999999999
+          556.4,
+          3589.1
         ],
         "x": [
           1,
@@ -12720,8 +13384,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          556.39999999999998,
-          3589.0999999999999
+          556.4,
+          3589.1
         ],
         "x": [
           1,
@@ -12767,8 +13431,8 @@
       "lage": {
         "ursprung": [
           14380,
-          677.70000000000005,
-          3659.0999999999999
+          677.7,
+          3659.1
         ],
         "x": [
           1,
@@ -12814,8 +13478,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          677.70000000000005,
-          3659.0999999999999
+          677.7,
+          3659.1
         ],
         "x": [
           1,
@@ -12861,8 +13525,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          677.70000000000005,
-          3659.0999999999999
+          677.7,
+          3659.1
         ],
         "x": [
           1,
@@ -12908,8 +13572,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          677.70000000000005,
-          3659.0999999999999
+          677.7,
+          3659.1
         ],
         "x": [
           1,
@@ -12955,8 +13619,8 @@
       "lage": {
         "ursprung": [
           14380,
-          798.89999999999998,
-          3729.0999999999999
+          798.9,
+          3729.1
         ],
         "x": [
           1,
@@ -13002,8 +13666,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          798.89999999999998,
-          3729.0999999999999
+          798.9,
+          3729.1
         ],
         "x": [
           1,
@@ -13049,8 +13713,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          798.89999999999998,
-          3729.0999999999999
+          798.9,
+          3729.1
         ],
         "x": [
           1,
@@ -13096,8 +13760,8 @@
       "lage": {
         "ursprung": [
           14380,
-          920.20000000000005,
-          3799.0999999999999
+          920.2,
+          3799.1
         ],
         "x": [
           1,
@@ -13143,8 +13807,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          920.20000000000005,
-          3799.0999999999999
+          920.2,
+          3799.1
         ],
         "x": [
           1,
@@ -13190,8 +13854,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          920.20000000000005,
-          3799.0999999999999
+          920.2,
+          3799.1
         ],
         "x": [
           1,
@@ -13237,8 +13901,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          920.20000000000005,
-          3799.0999999999999
+          920.2,
+          3799.1
         ],
         "x": [
           1,
@@ -13284,8 +13948,8 @@
       "lage": {
         "ursprung": [
           14380,
-          1041.4000000000001,
-          3869.0999999999999
+          1041.4,
+          3869.1
         ],
         "x": [
           1,
@@ -13331,8 +13995,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          1041.4000000000001,
-          3869.0999999999999
+          1041.4,
+          3869.1
         ],
         "x": [
           1,
@@ -13378,8 +14042,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          1041.4000000000001,
-          3869.0999999999999
+          1041.4,
+          3869.1
         ],
         "x": [
           1,
@@ -13425,8 +14089,8 @@
       "lage": {
         "ursprung": [
           14380,
-          1162.7000000000000,
-          3939.0999999999999
+          1162.7,
+          3939.1
         ],
         "x": [
           1,
@@ -13472,8 +14136,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          1162.7000000000000,
-          3939.0999999999999
+          1162.7,
+          3939.1
         ],
         "x": [
           1,
@@ -13519,8 +14183,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          1162.7000000000000,
-          3939.0999999999999
+          1162.7,
+          3939.1
         ],
         "x": [
           1,
@@ -13566,8 +14230,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          1162.7000000000000,
-          3939.0999999999999
+          1162.7,
+          3939.1
         ],
         "x": [
           1,
@@ -13613,8 +14277,8 @@
       "lage": {
         "ursprung": [
           14380,
-          1283.9000000000001,
-          4009.0999999999999
+          1283.9,
+          4009.1
         ],
         "x": [
           1,
@@ -13660,8 +14324,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          1283.9000000000001,
-          4009.0999999999999
+          1283.9,
+          4009.1
         ],
         "x": [
           1,
@@ -13707,8 +14371,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          1283.9000000000001,
-          4009.0999999999999
+          1283.9,
+          4009.1
         ],
         "x": [
           1,
@@ -13754,8 +14418,8 @@
       "lage": {
         "ursprung": [
           14380,
-          1405.0999999999999,
-          4079.0999999999999
+          1405.1,
+          4079.1
         ],
         "x": [
           1,
@@ -13801,8 +14465,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          1405.0999999999999,
-          4079.0999999999999
+          1405.1,
+          4079.1
         ],
         "x": [
           1,
@@ -13848,8 +14512,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          1405.0999999999999,
-          4079.0999999999999
+          1405.1,
+          4079.1
         ],
         "x": [
           1,
@@ -13895,8 +14559,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          1405.0999999999999,
-          4079.0999999999999
+          1405.1,
+          4079.1
         ],
         "x": [
           1,
@@ -13942,8 +14606,8 @@
       "lage": {
         "ursprung": [
           14380,
-          1526.4000000000001,
-          4149.1000000000004
+          1526.4,
+          4149.1
         ],
         "x": [
           1,
@@ -13989,8 +14653,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          1526.4000000000001,
-          4149.1000000000004
+          1526.4,
+          4149.1
         ],
         "x": [
           1,
@@ -14036,8 +14700,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          1526.4000000000001,
-          4149.1000000000004
+          1526.4,
+          4149.1
         ],
         "x": [
           1,
@@ -14083,8 +14747,8 @@
       "lage": {
         "ursprung": [
           14380,
-          1647.5999999999999,
-          4219.1000000000004
+          1647.6,
+          4219.1
         ],
         "x": [
           1,
@@ -14130,8 +14794,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          1647.5999999999999,
-          4219.1000000000004
+          1647.6,
+          4219.1
         ],
         "x": [
           1,
@@ -14177,8 +14841,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          1647.5999999999999,
-          4219.1000000000004
+          1647.6,
+          4219.1
         ],
         "x": [
           1,
@@ -14224,8 +14888,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          1647.5999999999999,
-          4219.1000000000004
+          1647.6,
+          4219.1
         ],
         "x": [
           1,
@@ -14271,8 +14935,8 @@
       "lage": {
         "ursprung": [
           14380,
-          1768.9000000000001,
-          4289.1000000000004
+          1768.9,
+          4289.1
         ],
         "x": [
           1,
@@ -14318,8 +14982,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          1768.9000000000001,
-          4289.1000000000004
+          1768.9,
+          4289.1
         ],
         "x": [
           1,
@@ -14365,8 +15029,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          1768.9000000000001,
-          4289.1000000000004
+          1768.9,
+          4289.1
         ],
         "x": [
           1,
@@ -14412,8 +15076,8 @@
       "lage": {
         "ursprung": [
           14380,
-          1890.0999999999999,
-          4359.1000000000004
+          1890.1,
+          4359.1
         ],
         "x": [
           1,
@@ -14459,8 +15123,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          1890.0999999999999,
-          4359.1000000000004
+          1890.1,
+          4359.1
         ],
         "x": [
           1,
@@ -14506,8 +15170,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          1890.0999999999999,
-          4359.1000000000004
+          1890.1,
+          4359.1
         ],
         "x": [
           1,
@@ -14553,8 +15217,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          1890.0999999999999,
-          4359.1000000000004
+          1890.1,
+          4359.1
         ],
         "x": [
           1,
@@ -14600,8 +15264,8 @@
       "lage": {
         "ursprung": [
           14380,
-          2011.4000000000001,
-          4429.1000000000004
+          2011.4,
+          4429.1
         ],
         "x": [
           1,
@@ -14647,8 +15311,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          2011.4000000000001,
-          4429.1000000000004
+          2011.4,
+          4429.1
         ],
         "x": [
           1,
@@ -14694,8 +15358,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          2011.4000000000001,
-          4429.1000000000004
+          2011.4,
+          4429.1
         ],
         "x": [
           1,
@@ -14741,8 +15405,8 @@
       "lage": {
         "ursprung": [
           14380,
-          2132.5999999999999,
-          4499.1000000000004
+          2132.6,
+          4499.1
         ],
         "x": [
           1,
@@ -14788,8 +15452,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          2132.5999999999999,
-          4499.1000000000004
+          2132.6,
+          4499.1
         ],
         "x": [
           1,
@@ -14835,8 +15499,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          2132.5999999999999,
-          4499.1000000000004
+          2132.6,
+          4499.1
         ],
         "x": [
           1,
@@ -14882,8 +15546,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          2132.5999999999999,
-          4499.1000000000004
+          2132.6,
+          4499.1
         ],
         "x": [
           1,
@@ -14929,8 +15593,8 @@
       "lage": {
         "ursprung": [
           14380,
-          2253.8000000000002,
-          4569.1000000000004
+          2253.8,
+          4569.1
         ],
         "x": [
           1,
@@ -14976,8 +15640,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          2253.8000000000002,
-          4569.1000000000004
+          2253.8,
+          4569.1
         ],
         "x": [
           1,
@@ -15023,8 +15687,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          2253.8000000000002,
-          4569.1000000000004
+          2253.8,
+          4569.1
         ],
         "x": [
           1,
@@ -15070,8 +15734,8 @@
       "lage": {
         "ursprung": [
           14380,
-          2375.0999999999999,
-          4639.1000000000004
+          2375.1,
+          4639.1
         ],
         "x": [
           1,
@@ -15117,8 +15781,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          2375.0999999999999,
-          4639.1000000000004
+          2375.1,
+          4639.1
         ],
         "x": [
           1,
@@ -15164,8 +15828,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          2375.0999999999999,
-          4639.1000000000004
+          2375.1,
+          4639.1
         ],
         "x": [
           1,
@@ -15211,8 +15875,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          2375.0999999999999,
-          4639.1000000000004
+          2375.1,
+          4639.1
         ],
         "x": [
           1,
@@ -15258,8 +15922,8 @@
       "lage": {
         "ursprung": [
           14380,
-          2496.3000000000002,
-          4709.1000000000004
+          2496.3,
+          4709.1
         ],
         "x": [
           1,
@@ -15305,8 +15969,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          2496.3000000000002,
-          4709.1000000000004
+          2496.3,
+          4709.1
         ],
         "x": [
           1,
@@ -15352,8 +16016,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          2496.3000000000002,
-          4709.1000000000004
+          2496.3,
+          4709.1
         ],
         "x": [
           1,
@@ -15399,8 +16063,8 @@
       "lage": {
         "ursprung": [
           14380,
-          2617.5999999999999,
-          4779.1000000000004
+          2617.6,
+          4779.1
         ],
         "x": [
           1,
@@ -15446,8 +16110,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          2617.5999999999999,
-          4779.1000000000004
+          2617.6,
+          4779.1
         ],
         "x": [
           1,
@@ -15493,8 +16157,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          2617.5999999999999,
-          4779.1000000000004
+          2617.6,
+          4779.1
         ],
         "x": [
           1,
@@ -15540,8 +16204,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          2617.5999999999999,
-          4779.1000000000004
+          2617.6,
+          4779.1
         ],
         "x": [
           1,
@@ -15587,8 +16251,8 @@
       "lage": {
         "ursprung": [
           14380,
-          2738.8000000000002,
-          4849.1000000000004
+          2738.8,
+          4849.1
         ],
         "x": [
           1,
@@ -15634,8 +16298,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          2738.8000000000002,
-          4849.1000000000004
+          2738.8,
+          4849.1
         ],
         "x": [
           1,
@@ -15681,8 +16345,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          2738.8000000000002,
-          4849.1000000000004
+          2738.8,
+          4849.1
         ],
         "x": [
           1,
@@ -15728,8 +16392,8 @@
       "lage": {
         "ursprung": [
           14380,
-          2860.0999999999999,
-          4919.1000000000004
+          2860.1,
+          4919.1
         ],
         "x": [
           1,
@@ -15775,8 +16439,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          2860.0999999999999,
-          4919.1000000000004
+          2860.1,
+          4919.1
         ],
         "x": [
           1,
@@ -15822,8 +16486,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          2860.0999999999999,
-          4919.1000000000004
+          2860.1,
+          4919.1
         ],
         "x": [
           1,
@@ -15869,8 +16533,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          2860.0999999999999,
-          4919.1000000000004
+          2860.1,
+          4919.1
         ],
         "x": [
           1,
@@ -15916,8 +16580,8 @@
       "lage": {
         "ursprung": [
           14380,
-          2981.3000000000002,
-          4989.1000000000004
+          2981.3,
+          4989.1
         ],
         "x": [
           1,
@@ -15963,8 +16627,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          2981.3000000000002,
-          4989.1000000000004
+          2981.3,
+          4989.1
         ],
         "x": [
           1,
@@ -16010,8 +16674,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          2981.3000000000002,
-          4989.1000000000004
+          2981.3,
+          4989.1
         ],
         "x": [
           1,
@@ -16057,8 +16721,8 @@
       "lage": {
         "ursprung": [
           14380,
-          3102.5999999999999,
-          5059.1000000000004
+          3102.6,
+          5059.1
         ],
         "x": [
           1,
@@ -16104,8 +16768,8 @@
       "lage": {
         "ursprung": [
           17812.5,
-          3102.5999999999999,
-          5059.1000000000004
+          3102.6,
+          5059.1
         ],
         "x": [
           1,
@@ -16151,8 +16815,8 @@
       "lage": {
         "ursprung": [
           20312.5,
-          3102.5999999999999,
-          5059.1000000000004
+          3102.6,
+          5059.1
         ],
         "x": [
           1,
@@ -16198,8 +16862,8 @@
       "lage": {
         "ursprung": [
           23437.5,
-          3102.5999999999999,
-          5059.1000000000004
+          3102.6,
+          5059.1
         ],
         "x": [
           1,
@@ -16245,8 +16909,8 @@
       "lage": {
         "ursprung": [
           14380,
-          3223.8000000000002,
-          5129.1000000000004
+          3223.8,
+          5129.1
         ],
         "x": [
           1,
@@ -16292,8 +16956,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          3223.8000000000002,
-          5129.1000000000004
+          3223.8,
+          5129.1
         ],
         "x": [
           1,
@@ -16339,8 +17003,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          3223.8000000000002,
-          5129.1000000000004
+          3223.8,
+          5129.1
         ],
         "x": [
           1,
@@ -16387,7 +17051,7 @@
         "ursprung": [
           14380,
           3345,
-          5199.1000000000004
+          5199.1
         ],
         "x": [
           1,
@@ -16434,7 +17098,7 @@
         "ursprung": [
           17812.5,
           3345,
-          5199.1000000000004
+          5199.1
         ],
         "x": [
           1,
@@ -16481,7 +17145,7 @@
         "ursprung": [
           20312.5,
           3345,
-          5199.1000000000004
+          5199.1
         ],
         "x": [
           1,
@@ -16528,7 +17192,7 @@
         "ursprung": [
           23437.5,
           3345,
-          5199.1000000000004
+          5199.1
         ],
         "x": [
           1,
@@ -16574,8 +17238,8 @@
       "lage": {
         "ursprung": [
           14380,
-          3466.3000000000002,
-          5269.1000000000004
+          3466.3,
+          5269.1
         ],
         "x": [
           1,
@@ -16621,8 +17285,8 @@
       "lage": {
         "ursprung": [
           18437.5,
-          3466.3000000000002,
-          5269.1000000000004
+          3466.3,
+          5269.1
         ],
         "x": [
           1,
@@ -16668,8 +17332,8 @@
       "lage": {
         "ursprung": [
           22812.5,
-          3466.3000000000002,
-          5269.1000000000004
+          3466.3,
+          5269.1
         ],
         "x": [
           1,
@@ -16709,14 +17373,14 @@
       "name": "Dachschalung 128x24",
       "laenge": 3432.5,
       "b": 24,
-      "h": 127.59999999999999,
+      "h": 127.6,
       "menge": 1,
       "einheit": "Stk",
       "lage": {
         "ursprung": [
           14380,
           3587.5,
-          5339.1000000000004
+          5339.1
         ],
         "x": [
           1,
@@ -16756,14 +17420,14 @@
       "name": "Dachschalung 128x24",
       "laenge": 2500,
       "b": 24,
-      "h": 127.59999999999999,
+      "h": 127.6,
       "menge": 1,
       "einheit": "Stk",
       "lage": {
         "ursprung": [
           17812.5,
           3587.5,
-          5339.1000000000004
+          5339.1
         ],
         "x": [
           1,
@@ -16803,14 +17467,14 @@
       "name": "Dachschalung 128x24",
       "laenge": 3125,
       "b": 24,
-      "h": 127.59999999999999,
+      "h": 127.6,
       "menge": 1,
       "einheit": "Stk",
       "lage": {
         "ursprung": [
           20312.5,
           3587.5,
-          5339.1000000000004
+          5339.1
         ],
         "x": [
           1,
@@ -16850,14 +17514,14 @@
       "name": "Dachschalung 128x24",
       "laenge": 3432.5,
       "b": 24,
-      "h": 127.59999999999999,
+      "h": 127.6,
       "menge": 1,
       "einheit": "Stk",
       "lage": {
         "ursprung": [
           23437.5,
           3587.5,
-          5339.1000000000004
+          5339.1
         ],
         "x": [
           1,
@@ -16904,7 +17568,7 @@
         "ursprung": [
           15120,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -16951,7 +17615,7 @@
         "ursprung": [
           15352.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -16998,7 +17662,7 @@
         "ursprung": [
           15977.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -17045,7 +17709,7 @@
         "ursprung": [
           16602.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -17092,7 +17756,7 @@
         "ursprung": [
           17227.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -17139,7 +17803,7 @@
         "ursprung": [
           17852.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -17186,7 +17850,7 @@
         "ursprung": [
           18477.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -17233,7 +17897,7 @@
         "ursprung": [
           19102.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -17280,7 +17944,7 @@
         "ursprung": [
           19727.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -17327,7 +17991,7 @@
         "ursprung": [
           20352.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -17374,7 +18038,7 @@
         "ursprung": [
           20977.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -17421,7 +18085,7 @@
         "ursprung": [
           21602.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -17468,7 +18132,7 @@
         "ursprung": [
           22227.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -17515,7 +18179,7 @@
         "ursprung": [
           22852.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -17562,7 +18226,7 @@
         "ursprung": [
           23477.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -17609,7 +18273,7 @@
         "ursprung": [
           24102.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -17656,7 +18320,7 @@
         "ursprung": [
           24727.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -17703,7 +18367,7 @@
         "ursprung": [
           25352.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -17750,7 +18414,7 @@
         "ursprung": [
           25977.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -17797,7 +18461,7 @@
         "ursprung": [
           26210,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -17844,7 +18508,7 @@
         "ursprung": [
           15018,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -17891,7 +18555,7 @@
         "ursprung": [
           15250.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -17938,7 +18602,7 @@
         "ursprung": [
           15875.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -17985,7 +18649,7 @@
         "ursprung": [
           16500.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -18032,7 +18696,7 @@
         "ursprung": [
           17125.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -18079,7 +18743,7 @@
         "ursprung": [
           17750.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -18126,7 +18790,7 @@
         "ursprung": [
           18375.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -18173,7 +18837,7 @@
         "ursprung": [
           19000.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -18220,7 +18884,7 @@
         "ursprung": [
           19625.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -18267,7 +18931,7 @@
         "ursprung": [
           20250.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -18314,7 +18978,7 @@
         "ursprung": [
           20875.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -18361,7 +19025,7 @@
         "ursprung": [
           21500.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -18408,7 +19072,7 @@
         "ursprung": [
           22125.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -18455,7 +19119,7 @@
         "ursprung": [
           22750.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -18502,7 +19166,7 @@
         "ursprung": [
           23375.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -18549,7 +19213,7 @@
         "ursprung": [
           24000.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -18596,7 +19260,7 @@
         "ursprung": [
           24625.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -18643,7 +19307,7 @@
         "ursprung": [
           25250.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -18690,7 +19354,7 @@
         "ursprung": [
           25875.5,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -18737,7 +19401,7 @@
         "ursprung": [
           26108,
           3450,
-          5022.8000000000002
+          5022.8
         ],
         "x": [
           0,
@@ -18775,7 +19439,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Flugsparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -18784,7 +19448,7 @@
         "ursprung": [
           26790,
           -644,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -18822,7 +19486,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Flugsparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -18831,7 +19495,7 @@
         "ursprung": [
           26790,
           3750,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -18869,7 +19533,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Flugsparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -18878,7 +19542,7 @@
         "ursprung": [
           14380,
           -644,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -18916,7 +19580,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Flugsparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -18925,7 +19589,7 @@
         "ursprung": [
           14380,
           3750,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -19233,7 +19897,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Oberrähm Giebeldreieck 160x80",
-      "laenge": 4250.1000000000004,
+      "laenge": 4250.1,
       "b": 80,
       "h": 160,
       "menge": 1,
@@ -19241,7 +19905,7 @@
       "lage": {
         "ursprung": [
           26090,
-          69.299999999999997,
+          69.3,
           3070
         ],
         "x": [
@@ -19280,7 +19944,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Oberrähm Giebeldreieck 160x80",
-      "laenge": 4250.1000000000004,
+      "laenge": 4250.1,
       "b": 80,
       "h": 160,
       "menge": 1,
@@ -19327,7 +19991,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Oberrähm Giebeldreieck 160x80",
-      "laenge": 4250.1000000000004,
+      "laenge": 4250.1,
       "b": 80,
       "h": 160,
       "menge": 1,
@@ -19335,7 +19999,7 @@
       "lage": {
         "ursprung": [
           15000,
-          69.299999999999997,
+          69.3,
           3070
         ],
         "x": [
@@ -19374,7 +20038,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Oberrähm Giebeldreieck 160x80",
-      "laenge": 4250.1000000000004,
+      "laenge": 4250.1,
       "b": 80,
       "h": 160,
       "menge": 1,
@@ -19648,7 +20312,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Ständer Giebeldreieck 80x160",
-      "laenge": 792.79999999999995,
+      "laenge": 792.8,
       "b": 80,
       "h": 160,
       "menge": 1,
@@ -19695,7 +20359,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Ständer Giebeldreieck 80x160",
-      "laenge": 1153.7000000000000,
+      "laenge": 1153.7,
       "b": 80,
       "h": 160,
       "menge": 1,
@@ -19789,7 +20453,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Ständer Giebeldreieck 80x160",
-      "laenge": 1875.4000000000001,
+      "laenge": 1875.4,
       "b": 80,
       "h": 160,
       "menge": 1,
@@ -19836,7 +20500,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Ständer Giebeldreieck 80x160",
-      "laenge": 2032.7000000000000,
+      "laenge": 2032.7,
       "b": 80,
       "h": 160,
       "menge": 1,
@@ -19883,7 +20547,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Ständer Giebeldreieck 80x160",
-      "laenge": 1875.4000000000001,
+      "laenge": 1875.4,
       "b": 80,
       "h": 160,
       "menge": 1,
@@ -19977,7 +20641,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Ständer Giebeldreieck 80x160",
-      "laenge": 1153.7000000000000,
+      "laenge": 1153.7,
       "b": 80,
       "h": 160,
       "menge": 1,
@@ -20024,7 +20688,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Ständer Giebeldreieck 80x160",
-      "laenge": 792.79999999999995,
+      "laenge": 792.8,
       "b": 80,
       "h": 160,
       "menge": 1,
@@ -20165,7 +20829,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Ständer Giebeldreieck 80x160",
-      "laenge": 792.79999999999995,
+      "laenge": 792.8,
       "b": 80,
       "h": 160,
       "menge": 1,
@@ -20212,7 +20876,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Ständer Giebeldreieck 80x160",
-      "laenge": 1153.7000000000000,
+      "laenge": 1153.7,
       "b": 80,
       "h": 160,
       "menge": 1,
@@ -20306,7 +20970,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Ständer Giebeldreieck 80x160",
-      "laenge": 1875.4000000000001,
+      "laenge": 1875.4,
       "b": 80,
       "h": 160,
       "menge": 1,
@@ -20353,7 +21017,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Ständer Giebeldreieck 80x160",
-      "laenge": 2032.7000000000000,
+      "laenge": 2032.7,
       "b": 80,
       "h": 160,
       "menge": 1,
@@ -20400,7 +21064,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Ständer Giebeldreieck 80x160",
-      "laenge": 1875.4000000000001,
+      "laenge": 1875.4,
       "b": 80,
       "h": 160,
       "menge": 1,
@@ -20494,7 +21158,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Ständer Giebeldreieck 80x160",
-      "laenge": 1153.7000000000000,
+      "laenge": 1153.7,
       "b": 80,
       "h": 160,
       "menge": 1,
@@ -20541,7 +21205,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Ständer Giebeldreieck 80x160",
-      "laenge": 792.79999999999995,
+      "laenge": 792.8,
       "b": 80,
       "h": 160,
       "menge": 1,
@@ -21105,7 +21769,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -21113,7 +21777,7 @@
       "lage": {
         "ursprung": [
           15412.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -21150,7 +21814,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -21158,7 +21822,7 @@
       "lage": {
         "ursprung": [
           16037.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -21195,7 +21859,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -21203,7 +21867,7 @@
       "lage": {
         "ursprung": [
           16662.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -21240,7 +21904,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -21248,7 +21912,7 @@
       "lage": {
         "ursprung": [
           17287.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -21285,7 +21949,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -21293,7 +21957,7 @@
       "lage": {
         "ursprung": [
           17912.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -21330,7 +21994,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -21338,7 +22002,7 @@
       "lage": {
         "ursprung": [
           18537.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -21375,7 +22039,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -21383,7 +22047,7 @@
       "lage": {
         "ursprung": [
           19162.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -21420,7 +22084,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -21428,7 +22092,7 @@
       "lage": {
         "ursprung": [
           19787.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -21465,7 +22129,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -21473,7 +22137,7 @@
       "lage": {
         "ursprung": [
           20412.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -21510,7 +22174,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -21518,7 +22182,7 @@
       "lage": {
         "ursprung": [
           21037.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -21555,7 +22219,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -21563,7 +22227,7 @@
       "lage": {
         "ursprung": [
           21662.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -21600,7 +22264,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -21608,7 +22272,7 @@
       "lage": {
         "ursprung": [
           22287.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -21645,7 +22309,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -21653,7 +22317,7 @@
       "lage": {
         "ursprung": [
           22912.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -21690,7 +22354,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -21698,7 +22362,7 @@
       "lage": {
         "ursprung": [
           23537.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -21735,7 +22399,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -21743,7 +22407,7 @@
       "lage": {
         "ursprung": [
           24162.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -21780,7 +22444,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -21788,7 +22452,7 @@
       "lage": {
         "ursprung": [
           24787.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -21825,7 +22489,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -21833,7 +22497,7 @@
       "lage": {
         "ursprung": [
           25412.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -21870,7 +22534,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -21878,7 +22542,7 @@
       "lage": {
         "ursprung": [
           26037.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -21915,7 +22579,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -21923,7 +22587,7 @@
       "lage": {
         "ursprung": [
           15272.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -21960,7 +22624,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -21968,7 +22632,7 @@
       "lage": {
         "ursprung": [
           15897.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -22005,7 +22669,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -22013,7 +22677,7 @@
       "lage": {
         "ursprung": [
           16522.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -22050,7 +22714,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -22058,7 +22722,7 @@
       "lage": {
         "ursprung": [
           17147.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -22095,7 +22759,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -22103,7 +22767,7 @@
       "lage": {
         "ursprung": [
           17772.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -22140,7 +22804,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -22148,7 +22812,7 @@
       "lage": {
         "ursprung": [
           18397.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -22185,7 +22849,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -22193,7 +22857,7 @@
       "lage": {
         "ursprung": [
           19022.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -22230,7 +22894,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -22238,7 +22902,7 @@
       "lage": {
         "ursprung": [
           19647.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -22275,7 +22939,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -22283,7 +22947,7 @@
       "lage": {
         "ursprung": [
           20272.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -22320,7 +22984,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -22328,7 +22992,7 @@
       "lage": {
         "ursprung": [
           20897.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -22365,7 +23029,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -22373,7 +23037,7 @@
       "lage": {
         "ursprung": [
           21522.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -22410,7 +23074,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -22418,7 +23082,7 @@
       "lage": {
         "ursprung": [
           22147.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -22455,7 +23119,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -22463,7 +23127,7 @@
       "lage": {
         "ursprung": [
           22772.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -22500,7 +23164,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -22508,7 +23172,7 @@
       "lage": {
         "ursprung": [
           23397.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -22545,7 +23209,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -22553,7 +23217,7 @@
       "lage": {
         "ursprung": [
           24022.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -22590,7 +23254,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -22598,7 +23262,7 @@
       "lage": {
         "ursprung": [
           24647.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -22635,7 +23299,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -22643,7 +23307,7 @@
       "lage": {
         "ursprung": [
           25272.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -22680,7 +23344,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Kehlbalkenzange 60x160",
-      "laenge": 4272.8999999999996,
+      "laenge": 4272.9,
       "b": 60,
       "h": 160,
       "menge": 1,
@@ -22688,7 +23352,7 @@
       "lage": {
         "ursprung": [
           25897.5,
-          1613.5999999999999,
+          1613.6,
           4032.5
         ],
         "x": [
@@ -22733,8 +23397,8 @@
       "lage": {
         "ursprung": [
           25977.5,
-          -410.19999999999999,
-          2920.1999999999998
+          -410.2,
+          2920.2
         ],
         "x": [
           1,
@@ -22781,7 +23445,7 @@
         "ursprung": [
           25977.5,
           274,
-          3315.1999999999998
+          3315.2
         ],
         "x": [
           1,
@@ -22827,8 +23491,8 @@
       "lage": {
         "ursprung": [
           25977.5,
-          672.39999999999998,
-          3545.1999999999998
+          672.4,
+          3545.2
         ],
         "x": [
           1,
@@ -22874,8 +23538,8 @@
       "lage": {
         "ursprung": [
           25977.5,
-          1213.5999999999999,
-          3857.6999999999998
+          1213.6,
+          3857.7
         ],
         "x": [
           1,
@@ -22921,8 +23585,8 @@
       "lage": {
         "ursprung": [
           25977.5,
-          1907.5999999999999,
-          4258.3999999999996
+          1907.6,
+          4258.4
         ],
         "x": [
           1,
@@ -22968,8 +23632,8 @@
       "lage": {
         "ursprung": [
           25977.5,
-          2296.1999999999998,
-          4482.6999999999998
+          2296.2,
+          4482.7
         ],
         "x": [
           1,
@@ -23015,8 +23679,8 @@
       "lage": {
         "ursprung": [
           25977.5,
-          2837.4000000000001,
-          4795.1999999999998
+          2837.4,
+          4795.2
         ],
         "x": [
           1,
@@ -23063,7 +23727,7 @@
         "ursprung": [
           25977.5,
           3364,
-          5099.1999999999998
+          5099.2
         ],
         "x": [
           1,
@@ -23109,8 +23773,8 @@
       "lage": {
         "ursprung": [
           25977.5,
-          7798.1999999999998,
-          2920.1999999999998
+          7798.2,
+          2920.2
         ],
         "x": [
           1,
@@ -23157,7 +23821,7 @@
         "ursprung": [
           25977.5,
           7114,
-          3315.1999999999998
+          3315.2
         ],
         "x": [
           1,
@@ -23203,8 +23867,8 @@
       "lage": {
         "ursprung": [
           25977.5,
-          6715.6999999999998,
-          3545.1999999999998
+          6715.7,
+          3545.2
         ],
         "x": [
           1,
@@ -23250,8 +23914,8 @@
       "lage": {
         "ursprung": [
           25977.5,
-          6174.3999999999996,
-          3857.6999999999998
+          6174.4,
+          3857.7
         ],
         "x": [
           1,
@@ -23298,7 +23962,7 @@
         "ursprung": [
           25977.5,
           5480.5,
-          4258.3999999999996
+          4258.4
         ],
         "x": [
           1,
@@ -23344,8 +24008,8 @@
       "lage": {
         "ursprung": [
           25977.5,
-          5091.8999999999996,
-          4482.6999999999998
+          5091.9,
+          4482.7
         ],
         "x": [
           1,
@@ -23391,8 +24055,8 @@
       "lage": {
         "ursprung": [
           25977.5,
-          4550.6000000000004,
-          4795.1999999999998
+          4550.6,
+          4795.2
         ],
         "x": [
           1,
@@ -23439,7 +24103,7 @@
         "ursprung": [
           25977.5,
           4024,
-          5099.1999999999998
+          5099.2
         ],
         "x": [
           1,
@@ -23485,8 +24149,8 @@
       "lage": {
         "ursprung": [
           14460,
-          -410.19999999999999,
-          2920.1999999999998
+          -410.2,
+          2920.2
         ],
         "x": [
           1,
@@ -23533,7 +24197,7 @@
         "ursprung": [
           14460,
           274,
-          3315.1999999999998
+          3315.2
         ],
         "x": [
           1,
@@ -23579,8 +24243,8 @@
       "lage": {
         "ursprung": [
           14460,
-          672.39999999999998,
-          3545.1999999999998
+          672.4,
+          3545.2
         ],
         "x": [
           1,
@@ -23626,8 +24290,8 @@
       "lage": {
         "ursprung": [
           14460,
-          1213.5999999999999,
-          3857.6999999999998
+          1213.6,
+          3857.7
         ],
         "x": [
           1,
@@ -23673,8 +24337,8 @@
       "lage": {
         "ursprung": [
           14460,
-          1907.5999999999999,
-          4258.3999999999996
+          1907.6,
+          4258.4
         ],
         "x": [
           1,
@@ -23720,8 +24384,8 @@
       "lage": {
         "ursprung": [
           14460,
-          2296.1999999999998,
-          4482.6999999999998
+          2296.2,
+          4482.7
         ],
         "x": [
           1,
@@ -23767,8 +24431,8 @@
       "lage": {
         "ursprung": [
           14460,
-          2837.4000000000001,
-          4795.1999999999998
+          2837.4,
+          4795.2
         ],
         "x": [
           1,
@@ -23815,7 +24479,7 @@
         "ursprung": [
           14460,
           3364,
-          5099.1999999999998
+          5099.2
         ],
         "x": [
           1,
@@ -23861,8 +24525,8 @@
       "lage": {
         "ursprung": [
           14460,
-          7798.1999999999998,
-          2920.1999999999998
+          7798.2,
+          2920.2
         ],
         "x": [
           1,
@@ -23909,7 +24573,7 @@
         "ursprung": [
           14460,
           7114,
-          3315.1999999999998
+          3315.2
         ],
         "x": [
           1,
@@ -23955,8 +24619,8 @@
       "lage": {
         "ursprung": [
           14460,
-          6715.6999999999998,
-          3545.1999999999998
+          6715.7,
+          3545.2
         ],
         "x": [
           1,
@@ -24002,8 +24666,8 @@
       "lage": {
         "ursprung": [
           14460,
-          6174.3999999999996,
-          3857.6999999999998
+          6174.4,
+          3857.7
         ],
         "x": [
           1,
@@ -24050,7 +24714,7 @@
         "ursprung": [
           14460,
           5480.5,
-          4258.3999999999996
+          4258.4
         ],
         "x": [
           1,
@@ -24096,8 +24760,8 @@
       "lage": {
         "ursprung": [
           14460,
-          5091.8999999999996,
-          4482.6999999999998
+          5091.9,
+          4482.7
         ],
         "x": [
           1,
@@ -24143,8 +24807,8 @@
       "lage": {
         "ursprung": [
           14460,
-          4550.6000000000004,
-          4795.1999999999998
+          4550.6,
+          4795.2
         ],
         "x": [
           1,
@@ -24191,7 +24855,7 @@
         "ursprung": [
           14460,
           4024,
-          5099.1999999999998
+          5099.2
         ],
         "x": [
           1,
@@ -24229,7 +24893,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Ortgangbrett 24x200",
-      "laenge": 5216.8999999999996,
+      "laenge": 5216.9,
       "b": 24,
       "h": 200,
       "menge": 1,
@@ -24276,7 +24940,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Ortgangbrett 24x200",
-      "laenge": 5216.8999999999996,
+      "laenge": 5216.9,
       "b": 24,
       "h": 200,
       "menge": 1,
@@ -24323,7 +24987,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Ortgangbrett 24x200",
-      "laenge": 5216.8999999999996,
+      "laenge": 5216.9,
       "b": 24,
       "h": 200,
       "menge": 1,
@@ -24370,7 +25034,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Ortgangbrett 24x200",
-      "laenge": 5216.8999999999996,
+      "laenge": 5216.9,
       "b": 24,
       "h": 200,
       "menge": 1,
@@ -24597,7 +25261,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -24606,7 +25270,7 @@
         "ursprung": [
           15040,
           3750,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -24644,7 +25308,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -24653,7 +25317,7 @@
         "ursprung": [
           15272.5,
           3750,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -24691,7 +25355,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -24700,7 +25364,7 @@
         "ursprung": [
           15897.5,
           3750,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -24738,7 +25402,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -24747,7 +25411,7 @@
         "ursprung": [
           16522.5,
           3750,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -24785,7 +25449,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -24794,7 +25458,7 @@
         "ursprung": [
           17147.5,
           3750,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -24832,7 +25496,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -24841,7 +25505,7 @@
         "ursprung": [
           17772.5,
           3750,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -24879,7 +25543,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -24888,7 +25552,7 @@
         "ursprung": [
           18397.5,
           3750,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -24926,7 +25590,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -24935,7 +25599,7 @@
         "ursprung": [
           19022.5,
           3750,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -24973,7 +25637,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -24982,7 +25646,7 @@
         "ursprung": [
           19647.5,
           3750,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -25020,7 +25684,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -25029,7 +25693,7 @@
         "ursprung": [
           20272.5,
           3750,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -25067,7 +25731,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -25076,7 +25740,7 @@
         "ursprung": [
           20897.5,
           3750,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -25114,7 +25778,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -25123,7 +25787,7 @@
         "ursprung": [
           21522.5,
           3750,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -25161,7 +25825,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -25170,7 +25834,7 @@
         "ursprung": [
           22147.5,
           3750,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -25208,7 +25872,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -25217,7 +25881,7 @@
         "ursprung": [
           22772.5,
           3750,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -25255,7 +25919,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -25264,7 +25928,7 @@
         "ursprung": [
           23397.5,
           3750,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -25302,7 +25966,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -25311,7 +25975,7 @@
         "ursprung": [
           24022.5,
           3750,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -25349,7 +26013,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -25358,7 +26022,7 @@
         "ursprung": [
           24647.5,
           3750,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -25396,7 +26060,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -25405,7 +26069,7 @@
         "ursprung": [
           25272.5,
           3750,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -25443,7 +26107,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -25452,7 +26116,7 @@
         "ursprung": [
           25897.5,
           3750,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -25490,7 +26154,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -25499,7 +26163,7 @@
         "ursprung": [
           26130,
           3750,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -25537,7 +26201,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -25546,7 +26210,7 @@
         "ursprung": [
           15040,
           -644,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -25584,7 +26248,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -25593,7 +26257,7 @@
         "ursprung": [
           15272.5,
           -644,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -25631,7 +26295,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -25640,7 +26304,7 @@
         "ursprung": [
           15897.5,
           -644,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -25678,7 +26342,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -25687,7 +26351,7 @@
         "ursprung": [
           16522.5,
           -644,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -25725,7 +26389,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -25734,7 +26398,7 @@
         "ursprung": [
           17147.5,
           -644,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -25772,7 +26436,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -25781,7 +26445,7 @@
         "ursprung": [
           17772.5,
           -644,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -25819,7 +26483,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -25828,7 +26492,7 @@
         "ursprung": [
           18397.5,
           -644,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -25866,7 +26530,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -25875,7 +26539,7 @@
         "ursprung": [
           19022.5,
           -644,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -25913,7 +26577,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -25922,7 +26586,7 @@
         "ursprung": [
           19647.5,
           -644,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -25960,7 +26624,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -25969,7 +26633,7 @@
         "ursprung": [
           20272.5,
           -644,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -26007,7 +26671,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -26016,7 +26680,7 @@
         "ursprung": [
           20897.5,
           -644,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -26054,7 +26718,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -26063,7 +26727,7 @@
         "ursprung": [
           21522.5,
           -644,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -26101,7 +26765,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -26110,7 +26774,7 @@
         "ursprung": [
           22147.5,
           -644,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -26148,7 +26812,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -26157,7 +26821,7 @@
         "ursprung": [
           22772.5,
           -644,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -26195,7 +26859,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -26204,7 +26868,7 @@
         "ursprung": [
           23397.5,
           -644,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -26242,7 +26906,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -26251,7 +26915,7 @@
         "ursprung": [
           24022.5,
           -644,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -26289,7 +26953,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -26298,7 +26962,7 @@
         "ursprung": [
           24647.5,
           -644,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -26336,7 +27000,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -26345,7 +27009,7 @@
         "ursprung": [
           25272.5,
           -644,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -26383,7 +27047,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -26392,7 +27056,7 @@
         "ursprung": [
           25897.5,
           -644,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -26430,7 +27094,7 @@
       "buchstabe": null,
       "material": null,
       "name": "Sparren 80x200",
-      "laenge": 5189.1999999999998,
+      "laenge": 5189.2,
       "b": 80,
       "h": 200,
       "menge": 1,
@@ -26439,7 +27103,7 @@
         "ursprung": [
           26130,
           -644,
-          2658.1999999999998
+          2658.2
         ],
         "x": [
           0,
@@ -26486,7 +27150,7 @@
         "ursprung": [
           14380,
           8144,
-          2716.8000000000002
+          2716.8
         ],
         "x": [
           1,
@@ -26533,7 +27197,7 @@
         "ursprung": [
           18437.5,
           8144,
-          2716.8000000000002
+          2716.8
         ],
         "x": [
           1,
@@ -26580,7 +27244,7 @@
         "ursprung": [
           22812.5,
           8144,
-          2716.8000000000002
+          2716.8
         ],
         "x": [
           1,
@@ -26627,7 +27291,7 @@
         "ursprung": [
           14380,
           -668,
-          2716.8000000000002
+          2716.8
         ],
         "x": [
           1,
@@ -26674,7 +27338,7 @@
         "ursprung": [
           18437.5,
           -668,
-          2716.8000000000002
+          2716.8
         ],
         "x": [
           1,
@@ -26721,7 +27385,7 @@
         "ursprung": [
           22812.5,
           -668,
-          2716.8000000000002
+          2716.8
         ],
         "x": [
           1,
@@ -26801,7 +27465,7 @@
       "bauteilart": "Ständer",
       "name": "Ständer KVH C24 80x160",
       "stueck": 6,
-      "lfm": 15.060000000000000,
+      "lfm": 15.06,
       "m2": null,
       "zuschnitte": [
         {
@@ -26828,7 +27492,7 @@
       "bauteilart": "Schwelle/Rähm",
       "name": "Schwelle/Rähm KVH C24 80x160",
       "stueck": 3,
-      "lfm": 10.650000000000000,
+      "lfm": 10.65,
       "m2": null,
       "zuschnitte": [
         {
@@ -26838,7 +27502,7 @@
       ],
       "schritte": [
         "W1.01",
-        "W1.03"
+        "W1.02"
       ],
       "bauteile": [
         "W1-SW01",
@@ -26854,7 +27518,7 @@
       "name": "OSB/3-Platte 15 mm",
       "stueck": 4,
       "lfm": null,
-      "m2": 9.7200000000000006,
+      "m2": 9.72,
       "zuschnitte": [
         {
           "laenge": 2750,
@@ -26873,7 +27537,7 @@
         }
       ],
       "schritte": [
-        "W1.02"
+        "W1.07"
       ],
       "bauteile": [
         "W1-PI01",
@@ -26890,7 +27554,7 @@
       "name": "Holzfaser-Unterdeckplatte 60 mm",
       "stueck": 3,
       "lfm": null,
-      "m2": 10.199999999999999,
+      "m2": 10.2,
       "zuschnitte": [
         {
           "laenge": 2750,
@@ -26904,7 +27568,7 @@
         }
       ],
       "schritte": [
-        "W1.05"
+        "W1.04"
       ],
       "bauteile": [
         "W1-PA01",
@@ -26919,7 +27583,7 @@
       "bauteilart": "Ständer",
       "name": "Ständer KVH C24 100x160",
       "stueck": 1,
-      "lfm": 2.5099999999999998,
+      "lfm": 2.51,
       "m2": null,
       "zuschnitte": [
         {
@@ -26942,7 +27606,7 @@
         "K"
       ],
       "stueck": 3,
-      "m2": 10.199999999999999,
+      "m2": 10.2,
       "lfm": null
     },
     {
@@ -26952,7 +27616,7 @@
       ],
       "stueck": 1,
       "m2": null,
-      "lfm": 2.5099999999999998
+      "lfm": 2.51
     },
     {
       "material": "KVH-C24-80x160",
@@ -26962,7 +27626,7 @@
       ],
       "stueck": 9,
       "m2": null,
-      "lfm": 25.710000000000001
+      "lfm": 25.71
     },
     {
       "material": "OSB-3-15",
@@ -26970,7 +27634,7 @@
         "D"
       ],
       "stueck": 4,
-      "m2": 9.7200000000000006,
+      "m2": 9.72,
       "lfm": null
     },
     {

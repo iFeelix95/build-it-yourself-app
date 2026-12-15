@@ -1,7 +1,8 @@
 /**
  * Modulliste der App = Wände aus dem Revit-Projekt-Export + von Hand gepflegte Module.
  *
- * - Jede Wand im Export, der mindestens ein Bauteil mit Arbeitsschritt zugewiesen ist, wird ein Modul
+ * - Export mit `ablauf[]` (steps.json v4, Gewerke-Ablauf): ein Modul je Bauabschnitt in Bau-Reihenfolge.
+ * - Älterer Export: jede Wand, der mindestens ein Bauteil mit Arbeitsschritt zugewiesen ist, wird ein Modul
  *   (W1, W2 … in der Reihenfolge der Nummern = Aufstellreihenfolge aus dem Schrittplaner).
  * - Von Hand gepflegte Platzhalter (`platzhalter: 'W4'`) verschwinden, sobald der Export diese Wand liefert.
  * - Fehlt der Export oder ist er kaputt, zeigt die App nur die Hand-Module (nichts geht kaputt).
@@ -12,7 +13,45 @@ import { modules as handModules, PROJEKT_EXPORT, wandWerkzeuge } from './modules
 
 const nr = (id) => Number(String(id).replace(/\D+/g, '')) || 0
 
+/** Wände mit mindestens einem zugewiesenen Arbeitsschritt (in Revit „angeleitet“) */
+const angeleitet = (exp) => exp.module.filter((m) => m.typ === 'wand' && exp.bauteile.some((b) => b.modul === m.id && b.schritt))
+
+/**
+ * steps.json v4 (Export mit `ablauf[]`): ein Modul je Bauabschnitt, Gewerk für Gewerk übers ganze Haus.
+ * Gezeigt werden die Schritte der angeleiteten Wände (und Modulschritte wie Dach/TGA, falls im Export).
+ */
+export function phaseModulesFromExport(exp, datei) {
+  const waende = angeleitet(exp).map((m) => m.id)
+  const set = new Set(waende)
+  const byId = new Map(exp.schritte.map((s) => [s.id, s]))
+  const out = []
+  ;(exp.ablauf || []).forEach((ph, i) => {
+    const st = ph.schritte.map((id) => byId.get(id)).filter((s) => s && (set.has(s.modul) || !/^W\d+$/.test(s.modul)))
+    if (!st.length) return
+    const n = exp.bauteile.filter((b) => st.some((s) => s.id === b.schritt)).length
+    const wn = [...new Set(st.map((s) => s.modul).filter((m) => set.has(m)))]
+    out.push({
+      id: 'ba' + String(i + 1).padStart(2, '0'),
+      title: `Bauabschnitt ${i + 1} – ${ph.titel}`,
+      shortTitle: `${i + 1}. ${ph.titel}`,
+      category: 'Bauablauf',
+      duration: '–',
+      completed: false,
+      locked: false,
+      price: '89',
+      phase: 'tragwerk',
+      description: [`${st.length} ${st.length === 1 ? 'Schritt' : 'Schritte'}`, wn.length ? `Wände ${wn.join(', ')}` : null, `${n} Bauteile aus dem Revit-Modell`].filter(Boolean).join(' · '),
+      tools: wandWerkzeuge,
+      export: { datei, phase: ph.id, waende },
+      ausExport: true,
+      bauabschnitt: true,
+    })
+  })
+  return out
+}
+
 export function modulesFromExport(exp, datei) {
+  if (exp.ablauf && exp.ablauf.length) return phaseModulesFromExport(exp, datei)
   return exp.module
     .filter((m) => m.typ === 'wand' && exp.bauteile.some((b) => b.modul === m.id && b.schritt))
     .map((m) => {
@@ -40,7 +79,9 @@ export function modulesFromExport(exp, datei) {
 export function mergeModules(hand, fromExport) {
   const have = new Set(fromExport.map((m) => m.id))
   const keep = hand.filter((m) => !(m.platzhalter && have.has(m.platzhalter.toLowerCase())))
-  const walls = [...fromExport, ...keep.filter((m) => m.phase === 'tragwerk')].sort((a, b) => nr(a.id) - nr(b.id))
+  const abschnitte = fromExport.filter((m) => m.bauabschnitt) // Reihenfolge = Bauablauf, nicht umsortieren
+  const walls = [...abschnitte,
+    ...[...fromExport.filter((m) => !m.bauabschnitt), ...keep.filter((m) => m.phase === 'tragwerk')].sort((a, b) => nr(a.id) - nr(b.id))]
   const rest = keep.filter((m) => m.phase !== 'tragwerk')
   return [...walls, ...rest].map((m, i) => ({ ...m, step: String(i + 1).padStart(2, '0') }))
 }

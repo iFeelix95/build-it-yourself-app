@@ -88,3 +88,30 @@ export function standCheck(moving, fixed, tragendIds) {
   const yTr = tragend.length ? Math.min(...tragend.map((m) => m.box.min[1])) : yAll
   return { hits, spalt, ueberstand: yAll < yTr - TOL }
 }
+
+/**
+ * Aussteifung im Bauzustand (Felix, 15.12.2026: erst alle Wände nackt stellen, dann beplanken).
+ * Ein stehender Rahmen ist in seiner Ebene ein Gelenkviereck: Er braucht eine Montagediagonale oder eine
+ * aussteifende Platte (OSB). Gegen Umkippen braucht er Stützen, bis er befestigt ist.
+ * @param {{ type: 'aufrichten'|'stuetzen_an'|'stuetzen_ab'|'diagonale_an'|'diagonale_ab'|'platte'|'befestigt'|'schritt_ende', text?: string }[]} events
+ *   in zeitlicher Reihenfolge; 'platte' = eine aussteifende Platte ist montiert.
+ *   Geprüft wird nach jedem Abnehmen und an jedem Schrittende (innerhalb eines Schritts darf die Sicherung erst entstehen).
+ * @returns {{ stufe: 'fehler', text: string }[]}
+ */
+export function bracingCheck(events) {
+  const out = []
+  let steht = false, stuetzen = 0, diag = 0, platten = 0, fest = false
+  for (const e of events) {
+    if (e.type === 'aufrichten') steht = true
+    else if (e.type === 'stuetzen_an') stuetzen++
+    else if (e.type === 'stuetzen_ab') stuetzen = Math.max(0, stuetzen - 1)
+    else if (e.type === 'diagonale_an') diag++
+    else if (e.type === 'diagonale_ab') diag = Math.max(0, diag - 1)
+    else if (e.type === 'platte') platten++
+    else if (e.type === 'befestigt') fest = true
+    if (!steht || !['schritt_ende', 'stuetzen_ab', 'diagonale_ab'].includes(e.type)) continue
+    if (!diag && !platten) out.push({ stufe: 'fehler', text: `Wand steht ohne Aussteifung in ihrer Ebene (keine Montagediagonale, keine OSB)${e.text ? `: ${e.text}` : ''}.` })
+    if (!stuetzen && !fest) out.push({ stufe: 'fehler', text: `Wand steht ohne Stützen und ist noch nicht befestigt${e.text ? `: ${e.text}` : ''}.` })
+  }
+  return out
+}
