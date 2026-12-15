@@ -39,7 +39,8 @@ export default function W1Stage({ progressRef }) {
       // Jeder Arbeitsschritt bekommt gleich viel Scrollweg (passend zu den Zeilen links),
       // innerhalb des Schritts läuft die Animation linear
       const st = ctrl.steps
-      const x = cur * st.length
+      if (!st.length || !Number.isFinite(cur)) return
+      const x = Math.max(0, Math.min(1, cur)) * st.length
       const i = Math.min(st.length - 1, Math.floor(x))
       const s = st[i]
       ctrl.seek(s.t0 + Math.min(1, x - i) * (s.t1 - s.t0))

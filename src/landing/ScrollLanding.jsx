@@ -8,8 +8,8 @@
  *   4 Bauablauf: echte Wand W1 aus dem Revit-Export, die 3D-Szene folgt dem Scrollen
  *   Ablauf · Pakete (Preise Platzhalter) · FAQ
  *
- * Bewegung: EIN rAF-gedrosselter Scroll-Handler schreibt den Fortschritt jeder Bühne als
- * CSS-Variable --p auf die Bühne; Einblendungen über EINEN IntersectionObserver ([data-rev]).
+ * Bewegung: Jede Bühne spielt ihre Animation von selbst ab, sobald sie zur Hälfte sichtbar ist
+ * (Fortschritt als CSS-Variable --p); der Hero folgt dem Scrollen; Einblendungen über EINEN IntersectionObserver ([data-rev]).
  * Unter prefers-reduced-motion entfallen Pinning, Clip-Pfade und Wort-Animationen.
  */
 import { Fragment, useEffect, useRef, useState } from 'react'
@@ -138,42 +138,70 @@ export default function ScrollLanding() {
   const [row, setRow] = useState(-1)
   const [open, setOpen] = useState(0)
 
-  // EIN Scroll-Handler (rAF-gedrosselt): Fortschritt je Bühne als --p
+  // Bühnen spielen von selbst ab, sobald sie zur Hälfte im Bild sind (einmal scrollen genügt).
+  // Fortschritt je Bühne als --p (0..1, zeitgesteuert); der Hero folgt weiter dem Scrollen.
   useEffect(() => {
     const root = rootRef.current
-    const stages = [...root.querySelectorAll('[data-stage]')]
+    const hero = root.querySelector('[data-stage="hero"]')
+    const stages = [...root.querySelectorAll('[data-stage]:not([data-stage="hero"])')]
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    let ticking = false
+    const ease = (x) => 1 - Math.pow(1 - x, 3)
     let lastRow = -2
+    const runs = new Map() // Bühne -> rAF-Id
 
-    function update() {
-      ticking = false
-      const vh = window.innerHeight
-      for (const st of stages) {
-        const r = st.getBoundingClientRect()
-        if (r.bottom < -vh || r.top > 2 * vh) continue
-        const span = Math.max(1, r.height - vh)
-        const p = reduce ? 1 : Math.min(1, Math.max(0, -r.top / span))
-        st.style.setProperty('--p', p.toFixed(4))
-        if (st.dataset.stage === 'log') {
-          // Die 3D-Szene bekommt den Fortschritt direkt (kein React-Render pro Frame)
-          w1Ref.current.p = p
-          if (w1Ref.current.on) w1Ref.current.on(p)
-          const nr = p <= 0 ? -1 : Math.min(W1_STEPS.length - 1, Math.floor(p * W1_STEPS.length))
-          if (nr !== lastRow) { lastRow = nr; setRow(nr) } // DOM nur beim Zeilenwechsel anfassen
-        }
+    function setP(st, p) {
+      st.style.setProperty('--p', p.toFixed(4))
+      if (st.dataset.stage === 'log') {
+        w1Ref.current.p = p
+        if (w1Ref.current.on) w1Ref.current.on(p)
+        const nr = p <= 0 ? -1 : Math.min(W1_STEPS.length - 1, Math.floor(p * W1_STEPS.length))
+        if (nr !== lastRow) { lastRow = nr; setRow(nr) } // DOM nur beim Zeilenwechsel anfassen
       }
-      root.classList.toggle('sl-scrolled', window.scrollY > 40)
     }
+    function play(st) {
+      if (runs.has(st)) return
+      if (reduce) { setP(st, 1); runs.set(st, 0); return }
+      const dur = Number(st.dataset.dur) || 1600
+      const linear = st.dataset.stage === 'log' // Bauablauf: gleichmäßig, Schritt für Schritt
+      const t0 = performance.now()
+      const step = (now) => {
+        const x = Math.min(1, (now - t0) / dur)
+        setP(st, linear ? x : ease(x))
+        runs.set(st, x < 1 ? requestAnimationFrame(step) : 0)
+      }
+      runs.set(st, requestAnimationFrame(step))
+    }
+    function reset(st) {
+      if (!runs.has(st)) return
+      cancelAnimationFrame(runs.get(st))
+      runs.delete(st)
+      setP(st, 0)
+    }
+
+    stages.forEach((st) => setP(st, reduce ? 1 : 0))
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting && e.intersectionRatio >= 0.5) play(e.target)
+      else if (!e.isIntersecting) reset(e.target) // beim nächsten Besuch spielt sie wieder
+    }), { threshold: [0, 0.5] })
+    stages.forEach((st) => io.observe(st))
+
+    let ticking = false
     function onScroll() {
-      if (!ticking) { ticking = true; requestAnimationFrame(update) }
+      if (ticking) return
+      ticking = true
+      requestAnimationFrame(() => {
+        ticking = false
+        const p = reduce ? 0 : Math.min(1, Math.max(0, window.scrollY / Math.max(1, hero.offsetHeight)))
+        hero.style.setProperty('--p', p.toFixed(4))
+        root.classList.toggle('sl-scrolled', window.scrollY > 40)
+      })
     }
-    update()
+    onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
     return () => {
+      io.disconnect()
+      runs.forEach((id) => cancelAnimationFrame(id))
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
     }
   }, [])
 
@@ -242,7 +270,7 @@ export default function ScrollLanding() {
         </section>
 
         {/* ── 2 Rahmen öffnet sich ── */}
-        <section className="sl-stage sl-frame" data-stage="frame" aria-labelledby="sl-h-frame">
+        <section className="sl-stage sl-frame" data-stage="frame" data-dur="1700" aria-labelledby="sl-h-frame">
           <div className="sl-pin">
             <div className="sl-frame-img">
               <img src={asset('/landing/rohbau.jpg')} srcSet={`${asset('/landing/rohbau-1200.jpg')} 1000w, ${asset('/landing/rohbau.jpg')} 2000w`} sizes="100vw" alt="Rohbau: Holzrahmen mit ersten OSB-beplankten Außenwänden" loading="lazy" />
@@ -263,7 +291,7 @@ export default function ScrollLanding() {
         </section>
 
         {/* ── 3 Iris ── */}
-        <section className="sl-stage sl-iris" data-stage="iris" aria-labelledby="sl-h-iris">
+        <section className="sl-stage sl-iris" data-stage="iris" data-dur="1900" aria-labelledby="sl-h-iris">
           <div className="sl-pin">
             <div className="sl-iris-img">
               <img src={asset('/landing/haus-fertig.jpg')} srcSet={`${asset('/landing/haus-fertig-1200.jpg')} 1100w, ${asset('/landing/haus-fertig.jpg')} 2200w`} sizes="100vw" alt="Fertiger Bungalow mit Holzfassade" loading="lazy" />
@@ -279,7 +307,7 @@ export default function ScrollLanding() {
         </section>
 
         {/* ── 4 Bauablauf W1 ── */}
-        <section className="sl-stage sl-log" data-stage="log" aria-labelledby="sl-h-log">
+        <section className="sl-stage sl-log" data-stage="log" data-dur="16000" aria-labelledby="sl-h-log">
           <div className="sl-pin">
             <div className="sl-log-grid">
               <div className="sl-log-text">
@@ -299,7 +327,7 @@ export default function ScrollLanding() {
               </div>
               <div className="sl-log-view">
                 <W1Stage progressRef={w1Ref} />
-                <Strap className="sl-log-cap">3D aus dem Revit-Export · scrollen, um zu bauen</Strap>
+                <Strap className="sl-log-cap">3D aus dem Revit-Export</Strap>
               </div>
             </div>
           </div>

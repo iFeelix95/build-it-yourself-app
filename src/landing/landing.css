@@ -118,12 +118,12 @@ html:has(.sl) { scroll-behavior: smooth; }
 /* ── Gepinnte Bühnen ── */
 .sl-stage { position: relative; --p: 0; }
 .sl-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-.sl-hero { height: 300vh; height: 300svh; background: var(--espresso); }
-.sl-frame { height: 360vh; height: 360svh; background: var(--espresso-deep); }
-.sl-iris { height: 320vh; height: 320svh; background: var(--sand); color: var(--ink); }
+.sl-hero { height: 100vh; height: 100svh; background: var(--espresso); }
+.sl-frame { height: 100vh; height: 100svh; background: var(--espresso-deep); }
+.sl-iris { height: 100vh; height: 100svh; background: var(--sand); color: var(--ink); }
 /* Grund im Pin selbst, damit die Differenz-Überschrift gegen Sand und Bild mischt */
 .sl-iris .sl-pin { background: var(--sand); isolation: isolate; }
-.sl-log { height: 340vh; height: 340svh; background: var(--espresso); }
+.sl-log { height: 100vh; height: 100svh; background: var(--espresso); }
 
 .sl-tag {
   position: absolute;
@@ -162,7 +162,7 @@ html:has(.sl) { scroll-behavior: smooth; }
   right: var(--pad);
   bottom: clamp(56px, 10vh, 110px);
   z-index: 2;
-  opacity: calc(1 - var(--p) * 1.6);
+  opacity: calc(1 - var(--p) * 1.3);
   transform: translate3d(0, calc(var(--p) * -60px), 0);
 }
 .sl-wordmark {
@@ -231,7 +231,7 @@ html:has(.sl) { scroll-behavior: smooth; }
   /* Differenz: ergibt auf Sand das Espresso der App, über dem Bild invertiert */
   color: rgb(193, 201, 199);
   mix-blend-mode: difference;
-  opacity: calc(1.6 - var(--p) * 1.9);
+  opacity: 1;
   pointer-events: none;
 }
 .sl-iris-h span { max-width: 11em; }
