@@ -49,7 +49,22 @@ const M = {
   grass: new THREE.MeshStandardMaterial({map:grass,roughness:1}),
   door: new THREE.MeshStandardMaterial({color:0x5a3d26,roughness:.7}),
   roof: new THREE.MeshStandardMaterial({color:0x3a332c,roughness:.8}),
+  fiber: new THREE.MeshStandardMaterial({color:0x8d6a48,roughness:.95}),
+  wool: new THREE.MeshStandardMaterial({color:0xe8cf6a,roughness:1}),
+  gk: new THREE.MeshStandardMaterial({color:0xf3f1ec,roughness:.92}),
 }
+// Menü-Bilder (Modulübersicht der App): je Bauabschnitt ein Zustand des Hauses
+const MENU = {
+  rahmen:     {},
+  holzfaser:  { fiber:1 },
+  leitungen:  { fiber:1, osb:1 },
+  daemmung:   { fiber:1, wool:'aw' },
+  luftdicht:  { fiber:1, wool:'aw', osb:1 },
+  install:    { fiber:1, wool:'aw', osb:1, batten:1 },
+  gk1:        { fiber:1, wool:'aw', osb:1, batten:1, gk:'iw1' },
+  daemmungiw: { fiber:1, wool:'all', osb:1, batten:1, gk:'iw1' },
+  schliessen: { fiber:1, wool:'all', osb:1, batten:1, gk:'all' },
+}[SHOT]
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(400,400), new THREE.MeshStandardMaterial({color:BG.clone().multiplyScalar(DARK?1.15:1.0),roughness:1})); ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground)
 
 // Plan (mm) → Welt (m): X = x, Z = -y
@@ -90,6 +105,22 @@ for (const w of exp.module) {
       if (u<L) segs.push([u,L,0,Hh])
       segs.forEach(([u0,u1,z0,z1])=>box(u1-u0-.004, z1-z0-.004, .015, M.osb, at((u0+u1)/2,(z0+z1)/2, -(D/2+.008)), rot))
     }
+    if (MENU) {
+      const segs=[]; let u=0; const cuts=[...ops].sort((p,q)=>p.u0-q.u0)
+      for (const o of cuts){ if(o.u0>u) segs.push([u,o.u0,0,Hh]); if(o.zs>.05) segs.push([o.u0,o.u1,0,o.zs]); segs.push([o.u0,o.u1,o.zh,Hh]); u=o.u1 }
+      if (u<L) segs.push([u,L,0,Hh])
+      // Seite: +1 = Normale (-dir.z, dir.x) zeigt nach außen
+      const sgn = aw ? Math.sign(-dir.z*w.aussen[0] + dir.x*(-w.aussen[1])) || 1 : 1
+      const layer = (mat, t, off) => segs.forEach(([u0,u1,z0,z1])=>box(u1-u0-.004, z1-z0-.004, t, mat, at((u0+u1)/2,(z0+z1)/2, off), rot))
+      if (aw && MENU.fiber) layer(M.fiber, .06, sgn*(D/2+.031))
+      if (MENU.wool==='all' || (aw && MENU.wool)) segs.forEach(([u0,u1,z0,z1])=>box(u1-u0-.01, z1-z0-2*S, D*.9, M.wool, at((u0+u1)/2,(z0+z1)/2), rot))
+      if (aw && MENU.osb) layer(M.osb, .015, -sgn*(D/2+.008))
+      if (aw && MENU.batten) for (let y=.3; y<Hh-.1; y+=.625) segs.forEach(([u0,u1,z0,z1])=>{ if (y>z0+.03 && y<z1-.03) box(u1-u0-.01, .05, .03, M.wood, at((u0+u1)/2, y, -sgn*(D/2+.031)), rot) })
+      if (MENU.gk) {
+        if (aw && MENU.gk==='all') layer(M.gk, .0125, -sgn*(D/2+.053))
+        if (!aw) { layer(M.gk, .0125, (D/2+.007)); if (MENU.gk==='all') layer(M.gk, .0125, -(D/2+.007)) }
+      }
+    }
   } else {
     // Fertiges Haus: Außenwand massiv mit Holzschalung außen, Fenster
     const T = .372
@@ -119,7 +150,7 @@ if (SHOT==='haus') {
 
 
 const cam = new THREE.PerspectiveCamera(36, W/H, .1, 400)
-const C = { hero:[[30.5,5.0,12.5],[17.2,1.6,-4.6]], frame:[[30.5,7.2,4.5],[21.2,.6,-4.4]], haus:[[31.5,3.6,10.4],[20.4,1.4,-3.9]] }[SHOT]
+const C = MENU ? { ext:[[33.5,5.2,11.5],[20.6,.9,-3.7]], iw2:[[14.2,6.6,-10.8],[20.4,.5,-3.6]], top:[[31.5,14.5,10.5],[20.6,.3,-3.7]], in:[[23.2,4.6,.9],[21.4,1.1,-7.4]], iw:[[25.5,6.2,2.6],[19.2,.6,-3.2]] }[q.get('cam')||'top'] : { hero:[[30.5,5.0,12.5],[17.2,1.6,-4.6]], frame:[[30.5,7.2,4.5],[21.2,.6,-4.4]], haus:[[31.5,3.6,10.4],[20.4,1.4,-3.9]] }[SHOT]
 cam.position.set(...C[0]); cam.lookAt(new THREE.Vector3(...C[1]))
 const comp = new EffectComposer(renderer)
 comp.setPixelRatio(1); comp.setSize(W,H)

@@ -21,6 +21,8 @@ export default function App() {
 
   const [screen, setScreen] = useState(getInitialScreen)
   const [selectedModule, setSelectedModule] = useState(null)
+  // Position in der Modulübersicht (Etappe → Bauabschnitt), bleibt beim Wechsel zur Anleitung erhalten
+  const [menuPfad, setMenuPfad] = useState({ gruppe: null, modul: null })
 
   const navigateTo = (nextScreen) => {
     setScreen(nextScreen)
@@ -42,16 +44,19 @@ export default function App() {
             <span>Build it yourself</span>
           </a>
           <div className="nav-actions">
-            <button className="text-btn" onClick={() => navigateTo('menu')}>Module</button>
+            <button
+              className="text-btn"
+              onClick={() => { if (screen === 'menu') setMenuPfad({ gruppe: null, modul: null }); navigateTo('menu') }}
+            >Module</button>
             <button className="text-btn" onClick={() => navigateTo('guide')} disabled={!selectedModule}>Anleitung</button>
             <button className="text-btn" onClick={() => navigateTo('import-test')}>Import Test</button>
           </div>
         </nav>
       </div>
 
-      {screen === 'menu' && <MenuPage onOpenModule={openModule} />}
+      {screen === 'menu' && <MenuPage onOpenModule={openModule} pfad={menuPfad} setPfad={setMenuPfad} />}
       {screen === 'guide' && selectedModule && <GuidePage module={selectedModule} onBack={() => navigateTo('menu')} />}
-      {screen === 'guide' && !selectedModule && <MenuPage onOpenModule={openModule} />}
+      {screen === 'guide' && !selectedModule && <MenuPage onOpenModule={openModule} pfad={menuPfad} setPfad={setMenuPfad} />}
       {screen === 'import-test' && <ImportTestPage onOpenModule={openModule} />}
     </div>
   )

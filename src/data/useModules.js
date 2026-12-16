@@ -11,6 +11,9 @@ import { useEffect, useState } from 'react'
 import { loadExport } from './biyExport'
 import { modules as handModules, PROJEKT_EXPORT, wandWerkzeuge } from './modules'
 
+/** Bauabschnitte (ablauf[].id), die in der Übersicht unter „Rohbau“ stehen; alle übrigen unter „Hülle & Ausbau“ */
+export const ROHBAU_ABSCHNITTE = ['rohbau_waende', 'aussen']
+
 const nr = (id) => Number(String(id).replace(/\D+/g, '')) || 0
 
 /** Wände mit mindestens einem zugewiesenen Arbeitsschritt (in Revit „angeleitet“) */
@@ -25,6 +28,9 @@ export function phaseModulesFromExport(exp, datei) {
   const set = new Set(waende)
   const byId = new Map(exp.schritte.map((s) => [s.id, s]))
   const out = []
+  // Grundriss für die Wandauswahl (Wandachsen in mm, alle Wände des Exports)
+  const grundriss = exp.module.filter((m) => m.typ === 'wand' && m.achse)
+    .map((m) => ({ id: m.id, art: m.art, a: m.achse.start.slice(0, 2), b: m.achse.ende.slice(0, 2) }))
   ;(exp.ablauf || []).forEach((ph, i) => {
     const st = ph.schritte.map((id) => byId.get(id)).filter((s) => s && (set.has(s.modul) || !/^W\d+$/.test(s.modul)))
     if (!st.length) return
@@ -39,7 +45,12 @@ export function phaseModulesFromExport(exp, datei) {
       completed: false,
       locked: false,
       price: '89',
-      phase: 'tragwerk',
+      // Gruppe in der Modulübersicht: Rohbau (Wände stellen, Holzfaser außen), danach Hülle & Ausbau
+      phase: ROHBAU_ABSCHNITTE.includes(ph.id) ? 'tragwerk' : 'ausbau',
+      ablaufId: ph.id,
+      titel: ph.titel,
+      schrittZahl: st.length,
+      grundriss,
       description: [`${st.length} ${st.length === 1 ? 'Schritt' : 'Schritte'}`, wn.length ? `Wände ${wn.join(', ')}` : null, `${n} Bauteile aus dem Revit-Modell`].filter(Boolean).join(' · '),
       tools: wandWerkzeuge,
       export: { datei, phase: ph.id, waende },
