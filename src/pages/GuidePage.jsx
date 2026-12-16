@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import StepAnimation from '../components/StepAnimation'
+import StepPlan from '../components/StepPlan'
 import { useGuideModule } from '../data/biyExport'
 import { partThumb } from '../anim/partThumb'
 
@@ -545,12 +546,14 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
   const [activeProduct, setActiveProduct] = useState(null)
   const [currentStepIndex, setCurrentStepIndex] = useState(-1)
   const [completedSteps, setCompletedSteps] = useState(new Set())
-  const [activeVisualTab, setActiveVisualTab] = useState('anim')
+  // Reiter je Schritt: „Maße“ ist vorausgewählt (Felix 16.12.), die 3D-Animation startet nur auf Wunsch
+  const [activeVisualTab, setActiveVisualTab] = useState('mass')
 
   const actualSteps = module.steps
   const currentStep = currentStepIndex >= 0 ? actualSteps[currentStepIndex] : null
-  // 3D-Animation ersetzt das Video; ohne Animation fällt die Ansicht auf das Foto zurück
-  const visualTab = activeVisualTab === 'anim' && !currentStep?.animation ? 'photo' : activeVisualTab
+  useEffect(() => { setActiveVisualTab('mass') }, [currentStepIndex])
+  const hasTab = { mass: !!(currentStep?.plan || currentStep?.image), anim: !!currentStep?.animation, photo: !!currentStep?.image }
+  const visualTab = hasTab[activeVisualTab] ? activeVisualTab : (['mass', 'anim', 'photo'].find((k) => hasTab[k]) || 'photo')
   const totalSteps = actualSteps.length
   const isLastStep = currentStepIndex === totalSteps - 1
 
@@ -934,8 +937,18 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
             className="gd-visual"
             aria-label={`Visualisierung Schritt ${currentStep.no}: ${currentStep.title}`}
           >
-            {/* Visual Tabs */}
+            {/* Visual Tabs: erst Maße ablesen, dann die Animation */}
             <div className="gd-visual-tabs" role="tablist" aria-label="Anzeigemodus wählen">
+              {hasTab.mass && (
+                <button
+                  role="tab"
+                  aria-selected={visualTab === 'mass'}
+                  className={`gd-vtab${visualTab === 'mass' ? ' active' : ''}`}
+                  onClick={() => setActiveVisualTab('mass')}
+                >
+                  Maße
+                </button>
+              )}
               {currentStep.animation && (
                 <button
                   role="tab"
@@ -946,20 +959,28 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
                   3D-Animation
                 </button>
               )}
-              <button
-                role="tab"
-                aria-selected={visualTab === 'photo'}
-                className={`gd-vtab${visualTab === 'photo' ? ' active' : ''}`}
-                onClick={() => setActiveVisualTab('photo')}
-                disabled={!currentStep.image}
-                aria-disabled={!currentStep.image}
-              >
-                Schritt-Foto
-              </button>
+              {currentStep.image && currentStep.plan && (
+                <button
+                  role="tab"
+                  aria-selected={visualTab === 'photo'}
+                  className={`gd-vtab${visualTab === 'photo' ? ' active' : ''}`}
+                  onClick={() => setActiveVisualTab('photo')}
+                >
+                  Schritt-Foto
+                </button>
+              )}
             </div>
 
             {/* Visual Content */}
-            <div className={`gd-visual-content${visualTab === 'anim' ? ' gd-visual-content--anim' : ''}`}>
+            <div className={`gd-visual-content${visualTab === 'anim' ? ' gd-visual-content--anim' : ''}${visualTab === 'mass' && currentStep.plan ? ' gd-visual-content--plan' : ''}`}>
+              {visualTab === 'mass' && currentStep.plan && (
+                <StepPlan
+                  source={currentStep.plan.source}
+                  stepId={currentStep.id}
+                  Zoom={PinchZoomImage}
+                  label={`Maßzeichnung zu Schritt ${currentStep.no}: ${currentStep.title}`}
+                />
+              )}
               {visualTab === 'anim' && currentStep.animation && (
                 <StepAnimation
                   scene={currentStep.animation.scene}
@@ -968,7 +989,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
                   label={`3D-Animation zu Schritt ${currentStep.no}: ${currentStep.title}`}
                 />
               )}
-              {visualTab === 'photo' && currentStep.image && (
+              {(visualTab === 'photo' || (visualTab === 'mass' && !currentStep.plan)) && currentStep.image && (
                 <PinchZoomImage
                   src={currentStep.image}
                   alt={`Schritt ${currentStep.no}: ${currentStep.title}`}
@@ -984,7 +1005,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
             {/* Visual Footer */}
             <div className="gd-visual-footer">
               <span className="gd-vf-caption">Schritt {currentStep.no} — {currentStep.title}</span>
-              <span className="gd-vf-sub">Interaktive 3D-Ansicht</span>
+              <span className="gd-vf-sub">{visualTab === 'mass' ? 'Maßzeichnung aus dem Revit-Modell' : visualTab === 'anim' ? 'Interaktive 3D-Ansicht' : 'Schritt-Foto'}</span>
             </div>
           </section>
 

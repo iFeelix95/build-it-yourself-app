@@ -291,6 +291,8 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
       focus: tpl.focus,
       image: meta.photos?.[s.id] ? asset(meta.photos[s.id]) : undefined,
       animation: istWand ? { scene: 'wand', steps: [s.nr], source: sourceOf(s.modul) } : undefined,
+      // Maßzeichnung (Reiter „Maße“, src/components/StepPlan.jsx) aus derselben Wand-Geometrie
+      plan: istWand ? { source: sourceOf(s.modul) } : undefined,
       materials: letters,
       tools: toolList(tools),
       text: fillText(tpl.text, { teile, raster: istWand ? rasterOf(exp, s.modul) : null, modul: s.modul }),

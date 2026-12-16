@@ -65,18 +65,18 @@ export default function StepAnimation({ scene = 'wand', steps, source, label }) 
     return () => { ctrl.dispose(); ctrlRef.current = null; setReady(false) }
   }, [scene, source])
 
-  // Abschnitt für den aktuellen Schritt setzen und abspielen
+  // Abschnitt für den aktuellen Schritt setzen. Kein Autoplay (Felix 16.12.): die Animation steht am Anfang
+  // des Schritts und startet erst, wenn man auf „Animation abspielen“ tippt.
+  const [started, setStarted] = useState(false)
   useEffect(() => {
     const ctrl = ctrlRef.current
-    if (!ready || !ctrl) return undefined
+    if (!ready || !ctrl) return
     setRange(ctrl.setRange(steps))
     setTouched(false)
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduce) { ctrl.seek(ctrl.range[1]); return undefined }
-    const id = setTimeout(() => ctrl.play(), 500)
-    return () => clearTimeout(id)
+    setStarted(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, stepsKey])
+  const start = () => { if (ctrlRef.current) { ctrlRef.current.play(); setStarted(true) } }
 
   useEffect(() => { if (ctrlRef.current) ctrlRef.current.setSpeed(speed) }, [speed])
 
@@ -107,6 +107,13 @@ export default function StepAnimation({ scene = 'wand', steps, source, label }) 
         <button type="button" className="sa-fs" onClick={toggleFull} aria-label={full ? 'Vollbild beenden' : 'Vollbild'} title={full ? 'Vollbild beenden' : 'Vollbild'}>
           {full ? '✕' : '⛶'}
         </button>
+
+        {ready && !started && !(frame && frame.playing) && (
+          <button type="button" className="sa-start" onClick={start} aria-label="Animation abspielen">
+            <span className="sa-start-icon" aria-hidden="true">▶</span>
+            Animation abspielen
+          </button>
+        )}
 
         {frame && frame.free && (
           <button type="button" className="sa-follow" onClick={() => ctrl && ctrl.follow()}>
@@ -139,7 +146,7 @@ export default function StepAnimation({ scene = 'wand', steps, source, label }) 
               type="button"
               className={`sa-sub${i === cur ? ' active' : ''}${i < cur ? ' done' : ''}`}
               style={{ flex: p.t1 - p.t0 }}
-              onClick={() => ctrl && ctrl.seek(p.t0 + 0.001)}
+              onClick={() => { if (ctrl) { ctrl.seek(p.t0 + 0.001); setStarted(true) } }}
               title={p.text.replace(/\(([A-Z]{1,2})\)/g, '$1')}
               aria-label={`Teilschritt ${i + 1}: ${p.text}`}
             >
@@ -151,7 +158,7 @@ export default function StepAnimation({ scene = 'wand', steps, source, label }) 
           <button
             type="button"
             className="sa-play"
-            onClick={() => ctrl && (playing ? ctrl.pause() : ctrl.play())}
+            onClick={() => { if (!ctrl) return; if (playing) ctrl.pause(); else { ctrl.play(); setStarted(true) } }}
             aria-label={playing ? 'Pause' : atEnd ? 'Nochmal abspielen' : 'Abspielen'}
           >
             {playing ? '❚❚' : atEnd ? '↻' : '▶'}
@@ -162,7 +169,7 @@ export default function StepAnimation({ scene = 'wand', steps, source, label }) 
             min={0}
             max={1000}
             value={Math.round(((t - r0) / Math.max(0.001, r1 - r0)) * 1000)}
-            onChange={(e) => ctrl && ctrl.seek(r0 + (Number(e.target.value) / 1000) * (r1 - r0))}
+            onChange={(e) => { if (ctrl) { ctrl.seek(r0 + (Number(e.target.value) / 1000) * (r1 - r0)); setStarted(true) } }}
             aria-label="Zeitpunkt der Animation"
           />
           <span className="sa-time">{fmt(t - r0)} / {fmt(r1 - r0)}</span>

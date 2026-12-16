@@ -4829,3 +4829,229 @@ th {
   background: #fff; border: 1px solid rgba(196, 131, 42, 0.6); cursor: pointer;
 }
 .mn-wall-pick select:focus { outline: 2px solid #c4832a; outline-offset: 1px; }
+
+/* ── Reiter „Maße“: Maßzeichnung + Zuschnitt (StepPlan) ───────────── */
+.gd-visual:has(.gd-visual-content--plan) {
+  min-width: 0;
+}
+
+.gd-visual-content--plan {
+  min-width: 0;
+  padding: 0;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+.sp {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  background: #241509;
+}
+
+/* Zeichnung auf volle Breite (Seitenverhältnis aus der SVG), darunter Anreißen und Zuschnitt; das Panel scrollt */
+.sp-draw {
+  position: relative;
+  flex: none;
+  width: 100%;
+  background: #fbf7f1;
+}
+
+.sp--full {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+}
+
+.sp--full .sp-draw {
+  flex: 1;
+  aspect-ratio: auto !important;
+  min-height: 0;
+}
+
+.sp--full .sp-info {
+  display: none;
+}
+
+.sp-draw .sa-fs {
+  top: 10px;
+  z-index: 2;
+}
+
+.sp-draw .pz-hint {
+  top: 8px;
+  bottom: auto;
+  color: rgba(44, 26, 14, 0.45);
+}
+
+.sp-info {
+  flex: none;
+  padding: 12px 16px 14px;
+  background: #241509;
+  color: #f5efe6;
+  border-top: 1px solid rgba(196, 131, 42, 0.25);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px 22px;
+  align-content: start;
+}
+
+.sp-block h4 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #C4832A;
+}
+
+.sp-block h4 small {
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgba(245, 239, 230, 0.55);
+}
+
+.sp-run {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sp-run li {
+  min-width: 46px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: rgba(196, 131, 42, 0.14);
+  color: #f5efe6;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.sp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.sp-table th {
+  padding: 2px 6px 4px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-align: left;
+  color: rgba(245, 239, 230, 0.5);
+  border-bottom: 1px solid rgba(245, 239, 230, 0.12);
+}
+
+.sp-table td {
+  padding: 5px 6px;
+  color: #f5efe6;
+  vertical-align: top;
+  border-bottom: 1px solid rgba(245, 239, 230, 0.06);
+}
+
+.sp-num {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sp-sub {
+  display: block;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 400;
+  color: rgba(245, 239, 230, 0.5);
+}
+
+.sp-kz {
+  font-size: 11px;
+  color: rgba(245, 239, 230, 0.6);
+}
+
+.sp-vm {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.sp-vm li {
+  padding: 3px 0;
+}
+
+.sp-vm .sp-sub {
+  display: inline;
+  margin-left: 4px;
+}
+
+.sp-leer {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(245, 239, 230, 0.7);
+  grid-column: 1 / -1;
+}
+
+/* Animation startet erst auf Wunsch */
+.sa-start {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 22px 12px 14px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(44, 26, 14, 0.88);
+  color: #f5efe6;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+  z-index: 3;
+}
+
+.sa-start:hover {
+  background: #2C1A0E;
+}
+
+.sa-start-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #C4832A;
+  color: #1A0E06;
+  font-size: 13px;
+  padding-left: 2px;
+}
+
+@media (max-width: 700px) {
+  .gd-visual-content--plan {
+    flex: none;
+    height: auto;
+  }
+
+  .gd-visual-content--plan .sp {
+    overflow: visible;
+  }
+}
