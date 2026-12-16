@@ -1,26 +1,10 @@
 import { useState } from 'react'
-import { moduleForWall } from '../data/useModules'
-import { useModules } from '../data/useModules'
+import { moduleForWall, useModules } from '../data/useModules'
+import { GRUPPEN, modulBild } from '../data/menuBilder'
+import HoverRevealCards from '../components/ui/HoverRevealCards'
+import WallPlan from '../components/WallPlan'
 
 // ── SVG Icons ─────────────────────────────────────────────────────────────────
-
-function CheckIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
-      <circle cx="10" cy="10" r="10" fill="#639922" fillOpacity="0.15" />
-      <path d="M5.5 10l3.2 3.2 5.8-6" stroke="#639922" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
-function LockIcon({ size = 14 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-    </svg>
-  )
-}
 
 function UnlockIcon({ size = 14 }) {
   return (
@@ -220,27 +204,41 @@ function SuccessToast({ moduleId, onDismiss }) {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-const phases = [
-  { key: 'tragwerk', label: 'Phase 1 — Tragwerk', desc: 'Fundament & tragende Wände' },
-  { key: 'decken-dach', label: 'Phase 2 — Decken & Dach', desc: 'Rohbau abschließen' },
-  { key: 'ausbau', label: 'Phase 3 — Haustechnik & Ausbau', desc: 'Leitungen in den Vorwänden, dann schließen' },
-]
+const plural = (n, eins, mehr) => `${n} ${n === 1 ? eins : mehr}`
+
+function Breadcrumb({ items }) {
+  return (
+    <nav className="mx-crumbs" aria-label="Pfad">
+      {items.map((it, i) => (
+        <span key={it.label} className="mx-crumb">
+          {i > 0 && <span className="mx-crumb-sep" aria-hidden="true">/</span>}
+          {it.onClick
+            ? <button type="button" onClick={it.onClick}>{it.label}</button>
+            : <span aria-current="page">{it.label}</span>}
+        </span>
+      ))}
+    </nav>
+  )
+}
 
 // ── Main Component ────────────────────────────────────────────────────────────
+//
+// Drei Ebenen: Gruppen (Rohbau, Decken & Dach, Hülle & Ausbau) → Bauabschnitte/Module der Gruppe →
+// bei Bauabschnitten mit mehreren Wänden die Wandauswahl (Grundriss je Wand) oder „alle Wände am Stück“.
+// Der Pfad liegt in App.jsx, damit „Zurück“ aus der Anleitung wieder an derselben Stelle landet.
 
-export default function MenuPage({ onOpenModule }) {
+export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfadProp }) {
   const isDemoMode = typeof window !== 'undefined' && window.location.search.includes('demo=true')
 
   const { modules } = useModules()
+  const [pfadLokal, setPfadLokal] = useState({ gruppe: null, modul: null })
+  const pfad = pfadProp || pfadLokal
+  const setPfad = setPfadProp || setPfadLokal
   // gekaufte Module (Demo); nicht gesperrte Module sind immer frei
   const [unlockedModules, setUnlockedModules] = useState([])
   const [purchaseTarget, setPurchaseTarget] = useState(null)
   const [showModal, setShowModal] = useState(false)
   const [toastModuleId, setToastModuleId] = useState(null)
-  // gewählte Wand je Bauabschnitt ('' = alle Wände am Stück)
-  const [wandWahl, setWandWahl] = useState({})
-  const wahlVon = (mod) => (mod.wandAuswahl ? (wandWahl[mod.id] ?? mod.wandAuswahl[0]?.id ?? '') : '')
-  const open = (mod) => onOpenModule(moduleForWall(mod, wahlVon(mod)))
 
   const completedCount = modules.filter((m) => m.completed).length
   const totalCount = modules.length
@@ -249,39 +247,116 @@ export default function MenuPage({ onOpenModule }) {
     return isDemoMode || unlockedModules.includes(mod.id) || !mod.locked
   }
 
-  function getStatus(mod) {
-    if (mod.completed) return 'completed'
-    if (!isUnlocked(mod)) return 'locked'
-    return 'active'
-  }
-
-  function getStatusText(mod) {
-    if (mod.completed) return 'Abgeschlossen'
-    if (!isUnlocked(mod)) return 'Gesperrt'
-    return 'Verfügbar'
-  }
-
-  function handleUnlockClick(mod) {
-    setPurchaseTarget(mod)
-    setShowModal(true)
-  }
-
   function handlePurchaseComplete(moduleId) {
     setUnlockedModules((prev) => [...prev, moduleId])
     setToastModuleId(moduleId)
     setTimeout(() => setToastModuleId(null), 4000)
   }
 
-  return (
-    <section className="page-shell mn-page">
+  function buy(mod) {
+    setPurchaseTarget(mod)
+    setShowModal(true)
+  }
 
-      {/* ── Header ── */}
-      <header className="mn-header" aria-labelledby="mn-heading">
-        <span className="lp-context-badge" role="note">Bauablauf</span>
-        <h1 id="mn-heading" className="mn-h1">Schritt für Schritt<br />zum Rohbau</h1>
+  /** Modul gewählt: gesperrt → Kaufdialog, mehrere Wände → Wandauswahl, sonst direkt öffnen */
+  function selectModule(mod) {
+    if (!isUnlocked(mod)) return buy(mod)
+    if (mod.wandAuswahl && mod.wandAuswahl.length > 1) return setPfad({ ...pfad, modul: mod.id })
+    onOpenModule(moduleForWall(mod, mod.wandAuswahl?.[0]?.id || ''))
+  }
+
+  const gruppen = GRUPPEN.map((g) => ({ ...g, module: modules.filter((m) => m.phase === g.phase) }))
+    .filter((g) => g.module.length > 0)
+  const gruppe = gruppen.find((g) => g.phase === pfad.gruppe) || null
+  const modul = gruppe && pfad.modul ? gruppe.module.find((m) => m.id === pfad.modul) : null
+
+  const nummer = (mod) => (/^ba\d+$/.test(mod.id) ? mod.id.slice(2) : mod.step)
+  const toTop = () => setPfad({ gruppe: null, modul: null })
+  const toGruppe = () => setPfad({ gruppe: pfad.gruppe, modul: null })
+
+  // ── Ebene 1: Gruppen ──
+  const gruppenKarten = gruppen.map((g) => {
+    const schritte = g.module.reduce((n, m) => n + (m.schrittZahl || 0), 0)
+    const offen = g.module.every((m) => m.placeholder)
+    return {
+      id: g.phase,
+      kicker: g.nr,
+      subtitle: g.subtitle,
+      title: g.title,
+      meta: [plural(g.module.length, 'Modul', 'Module'), schritte ? plural(schritte, 'Schritt', 'Schritte') : null].filter(Boolean).join(' · '),
+      badge: offen ? 'folgt' : null,
+      imageUrl: g.bild,
+      imagePosition: g.bildPos,
+      action: 'Ansehen',
+    }
+  })
+
+  // ── Ebene 2: Module einer Gruppe ──
+  const modulKarten = gruppe ? gruppe.module.map((m) => {
+    const unlocked = isUnlocked(m)
+    const waende = m.wandAuswahl ? m.wandAuswahl.length : 0
+    return {
+      id: m.id,
+      kicker: m.bauabschnitt ? nummer(m) : null,
+      subtitle: m.bauabschnitt ? `Bauabschnitt ${nummer(m)}` : (m.category || 'Modul'),
+      title: m.titel || m.shortTitle,
+      meta: m.bauabschnitt
+        ? [plural(m.schrittZahl, 'Schritt', 'Schritte'), waende ? plural(waende, 'Wand', 'Wände') : null].filter(Boolean).join(' · ')
+        : (m.placeholder ? 'In Vorbereitung' : m.duration && m.duration !== '–' ? m.duration : null),
+      badge: m.completed ? 'Fertig' : m.placeholder ? 'folgt' : m.beispiel || /Beispiel/.test(m.title) ? 'Beispiel' : null,
+      price: m.price || '89',
+      locked: !unlocked,
+      action: waende > 1 ? 'Wand wählen' : 'Starten',
+      ...modulBild(m),
+    }
+  }) : []
+
+  // ── Ebene 3: Wände eines Bauabschnitts ──
+  const wandKarten = (art) => (modul?.wandAuswahl || []).filter((w) => w.art === art).map((w) => ({
+    id: w.id,
+    subtitle: w.art,
+    title: w.id,
+    meta: plural(w.schritte, 'Schritt', 'Schritte'),
+    visual: <WallPlan grundriss={modul.grundriss} aktiv={w.id} />,
+    action: 'Starten',
+  }))
+  const openWall = (item) => onOpenModule(moduleForWall(modul, item.id))
+
+  let kopf
+  if (modul) {
+    kopf = (
+      <>
+        <Breadcrumb items={[{ label: 'Übersicht', onClick: toTop }, { label: gruppe.title, onClick: toGruppe }, { label: modul.titel || modul.shortTitle }]} />
+        <span className="lp-context-badge" role="note">Bauabschnitt {nummer(modul)}</span>
+        <h1 id="mn-heading" className="mn-h1 mx-h1">{modul.titel || modul.shortTitle}</h1>
         <p className="mn-subtitle">
-          Arbeite dich durch die Module in der richtigen Reihenfolge.
-          Jeder Schritt baut auf dem vorherigen auf.
+          {plural(modul.schrittZahl, 'Schritt', 'Schritte')} in {plural(modul.wandAuswahl.length, 'Wand', 'Wänden')}.
+          Wähle eine Wand für die Anleitung Schritt für Schritt – oder arbeite alle Wände am Stück ab.
+        </p>
+        <div className="mx-actions">
+          <button type="button" className="mx-btn" onClick={() => onOpenModule(moduleForWall(modul, ''))}>
+            Alle Wände am Stück <ArrowIcon />
+          </button>
+          <span className="mx-price">€ {modul.price || '89'}</span>
+        </div>
+      </>
+    )
+  } else if (gruppe) {
+    kopf = (
+      <>
+        <Breadcrumb items={[{ label: 'Übersicht', onClick: toTop }, { label: gruppe.title }]} />
+        <span className="lp-context-badge" role="note">Etappe {gruppe.nr} · {gruppe.subtitle}</span>
+        <h1 id="mn-heading" className="mn-h1 mx-h1">{gruppe.title}</h1>
+        <p className="mn-subtitle">{gruppe.desc}</p>
+      </>
+    )
+  } else {
+    kopf = (
+      <>
+        <span className="lp-context-badge" role="note">Bauablauf</span>
+        <h1 id="mn-heading" className="mn-h1">Dein Haus in<br />drei Etappen</h1>
+        <p className="mn-subtitle">
+          Gewerk für Gewerk durchs ganze Haus. Wähle eine Etappe, dann den Bauabschnitt und die Wand.
         </p>
         <div className="mn-progress-row" aria-label={`${completedCount} von ${totalCount} Modulen abgeschlossen`}>
           <div className="mn-progress-bar" role="progressbar" aria-valuenow={completedCount} aria-valuemin={0} aria-valuemax={totalCount}>
@@ -289,112 +364,46 @@ export default function MenuPage({ onOpenModule }) {
           </div>
           <span className="mn-progress-label">{completedCount}/{totalCount} Module</span>
         </div>
+      </>
+    )
+  }
+
+  return (
+    <section className="page-shell mn-page mx-page">
+
+      <header className="mn-header" aria-labelledby="mn-heading" key={`${pfad.gruppe}-${pfad.modul}`}>
+        {kopf}
         {isDemoMode && (
           <span className="pm-demo-badge" role="note">Demo-Modus — alle Module freigeschaltet</span>
         )}
       </header>
 
-      {/* ── Timeline ── */}
-      <div className="mn-timeline" role="list" aria-label="Baumodule Timeline">
-        <div className="mn-timeline-line" aria-hidden="true" />
+      <div className="mx-stage" key={`s-${pfad.gruppe}-${pfad.modul}`}>
+        {!gruppe && (
+          <HoverRevealCards
+            size="lg"
+            label="Etappen"
+            items={gruppenKarten}
+            onSelect={(it) => setPfad({ gruppe: it.id, modul: null })}
+          />
+        )}
 
-        {phases.map((phase) => {
-          const phaseModules = modules.filter((m) => m.phase === phase.key)
-          if (phaseModules.length === 0) return null
+        {gruppe && !modul && (
+          <HoverRevealCards
+            size={modulKarten.length <= 3 ? 'lg' : 'md'}
+            label={`Module: ${gruppe.title}`}
+            items={modulKarten}
+            onSelect={(it) => selectModule(gruppe.module.find((m) => m.id === it.id))}
+          />
+        )}
+
+        {modul && ['Außenwand', 'Innenwand'].map((art) => {
+          const items = wandKarten(art)
+          if (!items.length) return null
           return (
-            <div key={phase.key} className="mn-phase" role="group" aria-label={phase.label}>
-              <div className="mn-phase-header">
-                <span className="mn-phase-label">{phase.label}</span>
-                <span className="mn-phase-desc">{phase.desc}</span>
-              </div>
-
-              {phaseModules.map((mod) => {
-                const status = getStatus(mod)
-                const unlocked = isUnlocked(mod)
-                return (
-                  <div key={mod.id} className="mn-item" role="listitem">
-                    {/* Timeline Dot */}
-                    <div className={`mn-dot mn-dot--${status}`} aria-hidden="true">
-                      {mod.completed
-                        ? <CheckIcon />
-                        : !unlocked
-                          ? <LockIcon />
-                          : <span className="mn-dot-step">{mod.step}</span>
-                      }
-                    </div>
-
-                    {/* Card */}
-                    <article
-                      className={`mn-card mn-card--${status}`}
-                      onClick={() => unlocked && open(mod)}
-                      aria-label={`${mod.shortTitle} — ${getStatusText(mod)}`}
-                      tabIndex={unlocked ? 0 : -1}
-                      onKeyDown={(e) => e.key === 'Enter' && e.target.tagName !== 'SELECT' && unlocked && open(mod)}
-                      role="button"
-                    >
-                      <div className="mn-card-body">
-                        <div className="mn-card-top">
-                          <span className="mn-module-tag">{mod.id.toUpperCase()}</span>
-                          <span className={`mn-status-badge mn-status-badge--${status}`}>
-                            {getStatusText(mod)}
-                          </span>
-                        </div>
-                        <h3 className="mn-card-title">{mod.shortTitle}</h3>
-                        <p className="mn-card-desc">{mod.description}</p>
-                        {mod.wandAuswahl && mod.wandAuswahl.length > 1 && (
-                          <label className="mn-wall-pick" onClick={(e) => e.stopPropagation()}>
-                            <span>Wand</span>
-                            <select
-                              value={wahlVon(mod)}
-                              onChange={(e) => setWandWahl((w) => ({ ...w, [mod.id]: e.target.value }))}
-                              onKeyDown={(e) => e.stopPropagation()}
-                              aria-label={`Wand für ${mod.shortTitle} wählen`}
-                            >
-                              {mod.wandAuswahl.map((w) => (
-                                <option key={w.id} value={w.id}>{w.id} – {w.art} ({w.schritte} {w.schritte === 1 ? 'Schritt' : 'Schritte'})</option>
-                              ))}
-                              <option value="">Alle Wände am Stück</option>
-                            </select>
-                          </label>
-                        )}
-                        <span className="mn-card-duration">{mod.duration}</span>
-                      </div>
-
-                      <div className="mn-card-aside">
-                        <span className="mn-card-price">€ {mod.price || '89'}</span>
-                        {!unlocked ? (
-                          <button
-                            type="button"
-                            className="mn-btn mn-btn--unlock"
-                            onClick={(e) => { e.stopPropagation(); handleUnlockClick(mod) }}
-                            aria-label={`Modul ${mod.id.toUpperCase()} für €89 freischalten`}
-                          >
-                            <UnlockIcon /> Freischalten
-                          </button>
-                        ) : mod.completed ? (
-                          <button
-                            type="button"
-                            className="mn-btn mn-btn--completed"
-                            onClick={(e) => { e.stopPropagation(); open(mod) }}
-                            aria-label={`${mod.shortTitle} anzeigen`}
-                          >
-                            <CheckIcon /> Anzeigen
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            className="mn-btn mn-btn--active"
-                            onClick={(e) => { e.stopPropagation(); open(mod) }}
-                            aria-label={`${mod.shortTitle} starten`}
-                          >
-                            <ArrowIcon /> Starten
-                          </button>
-                        )}
-                      </div>
-                    </article>
-                  </div>
-                )
-              })}
+            <div key={art} className="mx-section">
+              <h2 className="mx-section-title">{art === 'Außenwand' ? 'Außenwände' : 'Innenwände'} <span>{items.length}</span></h2>
+              <HoverRevealCards size="sm" className="hr-grid--plan" label={art} items={items} onSelect={openWall} />
             </div>
           )
         })}

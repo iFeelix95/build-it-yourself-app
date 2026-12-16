@@ -5055,3 +5055,133 @@ th {
     overflow: visible;
   }
 }
+
+/* ── Modulübersicht: Etappen → Bauabschnitte → Wände (Hover-Reveal-Karten) ───────────── */
+.mx-page { padding-bottom: 72px; }
+.mx-page .mn-header { animation: mx-in .45s ease both; }
+.mx-h1 { max-width: 18ch; }
+.mx-stage { animation: mx-in .55s .05s ease both; }
+@keyframes mx-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.mx-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 18px; font-size: 13.5px; color: var(--muted); }
+.mx-crumb { display: inline-flex; align-items: center; gap: 6px; }
+.mx-crumb button { background: none; border: 0; padding: 2px 0; font: inherit; color: var(--accent-dark); cursor: pointer; border-bottom: 1px solid transparent; }
+.mx-crumb button:hover { border-bottom-color: currentColor; }
+.mx-crumb button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.mx-crumb [aria-current] { color: var(--text); font-weight: 600; }
+.mx-crumb-sep { opacity: .5; }
+
+.mx-actions { display: flex; align-items: center; gap: 18px; margin-top: 22px; }
+.mx-btn {
+  display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border-radius: 999px; border: 0;
+  background: #2C1A0E; color: #F7F3EE; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer;
+  box-shadow: 0 10px 24px rgba(44, 26, 14, .18); transition: transform .25s ease, background .25s ease;
+}
+.mx-btn:hover { background: #3d2615; transform: translateY(-1px); }
+.mx-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.mx-price { font-size: 20px; font-weight: 700; color: var(--text); }
+
+.mx-section { margin-top: 34px; }
+.mx-section:first-child { margin-top: 0; }
+.mx-section-title { display: flex; align-items: baseline; gap: 10px; margin: 0 0 4px; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-dark); }
+.mx-section-title span { font-weight: 500; color: var(--muted); letter-spacing: 0; }
+
+/* Grid + Hover-Reveal (Vorbild: shadcn „HoverRevealCards“) */
+.hr-grid {
+  list-style: none; margin: 0; padding: 16px 0 0;
+  display: grid; gap: 18px; grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.hr-grid--lg { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.hr-grid--sm { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+.hr-cell { min-width: 0; }
+
+.hr-card {
+  position: relative; display: block; width: 100%; height: 340px; padding: 0; border: 0; border-radius: 18px;
+  overflow: hidden; cursor: pointer; text-align: left; color: #fff; font: inherit; background: #2C1A0E;
+  box-shadow: 0 18px 40px rgba(44, 26, 14, .16);
+  transition: transform .5s cubic-bezier(.2, .7, .2, 1), opacity .5s ease, filter .5s ease, box-shadow .5s ease;
+}
+.hr-grid--lg .hr-card { height: 460px; border-radius: 22px; }
+.hr-grid--sm .hr-card { height: 250px; border-radius: 14px; }
+
+/* andere Karten treten zurück, sobald eine Karte gehovert/fokussiert ist */
+@media (hover: hover) {
+  .hr-grid:has(.hr-card:hover) .hr-card,
+  .hr-grid:has(.hr-card:focus-visible) .hr-card { transform: scale(.97); opacity: .6; filter: blur(2px) saturate(.85); }
+  .hr-grid:has(.hr-card:hover) .hr-card:hover,
+  .hr-grid:has(.hr-card:focus-visible) .hr-card:focus-visible,
+  .hr-grid .hr-card:hover,
+  .hr-grid .hr-card:focus-visible { transform: scale(1.04); opacity: 1; filter: none; box-shadow: 0 28px 60px rgba(44, 26, 14, .32); z-index: 2; }
+}
+.hr-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.hr-card--disabled { cursor: default; }
+
+.hr-image, .hr-visual, .hr-shade { position: absolute; inset: 0; }
+.hr-image { background-size: cover; background-repeat: no-repeat; transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
+.hr-image--contain { background-color: #EDE3D5; background-size: auto 78% !important; background-position: center 30% !important; }
+.hr-card:hover .hr-image { transform: scale(1.06); }
+.hr-shade { background: linear-gradient(to top, rgba(20, 12, 6, .92) 0%, rgba(20, 12, 6, .55) 38%, rgba(20, 12, 6, 0) 70%); }
+.hr-card--locked .hr-image { filter: grayscale(.55) brightness(.8); }
+
+.hr-kicker {
+  position: absolute; top: 16px; left: 18px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px;
+  letter-spacing: .08em; padding: 4px 9px; border-radius: 999px; background: rgba(20, 12, 6, .55);
+  backdrop-filter: blur(6px); color: #F2D3A6;
+}
+.hr-grid--lg .hr-kicker { font-size: 15px; }
+.hr-badge {
+  position: absolute; top: 16px; right: 16px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+  border-radius: 999px; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  background: rgba(247, 243, 238, .9); color: #2C1A0E;
+}
+.hr-badge--locked { background: rgba(20, 12, 6, .7); color: #F2D3A6; backdrop-filter: blur(6px); }
+
+.hr-content { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 4px; padding: 20px 20px 18px; }
+.hr-grid--lg .hr-content { padding: 28px 28px 24px; }
+.hr-subtitle { font-size: 11.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; opacity: .78; }
+.hr-title { font-size: 19px; font-weight: 700; line-height: 1.22; letter-spacing: -.01em; }
+.hr-grid--lg .hr-title { font-size: 30px; letter-spacing: -.02em; }
+.hr-grid--sm .hr-title { font-size: 22px; }
+.hr-meta { font-size: 13px; opacity: .78; }
+.hr-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, .16);
+}
+.hr-grid--sm .hr-foot { margin-top: 6px; padding-top: 8px; }
+.hr-grid--sm .hr-content { padding: 16px 16px 14px; }
+.hr-price { font-weight: 700; font-size: 15px; }
+.hr-go {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #F2D3A6;
+  transition: gap .3s ease, color .3s ease;
+}
+.hr-card:hover .hr-go, .hr-card:focus-visible .hr-go { gap: 10px; color: #fff; }
+
+/* Wandauswahl: Grundriss als Kartenbild */
+.hr-grid--plan .hr-card { background: radial-gradient(120% 90% at 50% 20%, #3a2414 0%, #24150b 70%); }
+.hr-grid--plan .hr-shade { background: linear-gradient(to top, rgba(20, 12, 6, .95) 0%, rgba(20, 12, 6, .4) 42%, rgba(20, 12, 6, 0) 62%); }
+.hr-visual { display: flex; align-items: flex-start; justify-content: center; padding: 22px 18px 122px; }
+.wp-svg { width: 100%; height: 100%; overflow: visible; }
+.wp-slab { fill: rgba(242, 211, 166, .05); stroke: rgba(242, 211, 166, .14); stroke-width: 40; }
+.wp-wall { stroke: rgba(242, 211, 166, .28); stroke-linecap: square; }
+.wp-wall--aw { stroke-width: 210; }
+.wp-wall--iw { stroke-width: 120; }
+.wp-wall--on { stroke: #E3A04A; stroke-width: 330; filter: drop-shadow(0 0 160px rgba(227, 160, 74, .85)); }
+.hr-card:hover .wp-wall--on { stroke: #F6BD6A; }
+
+@media (max-width: 1100px) {
+  .hr-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .hr-grid, .hr-grid--lg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hr-grid--lg .hr-card { height: 360px; }
+  .hr-grid--sm { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+}
+@media (max-width: 560px) {
+  .hr-grid, .hr-grid--lg { grid-template-columns: 1fr; }
+  .hr-card, .hr-grid--lg .hr-card { height: 300px; }
+  .hr-grid--sm { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hr-grid--sm .hr-card { height: 200px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hr-card, .hr-image, .mx-stage, .mx-page .mn-header { transition: none; animation: none; }
+}
