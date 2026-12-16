@@ -551,7 +551,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
 
   const actualSteps = module.steps
   const currentStep = currentStepIndex >= 0 ? actualSteps[currentStepIndex] : null
-  useEffect(() => { setActiveVisualTab('mass') }, [currentStepIndex])
+  useEffect(() => { setActiveVisualTab('mass'); window.scrollTo(0, 0) }, [currentStepIndex])
   const hasTab = { mass: !!(currentStep?.plan || currentStep?.image), anim: !!currentStep?.animation, photo: !!currentStep?.image }
   const visualTab = hasTab[activeVisualTab] ? activeVisualTab : (['mass', 'anim', 'photo'].find((k) => hasTab[k]) || 'photo')
   const totalSteps = actualSteps.length

@@ -21,6 +21,7 @@ export default function StepPlan({ source, stepId, Zoom, label }) {
   const vb = svg ? svg.match(/viewBox="0 0 (\d+) (\d+)"/) : null
   // Vollbild wie bei der Animation (ohne Fullscreen-API, z. B. iPhone: als Overlay)
   const rootRef = useRef(null)
+  const infoRef = useRef(null)
   const [full, setFull] = useState(false)
   useEffect(() => {
     const on = () => setFull(document.fullscreenElement === rootRef.current)
@@ -48,8 +49,11 @@ export default function StepPlan({ source, stepId, Zoom, label }) {
         <button type="button" className="sa-fs" onClick={toggleFull} aria-label={full ? 'Vollbild beenden' : 'Vollbild'} title={full ? 'Vollbild beenden' : 'Vollbild'}>
           {full ? '✕' : '⛶'}
         </button>
+        <button type="button" className="sp-more" onClick={() => infoRef.current && infoRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+          Anreißen und Zuschnitt ↓
+        </button>
       </div>
-      <div className="sp-info">
+      <div className="sp-info" ref={infoRef}>
         {plan.leer && (
           <p className="sp-leer">
             Für diesen Schritt gibt es im Revit-Modell noch keine Bauteile, darum keine Zuschnitte. Die Zeichnung zeigt den Stand der Wand davor.

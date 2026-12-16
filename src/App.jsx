@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import GuidePage from './pages/GuidePage'
 import ImportTestPage from './pages/ImportTestPage'
 import MenuPage from './pages/MenuPage'
@@ -24,6 +24,10 @@ export default function App() {
   // Position in der Modulübersicht (Etappe → Bauabschnitt), bleibt beim Wechsel zur Anleitung erhalten
   const [menuPfad, setMenuPfad] = useState({ gruppe: null, modul: null })
 
+  // Neue Seite immer von oben zeigen (sonst bleibt die Scrollposition der Modulübersicht stehen
+  // und die Navigationsleiste liegt über dem Kopf der Anleitung)
+  useEffect(() => { window.scrollTo(0, 0) }, [screen, selectedModule])
+
   const navigateTo = (nextScreen) => {
     setScreen(nextScreen)
     window.location.hash = nextScreen === 'import-test' ? 'import-test' : ''
@@ -35,7 +39,7 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${screen === 'guide' && selectedModule ? ' app-shell--guide' : ''}`}>
       <div className="top-accent" />
       <div className="topbar-positioner">
         <nav className="topbar" aria-label="Hauptnavigation">

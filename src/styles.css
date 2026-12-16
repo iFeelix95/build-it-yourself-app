@@ -5185,3 +5185,65 @@ th {
 @media (prefers-reduced-motion: reduce) {
   .hr-card, .hr-image, .mx-stage, .mx-page .mn-header { transition: none; animation: none; }
 }
+
+/* Anleitung auf Desktop/Querformat: genau eine Bildschirmhöhe, Navigationsleiste im Fluss (verdeckt nichts),
+   Maßzeichnung passt ganz in das Feld (Zoom ab „ganz sichtbar“), Anreißen/Zuschnitt darunter per Scrollen */
+.sp-more {
+  display: none;
+}
+
+@media (min-width: 701px) and (orientation: landscape), (min-width: 1025px) {
+  .app-shell--guide {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0;
+    overflow: hidden;
+  }
+
+  .app-shell--guide .topbar-positioner {
+    position: relative;
+    top: 0;
+    flex: none;
+    margin-top: 8px;
+    margin-bottom: 8px;
+  }
+
+  .app-shell--guide .gd-container {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+
+  .gd-visual-content--plan .sp {
+    container-type: size;
+  }
+
+  .gd-visual-content--plan .sp-draw {
+    height: 100cqh;
+    aspect-ratio: auto !important;
+  }
+
+  .sp-more {
+    display: block;
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 2;
+    min-height: 34px;
+    padding: 7px 14px;
+    border: none;
+    border-radius: 999px;
+    background: rgba(44, 26, 14, 0.85);
+    color: #f5efe6;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .sp--full .sp-more {
+    display: none;
+  }
+}
