@@ -976,6 +976,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
               {visualTab === 'mass' && currentStep.plan && (
                 <StepPlan
                   source={currentStep.plan.source}
+                  typ={currentStep.plan.typ}
                   stepId={currentStep.id}
                   Zoom={PinchZoomImage}
                   label={`Maßzeichnung zu Schritt ${currentStep.no}: ${currentStep.title}`}

@@ -5247,3 +5247,13 @@ th {
     display: none;
   }
 }
+
+/* Vorwand: Prüfhinweise aus dem Modell im Reiter „Maße“ */
+.sp-warn {
+  border-left: 3px solid #c4832a;
+  background: rgba(196, 131, 42, 0.1);
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+.sp-warn ul { margin: 6px 0 0; padding-left: 18px; }
+.sp-warn li { margin: 2px 0; }
