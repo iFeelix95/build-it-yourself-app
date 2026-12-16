@@ -171,6 +171,9 @@ export function rasterOf(exp, modul) {
   return best
 }
 
+/** Wände mit Reiter „Maße“ (Felix 16.12.: erst W1 zum Ansehen; weitere hier ergänzen) */
+export const MASSE_WAENDE = ['W1']
+
 const fmtCm = (mm) => (mm / 10).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' cm'
 
 /** Platzhalter im Vorlagentext ersetzen */
@@ -292,7 +295,7 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
       image: meta.photos?.[s.id] ? asset(meta.photos[s.id]) : undefined,
       animation: istWand ? { scene: 'wand', steps: [s.nr], source: sourceOf(s.modul) } : undefined,
       // Maßzeichnung (Reiter „Maße“, src/components/StepPlan.jsx) aus derselben Wand-Geometrie
-      plan: istWand ? { source: sourceOf(s.modul) } : undefined,
+      plan: istWand && MASSE_WAENDE.includes(s.modul) ? { source: sourceOf(s.modul) } : undefined,
       materials: letters,
       tools: toolList(tools),
       text: fillText(tpl.text, { teile, raster: istWand ? rasterOf(exp, s.modul) : null, modul: s.modul }),
