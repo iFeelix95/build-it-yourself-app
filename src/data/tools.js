@@ -29,6 +29,17 @@ export const WERKZEUGE = {
   plattenheber:    { name: 'Plattenheber', zweck: 'Gipskarton beim Anschrauben halten.', icon: svg('tool') },
   spachtel:        { name: 'Spachtel + Fugenmasse', zweck: 'Fugen und Schraubenköpfe verspachteln.', icon: svg('trowel') },
   psa:             { name: 'Schutzausrüstung', zweck: 'Helm, Handschuhe, Schutzbrille, Gehörschutz.', icon: svg('helmet') },
+  // Bad / Vorwand
+  laser:           { name: 'Kreuzlinienlaser', zweck: 'Achsen und Höhen an Boden und Wand übertragen.', icon: svg('crosshair') },
+  ratsche:         { name: 'Ring-/Maulschlüssel', zweck: 'Füße des Installationselements einstellen, Befestigung anziehen.', icon: svg('tools') },
+  rohrsaege:       { name: 'Feinsäge + Anfaswerkzeug', zweck: 'Abwasserrohr rechtwinklig ablängen, Ende anfasen und entgraten.', icon: svg('cut') },
+  gleitmittel:     { name: 'Gleitmittel', zweck: 'Steckmuffen des Abwasserrohrs zusammenschieben, ohne die Dichtung zu verschieben.', icon: svg('droplet') },
+  rohrschere:      { name: 'Rohrschere / Rohrabschneider', zweck: 'Trinkwasserrohr ablängen.', icon: svg('scissors') },
+  pressmaschine:   { name: 'Pressmaschine mit passenden Backen (Miete)', zweck: 'Pressverbinder am Trinkwasserrohr verpressen.', icon: svg('pipeline') },
+  pruefpumpe:      { name: 'Druckprüfpumpe mit Manometer', zweck: 'Dichtheitsprüfung der Trinkwasserleitung (Installateur, mit Protokoll).', icon: svg('gauge') },
+  lochsaege_gk:    { name: 'Bohrmaschine mit Lochsäge', zweck: 'Runde Ausschnitte für Anschlüsse und Befestigungsbolzen in den Gipskarton bohren.', icon: svg('hammer-drill') },
+  stichsaege:      { name: 'Stichsäge / Gipskartonsäge', zweck: 'Rechteckigen Ausschnitt für die Betätigungsplatte schneiden.', icon: svg('cut') },
+  silikon:         { name: 'Silikon (sanitär) + Kartuschenpistole', zweck: 'Fuge zwischen Keramik und Wand abdichten.', icon: svg('droplet') },
 }
 
 /** Grundausstattung je Vorlage (steps.json v1 und v3) */
@@ -48,6 +59,16 @@ const NACH_VORLAGE = {
   'wand.osb_innen':         ['kreidschnur', 'massband', 'handkreissaege', 'nagler', 'leiter'],
   'wand.gk_seite1':         ['plattenheber', 'cutter', 'akkuschrauber', 'leiter'],
   'wand.daemmung_hohlraum': ['cutter', 'psa'],
+  // Bad-Vorwand (Modul VW1, sanitaer.json anleitung)
+  'vorwand.schwelle':       ['laser', 'massband', 'winkel', 'kappsaege', 'bohrhammer', 'akkuschrauber'],
+  'vorwand.gestelle':       ['laser', 'wasserwaage', 'massband', 'ratsche', 'bohrhammer', 'akkuschrauber'],
+  'vorwand.staender':       ['massband', 'winkel', 'kappsaege', 'wasserwaage', 'akkuschrauber'],
+  'vorwand.sims':           ['massband', 'kappsaege', 'wasserwaage', 'akkuschrauber'],
+  'vorwand.abwasser':       ['massband', 'wasserwaage', 'rohrsaege', 'gleitmittel', 'akkuschrauber'],
+  'vorwand.trinkwasser':    ['massband', 'rohrschere', 'pressmaschine', 'akkuschrauber', 'pruefpumpe'],
+  'vorwand.gk_lage1':       ['massband', 'cutter', 'lochsaege_gk', 'stichsaege', 'akkuschrauber', 'plattenheber'],
+  'vorwand.gk_lage2':       ['massband', 'cutter', 'lochsaege_gk', 'stichsaege', 'akkuschrauber', 'spachtel'],
+  'vorwand.keramik':        ['wasserwaage', 'ratsche', 'silikon'],
 }
 
 /** Werkzeug-IDs für einen Schritt: Vorlage + was die Bauteile des Schritts verlangen */

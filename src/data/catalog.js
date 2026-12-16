@@ -26,6 +26,22 @@ export const catalog = {
   J: { name: 'Sturz / Riegel', icon: asset('/icons/balken.png'), preis: null },
   K: { name: 'Holzfaserplatte', icon: asset('/icons/daemmplatte.png'), preis: null },
   L: { name: 'Anschlussständer', icon: asset('/icons/stuetze.png'), preis: null },
+  // Bad-Vorwand (codes.json 1.5): Bild rendert die App aus der Revit-Geometrie (partThumb)
+  N: { name: 'Gipskartonplatte', preis: null },
+  Z: { name: 'Schwelle / Rähm (Vorwand)', preis: null },
+  AA: { name: 'Ständer (Vorwand)', preis: null },
+  AB: { name: 'Sims-Riegel', preis: null },
+  AC: { name: 'Installationselement WC', preis: null },
+  AD: { name: 'Installationselement Waschtisch', preis: null },
+  AE: { name: 'Wand-WC', preis: null },
+  AF: { name: 'Waschtisch', preis: null },
+  // Rohre und Formteile (Buchstaben hat „Vorwand anleiten“ am 16.12. in codes.json vergeben)
+  AG: { name: 'FlowFit Bogen 90° (Trinkwasser)', preis: null },
+  AH: { name: 'Silent-PP Bogen d 90', preis: null },
+  AI: { name: 'Silent-PP Bogen d 50', preis: null },
+  AJ: { name: 'Systemrohr ML d 20 (Trinkwasser)', preis: null },
+  AK: { name: 'Silent-PP Rohr d 90 (Abwasser)', preis: null },
+  AL: { name: 'Silent-PP Rohr d 50 (Abwasser)', preis: null },
 }
 
 export const fallbackIcon = asset('/icons/biy_icon.png')
@@ -42,8 +58,17 @@ export function formatMaterial(code) {
     case 'HFU': return `Holzfaserplatte ${typ}${m ? ' ' + m : ''} mm`.replace('  ', ' ')
     case 'DAE': return `${typ === 'MW' ? 'Mineralwolle' : 'Dämmung'} ${m} mm`
     case 'ZUG': return 'Stahlwinkel verzinkt'
+    case 'GKB': return `Gipskarton GKB ${typ.replace('.', ',')} mm`
+    case 'GEB': return `Geberit ${code.split('-').slice(1).join(' ').replace(/(\d+)$/, '$1 cm')}`
+    case 'PP': return code.includes('-BOGEN-') || code.includes('-ABZW-') ? silentFt(code) : `Silent-PP ${code.split('-')[2].replace('d', 'd ')} mm`
+    case 'ML': return /-(BOGEN|ABZW)-/.test(code) ? `FlowFit ${code.split('-')[1] === 'BOGEN' ? 'Bogen' : 'T-Stück'} ${code.split('-')[2].replace('d', 'd ')}${code.split('-')[3] ? ' · ' + code.split('-')[3] + '°' : ''}` : `Systemrohr ML ${code.split('-')[1].replace('d', 'd ')} mm`
     default: return code
   }
+}
+
+function silentFt(code) {
+  const [, , art, d, w] = code.split('-')
+  return `Silent-PP ${art === 'BOGEN' ? 'Bogen' : 'Abzweig'} ${d.replace('d', 'd ').replace('x', '/')}${w ? ' · ' + w.replace('.', ',') + '°' : ''}`
 }
 
 export function formatEuro(v) {

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { buildStepPlan, cm, planSvg } from '../anim/stepPlan'
+import { buildVorwandPlan, vorwandSvg } from '../anim/vorwandPlan'
 import { wallGeometry } from '../data/biyExport'
 
 /**
@@ -7,16 +8,17 @@ import { wallGeometry } from '../data/biyExport'
  * @param {{ source: { exp: object }, stepId: string, Zoom: Function, label?: string }} props
  *   Zoom = Bildkomponente mit Pinch-/Scroll-Zoom (PinchZoomImage aus GuidePage)
  */
-export default function StepPlan({ source, stepId, Zoom, label }) {
+export default function StepPlan({ source, stepId, Zoom, label, typ = 'wand' }) {
   const plan = useMemo(() => {
     try {
+      if (typ === 'vorwand') return buildVorwandPlan(source.exp, stepId)
       return buildStepPlan(source.exp, stepId, { geometry: wallGeometry })
     } catch (e) {
       console.error(e)
       return null
     }
-  }, [source, stepId])
-  const svg = useMemo(() => (plan ? planSvg(plan) : null), [plan])
+  }, [source, stepId, typ])
+  const svg = useMemo(() => (plan ? (plan.typ === 'vorwand' ? vorwandSvg(plan) : planSvg(plan)) : null), [plan])
   const src = svg ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) : null
   const vb = svg ? svg.match(/viewBox="0 0 (\d+) (\d+)"/) : null
   // Vollbild wie bei der Animation (ohne Fullscreen-API, z. B. iPhone: als Overlay)
@@ -56,22 +58,49 @@ export default function StepPlan({ source, stepId, Zoom, label }) {
       <div className="sp-info" ref={infoRef}>
         {plan.leer && (
           <p className="sp-leer">
-            Für diesen Schritt gibt es im Revit-Modell noch keine Bauteile, darum keine Zuschnitte. Die Zeichnung zeigt den Stand der Wand davor.
+            Für diesen Schritt gibt es im Revit-Modell noch keine Bauteile, darum keine Zuschnitte. Die Zeichnung zeigt den Stand davor.
           </p>
+        )}
+
+        {(plan.warnungen || []).length > 0 && (
+          <div className="sp-block sp-warn" role="note">
+            <h4>Prüfen <small>aus dem Modell erkannt</small></h4>
+            <ul>{plan.warnungen.map((w, i) => <li key={i}>{w}</li>)}</ul>
+          </div>
         )}
 
         {run && (
           <div className="sp-block">
-            <h4>Anreißen <small>Ständerachsen ab linker Außenkante ({plan.ansicht === 'innen' ? 'von innen' : 'von außen'} gesehen), in cm</small></h4>
+            <h4>Anreißen <small>{plan.typ === 'vorwand'
+              ? `${run.titel} (${plan.ansichtText}), in cm`
+              : `Ständerachsen ab linker Außenkante (${plan.ansicht === 'innen' ? 'von innen' : 'von außen'} gesehen), in cm`}</small></h4>
             <ol className="sp-run">
-              {run.punkte.map((x, i) => <li key={i}>{cm(x - run.ab)}</li>)}
+              {run.punkte.map((x, i) => <li key={i}>{cm(x - run.ab)}{run.namen ? ` ${run.namen[i]}` : ''}</li>)}
             </ol>
           </div>
         )}
 
+        {(plan.extra || []).map((t) => (
+          <div className="sp-block" key={t.titel}>
+            <h4>{t.titel} {t.sub && <small>{t.sub}</small>}</h4>
+            <table className="sp-table">
+              <thead><tr>{t.kopf.map((k, i) => <th key={i}>{k}</th>)}</tr></thead>
+              <tbody>
+                {t.zeilen.map((z, i) => (
+                  <tr key={i}>{z.map((c, j) => (
+                    <td key={j} className={j === 0 && /^[A-Z]{1,2}$/.test(c) ? '' : /^[−+\d]/.test(c) ? 'sp-num' : ''}>
+                      {j === 0 && /^[A-Z]{1,2}$/.test(c) ? <span className="sa-chip">{c}</span> : c}
+                    </td>
+                  ))}</tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ))}
+
         {holz.length > 0 && (
           <div className="sp-block">
-            <h4>Zuschnitt <small>Maße in cm</small></h4>
+            <h4>{plan.typ === 'vorwand' ? 'Material und Zuschnitt' : 'Zuschnitt'} <small>Maße in cm</small></h4>
             <table className="sp-table">
               <thead>
                 <tr><th /><th>Bauteil</th><th>Maß</th><th>Stk</th><th>Kennzeichen</th></tr>

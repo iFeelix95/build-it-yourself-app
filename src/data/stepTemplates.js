@@ -97,6 +97,103 @@ export const stepTemplates = {
     text: 'Erst nach der Abnahme der Rohinstallation wird die Wand mit Gipskarton geschlossen.',
     notes: ['Vorher Rohinstallation fotografieren und abnehmen lassen.'],
   },
+  /* ── Bad-Vorwand (Modul VW1, sanitaer.json „anleitung“, Felix 16.12.2026) ──
+     {v:…} = Werte aus dem Export (biyExport.js vorwandVars): tiefe, hoehe, laenge, wc, wt, achsabstand,
+     schwelle_luecken, ausschnitte, rund, rechteck, gefaelle, abwasser_ecke, tw_kalt, tw_warm */
+  'vorwand.schwelle': {
+    focus: 'Anreißen',
+    time: '45 min bei 1 Person',
+    text:
+      'Zuerst wird die Vorwand auf dem Boden angerissen: Vorderkante {v:tiefe} vor der Wand, Länge {v:laenge}. Markiere die WC-Achse bei {v:wc} und die Waschtisch-Achse bei {v:wt} (ab linkem Ende, vom Raum aus gesehen) und übertrage beide mit dem Laser senkrecht an die Wand. Dann werden die {n:Schwelle/Rähm} Schwellenstücke an der Rückseite der Vorwand auf den Boden geschraubt. An den Installationselementen bleibt die Schwelle offen ({v:schwelle_luecken}), dort stehen später deren Füße.',
+    notes: [
+      'Alle Höhen gelten ab Oberkante Fertigfußboden (OKFF), nicht ab Rohboden.',
+      'Prüfe vorher, wo die Abwasser-Grundleitung aus der Bodenplatte kommt: Sie muss an der Ecke unter der Vorwand liegen.',
+      'Befestigung der Schwelle (Schrauben/Dübel) steht noch nicht im Revit-Modell. Vor dem Bohren auf Leitungen in der Bodenplatte achten.',
+    ],
+  },
+  'vorwand.gestelle': {
+    focus: 'Installationselemente',
+    time: '60 min bei 2 Personen',
+    text:
+      'Die beiden Installationselemente (WC und Waschtisch) werden auf ihre Achse gestellt, die Füße auf OKFF eingestellt und das Element lot- und waagerecht ausgerichtet. Abstand der Achsen: {v:achsabstand}. Dann werden die Füße im Boden und das Element oben an der Wand dahinter befestigt, so wie es die Geberit-Montageanleitung vorgibt.',
+    notes: [
+      'Ein Wand-WC hängt nur am Element: Befestigung genau nach Herstelleranleitung, alle Schrauben fest.',
+      'Schutzkappen auf Spülkasten und Anschlüssen drauf lassen, bis die Vorwand zu ist.',
+      'Der WC-Abgangsbogen ist im Modell zur Seite gedreht, damit die Sammelleitung in der Vorwand zur Ecke laufen kann.',
+    ],
+  },
+  'vorwand.staender': {
+    focus: 'Holzrahmen',
+    time: '45 min bei 2 Personen',
+    text:
+      'Jetzt kommen {n:Ständer} Ständer auf die Schwelle: an beiden Enden, direkt neben jedem Installationselement und dazwischen im Raster. Oben verbindet der Rähm alle Ständer, seine Oberkante liegt auf {v:hoehe} über OKFF. Ständer lotrecht ausrichten und mit Schwelle und Rähm verschrauben.',
+    notes: [
+      'Die Ständer neben den Elementen müssen genau an den Rahmen der Elemente sitzen, dort wird der Gipskarton befestigt.',
+      'Verbindungsmittel der Vorwand stehen noch nicht im Revit-Modell.',
+    ],
+  },
+  'vorwand.sims': {
+    focus: 'Sims',
+    time: '30 min bei 1 Person',
+    text:
+      'Über jedem Ständer wird ein kurzer Riegel von der Wand bis zum Rähm gesetzt ({n:Sturz/Riegel} Stück). Er verbindet die Vorwand mit der Wand dahinter und trägt später die Ablage (Sims) oben auf der Vorwand.',
+    notes: [
+      'Riegel nur in die Ständer der Wand dahinter schrauben. Die luftdichte OSB der Außenwand darf nicht durchbohrt werden. Ob die Befestigung so passt, muss noch geklärt werden.',
+      'Oberkante Riegel = Oberkante Rähm, sonst liegt die Ablage nicht eben.',
+    ],
+  },
+  'vorwand.abwasser': {
+    focus: 'Abwasser',
+    time: '60 min bei 1 Person',
+    text:
+      'Das Abwasser läuft in der Vorwand hinter den Ständern: vom seitlich gedrehten WC-Bogen mit {v:gefaelle} Gefälle zur Ecke, unterwegs kommt der Waschtisch über einen Abzweig dazu. An der Ecke geht die Leitung senkrecht nach unten in die Grundleitung der Bodenplatte. Rohre auf Maß ablängen, Enden anfasen, Dichtungen mit Gleitmittel einstreichen und zusammenstecken.',
+    notes: [
+      'Muffen zeigen gegen die Fließrichtung, das Spitzende steckt also immer in Fließrichtung.',
+      'Einstecktiefe vor dem Zusammenstecken anzeichnen. Ob das Rohr danach wieder etwas herausgezogen wird (Längenausgleich), steht in der Geberit-Montageanleitung.',
+      'Rohrschellen und Schallschutzeinlagen stehen noch nicht im Revit-Modell. Rohr nirgends starr an Holz anlegen.',
+    ],
+  },
+  'vorwand.trinkwasser': {
+    focus: 'Trinkwasser',
+    time: '60 min + Prüfung',
+    text:
+      'Kalt- und Warmwasser laufen von den Anschlüssen des Waschtisch-Elements nach unten und in der Vorwand waagerecht zur Ecke (kalt auf {v:tw_kalt}, warm auf {v:tw_warm} über OKFF), dort weiter in die Installationsebene der Nachbarwand. Rohr ablängen, Pressverbinder aufschieben und verpressen. Danach kommt die Dichtheitsprüfung, erst dann darf die Vorwand zu.',
+    notes: [
+      'Anschluss an die Hausinstallation, Druckprüfung und Inbetriebnahme nur durch einen beim Wasserversorger eingetragenen Installateur (AVBWasserV § 12). Ohne Prüfprotokoll die Vorwand nicht schließen.',
+      'Dämmung der Trinkwasserleitungen (warm gegen Wärmeverlust, kalt gegen Erwärmung und Tauwasser) steht noch nicht im Revit-Modell.',
+      'Die Warmwasserquelle fehlt im Showcase noch. Die Leitungen enden an der Ecke.',
+    ],
+  },
+  'vorwand.gk_lage1': {
+    focus: 'Gipskarton',
+    time: '60 min bei 2 Personen',
+    text:
+      'Die erste Lage Gipskarton ({n:Beplankung} Platten, vorne stehend und oben auf dem Sims liegend) wird auf die Holzständer geschraubt. Vorher werden die {v:ausschnitte} Ausschnitte angezeichnet und geschnitten: {v:rund} runde Bohrungen für Anschlüsse und Befestigungsbolzen und {v:rechteck} Rechteck für die Betätigungsplatte. Die Maße stehen im Reiter „Maße“.',
+    notes: [
+      'Im Revit-Modell steht GKB. Im Bad sind imprägnierte Platten (GKBI, H2) üblich. Das bitte vor dem Kauf klären.',
+      'Ausschnitte lieber knapp schneiden und nachschleifen. Zu große Löcher lassen sich schlecht schließen.',
+    ],
+  },
+  'vorwand.gk_lage2': {
+    focus: 'Gipskarton',
+    time: '60 min bei 2 Personen',
+    text:
+      'Die zweite Lage ({n:Beplankung} Platten) wird mit um eine halbe Plattenbreite versetzten Stößen auf die erste geschraubt. So liegt kein Stoß der zweiten Lage über einem Stoß der ersten. Ausschnitte wie in der ersten Lage, danach Fugen und Schraubenköpfe verspachteln.',
+    notes: [
+      'Schraubabstände nach DIN 18181: erste Lage weiter, zweite (sichtbare) Lage enger.',
+      'Danach folgen Abdichtung und Fliesen. Beides steht noch nicht im Revit-Modell.',
+    ],
+  },
+  'vorwand.keramik': {
+    focus: 'Fertigmontage',
+    time: '45 min bei 2 Personen',
+    text:
+      'Nach Abdichtung und Fliesen werden WC und Waschtisch an die Befestigungsbolzen der Elemente gehängt, ausgerichtet und angeschlossen. Die Fuge zur Wand wird mit Sanitär-Silikon geschlossen.',
+    notes: [
+      'Muttern nur handfest plus nach Herstellerangabe anziehen. Keramik bricht bei zu viel Kraft.',
+      'Betätigungsplatte, Armatur und Siphon kommen erst jetzt drauf.',
+    ],
+  },
 }
 
 /* ── Wand, Abfolge v4 (steps.json 4.0, Felix 15.12.2026): pro Gewerk übers ganze Haus ──

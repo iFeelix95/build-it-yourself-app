@@ -176,8 +176,53 @@ export const MASSE_WAENDE = ['W1']
 
 const fmtCm = (mm) => (mm / 10).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' cm'
 
+/**
+ * Werte einer Vorwand (Modul typ 'vorwand') für die Schritttexte ({v:…}), alles aus dem Export.
+ * Lage „ab linkem Ende“ = vom Raum aus gesehen (module.links_rechts: +1 → t wächst nach rechts).
+ */
+export function vorwandVars(exp, modul) {
+  const m = exp.module.find((x) => x.id === modul)
+  if (!m || m.typ !== 'vorwand' || !m.vorwand) return {}
+  const vw = m.vorwand, lr = (m.links_rechts ?? 1) >= 0 ? 1 : -1
+  const vonLinks = (t) => (lr > 0 ? t - vw.t0 : vw.t1 - t)
+  const teile = exp.bauteile.filter((b) => b.modul === modul)
+  const v = {}
+  if (m.rohwand && vw.vorderkante_d != null) v.tiefe = fmtCm(vw.vorderkante_d - m.rohwand.raumseite_d)
+  if (vw.hoehe) v.hoehe = fmtCm(vw.hoehe)
+  v.laenge = fmtCm(vw.t1 - vw.t0)
+  const ax = m.achsen || {}
+  if (ax.wc != null) v.wc = fmtCm(vonLinks(ax.wc))
+  if (ax.wt != null) v.wt = fmtCm(vonLinks(ax.wt))
+  if (ax.wc != null && ax.wt != null) v.achsabstand = fmtCm(Math.abs(ax.wc - ax.wt))
+  // Lücken zwischen den Schwellenstücken (dort stehen die Installationselemente)
+  const sw = teile.filter((b) => b.rolle === 'BP' && b.box).map((b) => b.box).sort((a, c) => a.t0 - c.t0)
+  const gaps = sw.slice(1).map((b, i) => b.t0 - sw[i].t1).filter((g) => g > 5)
+  if (gaps.length) {
+    const same = gaps.every((g) => Math.abs(g - gaps[0]) < 1)
+    v.schwelle_luecken = `${gaps.length} ${gaps.length === 1 ? 'Lücke' : 'Lücken'} ${same ? `je ${fmtCm(gaps[0])}` : gaps.map(fmtCm).join(' und ')}`
+  } else v.schwelle_luecken = 'keine Lücken'
+  const au = m.ausschnitte || []
+  v.ausschnitte = String(au.length)
+  v.rund = String(au.filter((a) => a.art === 'rund').length)
+  v.rechteck = String(au.filter((a) => a.art !== 'rund').length)
+  // Gefälle der längsten waagerechten Abwasserleitung; Höhen der Trinkwasserleitungen
+  const rohre = teile.filter((b) => b.rohr)
+  const waag = (r) => Math.abs(r.rohr.b[2] - r.rohr.a[2]) < 0.1 * Math.hypot(r.rohr.b[0] - r.rohr.a[0], r.rohr.b[1] - r.rohr.a[1])
+  const laengste = (rolle) => rohre.filter((r) => r.rolle === rolle && waag(r)).sort((a, c) => c.laenge - a.laenge)[0]
+  const aw = laengste('abwasser')
+  if (aw) {
+    const run = Math.hypot(aw.rohr.b[0] - aw.rohr.a[0], aw.rohr.b[1] - aw.rohr.a[1]) || 1
+    v.gefaelle = (Math.round((Math.abs(aw.rohr.b[2] - aw.rohr.a[2]) / run) * 1000) / 10).toLocaleString('de-DE') + ' %'
+  }
+  for (const [k, rolle] of [['tw_kalt', 'kalt'], ['tw_warm', 'warm']]) {
+    const r = laengste(rolle)
+    if (r) v[k] = fmtCm((r.rohr.a[2] + r.rohr.b[2]) / 2)
+  }
+  return v
+}
+
 /** Platzhalter im Vorlagentext ersetzen */
-export function fillText(text, { teile, raster, modul }) {
+export function fillText(text, { teile, raster, modul, vars = {} }) {
   const count = (key) => teile.filter((b) => b.rolle === key || b.buchstabe === key || b.bauteilart === key).reduce((s, b) => s + (b.menge || 1), 0)
   return (text || '')
     // [[…]] = Satz nur zeigen, wenn alle {n:X} / {?X} darin mindestens 1 ergeben
@@ -186,13 +231,15 @@ export function fillText(text, { teile, raster, modul }) {
     .replace(/\{n:([^}]+)\}/g, (_, key) => String(count(key)))
     .replace(/\{raster\}/g, raster ? fmtCm(raster) : 'dem Raster')
     .replace(/\{modul\}/g, modul)
+    .replace(/\{v:([^}]+)\}/g, (_, key) => (vars[key] != null ? vars[key] : '–'))
     .replace(/\s{2,}/g, ' ')
     .trim()
 }
 
 function zuschnittText(p) {
   if (!p.zuschnitte || !p.zuschnitte.length) return null
-  return p.zuschnitte.map((z) => `${z.stueck} × ${z.laenge}${z.b ? ` × ${z.b}` : ''} mm`).join(', ')
+  const mm = (v) => String(Math.round(v))
+  return p.zuschnitte.map((z) => `${z.stueck} × ${mm(z.laenge)}${z.b ? ` × ${mm(z.b)}` : ''} mm`).join(', ')
 }
 
 /** Material-Eintrag der Liste (Katalog je Buchstabe + Mengen) */
@@ -221,7 +268,10 @@ function materialEntry(exp, p) {
       const pool = exp.bauteile.filter((x) => ids.has(x.id))
       // größtes Stück zeigen (bei Platten sonst evtl. ein schmaler Reststreifen)
       const b = pool.reduce((m, x) => (!m || (x.laenge || 0) * (x.b || 0) > (m.laenge || 0) * (m.b || 0) ? x : m), null)
-      return b ? { bauteilart: b.bauteilart, material: b.material, laenge: b.laenge, b: b.b, h: b.h } : null
+      return b ? {
+        bauteilart: b.bauteilart, material: b.material, laenge: b.laenge, b: b.b, h: b.h,
+        mesh: b.mesh, d: b.rohr ? b.rohr.d : b.formteil ? b.formteil.d : undefined, winkel: b.formteil ? b.formteil.winkel : undefined,
+      } : null
     })(),
   }
 }
@@ -283,6 +333,7 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
     const ph = phasen.get(s.id)
     const w = wand(s.modul)
     const istWand = w && w.typ === 'wand'
+    const istVorwand = w && w.typ === 'vorwand'
     return {
       id: s.id,
       no: String(mitWand ? i + 1 : s.nr).padStart(2, '0'),
@@ -293,12 +344,12 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
       time: tpl.time,
       focus: tpl.focus,
       image: meta.photos?.[s.id] ? asset(meta.photos[s.id]) : undefined,
-      animation: istWand ? { scene: 'wand', steps: [s.nr], source: sourceOf(s.modul) } : undefined,
+      animation: istWand || istVorwand ? { scene: istVorwand ? 'vorwand' : 'wand', steps: [s.nr], source: sourceOf(s.modul) } : undefined,
       // Maßzeichnung (Reiter „Maße“, src/components/StepPlan.jsx) aus derselben Wand-Geometrie
-      plan: istWand && MASSE_WAENDE.includes(s.modul) ? { source: sourceOf(s.modul) } : undefined,
+      plan: (istWand && MASSE_WAENDE.includes(s.modul)) || istVorwand ? { source: sourceOf(s.modul), typ: istVorwand ? 'vorwand' : 'wand' } : undefined,
       materials: letters,
       tools: toolList(tools),
-      text: fillText(tpl.text, { teile, raster: istWand ? rasterOf(exp, s.modul) : null, modul: s.modul }),
+      text: fillText(tpl.text, { teile, raster: istWand ? rasterOf(exp, s.modul) : null, modul: s.modul, vars: istVorwand ? vorwandVars(exp, s.modul) : {} }),
       notes: tpl.notes,
       missingTemplate: !templateFor(s.vorlage, exp.projekt?.regeln?.steps),
     }

@@ -1,5 +1,4 @@
 import { asset } from '../utils/asset'
-import { vorwandWcModul } from './vorwandWc'
 
 /**
  * Projekt-Export aus Revit (BIY Export). Jede Wand darin, der schon Arbeitsschritte zugewiesen sind,
@@ -85,6 +84,19 @@ export const modules = [
     materials: [],
     tools: [],
   },
-  // Prototyp Sanitär (Beispiel, noch nicht im Revit-Modell)
-  vorwandWcModul,
+  // Showcase-Bad: Vorwand mit WC und Waschtisch, komplett aus Revit (HSB → Bad → Vorwand anleiten → exports/biy-bad-export.json)
+  {
+    id: 'vw1',
+    title: 'Vorwand Bad – WC und Waschtisch',
+    shortTitle: 'VW1 – Vorwand Bad',
+    category: 'Sanitär',
+    duration: 'ca. 8 h + Prüfung',
+    completed: false,
+    locked: false,
+    price: '89',
+    phase: 'ausbau',
+    description:
+      'Holzvorwand mit Geberit-Installationselementen für Wand-WC und Waschtisch: anreißen, Elemente setzen, Holzrahmen und Sims, Abwasser und Trinkwasser verlegen, zweilagig Gipskarton mit Ausschnitten, Keramik montieren. Alle Teile, Maße und Mengen aus dem Revit-Modell.',
+    export: { datei: '/data/project-automation/biy-bad-export.json', modul: 'VW1' },
+  },
 ]

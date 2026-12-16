@@ -60,14 +60,53 @@ function buildObject(b) {
     grp.rotation.set(0.35, -0.85, 0)
     return { grp, disp }
   }
+  // Geberit-Teile: echtes Dreiecksnetz aus Revit (t, d, z in mm; d zeigt zum Raum = zur Kamera)
+  if (b.mesh && b.mesh.v && b.mesh.v.length >= 9) {
+    const v = b.mesh.v, pos = new Float32Array(v.length)
+    for (let i = 0; i < v.length; i += 3) { pos[i] = v[i] / 1000; pos[i + 1] = v[i + 2] / 1000; pos[i + 2] = v[i + 1] / 1000 }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(b.mesh.f)
+    geo.computeVertexNormals(); geo.center()
+    const m = art === 'Sanitärobjekt'
+      ? new THREE.MeshStandardMaterial({ color: 0xf6f5f1, roughness: 0.22, metalness: 0.02, side: THREE.DoubleSide })
+      : new THREE.MeshStandardMaterial({ color: 0x8aa0b4, roughness: 0.5, metalness: 0.45, side: THREE.DoubleSide })
+    add(geo, m)
+    grp.rotation.set(0.25, -0.6, 0)
+    return { grp, disp }
+  }
+  if (art === 'Rohr' || art === 'Formteil') {
+    const d = (b.d || B) / 1000, r = d / 2, pp = /^PP/.test(mat)
+    const m = new THREE.MeshStandardMaterial({ color: pp ? 0xe6e7e4 : 0xf2f2ef, roughness: pp ? 0.55 : 0.35 })
+    if (art === 'Formteil') {
+      const w = THREE.MathUtils.degToRad(b.winkel || 90), R = d * 1.4
+      add(new THREE.TorusGeometry(R, r, 20, 40, w), m)
+      // Muffen an beiden Enden
+      for (const a of [0, w]) {
+        const sock = add(new THREE.CylinderGeometry(r * 1.12, r * 1.12, d * 0.9, 28), m)
+        sock.position.set(R * Math.cos(a), R * Math.sin(a), 0); sock.rotation.z = a
+        sock.position.add(new THREE.Vector3(-Math.sin(a), Math.cos(a), 0).multiplyScalar((a ? 1 : -1) * d * 0.45))
+      }
+      grp.rotation.set(0.5, -0.5, 0)
+    } else {
+      const len = d * 4.5
+      add(new THREE.CylinderGeometry(r, r, len, 32), m).rotation.z = Math.PI / 2
+      if (pp) { const sock = add(new THREE.CylinderGeometry(r * 1.12, r * 1.12, d * 0.9, 32), m); sock.rotation.z = Math.PI / 2; sock.position.x = len / 2 }
+      if (/^ML/.test(mat)) { // Systemrohr: Aufdruck-Streifen andeuten
+        const st = add(new THREE.CylinderGeometry(r * 1.01, r * 1.01, len * 0.7, 32, 1, true, 0, 0.5), new THREE.MeshStandardMaterial({ color: 0x5b7fa6, roughness: 0.5 }))
+        st.rotation.z = Math.PI / 2
+      }
+      grp.rotation.set(0.45, -0.55, 0)
+    }
+    return { grp, disp }
+  }
   if (art === 'Beplankung' || art === 'Dämmung' || /^(OSB|HFU|DAE|GK)/.test(mat)) {
     const s = 0.9 / Math.max(L, B) // Platte auf 0,9 „Einheiten“ skalieren, Dicke betont
     const t = Math.max(H * s * 2.2, 0.03)
     let m
     if (/^HFU/.test(mat)) m = new THREE.MeshStandardMaterial({ map: strandTex('#8a6a48', 11), roughness: 0.95, color: 0xb59473 })
     else if (art === 'Dämmung' || /^DAE/.test(mat)) m = new THREE.MeshStandardMaterial({ color: 0xe8d98a, roughness: 1 })
+    else if (/^GK/.test(mat)) m = new THREE.MeshStandardMaterial({ color: 0xe8e6e1, roughness: 0.95 })
     else m = new THREE.MeshStandardMaterial({ map: strandTex('#c9a15e', 7), roughness: 0.85 })
-    disp.push(m.map)
+    if (m.map) disp.push(m.map)
     add(new THREE.BoxGeometry(L * s, B * s, t), m)
     grp.rotation.set(-1.05, 0, 0.55)
     return { grp, disp }
@@ -97,7 +136,7 @@ function renderer() {
 
 /** data-URL für ein Bauteil (Schlüssel: Art, Material, Maße) */
 export function partThumb(b) {
-  const key = [b.bauteilart, b.material, Math.round(b.laenge), Math.round(b.b), Math.round(b.h)].join('|')
+  const key = [b.bauteilart, b.material, Math.round(b.laenge), Math.round(b.b), Math.round(b.h), b.mesh ? b.mesh.v.length : ''].join('|')
   if (cache.has(key)) return cache.get(key)
   let url = null
   try {
