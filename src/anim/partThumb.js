@@ -79,7 +79,8 @@ function buildObject(b) {
   }
   if (art === 'Rohr' || art === 'Formteil') {
     const d = (b.d || B) / 1000, r = d / 2, pp = /^PP/.test(mat)
-    const m = new THREE.MeshStandardMaterial({ color: pp ? 0xe6e7e4 : 0xf2f2ef, roughness: pp ? 0.55 : 0.35 })
+    // Farbe aus dem Revit-Material (Export „farbe“), sonst Silent-PP dunkel wie in Revit
+    const m = new THREE.MeshStandardMaterial({ color: b.farbe ? new THREE.Color(b.farbe) : (pp ? 0x2e3033 : 0xf2f2ef), roughness: pp ? 0.5 : 0.35 })
     if (art === 'Formteil') {
       const w = THREE.MathUtils.degToRad(b.winkel || 90), R = d * 1.4
       add(new THREE.TorusGeometry(R, r, 20, 40, w), m)
