@@ -3,6 +3,7 @@
  * offscreen mit Three.js rendern. Ein gemeinsamer Renderer, Ergebnis als data-URL, im Speicher gecacht.
  */
 import * as THREE from 'three'
+import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 const SIZE = 320
 const cache = new Map()
@@ -64,11 +65,14 @@ function buildObject(b) {
   if (b.mesh && b.mesh.v && b.mesh.v.length >= 9) {
     const v = b.mesh.v, pos = new Float32Array(v.length)
     for (let i = 0; i < v.length; i += 3) { pos[i] = v[i] / 1000; pos[i + 1] = v[i + 2] / 1000; pos[i + 2] = v[i + 1] / 1000 }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(b.mesh.f)
-    geo.computeVertexNormals(); geo.center()
-    const m = art === 'Sanitärobjekt'
-      ? new THREE.MeshStandardMaterial({ color: 0xf6f5f1, roughness: 0.22, metalness: 0.02, side: THREE.DoubleSide })
-      : new THREE.MeshStandardMaterial({ color: 0x8aa0b4, roughness: 0.5, metalness: 0.45, side: THREE.DoubleSide })
+    let geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(b.mesh.f)
+    const gr = b.mesh.gruppen || []
+    gr.forEach((x, i) => geo.addGroup(x.start * 3, x.anzahl * 3, i))
+    geo = toCreasedNormals(geo, THREE.MathUtils.degToRad(35)); geo.center()
+    const base = art === 'Sanitärobjekt'
+      ? new THREE.MeshStandardMaterial({ color: 0xf6f5f1, roughness: 0.18, metalness: 0.02, side: THREE.DoubleSide })
+      : new THREE.MeshStandardMaterial({ color: 0xb4bcc3, roughness: 0.42, metalness: 0.55, side: THREE.DoubleSide })
+    const m = gr.length ? gr.map((x) => { if (!x.farbe) return base; const c = base.clone(); c.color = new THREE.Color(x.farbe); disp.push(c); return c }) : base
     add(geo, m)
     grp.rotation.set(0.25, -0.6, 0)
     return { grp, disp }
