@@ -137,6 +137,34 @@ function CartIcon() {
   )
 }
 
+// Seitenleiste (Linien-Icons im Stil der Werkzeug-Icons)
+function ToolsNavIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M7 10h3V7L6.5 3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1-3 3l-6-6a6 6 0 0 1-8-8L7 10" />
+    </svg>
+  )
+}
+
+function BoxNavIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3" />
+      <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />
+    </svg>
+  )
+}
+
+function StepsNavIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M11 6h9M11 12h9M12 18h8" />
+      <path d="M4 16a2 2 0 1 1 4 0c0 .6-.3 1-.7 1.4L4 20h4" />
+      <path d="M6 10V4L4 6" />
+    </svg>
+  )
+}
+
 // ── Service Calendar ──────────────────────────────────────────────────────────
 
 const DAY_LETTERS = ['S', 'M', 'D', 'M', 'D', 'F', 'S']
@@ -544,14 +572,30 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
     Elektro: '', Heizung: '', Sanitair: '',
   })
   const [activeProduct, setActiveProduct] = useState(null)
-  const [currentStepIndex, setCurrentStepIndex] = useState(-1)
+  // Seitenleiste: Werkzeuge, Materialien, Arbeitsschritte – frei wechselbar (Felix 17.12.)
+  const [view, setView] = useState('materialien')
+  const [currentStepIndex, setCurrentStepIndex] = useState(0)
   const [completedSteps, setCompletedSteps] = useState(new Set())
   // Reiter je Schritt: „Maße“ ist vorausgewählt (Felix 16.12.), die 3D-Animation startet nur auf Wunsch
   const [activeVisualTab, setActiveVisualTab] = useState('mass')
 
   const actualSteps = module.steps
-  const currentStep = currentStepIndex >= 0 ? actualSteps[currentStepIndex] : null
-  useEffect(() => { setActiveVisualTab('mass'); window.scrollTo(0, 0) }, [currentStepIndex])
+  const currentStep = view === 'schritte' ? actualSteps[currentStepIndex] || null : null
+  useEffect(() => { setActiveVisualTab('mass') }, [currentStepIndex])
+  useEffect(() => { window.scrollTo(0, 0) }, [currentStepIndex, view])
+  // Aktuellen Schritt in der Seitenleiste sichtbar halten (bei „Alle Wände am Stück“ ist die Liste lang)
+  const sideRef = useRef(null)
+  useEffect(() => {
+    const el = sideRef.current?.querySelector('.gd-side-step.is-current')
+    if (el && sideRef.current.scrollHeight > sideRef.current.clientHeight) el.scrollIntoView({ block: 'nearest' })
+  }, [currentStepIndex, view])
+  // Gemeinsamen Wandvorsatz („W1 · “) in der Schrittliste weglassen, die Wand steht schon im Kopf
+  const sideTitle = useMemo(() => {
+    const pre = (t) => (/^(W\d+\s*·\s*)/.exec(t || '') || [])[1]
+    const first = pre(actualSteps[0]?.title)
+    const same = first && actualSteps.every((st) => pre(st.title) === first)
+    return (t) => (same ? t.slice(first.length) : t)
+  }, [actualSteps])
   const hasTab = { mass: !!(currentStep?.plan || currentStep?.image), anim: !!currentStep?.animation, photo: !!currentStep?.image }
   const visualTab = hasTab[activeVisualTab] ? activeVisualTab : (['mass', 'anim', 'photo'].find((k) => hasTab[k]) || 'photo')
   const totalSteps = actualSteps.length
@@ -563,9 +607,40 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
     return sum.toFixed(2).replace('.', ',') + ' EUR'
   }, [module.materials, module.beispiel])
 
-  const progressWidth = currentStepIndex === -1
-    ? 0
-    : ((currentStepIndex + 1) / totalSteps) * 100
+  // Gesamtdauer aus den Schrittzeiten („20 min bei 2 Personen“), sonst die Angabe des Moduls
+  const totalDuration = useMemo(() => {
+    let min = 0
+    let offen = false
+    actualSteps.forEach((st) => {
+      const m = /(\d+)\s*min/.exec(st.time || '')
+      if (m) min += Number(m[1])
+      else offen = true
+    })
+    if (!min) return module.duration
+    const txt = min >= 90 ? `${(min / 60).toLocaleString('de-DE', { maximumFractionDigits: 1 })} h` : `${min} min`
+    return `ca. ${txt}${offen ? ' +' : ''}`
+  }, [actualSteps, module.duration])
+
+  // In welchen Schritten wird ein Werkzeug / Material gebraucht (Querverweise in den Übersichten)
+  const stepsByTool = useMemo(() => {
+    const map = {}
+    actualSteps.forEach((st, i) => (st.tools || []).forEach((t) => { (map[t.id] ||= []).push(i) }))
+    return map
+  }, [actualSteps])
+  const stepsByMaterial = useMemo(() => {
+    const map = {}
+    actualSteps.forEach((st, i) => (st.materials || []).forEach((k) => { (map[k] ||= []).push(i) }))
+    return map
+  }, [actualSteps])
+
+  const progressWidth = view === 'schritte'
+    ? ((currentStepIndex + 1) / Math.max(totalSteps, 1)) * 100
+    : (completedSteps.size / Math.max(totalSteps, 1)) * 100
+
+  function openStep(i) {
+    setCurrentStepIndex(i)
+    setView('schritte')
+  }
 
   function handleMarkComplete() {
     setCompletedSteps((prev) => new Set([...prev, currentStepIndex]))
@@ -633,142 +708,233 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label={
-              currentStepIndex === -1
-                ? 'Material-Übersicht'
-                : `Schritt ${currentStepIndex + 1} von ${totalSteps}`
+              view === 'schritte'
+                ? `Schritt ${currentStepIndex + 1} von ${totalSteps}`
+                : `${completedSteps.size} von ${totalSteps} Schritten erledigt`
             }
           >
             <div className="gd-prog-fill" style={{ width: `${progressWidth}%` }} />
           </div>
           <span className="gd-prog-label">
-            {currentStepIndex === -1
-              ? 'Material-Übersicht'
-              : `Schritt ${currentStepIndex + 1} / ${totalSteps}`}
+            {view === 'schritte'
+              ? `Schritt ${currentStepIndex + 1} / ${totalSteps}`
+              : `${completedSteps.size} / ${totalSteps} erledigt`}
           </span>
         </div>
       </header>
 
-      {/* ── Material Overview (Schritt -1) ─────────────── */}
-      {currentStepIndex === -1 && (
-        <div className="material-overview-page">
-          <div className="material-overview-header">
-            <div className="gd-overview-meta">
-              <span className="lp-context-badge">Vor dem Start</span>
-              <h2>Materialien &amp; Werkzeuge</h2>
-              <p>Prüfe deine Einkaufsliste, bevor du mit dem Bau beginnst.</p>
-              <div className="overview-summary">
-                <span>Gesamtkosten: <strong>{totalCost}</strong></span>
-                <span>Gesamtdauer: <strong>{module.duration}</strong></span>
-              </div>
-              {/* Meldungen aus dem Revit-Export (BIY Check): nur hier, eingeklappt */}
-              {meldungen.length > 0 && (
-                <details className="gd-export-warn">
-                  <summary>
-                    {meldungen.length} {meldungen.length === 1 ? 'Hinweis' : 'Hinweise'} zu den Bauteildaten
-                    {statikOffen ? ' (Statik noch offen)' : ''}
-                  </summary>
-                  <ul>
-                    {meldungen.map((m, i) => (
-                      <li key={i}>{m.bauteil ? `${m.bauteil}: ` : ''}{m.text}</li>
-                    ))}
-                  </ul>
-                </details>
-              )}
+      <div className={`gd-body gd-body--${view}`}>
+        {/* ── Seitenleiste: Werkzeuge / Materialien / Arbeitsschritte ── */}
+        <nav className="gd-side" aria-label="Bereiche der Anleitung" ref={sideRef}>
+          <div className="gd-side-nav" role="tablist" aria-orientation="vertical">
+            {[
+              { id: 'werkzeuge', label: 'Werkzeuge', Icon: ToolsNavIcon, count: module.tools.length },
+              { id: 'materialien', label: 'Materialien', Icon: BoxNavIcon, count: module.materials.length },
+              { id: 'schritte', label: 'Arbeitsschritte', Icon: StepsNavIcon, count: totalSteps },
+            ].map(({ id, label, Icon, count }) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={view === id}
+                className={`gd-side-item${view === id ? ' is-active' : ''}`}
+                onClick={() => setView(id)}
+              >
+                <span className="gd-side-icon"><Icon /></span>
+                <span className="gd-side-label">{label}</span>
+                <span className="gd-side-count">{count}</span>
+              </button>
+            ))}
+          </div>
+
+          {totalSteps > 0 && (
+            <ol className="gd-side-steps" aria-label="Arbeitsschritte">
+              {actualSteps.map((st, i) => {
+                const done = completedSteps.has(i)
+                const current = view === 'schritte' && i === currentStepIndex
+                return (
+                  <li key={st.id || i}>
+                    <button
+                      type="button"
+                      className={`gd-side-step${current ? ' is-current' : ''}${done ? ' is-done' : ''}`}
+                      onClick={() => openStep(i)}
+                      aria-current={current ? 'step' : undefined}
+                      title={st.title}
+                    >
+                      <span className="gd-side-step-no">{done ? <CheckCircleIcon size={14} /> : st.no}</span>
+                      <span className="gd-side-step-text">
+                        <span className="gd-side-step-focus">{st.focus}</span>
+                        <span className="gd-side-step-title">{sideTitle(st.title)}</span>
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ol>
+          )}
+
+          <div className="gd-side-foot">
+            <div><span>Material</span><strong>{totalCost}</strong></div>
+            <div><span>Dauer</span><strong>{totalDuration}</strong></div>
+          </div>
+        </nav>
+
+        <main className={`gd-main gd-main--${view}`}>
+
+      {/* ── Werkzeuge ─────────────────────────────────── */}
+      {view === 'werkzeuge' && (
+        <div className="gd-view">
+          <div className="gd-view-head">
+            <div>
+              <span className="gd-view-kicker">Vor dem Start</span>
+              <h2>Werkzeuge</h2>
+              <p>{module.tools.length} Werkzeuge für dieses Modul. Die Schrittnummern zeigen, wann du sie brauchst.</p>
             </div>
+            <button type="button" className="gd-view-cta" onClick={() => setView('materialien')}>
+              Weiter zu den Materialien <ArrowRightIcon />
+            </button>
           </div>
 
-          <div className="overview-grid">
-            <article className="overview-card product-card">
-              <h3>Werkzeuge</h3>
-              <div className="tool-list">
-                {module.tools.map((tool) => (
-                  <div key={tool.name} className={`icon-card${tool.zweck ? ' icon-card--tool' : ''}`}>
-                    {tool.name === 'Nagelpistole' && (
+          <div className="gd-tool-grid">
+            {module.tools.map((tool) => {
+              const inSteps = stepsByTool[tool.id] || []
+              return (
+                <article key={tool.id || tool.name} className="gd-tool-card">
+                  <div className={`gd-tool-card-icon${/\.svg$/.test(tool.icon) ? ' is-svg' : ''}`}>
+                    <img src={tool.icon} alt="" aria-hidden="true" />
+                  </div>
+                  <div className="gd-tool-card-body">
+                    <h3>{tool.name}</h3>
+                    {tool.zweck && <p>{tool.zweck}</p>}
+                    {inSteps.length > 0 && (
+                      <div className="gd-step-refs" aria-label="Gebraucht in Schritt">
+                        {inSteps.map((i) => (
+                          <button key={i} type="button" onClick={() => openStep(i)} title={actualSteps[i].title}>
+                            {actualSteps[i].no}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  {tool.name === 'Nagelpistole' && (
+                    <button
+                      type="button"
+                      className="gd-row-cart"
+                      aria-label="Nagelpistole mieten"
+                      onClick={() => setActiveProduct(productModals.nagelpistole)}
+                    >
+                      <CartIcon />
+                    </button>
+                  )}
+                </article>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* ── Materialien ───────────────────────────────── */}
+      {view === 'materialien' && (
+        <div className="gd-view">
+          <div className="gd-view-head">
+            <div>
+              <span className="gd-view-kicker">Vor dem Start</span>
+              <h2>Materialien</h2>
+              <p>Prüfe deine Einkaufsliste, bevor du mit dem Bau beginnst. Buchstaben wie auf den Bauteilen im Plan.</p>
+            </div>
+            <button type="button" className="gd-view-cta" onClick={() => openStep(Math.min(currentStepIndex, Math.max(totalSteps - 1, 0)))}>
+              {completedSteps.size ? 'Weiterbauen' : 'Bau starten'} <ArrowRightIcon />
+            </button>
+          </div>
+
+          <div className="gd-stat-row">
+            <div className="gd-stat"><span>Positionen</span><strong>{module.materials.length}</strong></div>
+            <div className="gd-stat"><span>Teile gesamt</span><strong>{module.materials.reduce((a, m) => a + (Number(m.qty) || 0), 0)}</strong></div>
+            <div className="gd-stat"><span>Materialkosten</span><strong>{totalCost}</strong></div>
+            <div className="gd-stat"><span>Arbeitszeit</span><strong>{totalDuration}</strong></div>
+          </div>
+
+          {/* Meldungen aus dem Revit-Export (BIY Check): eingeklappt */}
+          {meldungen.length > 0 && (
+            <details className="gd-export-warn">
+              <summary>
+                {meldungen.length} {meldungen.length === 1 ? 'Hinweis' : 'Hinweise'} zu den Bauteildaten
+                {statikOffen ? ' (Statik noch offen)' : ''}
+              </summary>
+              <ul>
+                {meldungen.map((m, i) => (
+                  <li key={i}>{m.bauteil ? `${m.bauteil}: ` : ''}{m.text}</li>
+                ))}
+              </ul>
+            </details>
+          )}
+
+          <div className="gd-mat-table" role="table" aria-label="Materialliste">
+            <div className="gd-mat-row gd-mat-row--head" role="row">
+              <span role="columnheader">Bauteil</span>
+              <span role="columnheader">Schritt</span>
+              <span role="columnheader" className="num">Menge</span>
+              <span role="columnheader" className="num">Preis / Stk</span>
+              <span role="columnheader" className="num">Gesamt</span>
+              <span aria-hidden="true" />
+            </div>
+            {module.materials.map((item) => {
+              const inSteps = stepsByMaterial[item.key] || []
+              const shop = item.key === 'C' ? productModals.materialC : null
+              return (
+                <div key={item.key} className="gd-mat-row" role="row">
+                  <div className="gd-mat-part" role="cell">
+                    <div className="gd-mat-thumb">
+                      <img src={item.icon} alt="" aria-hidden="true" />
+                      <span className="gd-mat-letter">{item.key}</span>
+                    </div>
+                    <div className="gd-mat-text">
+                      <strong>{item.name}</strong>
+                      {item.dimension && <span>{item.dimension}</span>}
+                      {item.detail && item.detail !== item.dimension && (
+                        <small title={item.detail}>{item.detail}</small>
+                      )}
+                    </div>
+                  </div>
+                  <div className="gd-step-refs" role="cell" aria-label="Gebraucht in Schritt">
+                    {inSteps.map((i) => (
+                      <button key={i} type="button" onClick={() => openStep(i)} title={actualSteps[i].title}>
+                        {actualSteps[i].no}
+                      </button>
+                    ))}
+                  </div>
+                  <span className="num gd-mat-qty" role="cell"><em>Menge </em>{item.qty} Stk</span>
+                  <span className="num gd-mat-price" role="cell"><em>Preis / Stk </em>{item.price}</span>
+                  <strong className="num gd-mat-total" role="cell"><em>Gesamt </em>{item.total}</strong>
+                  <span role="cell" className="gd-mat-actions">
+                    {shop && (
                       <button
                         type="button"
-                        className="cart-button"
-                        aria-label="Nagelpistole ansehen"
-                        onClick={(e) => { e.stopPropagation(); setActiveProduct(productModals.nagelpistole) }}
+                        className="gd-row-cart"
+                        aria-label={`${item.name} kaufen`}
+                        onClick={() => setActiveProduct(shop)}
                       >
                         <CartIcon />
                       </button>
                     )}
-                    <img src={tool.icon} alt={tool.name} className={`icon-image${/\.svg$/.test(tool.icon) ? ' icon-image--svg' : ''}`} />
-                    {tool.zweck && <span className="tool-name">{tool.name}</span>}
-                    {tool.zweck && <div className="tool-tooltip">{tool.name}: {tool.zweck}</div>}
-                    {tool.name === 'Nagelpistole' && (
-                      <div className="tool-tooltip">
-                        Nagelpistole — wird verwendet, um OSB-Platten und Holzverbindungen
-                        schnell und praezise zu befestigen.
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </article>
-
-            <article className="overview-card product-card">
-              <h3>Verwendete Materialien</h3>
-              <div className="material-grid">
-                {module.materials.map((item) => (
-                  <div key={item.key} className={`material-icon-card material-${item.key}`}>
-                    <span className="material-key-badge">{item.key}</span>
-                    {item.key === 'C' && (
-                      <button
-                        type="button"
-                        className="cart-button"
-                        aria-label={`${item.name} ansehen`}
-                        onClick={(e) => { e.stopPropagation(); setActiveProduct(productModals.materialC) }}
-                      >
-                        <CartIcon />
-                      </button>
-                    )}
-                    <div className="material-icon-image-wrap">
-                      <img src={item.icon} alt={item.name} className="material-icon-image" />
-                    </div>
-                    <span className="material-name-label">
-                      {item.name}{item.dimension && <><br /><span className="material-dimension">{item.dimension}</span></>}
-                    </span>
-                    <div className="material-tooltip">
-                      <div className="material-tooltip-head">
-                        <strong>{item.name}</strong>
-                        <span>{item.detail ?? materialTooltipMeta[item.key]?.dimension ?? 'Bauteilinformation'}</span>
-                      </div>
-                      <div className="material-tooltip-divider" aria-hidden="true" />
-                      <div className="material-tooltip-stats">
-                        <div className="material-tooltip-row">
-                          <span className="material-tooltip-label">Menge</span>
-                          <span className="material-tooltip-value">{item.qty}</span>
-                        </div>
-                        <div className="material-tooltip-row">
-                          <span className="material-tooltip-label">Preis / Stk</span>
-                          <span className="material-tooltip-value">{item.price}</span>
-                        </div>
-                        <div className="material-tooltip-row material-tooltip-row--total">
-                          <span className="material-tooltip-label">Gesamt</span>
-                          <span className="material-tooltip-value">{item.total}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </article>
-          </div>
-
-          <div className="wizard-actions">
-            <button onClick={onBack} className="wizard-btn wizard-btn-back">
-              <BackArrowIcon /> Zurück
-            </button>
-            <button onClick={() => setCurrentStepIndex(0)} className="wizard-btn wizard-btn-next">
-              Bau starten <ArrowRightIcon />
-            </button>
+                  </span>
+                </div>
+              )
+            })}
+            <div className="gd-mat-row gd-mat-row--sum" role="row">
+              <span role="cell">Summe Material</span>
+              <span role="cell" />
+              <span role="cell" />
+              <span role="cell" />
+              <strong className="num" role="cell">{totalCost}</strong>
+              <span role="cell" />
+            </div>
           </div>
         </div>
       )}
 
       {/* ── Step Wizard Split Screen ────────────────────── */}
-      {currentStepIndex >= 0 && currentStep && (
+      {view === 'schritte' && currentStep && (
         <div className="gd-split" key={currentStepIndex}>
 
           {/* Left: Instruction Panel */}
@@ -896,7 +1062,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
               <div className="gd-meta-row">
                 <div className="gd-meta-item">
                   <span className="gd-meta-label">Gesamtdauer</span>
-                  <strong>{module.duration}</strong>
+                  <strong>{totalDuration}</strong>
                 </div>
                 <div className="gd-meta-item">
                   <span className="gd-meta-label">Materialkosten</span>
@@ -910,7 +1076,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
             <nav className="gd-nav" aria-label="Schritt-Navigation">
               <button
                 className="gd-btn-back"
-                onClick={() => setCurrentStepIndex((prev) => prev <= 0 ? -1 : prev - 1)}
+                onClick={() => (currentStepIndex <= 0 ? setView('materialien') : setCurrentStepIndex((prev) => prev - 1))}
                 aria-label="Zurück zum vorherigen Schritt"
               >
                 <BackArrowIcon /> Zurück
@@ -1012,6 +1178,8 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
 
         </div>
       )}
+        </main>
+      </div>
 
       {/* ── Modals ─────────────────────────────────────── */}
       {isServiceModalOpen && (

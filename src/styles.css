@@ -5257,3 +5257,865 @@ th {
 }
 .sp-warn ul { margin: 6px 0 0; padding-left: 18px; }
 .sp-warn li { margin: 2px 0; }
+
+/* ── Anleitung mit Seitenleiste (17.12.): Werkzeuge / Materialien / Arbeitsschritte ── */
+
+.gd-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  background: #F5EFE6;
+}
+
+.gd-side {
+  background: #23140A;
+  color: #F5EFE6;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  border-right: 1px solid rgba(196, 131, 42, 0.18);
+  padding: 14px 12px 12px;
+  gap: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(196, 131, 42, 0.35) transparent;
+}
+
+.gd-side-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gd-side-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(245, 239, 230, 0.72);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.gd-side-item:hover {
+  background: rgba(245, 239, 230, 0.06);
+  color: #F5EFE6;
+}
+
+.gd-side-item.is-active {
+  background: rgba(196, 131, 42, 0.16);
+  color: #F5EFE6;
+}
+
+.gd-side-item.is-active::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: #E0A458;
+}
+
+.gd-side-item:focus-visible,
+.gd-side-step:focus-visible,
+.gd-step-refs button:focus-visible,
+.gd-view-cta:focus-visible {
+  outline: 2px solid #E0A458;
+  outline-offset: 2px;
+}
+
+.gd-side-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(245, 239, 230, 0.06);
+  flex-shrink: 0;
+}
+
+.gd-side-item.is-active .gd-side-icon {
+  background: #C4832A;
+  color: #2C1A0E;
+}
+
+.gd-side-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.gd-side-count {
+  min-width: 24px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(245, 239, 230, 0.08);
+  color: rgba(245, 239, 230, 0.7);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.gd-side-item.is-active .gd-side-count {
+  background: rgba(224, 164, 88, 0.22);
+  color: #F2D3A6;
+}
+
+/* Schrittliste unter „Arbeitsschritte“ */
+.gd-side-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  position: relative;
+}
+
+.gd-side-steps::before {
+  content: '';
+  position: absolute;
+  left: 25px;
+  top: 14px;
+  bottom: 14px;
+  width: 1px;
+  background: rgba(245, 239, 230, 0.12);
+}
+
+.gd-side-step {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 8px 7px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(245, 239, 230, 0.66);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.gd-side-step:hover {
+  background: rgba(245, 239, 230, 0.05);
+  color: #F5EFE6;
+}
+
+.gd-side-step-no {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 239, 230, 0.22);
+  background: #23140A;
+  font-size: 10.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.gd-side-step.is-done .gd-side-step-no {
+  border-color: rgba(139, 195, 74, 0.5);
+  color: #9CCC65;
+}
+
+.gd-side-step.is-current {
+  background: rgba(196, 131, 42, 0.14);
+  color: #F5EFE6;
+}
+
+.gd-side-step.is-current .gd-side-step-no {
+  background: #C4832A;
+  border-color: #C4832A;
+  color: #2C1A0E;
+}
+
+.gd-side-step-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.gd-side-step-focus {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(224, 164, 88, 0.75);
+}
+
+.gd-side-step-title {
+  font-size: 12.5px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.gd-side-foot {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(245, 239, 230, 0.1);
+}
+
+.gd-side-foot div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(245, 239, 230, 0.05);
+}
+
+.gd-side-foot span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(245, 239, 230, 0.5);
+}
+
+.gd-side-foot strong {
+  font-size: 13px;
+  color: #F5EFE6;
+  white-space: nowrap;
+}
+
+/* Inhaltsbereich */
+.gd-main {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.gd-main > .gd-split {
+  flex: 1;
+}
+
+.gd-view {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 26px 32px 32px;
+}
+
+.gd-view-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+.gd-view-kicker {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #9A6118;
+}
+
+.gd-view-head h2 {
+  margin: 4px 0 4px;
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #2C1A0E;
+}
+
+.gd-view-head p {
+  margin: 0;
+  color: #7A6550;
+  font-size: 14px;
+  max-width: 60ch;
+}
+
+.gd-view-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: #C4832A;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.gd-view-cta:hover {
+  background: #A86E22;
+  transform: translateY(-1px);
+}
+
+/* Kennzahlen */
+.gd-stat-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.gd-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px;
+  border: 1px solid #E6DACA;
+  border-radius: 12px;
+  background: #FBF8F4;
+}
+
+.gd-stat span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7A6550;
+}
+
+.gd-stat strong {
+  font-size: 20px;
+  color: #2C1A0E;
+  font-variant-numeric: tabular-nums;
+}
+
+.gd-view .gd-export-warn {
+  margin-top: 12px;
+}
+
+/* Schrittnummern als Querverweis */
+.gd-step-refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.gd-step-refs button {
+  min-width: 30px;
+  height: 24px;
+  padding: 0 7px;
+  border: 1px solid rgba(196, 131, 42, 0.35);
+  border-radius: 6px;
+  background: rgba(196, 131, 42, 0.08);
+  color: #9A6118;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.gd-step-refs button:hover {
+  background: #C4832A;
+  border-color: #C4832A;
+  color: #fff;
+}
+
+/* Materialliste als Tabelle */
+.gd-mat-table {
+  margin-top: 16px;
+  border: 1px solid #E6DACA;
+  border-radius: 14px;
+  background: #FBF8F4;
+  overflow: hidden;
+}
+
+.gd-mat-row {
+  display: grid;
+  grid-template-columns: minmax(260px, 2.4fr) minmax(90px, 1fr) 90px 110px 110px 48px;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  border-top: 1px solid #EFE5D8;
+}
+
+.gd-mat-row:first-child {
+  border-top: 0;
+}
+
+.gd-mat-row:not(.gd-mat-row--head):not(.gd-mat-row--sum):hover {
+  background: #F6EFE5;
+}
+
+.gd-mat-row--head {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  background: #F2EADF;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7A6550;
+}
+
+.gd-mat-row--sum {
+  background: #F2EADF;
+  font-weight: 700;
+  color: #2C1A0E;
+}
+
+.gd-mat-row .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.gd-mat-row em {
+  display: none;
+  font-style: normal;
+}
+
+.gd-mat-qty {
+  font-weight: 600;
+  color: #2C1A0E;
+}
+
+.gd-mat-price {
+  color: #7A6550;
+}
+
+.gd-mat-total {
+  color: #2C1A0E;
+}
+
+.gd-mat-part {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.gd-mat-thumb {
+  position: relative;
+  width: 64px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid #EFE5D8;
+  display: grid;
+  place-items: center;
+}
+
+.gd-mat-thumb img {
+  max-width: 54px;
+  max-height: 44px;
+  object-fit: contain;
+}
+
+.gd-mat-letter {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: #2C1A0E;
+  color: #F2D3A6;
+  font-size: 11px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.gd-mat-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.gd-mat-text strong {
+  font-size: 14.5px;
+  color: #2C1A0E;
+}
+
+.gd-mat-text span {
+  font-size: 12.5px;
+  color: #7A6550;
+}
+
+.gd-mat-text small {
+  font-size: 11.5px;
+  color: #A08B74;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gd-mat-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.gd-row-cart {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #E6DACA;
+  border-radius: 9px;
+  background: #fff;
+  color: #9A6118;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.gd-row-cart:hover {
+  background: #C4832A;
+  border-color: #C4832A;
+  color: #fff;
+}
+
+/* Werkzeuge als kompakte Karten */
+.gd-tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.gd-tool-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid #E6DACA;
+  border-radius: 14px;
+  background: #FBF8F4;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.gd-tool-card:hover {
+  border-color: rgba(196, 131, 42, 0.45);
+  box-shadow: 0 8px 22px rgba(44, 26, 14, 0.06);
+}
+
+.gd-tool-card-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #EFE5D8;
+  overflow: hidden;
+}
+
+.gd-tool-card-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gd-tool-card-icon.is-svg {
+  background: rgba(196, 131, 42, 0.1);
+  border-color: transparent;
+}
+
+.gd-tool-card-icon.is-svg img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.gd-tool-card-body {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gd-tool-card-body h3 {
+  margin: 0;
+  font-size: 14.5px;
+  color: #2C1A0E;
+}
+
+.gd-tool-card-body p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #7A6550;
+}
+
+.gd-tool-card-body .gd-step-refs {
+  margin-top: 6px;
+}
+
+/* Kopf der Anleitung und Hauptnavigation kompakter, damit mehr Platz für den Inhalt bleibt */
+@media (min-width: 701px) and (orientation: landscape), (min-width: 1025px) {
+  .app-shell--guide .topbar-positioner {
+    margin-top: 6px;
+    margin-bottom: 6px;
+  }
+
+  .app-shell--guide .topbar {
+    padding: 7px 10px 7px 12px;
+    border-radius: 12px;
+  }
+
+  .app-shell--guide .logo-wrap {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+  }
+
+  .app-shell--guide .house-logo {
+    width: 20px;
+    height: 20px;
+  }
+
+  .app-shell--guide .brand-button {
+    font-size: 0.95rem;
+  }
+
+  .app-shell--guide .nav-actions .text-btn {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+  }
+
+  .app-shell--guide .gd-container {
+    border-radius: 14px 14px 0 0;
+    overflow: hidden;
+  }
+
+  /* Dauer und Kosten stehen schon unten in der Seitenleiste */
+  .gd-body .gd-meta-row {
+    display: none;
+  }
+}
+
+/* Schmaler Laptop / iPad quer: Seitenleiste als Icon-Leiste */
+@media (max-width: 1280px) and (min-width: 701px) and (orientation: landscape) {
+  .gd-body {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+
+  .gd-side {
+    padding: 10px 6px;
+    align-items: stretch;
+  }
+
+  .gd-side-item {
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 2px;
+    font-size: 10.5px;
+    text-align: center;
+  }
+
+  .gd-side-item.is-active::before {
+    left: -6px;
+  }
+
+  .gd-side-count {
+    position: absolute;
+    top: 4px;
+    right: 8px;
+    min-width: 18px;
+    padding: 1px 4px;
+    font-size: 9.5px;
+  }
+
+  .gd-side-steps {
+    padding: 0;
+    align-items: center;
+  }
+
+  .gd-side-steps::before {
+    left: 50%;
+  }
+
+  .gd-side-step {
+    justify-content: center;
+    padding: 5px;
+  }
+
+  .gd-side-step-text,
+  .gd-side-foot {
+    display: none;
+  }
+}
+
+/* Hochformat und Handy: Bereiche als Reiterleiste oben, Schritte als Nummernreihe */
+@media (max-width: 700px), (max-width: 1024px) and (orientation: portrait) {
+  .gd-body {
+    display: block;
+  }
+
+  .gd-side {
+    position: relative;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 12px;
+    overflow: visible;
+    border-right: 0;
+    border-bottom: 1px solid rgba(196, 131, 42, 0.18);
+  }
+
+  .gd-side-nav {
+    flex-direction: row;
+  }
+
+  .gd-side-item {
+    flex: 1;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+
+  .gd-side-item.is-active::before {
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: -8px;
+    width: auto;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+  }
+
+  .gd-side-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .gd-side-count {
+    display: none;
+  }
+
+  .gd-side-steps {
+    display: none;
+  }
+
+  .gd-body--schritte .gd-side-steps {
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+    padding: 2px 0;
+    overflow-x: auto;
+  }
+
+  .gd-side-steps::before {
+    display: none;
+  }
+
+  .gd-side-step {
+    padding: 2px;
+  }
+
+  .gd-side-step-text,
+  .gd-side-foot {
+    display: none;
+  }
+
+  .gd-main {
+    overflow: visible;
+  }
+
+  .gd-view {
+    overflow: visible;
+    padding: 20px 16px 28px;
+  }
+
+  .gd-view-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .gd-stat-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gd-mat-row--head {
+    display: none;
+  }
+
+  .gd-mat-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+  }
+
+  .gd-mat-part {
+    grid-column: 1 / -1;
+  }
+
+  .gd-mat-row .num {
+    text-align: left;
+  }
+
+  .gd-mat-row em {
+    display: inline;
+    color: #A08B74;
+    font-size: 11px;
+    margin-right: 4px;
+  }
+
+  .gd-mat-row--sum {
+    grid-template-columns: 1fr auto;
+  }
+
+  .gd-mat-row--sum > span:empty {
+    display: none;
+  }
+
+  .gd-mat-actions:empty {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .gd-side-label {
+    display: none;
+  }
+
+  .gd-side-item.is-active .gd-side-label {
+    display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gd-side-item,
+  .gd-side-step,
+  .gd-view-cta,
+  .gd-tool-card {
+    transition: none;
+  }
+}
