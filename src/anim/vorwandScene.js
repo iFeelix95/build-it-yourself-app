@@ -40,7 +40,7 @@ function woodTex(vertical) {
   return t
 }
 
-const FARBE = { abwasser: 0xd9dbd8, kalt: 0x3f7fc4, warm: 0xc4513f }
+const FARBE = { abwasser: 0x2e3033, kalt: 0x3f7fc4, warm: 0xc4513f }
 const VERB = {
   BP: 'auf den Boden schrauben', ES: 'stellen und verschrauben', ST: 'stellen und verschrauben', TP: 'aufsetzen und verschrauben',
   QR: 'von der Wand zum Rähm setzen', gestell: 'setzen, ausrichten und befestigen', rohr: 'ablängen und einbauen',
@@ -133,12 +133,15 @@ export function createVorwandScene(container, hooks = {}, source) {
   }
   const ausschnitte = (mod.ausschnitte || []).map((a) => ({ ...a, x: F.X(a.t) / 1000, y: a.z / 1000 }))
 
-  /* Rohre: Farbe je System; Silent-PP hellgrau, Systemrohr ML weiß mit Farbkennung kalt/warm */
+  /* Rohre: Farbe aus dem Revit-Material (Export „farbe“); sonst je System: Silent-PP dunkel wie in Revit,
+     Systemrohr ML mit Farbkennung kalt/warm */
   // je Bauteil eigenes Material (Ein-/Ausblenden setzt die Deckkraft je Bauteil)
   const pressMat = () => mat({ color: 0xc9ccce, roughness: 0.3, metalness: 0.75 })
   const rohrMat = (b) => {
     const k = b.rolle || 'abwasser'
-    return mat({ color: FARBE[k] || FARBE.abwasser, roughness: k === 'abwasser' ? 0.55 : 0.35 })
+    // Trinkwasser behält die Kennfarbe kalt/warm (Lesbarkeit der Anleitung)
+    const color = k === 'abwasser' && b.farbe ? new THREE.Color(b.farbe) : (FARBE[k] || FARBE.abwasser)
+    return mat({ color, roughness: k === 'abwasser' ? 0.5 : 0.35 })
   }
   // Fließrichtung Abwasser: zum tiefsten Punkt (Übergang in die Bodenplatte)
   const awEnden = teile.filter((b) => b.rohr && b.rolle === 'abwasser').flatMap((b) => [b.rohr.a, b.rohr.b])
