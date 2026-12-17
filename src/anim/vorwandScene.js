@@ -10,6 +10,7 @@
  */
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { catalog, formatMaterial } from '../data/catalog'
 import { vorwandFrame } from './vorwandPlan'
 
@@ -124,7 +125,7 @@ export function createVorwandScene(container, hooks = {}, source) {
     material: formatMaterial(b.material),
     size: b.gruppe === 'gk' ? `${Math.round(b.b)} × ${Math.round(b.laenge)} mm` : b.rohr || b.gruppe === 'holz' ? `${Math.round(b.laenge)} mm` : b.name,
   })
-  const OBJ = new Map(), HOLZ_OBJ = [], XRAY = []
+  const OBJ = new Map(), HOLZ_OBJ = []
   const holder = (center, data) => { const g = new THREE.Group(); g.position.copy(center); g.userData.data = data; scene.add(g); return g }
   const addMesh = (g, geo, m, pos) => {
     const mesh = new THREE.Mesh(geo, m); if (pos) mesh.position.copy(pos)
@@ -132,40 +133,94 @@ export function createVorwandScene(container, hooks = {}, source) {
   }
   const ausschnitte = (mod.ausschnitte || []).map((a) => ({ ...a, x: F.X(a.t) / 1000, y: a.z / 1000 }))
 
+  /* Rohre: Farbe je System; Silent-PP hellgrau, Systemrohr ML weiß mit Farbkennung kalt/warm */
+  // je Bauteil eigenes Material (Ein-/Ausblenden setzt die Deckkraft je Bauteil)
+  const pressMat = () => mat({ color: 0xc9ccce, roughness: 0.3, metalness: 0.75 })
+  const rohrMat = (b) => {
+    const k = b.rolle || 'abwasser'
+    return mat({ color: FARBE[k] || FARBE.abwasser, roughness: k === 'abwasser' ? 0.55 : 0.35 })
+  }
+  // Fließrichtung Abwasser: zum tiefsten Punkt (Übergang in die Bodenplatte)
+  const awEnden = teile.filter((b) => b.rohr && b.rolle === 'abwasser').flatMap((b) => [b.rohr.a, b.rohr.b])
+  const ablauf = awEnden.length ? awEnden.reduce((m, q) => (q[2] < m[2] ? q : m)) : null
+  const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])
+  const upstreamEnd = (b) => {
+    const { a, b: e } = b.rohr
+    if (Math.abs(a[2] - e[2]) > 1) return a[2] > e[2] ? 'a' : 'b'
+    return !ablauf || dist(a, ablauf) >= dist(e, ablauf) ? 'a' : 'b'
+  }
+  /** Dreiecksnetz aus Revit (mm, Wandkoordinaten) → Geometrie um c, mit Gruppen je Revit-Material und Kanten-Normalen */
+  const revitGeometry = (b, c) => {
+    const v = b.mesh.v, pos = new Float32Array(v.length)
+    for (let i = 0; i < v.length; i += 3) {
+      const q = P([v[i], v[i + 1], v[i + 2]]).sub(c); pos[i] = q.x; pos[i + 1] = q.y; pos[i + 2] = q.z
+    }
+    let geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(b.mesh.f)
+    ;(b.mesh.gruppen || []).forEach((gr, i) => geo.addGroup(gr.start * 3, gr.anzahl * 3, i))
+    geo = toCreasedNormals(geo, THREE.MathUtils.degToRad(35))
+    return geo
+  }
+  const revitMaterials = (b, base) => {
+    const gr = b.mesh.gruppen || []
+    if (!gr.length) return base
+    return gr.map((x) => {
+      if (!x.farbe) return base
+      const m = base.clone(); m.color = new THREE.Color(x.farbe)
+      return m
+    })
+  }
+
   for (const b of teile) {
     const data = infoOf(b)
     let g = null
     if (b.rohr) {
       const a = P(b.rohr.a), c = P(b.rohr.b), len = a.distanceTo(c), r = b.rohr.d / 2000
       g = holder(a.clone().add(c).multiplyScalar(0.5), data)
-      const m = mat({ color: FARBE[b.rolle] || FARBE.abwasser, roughness: 0.45 })
-      const mesh = addMesh(g, new THREE.CylinderGeometry(r, r, Math.max(len, 0.001), 24), m)
-      mesh.quaternion.setFromUnitVectors(V(0, 1, 0), c.clone().sub(a).normalize())
+      const m = rohrMat(b)
+      const dir = c.clone().sub(a).normalize()
+      const mesh = addMesh(g, new THREE.CylinderGeometry(r, r, Math.max(len, 0.001), 48, 1, false), m)
+      mesh.quaternion.setFromUnitVectors(V(0, 1, 0), dir)
+      // Silent-PP: Muffe am oberen Ende (das Spitzende zeigt in Fließrichtung); Länge aus d (Herstellerform nicht im Export)
+      if (b.rolle === 'abwasser' && len > b.rohr.d * 1.2 / 1000) {
+        const up = upstreamEnd(b) === 'a' ? a : c, sl = Math.min(len * 0.4, (b.rohr.d * 0.95) / 1000)
+        const into = (up === a ? dir : dir.clone().negate())
+        const sock = addMesh(g, new THREE.CylinderGeometry(r * 1.14, r * 1.14, sl, 48), m, up.clone().addScaledVector(into, sl / 2).sub(g.position))
+        sock.quaternion.copy(mesh.quaternion)
+        const lip = addMesh(g, new THREE.TorusGeometry(r * 1.12, r * 0.035, 8, 48), m, up.clone().sub(g.position))
+        lip.quaternion.setFromUnitVectors(V(0, 0, 1), dir)
+      }
+    } else if (b.formteil && b.mesh && b.mesh.v && b.mesh.v.length >= 9) {
+      const bb = boxW(b.box), c = bb.min.clone().add(bb.max).multiplyScalar(0.5)
+      g = holder(c, data)
+      addMesh(g, revitGeometry(b, c), revitMaterials(b, rohrMat(b)))
     } else if (b.formteil) {
       const f = b.formteil, r = (f.d / 2000) * 1.08, mid = P(f.mitte), ends = (f.enden || []).map(P)
       g = holder(mid, data)
-      const m = mat({ color: FARBE[b.rolle] || FARBE.abwasser, roughness: 0.4 })
+      const m = rohrMat(b)
       if (ends.length === 2) {
         const curve = new THREE.QuadraticBezierCurve3(ends[0].clone().sub(mid), V(0, 0, 0), ends[1].clone().sub(mid))
-        addMesh(g, new THREE.TubeGeometry(curve, 16, r, 20, false), m)
+        addMesh(g, new THREE.TubeGeometry(curve, 24, r, 40, false), m)
       } else {
         for (const e of ends) {
-          const d = e.clone().sub(mid), mesh = addMesh(g, new THREE.CylinderGeometry(r, r, d.length(), 20), m, d.clone().multiplyScalar(0.5))
+          const d = e.clone().sub(mid), mesh = addMesh(g, new THREE.CylinderGeometry(r, r, d.length(), 40), m, d.clone().multiplyScalar(0.5))
           mesh.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize())
         }
       }
-    } else if (b.mesh && b.mesh.v && b.mesh.v.length >= 9) {
-      const v = b.mesh.v, pos = new Float32Array(v.length)
-      const bb = boxW(b.box), c = bb.min.clone().add(bb.max).multiplyScalar(0.5)
-      for (let i = 0; i < v.length; i += 3) {
-        const q = P([v[i], v[i + 1], v[i + 2]]).sub(c); pos[i] = q.x; pos[i + 1] = q.y; pos[i + 2] = q.z
+      // Muffen an den Enden (PP) bzw. Pressringe (ML)
+      for (const e of ends) {
+        const d = e.clone().sub(mid), n = d.clone().normalize(), pp = b.rolle === 'abwasser'
+        const sl = pp ? (f.d * 0.8) / 1000 : (f.d * 0.9) / 1000
+        const ring = addMesh(g, new THREE.CylinderGeometry(r * (pp ? 1.1 : 1.25), r * (pp ? 1.1 : 1.25), sl, 40), pp ? m : pressMat(),
+          d.clone().addScaledVector(n, -sl / 2))
+        ring.quaternion.setFromUnitVectors(V(0, 1, 0), n)
       }
-      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(b.mesh.f); geo.computeVertexNormals()
+    } else if (b.mesh && b.mesh.v && b.mesh.v.length >= 9) {
+      const bb = boxW(b.box), c = bb.min.clone().add(bb.max).multiplyScalar(0.5)
       g = holder(c, data)
-      const m = b.gruppe === 'keramik'
-        ? mat({ color: 0xf7f6f2, roughness: 0.2, metalness: 0.02, side: THREE.DoubleSide })
-        : mat({ color: 0x8ea4b8, roughness: 0.5, metalness: 0.4, side: THREE.DoubleSide })
-      addMesh(g, geo, m)
+      const base = b.gruppe === 'keramik'
+        ? mat({ color: 0xf7f6f2, roughness: 0.18, metalness: 0.02, side: THREE.DoubleSide })
+        : mat({ color: 0xb4bcc3, roughness: 0.42, metalness: 0.55, side: THREE.DoubleSide })
+      addMesh(g, revitGeometry(b, c), revitMaterials(b, base))
     } else if (b.box) {
       const bb = boxW(b.box), size = bb.max.clone().sub(bb.min), c = bb.min.clone().add(bb.max).multiplyScalar(0.5)
       g = holder(c, data)
@@ -203,7 +258,6 @@ export function createVorwandScene(container, hooks = {}, source) {
     }
     if (!g) continue
     g.userData.teil = b
-    if (b.gruppe === 'holz' || b.gruppe === 'gestell') XRAY.push(g)
     OBJ.set(b.id, g)
   }
 
@@ -268,13 +322,13 @@ export function createVorwandScene(container, hooks = {}, source) {
       const n = grp.length
       phases.push({
         cam: leitCam || camFor(objs, grp[0].gruppe === 'gk' && grp[0].teil === 'sims' ? { hoch: 1.0 } : {}),
-        items: objs, from: (FROM[k] || V(0, 0, 0.6)).clone(), stagger: Math.min(0.32, 2.4 / n), xray: leitung,
+        items: objs, from: (FROM[k] || V(0, 0, 0.6)).clone(), stagger: Math.min(0.32, 2.4 / n),
         text: `${n > 1 ? n + ' × ' : ''}${name} (${letter || '?'}) ${VERB[k] || 'einbauen'}.`,
       })
       i = j
     }
     if (s.vorlage === 'vorwand.trinkwasser') {
-      phases.push({ cam: phases.length ? phases[phases.length - 1].cam : 'start', items: [], xray: true, after: 2.2,
+      phases.push({ cam: phases.length ? phases[phases.length - 1].cam : 'start', items: [], after: 2.2,
         text: 'Dichtheitsprüfung durch den Installateur, mit Protokoll. Erst danach wird die Vorwand geschlossen.' })
     }
     if (!list.length) phases.push({ cam: 'start', items: [], after: 2, text: 'Für diesen Schritt gibt es noch keine Bauteile im Revit-Modell.' })
@@ -283,7 +337,7 @@ export function createVorwandScene(container, hooks = {}, source) {
   STEPS[STEPS.length - 1].phases.push({ cam: 'start', items: [], after: 2.5, text: 'Fertig: Vorwand mit WC und Waschtisch steht.' })
 
   /* ── Zeitleiste ── */
-  const tracks = [], phases = [], xrays = []
+  const tracks = [], phases = []
   let tcur = 0, prevCam = 'start'
   for (const st of STEPS) {
     st.t0 = tcur
@@ -297,7 +351,6 @@ export function createVorwandScene(container, hooks = {}, source) {
         tracks.push(tr); end = Math.max(end, tr.end)
       })
       ph.t1 = end + (ph.after != null ? ph.after : 0.9)
-      if (ph.xray) xrays.push([tcur + lead * 0.5, ph.t1])
       tcur = ph.t1; phases.push(ph)
     }
     st.t1 = tcur
@@ -312,10 +365,12 @@ export function createVorwandScene(container, hooks = {}, source) {
     obj.visible = op > 0.002
     obj.traverse((o) => {
       if (!o.isMesh) return
-      o.material.opacity = op; o.material.depthWrite = op > 0.98; setTransparent(o.material, op < 0.999)
-      if (!o.material.emissive) return
-      o.material.emissive.copy(glow > 0 ? glowCol : black); o.material.emissiveIntensity = 0.4 * glow
-      if (state.selected === obj) { o.material.emissive.setHex(0x8a4d10); o.material.emissiveIntensity = 0.6 }
+      for (const mm of Array.isArray(o.material) ? o.material : [o.material]) {
+        mm.opacity = op; mm.depthWrite = op > 0.98; setTransparent(mm, op < 0.999)
+        if (!mm.emissive) continue
+        mm.emissive.copy(glow > 0 ? glowCol : black); mm.emissiveIntensity = 0.4 * glow
+        if (state.selected === obj) { mm.emissive.setHex(0x8a4d10); mm.emissiveIntensity = 0.6 }
+      }
     })
   }
   const currentPhase = () => { let ph = phases[0]; for (const p of phases) if (state.t >= p.t0 && p.t0 < state.range[1] - 1e-6) ph = p; return ph }
@@ -339,16 +394,12 @@ export function createVorwandScene(container, hooks = {}, source) {
   }
   function apply() {
     const t = state.t
-    let xr = 0
-    for (const [a0, a1] of xrays) xr = Math.max(xr, Math.min(clamp((t - a0) / 0.8), clamp((a1 - t) / 0.8)))
-    const xset = new Set(XRAY)
     for (const tr of tracks) {
       const kf = (t - tr.s) / tr.fade, km = (t - tr.s - tr.fade - tr.hold) / tr.move
       const op = t < tr.s ? 0 : ease(kf), f = 1 - easeIO(km)
       tr.obj.position.copy(tr.home).addScaledVector(tr.from, f)
       const glow = t < tr.s ? 0 : t < tr.end ? 1 : clamp(1 - (t - tr.end) / 1.2)
-      // Röntgenblick: Holz und Elemente durchsichtig, solange Leitungen verlegt werden
-      setLook(tr.obj, op * (xset.has(tr.obj) ? 1 - 0.7 * xr : 1), glow)
+      setLook(tr.obj, op, glow)
     }
     const ph = currentPhase()
     if (!state.free) {
@@ -368,7 +419,7 @@ export function createVorwandScene(container, hooks = {}, source) {
     down = null
     const r = renderer.domElement.getBoundingClientRect()
     ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, camera)
-    const hit = ray.intersectObjects(pickables.filter((m) => m.userData.owner.visible && m.material.opacity > 0.4), false)[0]
+    const hit = ray.intersectObjects(pickables.filter((m) => m.userData.owner.visible && (Array.isArray(m.material) ? m.material[0] : m.material).opacity > 0.4), false)[0]
     state.selected = hit ? hit.object.userData.owner : null
     apply()
   }
