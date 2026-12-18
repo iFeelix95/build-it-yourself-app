@@ -4499,6 +4499,33 @@ th {
   background: rgba(196, 131, 42, 0.9);
 }
 
+/* Bildqualität des realistischen Looks (HD = Hoch, SD = Normal) */
+.sa-q {
+  position: absolute;
+  right: 10px;
+  top: 100px;
+  z-index: 3;
+  width: 38px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(245, 239, 230, 0.35);
+  background: rgba(44, 26, 14, 0.72);
+  color: #f5efe6;
+  font: 600 11px/1 'IBM Plex Mono', monospace;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.sa-q.on {
+  color: #c4832a;
+  border-color: rgba(196, 131, 42, 0.7);
+}
+
+.sa-q:hover {
+  background: rgba(196, 131, 42, 0.9);
+  color: #f5efe6;
+}
+
 .sa-view canvas {
   position: absolute;
   inset: 0;

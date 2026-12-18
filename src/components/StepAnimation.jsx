@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createWallScene } from '../anim/wallScene'
 import { createVorwandScene } from '../anim/vorwandScene'
+import { setQuality } from '../anim/look'
 
 const SCENES = { wand: createWallScene, vorwand: createVorwandScene }
 
@@ -48,6 +49,7 @@ export default function StepAnimation({ scene = 'wand', steps, source, label }) 
   const [speed, setSpeed] = useState(1)
   const [touched, setTouched] = useState(false)
   const stepsKey = steps.join(',')
+  const [qRev, setQRev] = useState(0) // Qualitätsstufe gewechselt → Szene neu aufbauen
 
   // Szene einmal pro Bauteil aufbauen
   useEffect(() => {
@@ -64,7 +66,7 @@ export default function StepAnimation({ scene = 'wand', steps, source, label }) 
     ctrlRef.current = ctrl
     setReady(true)
     return () => { ctrl.dispose(); ctrlRef.current = null; setReady(false) }
-  }, [scene, source])
+  }, [scene, source, qRev])
 
   // Abschnitt für den aktuellen Schritt setzen. Kein Autoplay (Felix 16.12.): die Animation steht am Anfang
   // des Schritts und startet erst, wenn man auf „Animation abspielen“ tippt.
@@ -77,6 +79,11 @@ export default function StepAnimation({ scene = 'wand', steps, source, label }) 
     setStarted(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, stepsKey])
+  const toggleQuality = () => {
+    const q = ctrlRef.current && ctrlRef.current.quality
+    if (!q) return
+    setQuality(q === 'hoch' ? 'normal' : 'hoch'); setQRev((n) => n + 1)
+  }
   const start = () => { if (ctrlRef.current) { ctrlRef.current.play(); setStarted(true) } }
 
   useEffect(() => { if (ctrlRef.current) ctrlRef.current.setSpeed(speed) }, [speed])
@@ -103,6 +110,14 @@ export default function StepAnimation({ scene = 'wand', steps, source, label }) 
           </div>
         ) : (
           !touched && <div className="sa-hint">Ziehen: drehen · Zwei Finger: zoomen · Antippen: Bauteil</div>
+        )}
+
+        {ready && ctrl && ctrl.quality && (
+          <button type="button" className={`sa-q${ctrl.quality === 'hoch' ? ' on' : ''}`} onClick={toggleQuality}
+            title={ctrl.quality === 'hoch' ? 'Bildqualität: Hoch (für schwächere Geräte auf Normal stellen)' : 'Bildqualität: Normal (auf Hoch stellen)'}
+            aria-label={`Bildqualität ${ctrl.quality === 'hoch' ? 'Hoch' : 'Normal'}, umschalten`}>
+            {ctrl.quality === 'hoch' ? 'HD' : 'SD'}
+          </button>
         )}
 
         <button type="button" className="sa-fs" onClick={toggleFull} aria-label={full ? 'Vollbild beenden' : 'Vollbild'} title={full ? 'Vollbild beenden' : 'Vollbild'}>
