@@ -1,0 +1,33 @@
+# Realistischer Look der 3D-Animation (ab W1, 18.12.2026)
+
+Code: `src/anim/look.js`, eingebunden in `src/anim/wallScene.js`. Aktiv für die Wände in `LOOK_WAENDE` (erst `['W1']`).
+Geometrie bleibt 1:1 aus dem Revit-Export, nur Licht und Oberflächen ändern sich (docs/animation-regeln.md).
+
+## Schalter
+- Qualität automatisch: Handy/Tablet oder ≤ 4 Kerne → `normal`, sonst `hoch`. Knopf „HD/SD“ oben rechts in der Animation (merkt sich die Wahl im Browser).
+- URL `?q=hoch|normal` erzwingt die Stufe, `?look=alt` oder `#look-alt` zeigt den alten Look.
+
+| | Hoch | Normal |
+|---|---|---|
+| Texturen Holz/OSB/Beton | 2k | 1k |
+| Hintergrund | 4k | 2k |
+| Schattenkarte | 4096 | 2048 |
+| Kontaktschatten (GTAO) | ja | nein |
+| Pixeldichte max. | 2 | 1,5 |
+
+## Quellen (alle CC0, Poly Haven)
+| Datei | Quelle | Bearbeitung |
+|---|---|---|
+| `public/env/meadow_2_*.jpg` | HDRI „Meadow 2“ (Sergej Majboroda) | linear/4 als sRGB-JPG (`scripts/look/bg.py`); Lichtversion: Boden entsättigt, Weißabgleich (`envfix.py`) |
+| `kvh_*` | „Kitchen Wood“ (Rob Tuytel) | auf Fichtenfarbe umgefärbt |
+| `osb_*` | „Oriented Strand Board“ (Dimitrios Savva) | – |
+| `beton_*` | „Concrete Floor 02“ (Rob Tuytel) | heller, entsättigt |
+| `rasen_*` | „Leafy Grass“ (Charlotte Baglioni) | grüner |
+| `kies_*` | „Gravelly Sand“ (Dario Barresi) | – |
+| `hfu_*`, `wolle_*` | prozedural (`scripts/look/mktex.py`) | Holzfaser, Klemmfilz |
+
+Rauheitskarten sind auf matte Werte angehoben (Bauholz, Rohbeton glänzen nicht).
+Die Texturen liegen im echten Maßstab auf den Bauteilen (`boxUV`: Meter / Kachelgröße), Maserung entlang der längsten Kante.
+
+## Gelände
+Rasen (70 m Radius, weicher Rand) geht in den Boden der HDRI über (GroundedSkybox). Um die Platte liegt ein Kies-/Sandstreifen (3 m, Baustelle). Beides ist Umgebung, kein Bauteil.

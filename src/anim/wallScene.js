@@ -14,6 +14,7 @@ import { bracingCheck, collisions, liftForRaise, standCheck } from './plausi'
 import { buildingFootprint, rasterOf, wallGeometry } from '../data/biyExport'
 import { houseBracing } from './bracing'
 import { catalog, formatMaterial } from '../data/catalog'
+import { createLook, lookFor } from './look'
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z)
 
@@ -67,6 +68,8 @@ function makeTextures() {
     gr.addColorStop(0, '#7f95a8'); gr.addColorStop(0.55, '#bac4ca'); gr.addColorStop(0.8, '#d9c8b9'); gr.addColorStop(1, '#cfc2b3')
     g.fillStyle = gr; g.fillRect(0, 0, w, h)
   })
+  // Art je Textur: daraus setzt der realistische Look (look.js) die PBR-Materialien
+  woodV.userData.kind = woodH.userData.kind = 'kvh'; osb.userData.kind = 'osb'; wool.userData.kind = 'wolle'
   return { woodV, woodH, osb, wool, grass, conc, sky }
 }
 
@@ -236,13 +239,16 @@ export function createWallScene(container, hooks = {}, source) {
   controls.enableDamping = true; controls.dampingFactor = 0.12
   controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 0.4; controls.maxDistance = 30 * K
 
-  scene.add(new THREE.HemisphereLight(0xdfe8f0, 0x5a5236, 2.4))
+  const hemi = new THREE.HemisphereLight(0xdfe8f0, 0x5a5236, 2.4); scene.add(hemi)
   const sun = new THREE.DirectionalLight(0xfff1dc, 4.2)
   sun.position.set(L / 2 + 5, 10, 6); sun.target.position.set(L / 2, 0, -1); sun.castShadow = true
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -6 * K, right: 6 * K, top: 6 * K, bottom: -6 * K }); sun.shadow.bias = -0.0004
   scene.add(sun, sun.target)
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ map: tex.grass, roughness: 1 }))
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.25; ground.receiveShadow = true; scene.add(ground)
+  // realistischer Look (HDRI, PBR, Kontaktschatten) – erst W1; Sonne schräg von außen links, damit Schatten sichtbar zur Seite fallen
+  const QUALITY = lookFor(modul)
+  const look = QUALITY ? createLook({ renderer, scene, camera, sun, hemi, quality: QUALITY, azimuth: Math.atan2(1, -0.55) }) : null
   // Bodenplatte = Grundriss aus allen Wänden des Exports (Außenkante = Außenseite Kern der Außenwände)
   // nur mit einem echten Grundriss (mind. 3 Außenwände); sonst Platte unter der Wand
   const fp0 = buildingFootprint(exp)
@@ -257,7 +263,7 @@ export function createWallScene(container, hooks = {}, source) {
     SX0 = -0.7; SX1 = L + 0.7; SZ0 = Z1 - (H + 1.1); SZ1 = Z1
   }
   let slab
-  const slabMat = new THREE.MeshStandardMaterial({ map: tex.conc, roughness: 0.9 })
+  const slabMat = new THREE.MeshStandardMaterial({ map: tex.conc, roughness: 0.9 }); slabMat.userData.kind = 'beton'
   if (BP) { // Kontur und Dicke aus Revit; Oberkante relativ zur Wandunterkante
     const dk = (BP.dicke || 250) / 1000, top = BP.oberkante != null ? (BP.oberkante - s0[2]) / 1000 : 0
     const shp = (loop) => loop.map((q) => { const w = toW2(q); return new THREE.Vector2(w.x, -w.z) })
@@ -299,6 +305,11 @@ export function createWallScene(container, hooks = {}, source) {
     sun.position.set(SLAB.c.x + 5, 12, SLAB.c.z + 7); sun.target.position.copy(SLAB.c)
     const r = SLAB.size * 0.75 + 3
     Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, far: 60 }); sun.shadow.camera.updateProjectionMatrix()
+    if (look) {
+      look.aimSun(SLAB.c, r + 15)
+      ground.visible = false
+      look.terrain(ground.position.y, { cx: (SX0 + SX1) / 2, cz: (SZ0 + SZ1) / 2, w: SX1 - SX0, d: SZ1 - SZ0 })
+    }
   }
   // angerissene Wandlagen aller Wände; die aktuelle Wand in der Akzentfarbe
   if (fp) {
@@ -366,6 +377,7 @@ export function createWallScene(container, hooks = {}, source) {
       if (PY_UP - fuss < 0.02) continue // liegt dort direkt auf der Platte
       const h = PY_UP - fuss
       const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, h, len), new THREE.MeshStandardMaterial({ map: tex.woodH, roughness: 0.9, color: 0x9c8a74, transparent: true }))
+      m.material.userData.kind = 'helfer'
       m.castShadow = m.receiveShadow = true
       const g = new THREE.Group(); g.add(m); g.position.set(x, fuss + h / 2, zc); m.userData.owner = g
       g.userData.data = { id: 'Unterlegholz', letter: '·', name: `Unterlegholz, Kantholz ${Math.round(h * 1000)} mm hoch (Hilfsmittel)`, material: 'nicht im Revit-Modell', size: `${Math.round(len * 1000)} mm` }
@@ -380,7 +392,12 @@ export function createWallScene(container, hooks = {}, source) {
   const toLocal = (p) => V(p.x, p.y - YB, p.z - PIVOT) // in der Wandgruppe
   const toBase = (p) => V(p.x, p.y, p.z - PIVOT) // in der festen Gruppe
   const pickables = [slab]
-  const mat = (map, opts) => new THREE.MeshStandardMaterial(Object.assign({ map, roughness: 0.75, transparent: true, opacity: 1 }, opts || {}))
+  const mat = (map, opts) => {
+    const { kind, ...o } = opts || {}
+    const m = new THREE.MeshStandardMaterial(Object.assign({ map, roughness: 0.75, transparent: true, opacity: 1 }, o))
+    m.userData.kind = kind || (map && map.userData.kind)
+    return m
+  }
 
   /** Bauteil aus einer oder mehreren Boxen (Wandkoordinaten) */
   function boxes(list, m, data) {
@@ -434,7 +451,7 @@ export function createWallScene(container, hooks = {}, source) {
       const map = tex.osb.clone(); map.needsUpdate = true
       const x0 = aabb(b).min.x; map.offset.set((x0 * 0.37) % 1, (x0 * 0.61) % 1); disposables.push(map)
       const hfu = /^HFU/.test(b.material || '') // Holzfaser: dunkler, matter
-      obj = boxes(cells.map(shrink), mat(map, hfu ? { roughness: 0.95, color: 0x8a6a48 } : { roughness: 0.85 }), infoOf(b))
+      obj = boxes(cells.map(shrink), mat(map, hfu ? { roughness: 0.95, color: 0x8a6a48, kind: 'hfu' } : { roughness: 0.85 }), infoOf(b))
     } else if (b.bauteilart === 'Dämmung') {
       const bb = aabb(b), e = V(0.002, 0.002, 0.002)
       obj = boxes([{ min: bb.min.clone().add(e), max: bb.max.clone().sub(e) }], mat(tex.wool, { roughness: 1, color: 0xd9d9d2 }), infoOf(b))
@@ -461,8 +478,9 @@ export function createWallScene(container, hooks = {}, source) {
   const CTX_WAENDE = [] // { id, von, box } – Rahmen stehender Wände (für Anschlüsse)
   if (LFD.size) {
     const opaque = (m) => { m.transparent = false; return m }
-    const cm = { v: opaque(mat(tex.woodV)), h: opaque(mat(tex.woodH)), osb: opaque(mat(tex.osb, { roughness: 0.85 })), hfu: opaque(mat(tex.osb, { roughness: 0.95, color: 0x8a6a48 })),
+    const cm = { v: opaque(mat(tex.woodV)), h: opaque(mat(tex.woodH)), osb: opaque(mat(tex.osb, { roughness: 0.85 })), hfu: opaque(mat(tex.osb, { roughness: 0.95, color: 0x8a6a48, kind: 'hfu' })),
       latte: opaque(new THREE.MeshStandardMaterial({ map: tex.woodH, color: 0xb9a27f, roughness: 0.9 })) }
+    cm.latte.userData.kind = 'helfer'
     const add = (mesh, von, bis, data) => {
       mesh.castShadow = mesh.receiveShadow = true; mesh.userData.owner = mesh; mesh.userData.data = data
       mesh.visible = false; pickables.push(mesh); scene.add(mesh); CTX.push({ obj: mesh, von, bis })
@@ -570,7 +588,7 @@ export function createWallScene(container, hooks = {}, source) {
     }
     return out.filter((g) => g.y0 > 0.01) // unterhalb der Schwelle ist kein Gefach
   }
-  const fillMat = new THREE.MeshStandardMaterial({ color: 0xcfd3c4, roughness: 1, transparent: true, opacity: 1 })
+  const fillMat = new THREE.MeshStandardMaterial({ color: 0xcfd3c4, roughness: 1, transparent: true, opacity: 1 }); fillMat.userData.kind = 'wolle'
   function fillObj(g, name = 'Einblasdämmung (aus den Gefachen berechnet)') { // wächst von unten nach oben (scale.y)
     const grp = new THREE.Group(), h = g.y1 - g.y0
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(g.x1 - g.x0 - 0.004, h - 0.004, Z1 - Z0 - 0.004), fillMat.clone())
@@ -592,7 +610,7 @@ export function createWallScene(container, hooks = {}, source) {
     grp.userData.zone = true; (fest ? base : wall).add(grp); return grp
   }
   /* Abstützung (Hilfsmittel, nicht im Modell): zwei Schrägstützen von innen */
-  const braceMat = new THREE.MeshStandardMaterial({ map: tex.woodH, color: 0xb9a27f, roughness: 0.9, transparent: true, opacity: 1 })
+  const braceMat = new THREE.MeshStandardMaterial({ map: tex.woodH, color: 0xb9a27f, roughness: 0.9, transparent: true, opacity: 1 }); braceMat.userData.kind = 'helfer'
   /** Lage einer Schrägstütze: oben an der Rahmenfläche, unten mit Fußklotz auf der Platte.
    *  Erst die Innenseite, sonst die Außenseite, notfalls steiler – immer mit Fußpunkt auf der Bodenplatte. */
   function braceGeom(x, zIn, zOut, h) {
@@ -604,7 +622,7 @@ export function createWallScene(container, hooks = {}, source) {
     }
     return null
   }
-  const braceFootMat = new THREE.MeshStandardMaterial({ map: tex.woodH, color: 0x9c8a74, roughness: 0.9, transparent: true, opacity: 1 })
+  const braceFootMat = new THREE.MeshStandardMaterial({ map: tex.woodH, color: 0x9c8a74, roughness: 0.9, transparent: true, opacity: 1 }); braceFootMat.userData.kind = 'helfer'
   function braceMesh(g, parentGrp, data) {
     const len = g.top.distanceTo(g.foot)
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.045, len, 0.07), braceMat)
@@ -1191,6 +1209,7 @@ export function createWallScene(container, hooks = {}, source) {
     const w = container.clientWidth, h = container.clientHeight
     if (!w || !h) return
     renderer.setSize(w, h, false); camera.aspect = w / h
+    if (look) look.setSize(w, h)
     // Hochformat (Handy): Blickfeld weiten, damit seitlich genauso viel zu sehen ist wie im Querformat
     const minAspect = 1.35, base = THREE.MathUtils.degToRad(40)
     camera.fov = camera.aspect >= minAspect ? 40
@@ -1209,9 +1228,10 @@ export function createWallScene(container, hooks = {}, source) {
       apply()
     } else if (state.free) emit()
     if (state.free) controls.update()
-    renderer.render(scene, camera)
+    if (look) look.render(); else renderer.render(scene, camera)
     raf = requestAnimationFrame(loop)
   }
+  if (look) look.upgrade(scene)
   showContext(schritte.length && schritte[0].lfd != null ? schritte[0].lfd : null)
   resize(); apply()
   raf = requestAnimationFrame(loop)
@@ -1219,6 +1239,8 @@ export function createWallScene(container, hooks = {}, source) {
   /* ── Steuerung von außen ── */
   return {
     TOTAL,
+    /** Bildqualität des realistischen Looks ('hoch' | 'normal') oder null (alter Look) */
+    quality: QUALITY,
     /** Ergebnis der Plausibilitätsprüfung der Bauzustände: [{ stufe, text }] */
     pruefung: PRUEFUNG,
     /** Liegeplatz zum Vormontieren: 'innen' | 'gegenseite' | 'extern' */
@@ -1252,6 +1274,7 @@ export function createWallScene(container, hooks = {}, source) {
         if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose())
       })
       disposables.forEach((t) => t.dispose())
+      if (look) look.dispose()
       renderer.dispose(); renderer.forceContextLoss()
       renderer.domElement.remove()
     },

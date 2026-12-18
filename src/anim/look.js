@@ -1,0 +1,314 @@
+/**
+ * Realistischer Look für die 3D-Szenen (Echtzeit, bleibt voll interaktiv).
+ *
+ * Was sich ändert, ist nur Licht und Oberfläche – die Geometrie bleibt 1:1 aus dem Revit-Export
+ * (docs/animation-regeln.md: nichts erfinden). Bausteine:
+ *  - HDRI-Umgebung (Poly Haven „Meadow 2“, CC0): Himmel, Umgebungslicht, Spiegelungen auf Stahl
+ *  - Sonne in Richtung der Sonne im HDRI, weiche Schatten
+ *  - PBR-Texturen (Poly Haven, CC0) mit Normal- und Rauheitsmap, im echten Maßstab (Meter) auf die Bauteile gelegt,
+ *    Maserung entlang der Bauteilachse. Holzfaser und Klemmfilz sind prozedural erzeugt (docs/look-texturen.md)
+ *  - Kontaktschatten (GTAO), nur in der Stufe „Hoch“
+ *
+ * Qualität: 'hoch' (Desktop) | 'normal' (Handy/Tablet, schwache Geräte). Automatisch gewählt,
+ * überschreibbar per Schalter in der Animation (localStorage) oder URL ?q=hoch|normal.
+ * Vergleich mit dem alten Look: URL ?look=alt oder #look-alt.
+ */
+import * as THREE from 'three'
+import { GroundedSkybox } from 'three/examples/jsm/objects/GroundedSkybox.js'
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js'
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
+import { asset } from '../utils/asset'
+
+/** Wände mit dem neuen Look (erst W1, Felix 18.12.2026) */
+export const LOOK_WAENDE = ['W1']
+
+const KEY = 'biy-3d-qualitaet'
+const params = () => { try { return new URLSearchParams(window.location.search) } catch { return new URLSearchParams() } }
+
+/** automatisch: Handy/Tablet oder schwache CPU → 'normal', sonst 'hoch' */
+export function autoQuality() {
+  const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
+  const weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4
+  return coarse || weak ? 'normal' : 'hoch'
+}
+export function getQuality() {
+  const q = params().get('q')
+  if (q === 'hoch' || q === 'normal') return q
+  try { const s = localStorage.getItem(KEY); if (s === 'hoch' || s === 'normal') return s } catch { /* privat */ }
+  return autoQuality()
+}
+export function setQuality(q) { try { localStorage.setItem(KEY, q) } catch { /* privat */ } }
+
+/** Look für ein Modul: null = alter Look */
+export function lookFor(modul) {
+  if (params().get('look') === 'alt' || (typeof location !== 'undefined' && location.hash === '#look-alt')) return null
+  return LOOK_WAENDE.includes(modul) ? getQuality() : null
+}
+
+/* ── Umgebung ── */
+const ENV = {
+  licht: '/env/meadow_2_licht_1k.jpg', // fürs Umgebungslicht: Boden entsättigt, Weißabgleich, Sonne gekappt (kommt als DirectionalLight)
+  bg: { hoch: '/env/meadow_2_4k.jpg', normal: '/env/meadow_2_2k.jpg' },
+  bgScale: 4, // JPGs enthalten linear/4 (sRGB-kodiert) → Faktor 4 = wieder linear
+  sun: { u: 0.6003, v: 0.3501 }, // hellster Punkt im HDRI (Bildkoordinaten)
+  height: 1.7, radius: 160, // Aufnahmehöhe der HDRI, Radius der Umgebungskugel (m)
+}
+/** Richtung zur Sonne im unrotierten HDRI (three: u = atan2(z, x) / 2π + 0.5, v = asin(y) / π + 0.5) */
+function hdriSunDir() {
+  const phi = (ENV.sun.u - 0.5) * 2 * Math.PI, el = (0.5 - ENV.sun.v) * Math.PI
+  return new THREE.Vector3(Math.cos(el) * Math.cos(phi), Math.sin(el), Math.cos(el) * Math.sin(phi))
+}
+
+/* ── Texturen: Name → Dateien, Kachelgröße (m) quer/längs zur Maserung ── */
+const SETS = {
+  kvh: { files: 'kvh', hi: true, tile: [0.45, 1.6], color: 0xffffff, rough: 1 },
+  osb: { files: 'osb', hi: true, tile: [2.5, 2.5], color: 0xffffff, rough: 1 },
+  hfu: { files: 'hfu', hi: false, tile: [0.6, 0.6], color: 0xffffff, rough: 1, normalScale: 0.8 },
+  wolle: { files: 'wolle', hi: false, tile: [0.6, 0.6], color: 0xffffff, rough: 1, noRoughMap: true, normalScale: 1.2 },
+  beton: { files: 'beton', hi: true, tile: [2, 2], color: 0xffffff, rough: 1 },
+  rasen: { files: 'rasen', hi: false, tile: [2, 2], color: 0xffffff, rough: 1, noRoughMap: true },
+  kies: { files: 'kies', hi: false, tile: [2.48, 2.48], color: 0xffffff, rough: 1, noRoughMap: true },
+}
+
+/** Pseudo-Zufall (reproduzierbar) für den Versatz der Texturen je Bauteil */
+function rnd(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296) }
+
+/**
+ * Würfel-UVs im echten Maßstab: jede Fläche bekommt Koordinaten in Metern / Kachelgröße,
+ * die Maserung (Bild-V) läuft entlang der längsten Kante des Bauteils.
+ */
+export function boxUV(geo, tile, r) {
+  const p = geo.parameters
+  if (!p || p.width == null) return
+  const dims = [p.width, p.height, p.depth]
+  const g = dims.indexOf(Math.max(...dims))
+  const pos = geo.attributes.position, nrm = geo.attributes.normal, uv = geo.attributes.uv
+  const off = [r(), r()]
+  for (let i = 0; i < uv.count; i++) {
+    const n = [Math.abs(nrm.getX(i)), Math.abs(nrm.getY(i)), Math.abs(nrm.getZ(i))]
+    const ax = n.indexOf(Math.max(...n))
+    const pl = [0, 1, 2].filter((a) => a !== ax)
+    const va = pl.includes(g) ? g : pl[1], ua = pl.find((a) => a !== va)
+    uv.setXY(i, pos.getComponent(i, ua) / tile[0] + off[0], pos.getComponent(i, va) / tile[1] + off[1])
+  }
+  uv.needsUpdate = true
+}
+
+/** Planare UVs in Metern für beliebige Körper (z. B. Bodenplatte als Extrusion): Projektion je nach Flächennormale */
+export function planarUV(geo, tile) {
+  const g = geo.index ? geo.toNonIndexed() : geo
+  if (g !== geo) geo.copy(g)
+  geo.computeVertexNormals()
+  const pos = geo.attributes.position, nrm = geo.attributes.normal, uv = geo.attributes.uv
+  for (let i = 0; i < uv.count; i++) {
+    const nx = Math.abs(nrm.getX(i)), ny = Math.abs(nrm.getY(i)), nz = Math.abs(nrm.getZ(i))
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i)
+    if (ny >= nx && ny >= nz) uv.setXY(i, x / tile, z / tile)
+    else if (nx >= nz) uv.setXY(i, z / tile, y / tile)
+    else uv.setXY(i, x / tile, y / tile)
+  }
+  uv.needsUpdate = true
+}
+
+/** GTAO ohne durchsichtige Dinge (ein-/ausblendende Bauteile, markierte Bereiche) und ohne Himmel */
+class SceneAO extends GTAOPass {
+  _overrideVisibility() {
+    const cache = this._visibilityCache
+    this.scene.traverse((o) => {
+      if (!o.visible) return
+      const m = o.material
+      const hide = o.isPoints || o.isLine || o.isLine2 || o.userData.noAO ||
+        (o.isMesh && m && !Array.isArray(m) && ((m.transparent && m.opacity < 0.95) || m.isMeshBasicMaterial))
+      if (hide) { o.visible = false; cache.push(o) }
+    })
+  }
+}
+
+/** Weiche Kante als Alpha-Textur: rund (Kreis) oder rechteckig */
+function fadeTex(kind, inner) {
+  const n = 256, c = document.createElement('canvas'); c.width = c.height = n
+  const g = c.getContext('2d'), img = g.createImageData(n, n)
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const u = (x + 0.5) / n * 2 - 1, v = (y + 0.5) / n * 2 - 1
+    const d = kind === 'rund' ? Math.hypot(u, v) : Math.max(Math.abs(u), Math.abs(v))
+    let a = 1 - Math.min(1, Math.max(0, (d - inner) / (1 - inner)))
+    a = a * a * (3 - 2 * a)
+    const i = (y * n + x) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = Math.round(a * 255); img.data[i + 3] = 255
+  }
+  g.putImageData(img, 0, 0)
+  const t = new THREE.CanvasTexture(c); t.channel = 1
+  return t
+}
+
+/**
+ * Look aufbauen. Ruft man nach dem Aufbau der Szene `upgrade()` auf, werden alle Materialien mit
+ * `userData.kind` auf PBR umgestellt und ihre Würfel-UVs in echten Maßstab gesetzt.
+ * @param {{ renderer, scene, camera, sun, hemi, quality: 'hoch'|'normal', azimuth: number }} o
+ *        azimuth = gewünschte Himmelsrichtung der Sonne in der Szene (atan2(z, x), rad)
+ */
+export function createLook({ renderer, scene, camera, sun, hemi, quality, azimuth }) {
+  const hoch = quality === 'hoch'
+  const disposables = []
+  const loader = new THREE.TextureLoader()
+  const aniso = Math.min(hoch ? 8 : 4, renderer.capabilities.getMaxAnisotropy())
+  const cache = new Map()
+  function load(path, srgb) {
+    if (cache.has(path)) return cache.get(path)
+    const t = loader.load(asset(path))
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace
+    cache.set(path, t); disposables.push(t)
+    return t
+  }
+  function set(kind) {
+    const s = SETS[kind], res = hoch && s.hi ? '2k' : '1k'
+    return {
+      map: load(`/textures/${s.files}_diff_${res}.jpg`, true),
+      normalMap: load(`/textures/${s.files}_nor_${res}.jpg`, false),
+      roughnessMap: s.noRoughMap ? null : load(`/textures/${s.files}_rough.jpg`, false),
+    }
+  }
+
+  /* Renderer */
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, hoch ? 2 : 1.5))
+  renderer.toneMapping = THREE.ACESFilmicToneMapping
+  renderer.toneMappingExposure = 1.0
+  renderer.shadowMap.type = THREE.PCFShadowMap // PCFSoft ist in three r18x veraltet; weich über shadow.radius
+  scene.fog = null
+
+  /* Umgebung: HDRI drehen, bis die Sonne aus der gewünschten Richtung kommt */
+  const sd = hdriSunDir()
+  const rotY = Math.atan2(sd.z, sd.x) - azimuth // R_y(θ) dreht den Azimut um −θ
+  const sunDir = sd.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), rotY)
+  scene.environmentRotation.set(0, rotY, 0)
+  scene.environmentIntensity = 1.35 * ENV.bgScale
+  const pmrem = new THREE.PMREMGenerator(renderer)
+  loader.load(asset(ENV.licht), (img) => {
+    img.colorSpace = THREE.SRGBColorSpace; img.mapping = THREE.EquirectangularReflectionMapping
+    const env = pmrem.fromEquirectangular(img).texture
+    img.dispose(); pmrem.dispose()
+    if (disposed) { env.dispose(); return }
+    scene.environment = env; disposables.push(env)
+    if (hemi) { hemi.color.setHex(0xffffff); hemi.groundColor.setHex(0xb5a58c); hemi.intensity = 0.35 }
+  })
+  const bgTex = load(ENV.bg[quality], true)
+  bgTex.wrapS = THREE.ClampToEdgeWrapping; bgTex.wrapT = THREE.ClampToEdgeWrapping
+  let sky = null
+  function setGround(y) {
+    if (sky) { scene.remove(sky); sky.geometry.dispose(); sky.material.dispose() }
+    sky = new GroundedSkybox(bgTex, ENV.height, ENV.radius, hoch ? 96 : 48)
+    sky.material.color.setScalar(ENV.bgScale); sky.material.fog = false
+    sky.position.y = y + ENV.height; sky.rotation.y = rotY
+    sky.userData.noAO = true; sky.renderOrder = -10
+    scene.add(sky)
+  }
+  scene.background = null
+
+  /* Sonne */
+  sun.intensity = 4.2
+  sun.color.setHex(0xfff2df)
+  sun.shadow.mapSize.set(hoch ? 4096 : 2048, hoch ? 4096 : 2048)
+  sun.shadow.normalBias = 0.02; sun.shadow.bias = -0.0002; sun.shadow.radius = hoch ? 2.5 : 1.5
+  sun.shadow.map && sun.shadow.map.dispose(); sun.shadow.map = null
+  /** Sonne auf die Mitte der Szene richten (Abstand d) */
+  function aimSun(center, d) {
+    sun.position.copy(center).addScaledVector(sunDir, d); sun.target.position.copy(center)
+    sun.shadow.camera.far = d * 2; sun.shadow.camera.updateProjectionMatrix()
+  }
+
+  /* Gelände: Rasen bis an den Horizont der HDRI, Kies/Sand um die Platte (Baustelle), weiche Ränder */
+  function terrain(y, rect) {
+    const objs = []
+    const R = 70
+    const gGeo = new THREE.CircleGeometry(R, 96)
+    const uv = gGeo.attributes.uv, pos = gGeo.attributes.position, uv1 = new Float32Array(uv.count * 2)
+    for (let i = 0; i < uv.count; i++) {
+      uv1[2 * i] = uv.getX(i); uv1[2 * i + 1] = uv.getY(i)
+      uv.setXY(i, pos.getX(i) / SETS.rasen.tile[0], pos.getY(i) / SETS.rasen.tile[1])
+    }
+    gGeo.setAttribute('uv1', new THREE.BufferAttribute(uv1, 2))
+    const rasen = set('rasen')
+    const gMat = new THREE.MeshPhysicalMaterial({ ...rasen, roughness: 1, specularIntensity: 0.25, transparent: true, alphaMap: fadeTex('rund', 0.45), depthWrite: true })
+    gMat.normalScale.setScalar(0.8)
+    disposables.push(gMat.alphaMap)
+    const g = new THREE.Mesh(gGeo, gMat); g.rotation.x = -Math.PI / 2
+    g.position.set(rect.cx, y, rect.cz); g.receiveShadow = true; g.renderOrder = -2
+    objs.push(g)
+    // Kies/Sand: Rechteck um die Platte, 3 m Rand
+    const m = 3, w = rect.w + 2 * m, d = rect.d + 2 * m
+    const kGeo = new THREE.PlaneGeometry(w, d, 1, 1)
+    const ku = kGeo.attributes.uv, kp = kGeo.attributes.position, ku1 = new Float32Array(ku.count * 2)
+    for (let i = 0; i < ku.count; i++) {
+      ku1[2 * i] = ku.getX(i); ku1[2 * i + 1] = ku.getY(i)
+      ku.setXY(i, kp.getX(i) / SETS.kies.tile[0], kp.getY(i) / SETS.kies.tile[1])
+    }
+    kGeo.setAttribute('uv1', new THREE.BufferAttribute(ku1, 2))
+    const kMat = new THREE.MeshPhysicalMaterial({ ...set('kies'), color: 0xe6e0d6, roughness: 1, specularIntensity: 0.35, transparent: true, alphaMap: fadeTex('eckig', 1 - (2 * m * 0.8) / Math.max(w, d)), depthWrite: true,
+      polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
+    disposables.push(kMat.alphaMap)
+    const k = new THREE.Mesh(kGeo, kMat); k.rotation.x = -Math.PI / 2
+    k.position.set(rect.cx, y + 0.002, rect.cz); k.receiveShadow = true; k.renderOrder = -1
+    objs.push(k)
+    objs.forEach((o) => { o.userData.terrain = true; scene.add(o) })
+    setGround(y)
+    return objs
+  }
+
+  /* Materialien umstellen */
+  const tints = { helfer: 0xd8c8b0 } // Hilfsmittel (Stützen, Latten) etwas dunkler als KVH, damit man sie unterscheidet
+  function upgrade(root) {
+    const r = rnd(42)
+    const seen = new Set()
+    root.traverse((o) => {
+      if (!o.isMesh || !o.material || Array.isArray(o.material)) return
+      const m = o.material, kind = m.userData.kind
+      if (!kind || !SETS[kind === 'helfer' ? 'kvh' : kind]) return
+      const s = SETS[kind === 'helfer' ? 'kvh' : kind]
+      if (o.geometry && o.geometry.type === 'BoxGeometry') boxUV(o.geometry, s.tile, r)
+      else if (o.geometry && o.geometry.type === 'ExtrudeGeometry') planarUV(o.geometry, s.tile[0])
+      if (seen.has(m)) return
+      seen.add(m)
+      Object.assign(m, set(kind === 'helfer' ? 'kvh' : kind))
+      m.color.setHex(tints[kind] || s.color)
+      m.roughness = s.rough; m.metalness = 0
+      m.normalScale.setScalar(s.normalScale || 1)
+      m.needsUpdate = true
+    })
+  }
+
+  /* Bild: Hoch mit Kontaktschatten (GTAO), Normal direkt */
+  let composer = null, ao = null
+  if (hoch) {
+    const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 })
+    composer = new EffectComposer(renderer, rt)
+    composer.addPass(new RenderPass(scene, camera))
+    ao = new SceneAO(scene, camera, 2, 2)
+    ao.blendIntensity = 0.85
+    ao.updateGtaoMaterial({ radius: 0.25, distanceExponent: 1.5, thickness: 1, scale: 1, samples: 16 })
+    ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 })
+    composer.addPass(ao)
+    composer.addPass(new OutputPass())
+  }
+  let disposed = false
+  if (import.meta.env.DEV) window.__look = { sun, sunDir, scene, renderer, camera }
+  return {
+    quality,
+    sunDir,
+    aimSun,
+    terrain,
+    upgrade,
+    setSize(w, h) {
+      if (!composer) return
+      composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h)
+    },
+    render() { if (composer) composer.render(); else renderer.render(scene, camera) },
+    dispose() {
+      disposed = true
+      disposables.forEach((t) => t.dispose())
+      if (sky) { sky.geometry.dispose(); sky.material.dispose() }
+      if (composer) { composer.passes.forEach((p) => p.dispose && p.dispose()); composer.dispose() }
+    },
+  }
+}
