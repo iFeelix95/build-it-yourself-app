@@ -14,7 +14,6 @@
  * Vergleich mit dem alten Look: URL ?look=alt oder #look-alt.
  */
 import * as THREE from 'three'
-import { GroundedSkybox } from 'three/examples/jsm/objects/GroundedSkybox.js'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js'
@@ -50,10 +49,10 @@ export function lookFor(modul) {
 /* ── Umgebung ── */
 const ENV = {
   licht: '/env/meadow_2_licht_1k.jpg', // fürs Umgebungslicht: Boden entsättigt, Weißabgleich, Sonne gekappt (kommt als DirectionalLight)
-  bg: { hoch: '/env/meadow_2_4k.jpg', normal: '/env/meadow_2_2k.jpg' },
+  bg: { hoch: '/env/meadow_2_8k.jpg', normal: '/env/meadow_2_4k.jpg' },
   bgScale: 4, // JPGs enthalten linear/4 (sRGB-kodiert) → Faktor 4 = wieder linear
   sun: { u: 0.6003, v: 0.3501 }, // hellster Punkt im HDRI (Bildkoordinaten)
-  height: 1.7, radius: 160, // Aufnahmehöhe der HDRI, Radius der Umgebungskugel (m)
+  radius: 350, // Himmelskugel (m), wandert mit der Kamera mit → wirkt unendlich weit weg
 }
 /** Richtung zur Sonne im unrotierten HDRI (three: u = atan2(z, x) / 2π + 0.5, v = asin(y) / π + 0.5) */
 function hdriSunDir() {
@@ -126,6 +125,20 @@ class SceneAO extends GTAOPass {
   }
 }
 
+/** Kachelmuster auf großen Flächen brechen: Textur zusätzlich in zwei größeren, versetzten Maßstäben mischen */
+function antiTile(m) {
+  m.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `
+      vec4 t1 = texture2D( map, vMapUv );
+      vec4 t2 = texture2D( map, vMapUv * 0.237 + vec2( 0.37, 0.11 ) );
+      vec4 t3 = texture2D( map, vMapUv * 0.043 + vec2( 0.71, 0.53 ) );
+      float l3 = dot( t3.rgb, vec3( 0.333 ) ) / max( 0.05, dot( t1.rgb + t2.rgb, vec3( 0.1667 ) ) );
+      vec4 sampledDiffuseColor = vec4( mix( t1.rgb, t2.rgb, 0.45 ) * clamp( 0.65 + 0.35 * l3, 0.6, 1.35 ), t1.a );
+      diffuseColor *= sampledDiffuseColor;`)
+  }
+  m.customProgramCacheKey = () => 'antiTile'
+}
+
 /** Weiche Kante als Alpha-Textur: rund (Kreis) oder rechteckig */
 function fadeTex(kind, inner) {
   const n = 256, c = document.createElement('canvas'); c.width = c.height = n
@@ -193,17 +206,16 @@ export function createLook({ renderer, scene, camera, sun, hemi, quality, azimut
     scene.environment = env; disposables.push(env)
     if (hemi) { hemi.color.setHex(0xffffff); hemi.groundColor.setHex(0xb5a58c); hemi.intensity = 0.35 }
   })
-  const bgTex = load(ENV.bg[quality], true)
-  bgTex.wrapS = THREE.ClampToEdgeWrapping; bgTex.wrapT = THREE.ClampToEdgeWrapping
-  let sky = null
-  function setGround(y) {
-    if (sky) { scene.remove(sky); sky.geometry.dispose(); sky.material.dispose() }
-    sky = new GroundedSkybox(bgTex, ENV.height, ENV.radius, hoch ? 96 : 48)
-    sky.material.color.setScalar(ENV.bgScale); sky.material.fog = false
-    sky.position.y = y + ENV.height; sky.rotation.y = rotY
-    sky.userData.noAO = true; sky.renderOrder = -10
-    scene.add(sky)
-  }
+  /* Hintergrund: HDRI auf einer Kugel um die Kamera (wie ein Foto in alle Richtungen, Horizont auf Augenhöhe).
+     Keine Bodenprojektion (GroundedSkybox): die zieht die Wiese am Horizont zu einem verschmierten Band. */
+  const big = renderer.capabilities.maxTextureSize >= 8192
+  const bgTex = load(ENV.bg[hoch && big ? 'hoch' : 'normal'], true)
+  bgTex.wrapS = THREE.RepeatWrapping; bgTex.wrapT = THREE.ClampToEdgeWrapping; bgTex.generateMipmaps = true
+  const skyGeo = new THREE.SphereGeometry(ENV.radius, 96, 48); skyGeo.scale(1, 1, -1) // von innen sichtbar, gleiche Abbildung wie three-Equirect
+  const sky = new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ map: bgTex, depthWrite: false, fog: false }))
+  sky.material.color.setScalar(ENV.bgScale); sky.rotation.y = rotY
+  sky.userData.noAO = true; sky.renderOrder = -10; sky.frustumCulled = false
+  scene.add(sky)
   scene.background = null
 
   /* Sonne */
@@ -221,8 +233,8 @@ export function createLook({ renderer, scene, camera, sun, hemi, quality, azimut
   /* Gelände: Rasen bis an den Horizont der HDRI, Kies/Sand um die Platte (Baustelle), weiche Ränder */
   function terrain(y, rect) {
     const objs = []
-    const R = 70
-    const gGeo = new THREE.CircleGeometry(R, 96)
+    const R = 300 // reicht bis kurz vor den Horizont; der Rand blendet in die Wiese der HDRI über
+    const gGeo = new THREE.CircleGeometry(R, 128)
     const uv = gGeo.attributes.uv, pos = gGeo.attributes.position, uv1 = new Float32Array(uv.count * 2)
     for (let i = 0; i < uv.count; i++) {
       uv1[2 * i] = uv.getX(i); uv1[2 * i + 1] = uv.getY(i)
@@ -230,8 +242,9 @@ export function createLook({ renderer, scene, camera, sun, hemi, quality, azimut
     }
     gGeo.setAttribute('uv1', new THREE.BufferAttribute(uv1, 2))
     const rasen = set('rasen')
-    const gMat = new THREE.MeshPhysicalMaterial({ ...rasen, roughness: 1, specularIntensity: 0.25, transparent: true, alphaMap: fadeTex('rund', 0.45), depthWrite: true })
+    const gMat = new THREE.MeshPhysicalMaterial({ ...rasen, roughness: 1, specularIntensity: 0.25, transparent: true, alphaMap: fadeTex('rund', 0.25), depthWrite: true })
     gMat.normalScale.setScalar(0.8)
+    antiTile(gMat)
     disposables.push(gMat.alphaMap)
     const g = new THREE.Mesh(gGeo, gMat); g.rotation.x = -Math.PI / 2
     g.position.set(rect.cx, y, rect.cz); g.receiveShadow = true; g.renderOrder = -2
@@ -252,7 +265,6 @@ export function createLook({ renderer, scene, camera, sun, hemi, quality, azimut
     k.position.set(rect.cx, y + 0.002, rect.cz); k.receiveShadow = true; k.renderOrder = -1
     objs.push(k)
     objs.forEach((o) => { o.userData.terrain = true; scene.add(o) })
-    setGround(y)
     return objs
   }
 
@@ -303,11 +315,14 @@ export function createLook({ renderer, scene, camera, sun, hemi, quality, azimut
       if (!composer) return
       composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h)
     },
-    render() { if (composer) composer.render(); else renderer.render(scene, camera) },
+    render() {
+      sky.position.copy(camera.position)
+      if (composer) composer.render(); else renderer.render(scene, camera)
+    },
     dispose() {
       disposed = true
       disposables.forEach((t) => t.dispose())
-      if (sky) { sky.geometry.dispose(); sky.material.dispose() }
+      sky.geometry.dispose(); sky.material.dispose()
       if (composer) { composer.passes.forEach((p) => p.dispose && p.dispose()); composer.dispose() }
     },
   }

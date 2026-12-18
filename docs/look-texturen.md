@@ -10,7 +10,7 @@ Geometrie bleibt 1:1 aus dem Revit-Export, nur Licht und Oberflächen ändern si
 | | Hoch | Normal |
 |---|---|---|
 | Texturen Holz/OSB/Beton | 2k | 1k |
-| Hintergrund | 4k | 2k |
+| Hintergrund | 8k (wenn die Grafikkarte es kann, sonst 4k) | 4k |
 | Schattenkarte | 4096 | 2048 |
 | Kontaktschatten (GTAO) | ja | nein |
 | Pixeldichte max. | 2 | 1,5 |
@@ -30,4 +30,4 @@ Rauheitskarten sind auf matte Werte angehoben (Bauholz, Rohbeton glänzen nicht)
 Die Texturen liegen im echten Maßstab auf den Bauteilen (`boxUV`: Meter / Kachelgröße), Maserung entlang der längsten Kante.
 
 ## Gelände
-Rasen (70 m Radius, weicher Rand) geht in den Boden der HDRI über (GroundedSkybox). Um die Platte liegt ein Kies-/Sandstreifen (3 m, Baustelle). Beides ist Umgebung, kein Bauteil.
+Der Hintergrund ist die HDRI auf einer Kugel um die Kamera (keine Bodenprojektion, die verschmiert die Wiese am Horizont). Rasen (300 m Radius, Kachelmuster per Mischung zweier Maßstäbe gebrochen) blendet zum Horizont hin in die Wiese der HDRI über. Um die Platte liegt ein Kies-/Sandstreifen (3 m, Baustelle). Beides ist Umgebung, kein Bauteil.
