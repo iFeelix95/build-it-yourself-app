@@ -675,7 +675,12 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
       : module.id === 'w4' && String(currentStep.no).replace(/^0+/, '') === '5')
 
   const meldungen = (module.meldungen || []).filter((m) => m.stufe !== 'info')
-  const statikOffen = meldungen.some((m) => /nicht bemessen/i.test(m.text || ''))
+  // „Statik offen“: der Export meldet unbemessene Bauteile, oder alles ist nur vorläufig bemessen
+  // (Hinweis statik_vorlaeufig aus BIY Check, Regeln R1–R8 vom 18.12.2026, vom Tragwerksplaner nicht geprüft)
+  const unbemessen = meldungen.some((m) => /nicht bemessen/i.test(m.text || ''))
+  const statikVorlaeufig = (module.meldungen || []).some((m) => m.regel === 'statik_vorlaeufig')
+  const statikOffen = unbemessen || statikVorlaeufig
+  const statikLabel = unbemessen ? 'Statik offen' : 'Statik vorläufig'
 
   return (
     <div className="gd-container">
@@ -694,8 +699,8 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
 
           {/* Kein „geprüft“-Siegel, solange keine Prüfung belegt ist; nur Hinweis, wenn der Export unbemessene Bauteile meldet */}
           {statikOffen && (
-            <span className="gd-prof-badge gd-prof-badge--offen" aria-label="Statik noch nicht vollständig geprüft">
-              Statik offen
+            <span className="gd-prof-badge gd-prof-badge--offen" aria-label="Statik noch nicht vom Tragwerksplaner geprüft">
+              {statikLabel}
             </span>
           )}
         </div>
