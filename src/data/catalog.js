@@ -42,6 +42,21 @@ export const catalog = {
   AJ: { name: 'Systemrohr ML d 20 (Trinkwasser)', preis: null },
   AK: { name: 'Silent-PP Rohr d 90 (Abwasser)', preis: null },
   AL: { name: 'Silent-PP Rohr d 50 (Abwasser)', preis: null },
+  // Wand-Statik (codes.json 1.6) und Decke/Dach (codes.json 1.7, M2): Bild aus der Revit-Geometrie
+  AM: { name: 'Sturz 160/120', preis: null },
+  AN: { name: 'Sturz 160/200', preis: null },
+  AO: { name: 'Schraube VG 6×140', preis: null },
+  AQ: { name: 'Laibungsständer', preis: null },
+  AR: { name: 'Deckenbalken 80/280', preis: null },
+  AS: { name: 'Sparren 80/160', preis: null },
+  AT: { name: 'Kehlbalkenzange 60/160', preis: null },
+  AU: { name: 'Firstlasche OSB', preis: null },
+  AV: { name: 'Leitersprosse', preis: null },
+  AX: { name: 'Brett 24/200', preis: null },
+  AY: { name: 'Rauspund 24 mm', preis: null },
+  AZ: { name: 'Dachlatte 30/50', preis: null },
+  BA: { name: 'Unterdeckbahn', preis: null },
+  BB: { name: 'Windrispenband', preis: null },
 }
 
 export const fallbackIcon = asset('/icons/biy_icon.png')
@@ -58,6 +73,11 @@ export function formatMaterial(code) {
     case 'HFU': return `Holzfaserplatte ${typ}${m ? ' ' + m : ''} mm`.replace('  ', ' ')
     case 'DAE': return `${typ === 'MW' ? 'Mineralwolle' : 'Dämmung'} ${m} mm`
     case 'ZUG': return 'Stahlwinkel verzinkt'
+    case 'RSP': return `Rauspund Fichte ${typ} mm`
+    case 'LAT': return `Dachlatte ${typ} ${m} mm`
+    case 'BRE': return `Brett ${typ} ${m} mm`
+    case 'UDB': return 'Unterdeckbahn diffusionsoffen'
+    case 'WRB': return `Windrispenband ${m} mm`
     case 'GKB': return `Gipskarton GKB ${typ.replace('.', ',')} mm`
     case 'GEB': return `Geberit ${code.split('-').slice(1).join(' ').replace(/(\d+)$/, '$1 cm')}`
     case 'PP': return code.includes('-BOGEN-') || code.includes('-ABZW-') ? silentFt(code) : `Silent-PP ${code.split('-')[2].replace('d', 'd ')} mm`

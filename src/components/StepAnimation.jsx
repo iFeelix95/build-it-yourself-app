@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { createWallScene } from '../anim/wallScene'
 import { createVorwandScene } from '../anim/vorwandScene'
+import { createRoofScene } from '../anim/roofScene'
 import { setQuality } from '../anim/look'
 
-const SCENES = { wand: createWallScene, vorwand: createVorwandScene }
+const SCENES = { wand: createWallScene, vorwand: createVorwandScene, dach: createRoofScene }
 
 /** "(A)" im Text → Buchstaben-Chip */
 function withChips(text) {

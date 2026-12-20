@@ -288,7 +288,7 @@ export function positionsOf(teile) {
   }
   return [...groups.entries()].map(([buchstabe, list]) => {
     const art = list[0].bauteilart
-    const how = art === 'Beplankung' ? 'm2' : ['Verbindungsmittel', 'Zugverankerung'].includes(art) ? 'stk' : 'lfm'
+    const how = ['Beplankung', 'Bahn'].includes(art) ? 'm2' : ['Verbindungsmittel', 'Zugverankerung'].includes(art) ? 'stk' : 'lfm'
     const cuts = new Map()
     for (const b of list) {
       const k = how === 'm2' ? `${b.laenge}|${b.b}` : how === 'lfm' ? `${b.laenge}` : null
@@ -309,6 +309,26 @@ export function positionsOf(teile) {
   }).sort(byLetter)
 }
 
+/** Montagehinweise eines Modulschritts (steps.json 4.3 `montage`, Ausführung mit 2 Personen) */
+export function montageNotes(m) {
+  const out = []
+  if (m.personen || m.stand) out.push(`${m.personen || 2} Personen${m.stand ? ` · Standfläche: ${m.stand}` : ''}`)
+  if (m.hebehilfe) out.push(`Hebehilfe: ${m.hebehilfe}`)
+  if (m.hinweis) out.push(m.hinweis)
+  return out
+}
+
+/** Schritttext für Decke/Dach aus den Bauteilen (Anzahl je Bauteil, Zuschnitt steht unter „Material“) */
+function dachText(s, teile) {
+  if (!teile.length) return `${s.titel}. Für diesen Schritt gibt es noch keine Bauteile im Revit-Modell.`
+  const n = new Map()
+  for (const b of teile) {
+    const k = `${b.rolle_name || b.name} (${b.buchstabe})`
+    n.set(k, (n.get(k) || 0) + (b.menge || 1))
+  }
+  return `${s.titel}: ${[...n.entries()].map(([k, c]) => `${c} × ${k}`).join(', ')}.`
+}
+
 /** Bauabschnitt (Phase aus `ablauf[]`) eines Schritts: { id, nr, titel } */
 function phaseIndex(exp) {
   const idx = new Map()
@@ -322,6 +342,8 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
   const phasen = phaseIndex(exp)
   const sources = new Map()
   const sourceOf = (modul) => { if (!sources.has(modul)) sources.set(modul, { exp, modul }); return sources.get(modul) }
+  // Decke und Dach (Bauabschnitt „dach“): eine gemeinsame Szene für alle Dachmodule
+  const dachIds = new Set(((exp.ablauf || []).find((p) => p.id === 'dach') || { schritte: [] }).schritte)
   const teileVon = (id) => exp.bauteile.filter((b) => b.schritt === id).sort((a, b) => a.reihenfolge - b.reihenfolge)
   const wand = (modul) => exp.module.find((m) => m.id === modul)
   return schritte.map((s, i) => {
@@ -334,6 +356,8 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
     const w = wand(s.modul)
     const istWand = w && w.typ === 'wand'
     const istVorwand = w && w.typ === 'vorwand'
+    const istDach = !istWand && !istVorwand && dachIds.has(s.id)
+    const montage = s.montage ? montageNotes(s.montage) : []
     return {
       id: s.id,
       no: String(mitWand ? i + 1 : s.nr).padStart(2, '0'),
@@ -344,13 +368,14 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
       time: tpl.time,
       focus: tpl.focus,
       image: meta.photos?.[s.id] ? asset(meta.photos[s.id]) : undefined,
-      animation: istWand || istVorwand ? { scene: istVorwand ? 'vorwand' : 'wand', steps: [s.nr], source: sourceOf(s.modul) } : undefined,
+      animation: istWand || istVorwand ? { scene: istVorwand ? 'vorwand' : 'wand', steps: [s.nr], source: sourceOf(s.modul) }
+        : istDach ? { scene: 'dach', steps: [s.id], source: sourceOf('DACH') } : undefined,
       // Maßzeichnung (Reiter „Maße“, src/components/StepPlan.jsx) aus derselben Wand-Geometrie
       plan: (istWand && MASSE_WAENDE.includes(s.modul)) || istVorwand ? { source: sourceOf(s.modul), typ: istVorwand ? 'vorwand' : 'wand' } : undefined,
       materials: letters,
       tools: toolList(tools),
-      text: fillText(tpl.text, { teile, raster: istWand ? rasterOf(exp, s.modul) : null, modul: s.modul, vars: istVorwand ? vorwandVars(exp, s.modul) : {} }),
-      notes: tpl.notes,
+      text: fillText(tpl.text, { teile, raster: istWand ? rasterOf(exp, s.modul) : null, modul: s.modul, vars: istVorwand ? vorwandVars(exp, s.modul) : {} }) || (istDach ? dachText(s, teile) : ''),
+      notes: [...montage, ...(tpl.notes || [])],
       missingTemplate: !templateFor(s.vorlage, exp.projekt?.regeln?.steps),
     }
   })

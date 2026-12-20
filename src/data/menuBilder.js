@@ -21,7 +21,7 @@ export const GRUPPEN = [
     nr: '02',
     title: 'Decken & Dach',
     subtitle: 'Hülle schließen',
-    desc: 'Decke und Dach auf die gestellten Wände. Die Module folgen.',
+    desc: 'Deckenbalken, Rauspund-Belag, Sparrenpaare, Schalung, Bahn und Lattung – Schritt für Schritt aus dem Revit-Modell.',
     bild: asset('/landing/haus-fertig-1200.jpg'),
     bildPos: '42% center',
   },
@@ -40,6 +40,7 @@ export const GRUPPEN = [
 const ABSCHNITT_BILD = {
   rohbau_waende: ['/menu/rahmen.jpg'],
   aussen: ['/menu/holzfaser.jpg'],
+  dach: ['/landing/haus-fertig-1200.jpg', '42% center'],
   leitungen: ['/menu/leitungen.jpg'],
   daemmung_aw: ['/menu/daemmung.jpg'],
   luftdicht: ['/menu/luftdicht.jpg'],
