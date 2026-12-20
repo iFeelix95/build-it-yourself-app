@@ -141,9 +141,15 @@ export function createRoofScene(container, hooks = {}, source) {
         else gruppen.push({ rolle: b.rolle, teile: [b] })
       }
       // Wechseln sich die Rollen ab (z. B. Sparrenpaar = Sparren + Lasche + Zange), höchstens 10 Teilschritte
-      const k = Math.ceil(gruppen.length / 10)
+      // Einheiten beginnen, wenn die erste Rolle wiederkommt (z. B. je Sparrenpaar: Sparren, Laschen, Zange)
+      const einheiten = []
+      for (const g of gruppen) {
+        if (!einheiten.length || g.rolle === gruppen[0].rolle) einheiten.push([])
+        einheiten[einheiten.length - 1].push(...g.teile)
+      }
+      const k = Math.ceil(einheiten.length / 10)
       const teil = []
-      for (let i = 0; i < gruppen.length; i += k) teil.push(gruppen.slice(i, i + k).flatMap((g) => g.teile))
+      for (let i = 0; i < einheiten.length; i += k) teil.push(einheiten.slice(i, i + k).flat())
       for (const list of teil) {
         const n = list.length
         const dur = Math.min(T_MAX, Math.max(T_MIN, n * 0.12 + T_TEIL))

@@ -57,6 +57,8 @@ export const catalog = {
   AZ: { name: 'Dachlatte 30/50', preis: null },
   BA: { name: 'Unterdeckbahn', preis: null },
   BB: { name: 'Windrispenband', preis: null },
+  BC: { name: 'OSB-Verlegeplatte 22 N+F', preis: null },
+  BD: { name: 'Holzfaser-Unterdeckplatte 22', preis: null },
 }
 
 export const fallbackIcon = asset('/icons/biy_icon.png')
@@ -68,7 +70,7 @@ export function formatMaterial(code) {
   const m = (mass || '').replace(/x/g, ' × ').replace('.', ',')
   switch (gruppe) {
     case 'KVH': return `KVH ${typ} ${m} mm`
-    case 'OSB': return `OSB/${typ} ${m} mm`
+    case 'OSB': return `OSB/${typ} ${m} mm${code.endsWith('-NF') ? ' Nut und Feder' : ''}`
     case 'SCH': return `${{ VG: 'Vollgewinde', TG: 'Teilgewinde', SP: 'Holzschraube' }[typ] || 'Schraube'} ${m} mm`
     case 'HFU': return `Holzfaserplatte ${typ}${m ? ' ' + m : ''} mm`.replace('  ', ' ')
     case 'DAE': return `${typ === 'MW' ? 'Mineralwolle' : 'Dämmung'} ${m} mm`
