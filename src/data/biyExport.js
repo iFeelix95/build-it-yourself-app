@@ -361,7 +361,9 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
     return {
       id: s.id,
       no: String(mitWand ? i + 1 : s.nr).padStart(2, '0'),
-      title: mitWand && istWand ? `${s.modul} · ${s.titel}` : s.titel,
+      // Giebeldreieck West/Ost haben gleiche Schritttitel -> Modul voranstellen
+      title: mitWand && istWand ? `${s.modul} · ${s.titel}`
+        : istDach && /^Giebeldreieck/.test(w?.titel || '') ? `${w.titel}: ${s.titel}` : s.titel,
       vorlage: s.vorlage,
       modul: s.modul,
       phase: ph || null,
