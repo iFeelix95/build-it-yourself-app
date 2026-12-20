@@ -59,6 +59,7 @@ export const catalog = {
   BB: { name: 'Windrispenband', preis: null },
   BC: { name: 'OSB-Verlegeplatte 22 N+F', preis: null },
   BD: { name: 'Holzfaser-Unterdeckplatte 22', preis: null },
+  BE: { name: 'Sparren 80/180', preis: null },
 }
 
 export const fallbackIcon = asset('/icons/biy_icon.png')
