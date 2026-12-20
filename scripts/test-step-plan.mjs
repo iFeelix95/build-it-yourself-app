@@ -25,13 +25,17 @@ assert.equal(p1.liste.filter((z) => z.art === 'Verbindungsmittel').reduce((n, z)
 const rs = p1.parts.filter((p) => p.rolle === 'ES').sort((a, b) => a.x0 - b.x0)
 assert.equal(rs[0].kz, 'RS01')
 
-// W1.07: OSB innen → Ansicht von innen, Plattenbreiten 31,25 + 125 + 125 + 15,25
+// W1.07: OSB innen → Ansicht von innen, Plattenbreiten 31,25 + 123,5 + 64 + 77,8 (Export 20.12.)
 const p7 = buildStepPlan(exp, 'W1.07')
 assert.equal(p7.ansicht, 'innen')
 const pb = p7.chains.unten.find((c) => c.titel === 'Plattenbreiten').punkte
-assert.deepEqual(pb.slice(1).map((x, i) => Math.round(x - pb[i])), [313, 1250, 1250, 153])
-// leerer Schritt
-assert.equal(buildStepPlan(exp, 'W1.03').leer, true)
+assert.deepEqual(pb.slice(1).map((x, i) => Math.round(x - pb[i])), [313, 1235, 640, 778])
+// W1.03 befestigen: nur 4 Wandfuß-Schrauben (SF), keine Hölzer
+const p3 = buildStepPlan(exp, 'W1.03')
+assert.equal(p3.liste.filter((z) => z.art === 'Verbindungsmittel').reduce((n, z) => n + z.stueck, 0), 4)
+assert.equal(p3.liste.filter((z) => z.art !== 'Verbindungsmittel').length, 0)
+// leerer Schritt (Klemmfilz ist Mengenregel, kein Bauteil)
+assert.equal(buildStepPlan(exp, 'W1.06').leer, true)
 
 // alle Wandschritte: Zeichnung entsteht ohne Fehler, keine NaN
 let n = 0
