@@ -13,6 +13,8 @@ import { modules as handModules, PROJEKT_EXPORT, wandWerkzeuge } from './modules
 
 /** Bauabschnitte (ablauf[].id), die in der Übersicht unter „Rohbau“ stehen; alle übrigen unter „Hülle & Ausbau“ */
 export const ROHBAU_ABSCHNITTE = ['rohbau_waende', 'aussen']
+/** Bauabschnitte unter „Decken & Dach“ */
+export const DACH_ABSCHNITTE = ['dach']
 
 const nr = (id) => Number(String(id).replace(/\D+/g, '')) || 0
 
@@ -46,7 +48,7 @@ export function phaseModulesFromExport(exp, datei) {
       locked: false,
       price: '89',
       // Gruppe in der Modulübersicht: Rohbau (Wände stellen, Holzfaser außen), danach Hülle & Ausbau
-      phase: ROHBAU_ABSCHNITTE.includes(ph.id) ? 'tragwerk' : 'ausbau',
+      phase: ROHBAU_ABSCHNITTE.includes(ph.id) ? 'tragwerk' : DACH_ABSCHNITTE.includes(ph.id) ? 'decken-dach' : 'ausbau',
       ablaufId: ph.id,
       titel: ph.titel,
       schrittZahl: st.length,
@@ -108,7 +110,8 @@ export function moduleForWall(mod, wall) {
 
 export function mergeModules(hand, fromExport) {
   const have = new Set(fromExport.map((m) => m.id))
-  const keep = hand.filter((m) => !(m.platzhalter && have.has(m.platzhalter.toLowerCase())))
+  const dach = fromExport.some((m) => m.phase === 'decken-dach')
+  const keep = hand.filter((m) => !(m.platzhalter && have.has(m.platzhalter.toLowerCase())) && !(dach && m.placeholder && m.phase === 'decken-dach'))
   const abschnitte = fromExport.filter((m) => m.bauabschnitt) // Reihenfolge = Bauablauf, nicht umsortieren
   const walls = [...abschnitte,
     ...[...fromExport.filter((m) => !m.bauabschnitt), ...keep.filter((m) => m.phase === 'tragwerk')].sort((a, b) => nr(a.id) - nr(b.id))]
