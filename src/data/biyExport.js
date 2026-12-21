@@ -11,6 +11,9 @@ import { asset } from '../utils/asset'
 import { catalog, fallbackIcon, formatEuro, formatMaterial } from './catalog'
 import { fallbackTemplate, templateFor } from './stepTemplates'
 
+/** Bauabschnitte, die die gemeinsame Dach-/Hüllen-Szene (roofScene) zeigen */
+export const SZENE_DACH = ['dach', 'huelle']
+
 export const SCHEMA = 'biy-export/1'
 
 const cache = new Map()
@@ -349,7 +352,9 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
   const sources = new Map()
   const sourceOf = (modul) => { if (!sources.has(modul)) sources.set(modul, { exp, modul }); return sources.get(modul) }
   // Decke und Dach (Bauabschnitt „dach“): eine gemeinsame Szene für alle Dachmodule
-  const dachIds = new Set(((exp.ablauf || []).find((p) => p.id === 'dach') || { schritte: [] }).schritte)
+  // M3: Hülle (Fenster, Fassade, Fallrohre) läuft in derselben Szene weiter
+  const dachIds = new Set((exp.ablauf || []).filter((p) => SZENE_DACH.includes(p.id)).flatMap((p) => p.schritte))
+  const huelleIds = new Set(((exp.ablauf || []).find((p) => p.id === 'huelle') || { schritte: [] }).schritte)
   const teileVon = (id) => exp.bauteile.filter((b) => b.schritt === id).sort((a, b) => a.reihenfolge - b.reihenfolge)
   const wand = (modul) => exp.module.find((m) => m.id === modul)
   return schritte.map((s, i) => {
@@ -380,7 +385,7 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
         : istDach ? { scene: 'dach', steps: [s.id], source: sourceOf('DACH') } : undefined,
       // Maßzeichnung (Reiter „Maße“, src/components/StepPlan.jsx) aus derselben Wand-Geometrie
       plan: (istWand && MASSE_WAENDE.includes(s.modul)) || istVorwand ? { source: sourceOf(s.modul), typ: istVorwand ? 'vorwand' : 'wand' }
-        : istDach ? { source: sourceOf('DACH'), typ: 'dach' } : undefined,
+        : istDach ? { source: sourceOf('DACH'), typ: huelleIds.has(s.id) ? 'fassade' : 'dach' } : undefined,
       // Handgriffe und Werkzeug aus steps.json `montage` (Dach, R17): nummerierte Arbeitsanweisung unter dem Text
       handgriffe: (s.montage && s.montage.handgriffe) || [],
       werkzeug: (s.montage && s.montage.werkzeug) || [],

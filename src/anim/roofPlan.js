@@ -16,19 +16,21 @@
  */
 import { cm } from './stepPlan.js'
 
-const C = {
+export const C = {
   linie: '#3d2410', vorher: '#d9d4cc', vorherRand: '#9c948a', jetzt: '#e0a44f', jetztRand: '#8a5a1c',
   vm: '#b3261e', mass: '#2b4a66', papier: '#fbf8f3', wand: '#b9b1a6', schnitt: '#6d8fb0',
 }
-const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-const f1 = (v) => (Math.round(v * 10) / 10).toString()
+export const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+export const f1 = (v) => (Math.round(v * 10) / 10).toString()
 const VM_ARTEN = new Set(['Verbindungsmittel', 'Winkelverbinder', 'Zugverankerung'])
-const istVm = (b) => !!b.teile || VM_ARTEN.has(b.bauteilart)
+// Verbinder = rot gezeichnet und als Verbinder gelistet; Körper aus `teile` wie Dachsteine, Rinne, Fenster, Bretter
+// (M3) sind Bauteile. Ohne Bauteilart (ältere Exporte) bleibt jedes `teile`-Bauteil ein Verbinder.
+const VM_ROT = new Set([...VM_ARTEN, 'Band', 'Halter'])
+const istVm = (b) => VM_ROT.has(b.bauteilart) || (!!b.teile && !b.bauteilart)
 
 /** Schritte des Bauabschnitts „dach“ in Bau-Reihenfolge */
 function dachSchritte(exp) {
-  const ph = (exp.ablauf || []).find((p) => p.id === 'dach')
-  return ph ? ph.schritte : []
+  return (exp.ablauf || []).filter((p) => p.id === 'dach' || p.id === 'huelle').flatMap((p) => p.schritte)
 }
 
 /** Ecken eines `lage`-Quaders (mm, Welt) */
@@ -40,7 +42,7 @@ function boxCorners(b) {
   }
   return out
 }
-function quaderCorners(k) {
+export function quaderCorners(k) {
   const o = k.slice(0, 3), ex = k.slice(3, 6), ey = k.slice(6, 9), ez = k.slice(9, 12)
   const out = []
   for (const a of [0, k[12]]) for (const c of [0, k[13]]) for (const d of [0, k[14]]) {
@@ -48,7 +50,7 @@ function quaderCorners(k) {
   }
   return out
 }
-const bbox = (pts) => {
+export const bbox = (pts) => {
   const r = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity, z0: Infinity, z1: -Infinity }
   for (const p of pts) {
     r.x0 = Math.min(r.x0, p[0]); r.x1 = Math.max(r.x1, p[0]); r.y0 = Math.min(r.y0, p[1]); r.y1 = Math.max(r.y1, p[1])
@@ -58,7 +60,7 @@ const bbox = (pts) => {
 }
 
 /** konvexe Hülle (2D, Andrew) – für schräg liegende Bänder/Winkel statt Hüllquader */
-function hull(pts) {
+export function hull(pts) {
   const p = [...pts].sort((a, c) => a[0] - c[0] || a[1] - c[1])
   if (p.length < 3) return p
   const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
@@ -168,8 +170,8 @@ export function buildRoofPlan(exp, stepId) {
 
   // Achsen der Bauteile dieses Schritts (schmale Bauteile quer zum First: Balken, Sparren, Konterlatten, Ständer)
   const holzJetzt = jetzt.filter((t) => !t.vm)
-  // Laschen (22 mm) seitlich am Sparren sind keine eigene Achse
-  const quer = holzJetzt.filter((t) => t.sh.box.x1 - t.sh.box.x0 < 400 && t.sh.box.x1 - t.sh.box.x0 >= 40)
+  // Laschen (22 mm) seitlich am Sparren sind keine eigene Achse; Körper aus `teile` (Steine, Bretter) auch nicht
+  const quer = holzJetzt.filter((t) => !t.b.teile && t.sh.box.x1 - t.sh.box.x0 < 400 && t.sh.box.x1 - t.sh.box.x0 >= 40)
   const laengs = holzJetzt.filter((t) => t.sh.box.x1 - t.sh.box.x0 >= 400 && t.b.profil)
   const achsen = []
   for (const t of quer) {
@@ -390,7 +392,7 @@ function planView(plan, o, X, Y, s) {
 }
 
 /** Schnitt bzw. Ausschnitt davon in ein Fenster (win: y0, y1, z0, z1 in mm) */
-function sectionView(plan, o, X, Y, s, win, { clipId, details = false } = {}) {
+export function sectionView(plan, o, X, Y, s, win, { clipId, details = false } = {}) {
   const py = (y) => X + (y - win.y0) * s
   const pz = (z) => Y + (win.z1 - z) * s
   const W = (win.y1 - win.y0) * s, H = (win.z1 - win.z0) * s

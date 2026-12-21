@@ -37,10 +37,10 @@ const farbe = (b) => (b.material || '').startsWith('HFU') ? FARBE.Holzfaser : FA
 
 /** Schritte des Bauabschnitts „dach“ in Bau-Reihenfolge */
 export function roofSteps(exp) {
-  const ph = (exp.ablauf || []).find((p) => p.id === 'dach')
-  if (!ph) return []
+  const ids = (exp.ablauf || []).filter((p) => p.id === 'dach' || p.id === 'huelle').flatMap((p) => p.schritte) // M3: Hülle
+  if (!ids.length) return []
   const byId = new Map(exp.schritte.map((s) => [s.id, s]))
-  return ph.schritte.map((id) => byId.get(id)).filter(Boolean)
+  return ids.map((id) => byId.get(id)).filter(Boolean)
 }
 
 /* ── Material ── */
