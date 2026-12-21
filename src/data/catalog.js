@@ -76,7 +76,7 @@ export const catalog = {
   V: { name: 'Schraube VG 8×160', preis: 0.75, richtpreis: true },
   W: { name: 'Schraube VG 8×140', preis: 0.65, richtpreis: true },
   BF: { name: 'Schraube VG 8×300 (Sparrenfuß)', preis: 1.6, richtpreis: true },
-  BG: { name: 'Winkelverbinder 90×90×65', preis: 1.4, richtpreis: true },
+  BG: { name: 'Winkelverbinder 105×105×90', preis: 1.4, richtpreis: true },
   BH: { name: 'Breitrückenklammer 50', preis: 0.01, richtpreis: true },
   BI: { name: 'Tellerkopfschraube 6×120', preis: 0.28, richtpreis: true },
   BJ: { name: 'Rillennagel 3,1×90', preis: 0.03, richtpreis: true },
@@ -128,6 +128,10 @@ export const catalog = {
   DA: { name: 'Holzbauschraube 6×140', preis: 0.18, richtpreis: true },
   DB: { name: 'Edelstahl-Fassadenschraube 4,5×70', preis: 0.11, richtpreis: true },
   DC: { name: 'Edelstahl-Fassadenschraube 4,5×50', preis: 0.08, richtpreis: true },
+  // Gerüst (codes.json 2.5): Miete samt Auf- und Abbau, kein Kaufteil
+  DG: { name: 'Fassadengerüst 73 cm (Miete)', preis: null },
+  DH: { name: 'Dachfang mit Schutzwand 2 m (Miete)', preis: null },
+  DI: { name: 'Gerüstleiter (Miete)', preis: null },
   // 21.12.2026: Bodenplatte (Sperrbahn) und Aussteifung der Wände (Lochblech über den Elementstoß)
   DD: { name: 'Mauersperrbahn R 500, 19 cm (Außenwand)', preis: 3.2, einheit: 'm2', richtpreis: true },
   DE: { name: 'Mauersperrbahn R 500, 14 cm (Innenwand)', preis: 3.2, einheit: 'm2', richtpreis: true },
@@ -156,6 +160,7 @@ export function formatMaterial(code) {
     case 'RSP': return `Rauspund Fichte ${typ} mm`
     case 'LAT': return `Dachlatte ${typ} ${m} mm`
     case 'DOU': return code.split('-').length > 2 ? `Douglasie ${m} mm${typ === 'STP' ? ' (Stülpschalung)' : ''}` : `Douglasie ${typ.replace(/x/g, ' × ')} mm gehobelt`
+    case 'GER': return 'Miete, stellt der Gerüstbauer'
     case 'BRE': return `Brett ${typ} ${m} mm`
     case 'UDB': return 'Unterdeckbahn diffusionsoffen'
     case 'WRB': return `Windrispenband ${m} mm`

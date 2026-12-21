@@ -1,0 +1,48 @@
+/**
+ * Prüft Drehbuch und Zeichnung der Dach-Schritte gegen einen Export:
+ * jedes Bauteil des Schritts wird genau einmal vollständig gezeigt, Zeiten liegen im Kapitel, die Zeichnung ist sauber.
+ * Aufruf: node scripts/test-dach-regie.mjs [pfad/zum/export.json]
+ */
+import fs from 'node:fs'
+import { regie } from '../src/anim/dachRegie.js'
+import { buildRoofPlan, bbox } from '../src/anim/roofPlan.js'
+import { dachBlatt } from '../src/anim/dachPlaene.js'
+
+const datei = process.argv[2] || new URL('../public/data/project-automation/biy-export.json', import.meta.url)
+const exp = JSON.parse(fs.readFileSync(datei, 'utf8'))
+let fehler = 0
+const pruefe = (ok, t) => { if (!ok) { fehler++; console.error('FEHLER', t) } }
+
+const ecken = exp.bauteile.filter((b) => /^W\d+$/.test(b.modul) && b.lage && b.bauteilart === 'Schwelle/Rähm').flatMap((b) => {
+  const { ursprung: o, x, y, z } = b.lage
+  return [0, b.laenge].flatMap((p) => [0, b.b].flatMap((q) => [0, b.h].map((r) => [0, 1, 2].map((i) => o[i] + x[i] * p + y[i] * q + z[i] * r))))
+})
+const haus = bbox(ecken)
+const alle = exp.bauteile.filter((b) => /^(DE|DA|DH|GW|GO)\./.test(b.schritt || ''))
+let mitBuch = 0
+for (const step of exp.schritte.filter((s) => /^(DE|DA|DH|GW|GO)\./.test(s.id))) {
+  const teile = alle.filter((b) => b.schritt === step.id)
+  const buch = regie(step, teile, haus, alle)
+  if (!buch) continue
+  mitBuch++
+  const stuecke = new Map()
+  for (const k of buch.kapitel) {
+    pruefe(k.titel && k.text && k.kamera && k.dauer > 0, `${step.id} „${k.titel}“ unvollständig`)
+    for (const w of k.bewegungen || []) {
+      pruefe(w.start >= 0 && w.start + w.dauer <= k.dauer + 0.01, `${step.id} „${k.titel}“: ${w.b.id} läuft über das Kapitelende`)
+      if (!stuecke.has(w.b)) stuecke.set(w.b, [])
+      stuecke.get(w.b).push(...[].concat(w.teil === undefined ? 'ganz' : w.teil))
+    }
+  }
+  for (const b of teile) {
+    const s = stuecke.get(b) || []
+    const soll = s.includes('ganz') ? 1 : ((b.teile && b.teile.zyl) || []).length + (((b.teile && b.teile.quader) || []).length ? 1 : 0)
+    pruefe(s.length === soll && new Set(s).size === s.length, `${step.id}: ${b.id} ${s.length} von ${soll} Stücken gezeigt`)
+  }
+  const { svg } = dachBlatt(buildRoofPlan(exp, step.id), exp) || {}
+  pruefe(svg && !/NaN|undefined|Infinity/.test(svg), `${step.id}: Zeichnung fehlt oder enthält ungültige Werte`)
+  console.log(`ok    ${step.id}: ${buch.kapitel.length} Kapitel, ${teile.length} Bauteile`)
+}
+if (!mitBuch) console.log('Hinweis: Export ohne Gerüst und Bauteilfamilien, kein Drehbuch aktiv')
+console.log('Fehler:', fehler)
+process.exit(fehler ? 1 : 0)

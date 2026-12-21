@@ -278,6 +278,8 @@ function materialEntry(exp, p) {
       return b ? {
         bauteilart: b.bauteilart, material: b.material, laenge: b.laenge, b: b.b, h: b.h,
         mesh: b.mesh, d: b.rohr ? b.rohr.d : b.formteil ? b.formteil.d : undefined, winkel: b.formteil ? b.formteil.winkel : undefined,
+        // Haus-Bauteile: echte Form (Einzelteile, Profil, Bauteilfamilie), damit das Bild das Teil aus der Animation zeigt
+        teile: b.teile, profil: b.profil, rolle: b.rolle, familie: b.familie && exp.familien ? { typ: b.familie.typ, ...exp.familien[b.familie.typ] } : undefined,
       } : null
     })(),
   }

@@ -1,0 +1,168 @@
+/**
+ * Geometrie und Oberfläche der Bauteile aus `teile` (Verbinder, Bleche, Dachhaut, Fenster, Gerüst): gemeinsam für die
+ * Haus-Szene (roofScene.js) und die Materialbilder (partThumb.js), damit das Bild in der Liste genau das Teil aus
+ * der Animation zeigt.
+ */
+import * as THREE from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+
+export const MM = 0.001
+
+/** Revit (x, y, z) mm → Three (x, z, −y) m */
+export const R = (p) => new THREE.Vector3(p[0] * MM, p[2] * MM, -p[1] * MM)
+export const Rdir = (v) => new THREE.Vector3(v[0], v[2], -v[1])
+
+/**
+ * Metall und Dachhaut je Rolle (M3-Rollen schon vorbereitet, Abstimmung mit Thread „Hülle dicht machen“ 21.12.):
+ * Dachsteine ziegelrot, Bleche/Rinne Stahl beschichtet anthrazit, Kunststoff schwarz, Alu blank, Edelstahl/verzinkt.
+ */
+export const OBERFLAECHE = {
+  verzinkt: { color: '#b9bfc4', metalness: 0.85, roughness: 0.38 },
+  edelstahl: { color: '#c8ccd0', metalness: 0.9, roughness: 0.26 },
+  alu: { color: '#d3d6d9', metalness: 0.9, roughness: 0.3 },
+  anthrazit: { color: '#3a3e42', metalness: 0.3, roughness: 0.5 },
+  kunststoff: { color: '#1d1e20', metalness: 0, roughness: 0.6 },
+  dachstein: { color: '#8f3d27', metalness: 0, roughness: 0.82 },
+  weiss: { color: '#eceeee', metalness: 0, roughness: 0.45 },
+  glas: { color: '#a9c4cc', metalness: 0.1, roughness: 0.05, opacity: 0.35 },
+  dichtband: { color: '#3c3f42', metalness: 0, roughness: 0.9 },
+  douglasie: { color: '#b98260', metalness: 0, roughness: 0.75 },
+  latte: { color: '#cfb38c', metalness: 0, roughness: 0.85 },
+  netz: { color: '#5f7f9a', metalness: 0.2, roughness: 0.6 },
+}
+const ROLLE_OBERFLAECHE = {
+  DST: 'dachstein', OGS: 'dachstein', FST: 'dachstein', FES: 'dachstein',
+  RIN: 'anthrazit', RVB: 'anthrazit', REN: 'anthrazit', RST: 'anthrazit', FAR: 'anthrazit', TBL: 'anthrazit', RHT: 'anthrazit', FRS: 'anthrazit',
+  TKM: 'kunststoff', LFR: 'kunststoff', LGT: 'alu', SKL: 'edelstahl', OSS: 'edelstahl', FKL: 'edelstahl', FLH: 'edelstahl',
+  // Fenster/Türen (M3)
+  FEN: 'weiss', HST: 'weiss', HSF: 'weiss', FGL: 'glas', HSG: 'glas', HTU: 'anthrazit',
+  FMB: 'dichtband', FBD: 'dichtband', DBA: 'dichtband', FSR: 'verzinkt', FKZ: 'kunststoff', TSP: 'kunststoff', FBA: 'alu',
+  // Fassade (M3): Stülpschalung Douglasie
+  FSB: 'douglasie', FLB: 'douglasie', FAL: 'douglasie', FGA: 'douglasie', FEB: 'douglasie', FLA: 'latte',
+  GRN: 'netz', // Dachfang-Schutzwand
+  FLP: 'alu', FLV: 'verzinkt', FEV: 'edelstahl', FSS: 'edelstahl',
+}
+export const oberflaeche = (b) => OBERFLAECHE[ROLLE_OBERFLAECHE[b.rolle] || 'verzinkt']
+
+/** Dreiecke umdrehen, falls eine Lage-Basis gespiegelt ist (sonst wären die Flächen innen) */
+export function fixWinding(g, m) {
+  if (m.determinant() >= 0) return
+  const idx = g.index
+  if (idx) for (let i = 0; i < idx.count; i += 3) { const a = idx.getX(i + 1); idx.setX(i + 1, idx.getX(i + 2)); idx.setX(i + 2, a) }
+}
+
+/**
+ * Kopfform je Verbindungsmittel (Ø als Vielfaches von d, Höhe in mm, Lage zur Oberfläche):
+ * TK Tellerkopf liegt auf, VG Zylinderkopf versenkt bündig, HB Senkkopf bündig, Nägel Flachkopf liegt auf.
+ */
+function kopf(material, d) {
+  if (/^SCH-TK/.test(material)) return { r: 1.25 * d, h: 2.2, auf: true }
+  if (/^SCH-VG/.test(material)) return { r: 0.65 * d, h: 5, auf: false }
+  if (/^SCH-HB/.test(material)) return { r: 1.0 * d, h: 3, auf: false }
+  if (/^NAG/.test(material)) return { r: 1.25 * d, h: 1.4, auf: true }
+  return { r: 1.05 * d, h: Math.max(1.5, 0.5 * d), auf: true }
+}
+
+/**
+ * Verbindungsmittel und Metallteile (R17): Bauteil mit `teile` = Einzelteile aus Revit (Welt-mm).
+ * zyl [x0,y0,z0,x1,y1,z1,d] (Schraube/Nagel, Spitze bei p1), quader [o(3),ex(3),ey(3),ez(3),lx,ly,lz] (Winkel, Band, Klammer).
+ * Schrauben und Nägel bekommen den Kopf ihrer Bauart, damit man Einschraubpunkt und Richtung erkennt.
+ * Rückgabe: Geometrie + mittlere Eintreibrichtung und -länge (für die Animation).
+ */
+const UP = new THREE.Vector3(0, 1, 0)
+export function partsGeometry(b, fein) {
+  const gs = []
+  const drive = new THREE.Vector3()
+  let lenSum = 0, nZyl = 0
+  const seg = fein ? 10 : 6
+  for (const z of b.teile.zyl || []) {
+    const a = R(z.slice(0, 3)), e = R(z.slice(3, 6))
+    const len = a.distanceTo(e)
+    if (len < 1e-4) continue
+    const d = (z[6] || 4) * MM
+    if (b.bauteilart === 'Gerüst') { // Gerüstrohr: gerades Rohr ohne Kopf und Spitze
+      const g = new THREE.CylinderGeometry(d / 2, d / 2, len, d > 0.02 ? 10 : 4)
+      g.translate(0, len / 2, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, e.clone().sub(a).normalize()))
+      g.translate(a.x, a.y, a.z)
+      gs.push(g.toNonIndexed())
+      continue
+    }
+    const r = Math.max(0.0014, d * 0.5)
+    const dir = e.clone().sub(a).normalize()
+    drive.add(dir); lenSum += len; nZyl++
+    const q = new THREE.Quaternion().setFromUnitVectors(UP, dir)
+    const k = kopf(b.material || '', d)
+    const kh = k.h * MM
+    const shaft = new THREE.CylinderGeometry(r, r * 0.55, len, seg).translate(0, len / 2, 0)
+    // Kopf: aufliegend außerhalb des Holzes (−kh … 0) oder versenkt (Oberseite 0,5 mm über der Fläche)
+    const head = new THREE.CylinderGeometry(Math.max(k.r, r * 1.4), Math.max(k.r, r * 1.4) * (k.auf ? 1 : 0.6), kh, seg + 2)
+      .translate(0, k.auf ? -kh / 2 : kh / 2 - 0.0005, 0)
+    for (const g of [shaft, head]) {
+      g.applyQuaternion(q); g.translate(a.x, a.y, a.z)
+      gs.push(g.index ? g.toNonIndexed() : g)
+    }
+  }
+  for (const k of b.teile.quader || []) {
+    const o = R(k.slice(0, 3))
+    const ex = Rdir(k.slice(3, 6)).multiplyScalar(Math.max(k[12], 1) * MM)
+    const ey = Rdir(k.slice(6, 9)).multiplyScalar(Math.max(k[13], 1) * MM)
+    const ez = Rdir(k.slice(9, 12)).multiplyScalar(Math.max(k[14], 1.5) * MM)
+    const g = new THREE.BoxGeometry(1, 1, 1).translate(0.5, 0.5, 0.5)
+    const m = new THREE.Matrix4().makeBasis(ex, ey, ez).setPosition(o)
+    g.applyMatrix4(m)
+    fixWinding(g, m)
+    gs.push(g.toNonIndexed())
+  }
+  if (!gs.length) return null
+  for (const g of gs) { g.deleteAttribute('uv') }
+  const m = mergeGeometries(gs, false)
+  m.computeVertexNormals()
+  return { geo: m, drive: nZyl ? drive.normalize() : null, len: nZyl ? lenSum / nZyl : 0 }
+}
+
+
+/** Kontur [[x, y], …] mit runden Ecken (Radius r) als Shape */
+function rundeKontur(k, r) {
+  const s = new THREE.Shape()
+  if (!r) { k.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); s.closePath(); return s }
+  const n = k.length
+  for (let i = 0; i < n; i++) {
+    const p = k[i], a = k[(i + n - 1) % n], c = k[(i + 1) % n]
+    const to = (q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); const t = Math.min(r, l / 2) / l; return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t] }
+    const e = to(a), f = to(c)
+    if (i) s.lineTo(...e); else s.moveTo(...e)
+    s.quadraticCurveTo(p[0], p[1], ...f)
+  }
+  s.closePath()
+  return s
+}
+
+/**
+ * Bauteilfamilie (biy-revit-tools rules/familien.json, im Export unter `familien`): dieselbe Beschreibung, aus der die
+ * Revit-Familie entsteht, mit Löchern, Rippen und Rundungen. Rückgabe in m, Achsen der Familie (x, y, z).
+ */
+export function familieGeometry(fam) {
+  const gs = []
+  for (const k of fam.koerper) {
+    const shape = rundeKontur(k.kontur, k.radius)
+    for (const [x, y, d] of k.loecher || []) shape.holes.push(new THREE.Path().absarc(x, y, d / 2, 0, Math.PI * 2, true))
+    const g = new THREE.ExtrudeGeometry(shape, { depth: k.dicke, bevelEnabled: false, curveSegments: 10 })
+    const x = new THREE.Vector3(...k.x), y = new THREE.Vector3(...k.y), z = x.clone().cross(y)
+    g.applyMatrix4(new THREE.Matrix4().makeBasis(x, y, z).setPosition(...k.o))
+    g.deleteAttribute('uv')
+    gs.push(g.index ? g.toNonIndexed() : g)
+  }
+  const g = mergeGeometries(gs, false)
+  g.scale(MM, MM, MM)
+  g.computeVertexNormals()
+  return g
+}
+
+/** Familie an ihrer Stelle im Haus (`bauteil.familie` = {typ, ursprung, x, y, z}) */
+export function familieImHaus(b, exp) {
+  const f = b.familie, fam = f && exp.familien && exp.familien[f.typ]
+  if (!fam) return null
+  const g = familieGeometry(fam)
+  g.applyMatrix4(new THREE.Matrix4().makeBasis(Rdir(f.x), Rdir(f.y), Rdir(f.z)).setPosition(R(f.ursprung)))
+  return g
+}
