@@ -109,7 +109,8 @@ export function moduleForWall(mod, wall) {
 }
 
 export function mergeModules(hand, fromExport) {
-  const have = new Set(fromExport.map((m) => m.id))
+  // Wände aus dem Export: alte Modul-IDs (w4) und Wände der Bauabschnitte (W4 in „Rohbau“) ersetzen Platzhalter
+  const have = new Set([...fromExport.map((m) => m.id), ...fromExport.flatMap((m) => (m.wandAuswahl || []).map((w) => w.id.toLowerCase()))])
   const dach = fromExport.some((m) => m.phase === 'decken-dach')
   const keep = hand.filter((m) => !(m.platzhalter && have.has(m.platzhalter.toLowerCase())) && !(dach && m.placeholder && m.phase === 'decken-dach'))
   const abschnitte = fromExport.filter((m) => m.bauabschnitt) // Reihenfolge = Bauablauf, nicht umsortieren

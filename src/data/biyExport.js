@@ -174,8 +174,8 @@ export function rasterOf(exp, modul) {
   return best
 }
 
-/** Wände mit Reiter „Maße“ (Felix 16.12.: erst W1 zum Ansehen; weitere hier ergänzen) */
-export const MASSE_WAENDE = ['W1']
+/** Wände mit Reiter „Maße“: erst W1 (Felix 16.12.), seit 21.12.2026 alle Wände (alle 89 Wandschritte offline geprüft) */
+export const MASSE_WAENDE = /^W\d+$/
 
 const fmtCm = (mm) => (mm / 10).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' cm'
 
@@ -321,7 +321,8 @@ export function positionsOf(teile) {
 export function montageNotes(m) {
   const out = []
   if (m.personen || m.stand) out.push(`${m.personen || 2} Personen${m.stand ? ` · Standfläche: ${m.stand}` : ''}`)
-  if (m.hebehilfe) out.push(`Hebehilfe: ${m.hebehilfe}`)
+  if (m.hebehilfe) out.push(`Hebehilfe: ${m.hebehilfe}${m.gewicht_kg ? ` (Rahmen ≈ ${m.gewicht_kg} kg)` : ''}`)
+  else if (m.gewicht_kg) out.push(`Rahmen ≈ ${m.gewicht_kg} kg: zu zweit ohne Hebehilfe`)
   if (m.hinweis && !(m.handgriffe && m.handgriffe.length)) out.push(m.hinweis)
   return out
 }
@@ -384,10 +385,12 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
       animation: istWand || istVorwand ? { scene: istVorwand ? 'vorwand' : 'wand', steps: [s.nr], source: sourceOf(s.modul) }
         : istDach ? { scene: 'dach', steps: [s.id], source: sourceOf('DACH') } : undefined,
       // Maßzeichnung (Reiter „Maße“, src/components/StepPlan.jsx) aus derselben Wand-Geometrie
-      plan: (istWand && MASSE_WAENDE.includes(s.modul)) || istVorwand ? { source: sourceOf(s.modul), typ: istVorwand ? 'vorwand' : 'wand' }
+      plan: (istWand && MASSE_WAENDE.test(s.modul)) || istVorwand ? { source: sourceOf(s.modul), typ: istVorwand ? 'vorwand' : 'wand' }
         : istDach ? { source: sourceOf('DACH'), typ: huelleIds.has(s.id) ? 'fassade' : 'dach' } : undefined,
       // Handgriffe und Werkzeug aus steps.json `montage` (Dach, R17): nummerierte Arbeitsanweisung unter dem Text
-      handgriffe: (s.montage && s.montage.handgriffe) || [],
+      // Wandschritte (steps.json 4.10): Platzhalter {n:X}, {raster}, [[…]] wie im Schritttext füllen, leere Sätze weglassen
+      handgriffe: ((s.montage && s.montage.handgriffe) || [])
+        .map((h) => (istWand ? fillText(h, { teile, raster: rasterOf(exp, s.modul), modul: s.modul }) : h)).filter(Boolean),
       werkzeug: (s.montage && s.montage.werkzeug) || [],
       materials: letters,
       tools: toolList(tools),

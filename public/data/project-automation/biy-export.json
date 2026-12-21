@@ -8,7 +8,7 @@
     "generator_version": "hsb-export 1.4",
     "regeln": {
       "codes": "2.3",
-      "steps": "4.9",
+      "steps": "4.10",
       "connectors": "1.2"
     }
   },
@@ -4129,6 +4129,26 @@
         "W1-SO02",
         "W1-SO01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte (Wand liegt neben ihrer Stelle, Kopf nach innen)",
+        "hinweis": "Nackter Rahmen: leicht genug zum Verschieben, aber nicht steif. Nur an Schwelle und Rähm anfassen, nie an einer Ecke hochheben.",
+        "handgriffe": [
+          "Obere Schwelle und Rähm nebeneinander auf die Platte legen, Enden bündig, und alle Ständerachsen in einem Zug auf beide anreißen (Maße im Reiter „Maße“, Achsmaß {raster}).",
+          "Schwelle und Rähm auf Wandabstand auseinanderziehen, die {n:Ständer} Ständer dazwischenlegen: Kennzeichen nach oben, Reihenfolge wie im Plan von außen links nach rechts.",
+          "Jeden Ständer auf den Riss schieben, mit dem Winkel rechtwinklig stellen und die Schrauben laut Plan mittig durch Schwelle bzw. Rähm ins Hirnholz drehen (Punkte im Plan = Schrauben).",
+          "[[Sturz und Brüstungsriegel einsetzen und genauso verschrauben; Fensterständer kommen vorher an ihre Risse.{?Sturz/Riegel}]]",
+          "Beide Diagonalen messen. Weichen sie mehr als 3 mm ab, den Rahmen an der langen Diagonale zusammenschieben, bis beide gleich sind, dann die letzten Schrauben setzen."
+        ],
+        "werkzeug": [
+          "Zollstock / Maßband",
+          "Zimmermannswinkel",
+          "Bleistift",
+          "Akku-Schlagschrauber mit Bit",
+          "Schraubzwingen"
+        ],
+        "zeit_min": 45
+      },
       "phase": "rohbau_waende",
       "lfd": 1
     },
@@ -4137,7 +4157,7 @@
       "modul": "W1",
       "nr": 2,
       "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Dachlatte 30/50 C24 vom Rähm bis zur unteren Schwelle, je Ende 8 Nägel 3,1x80, an jedem Ständer 1 Nagel; Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, abstützen und Montagediagonale anbringen",
       "bauteile": [
         "W1-SW04",
         "W1-SW03",
@@ -4147,6 +4167,28 @@
         "W1-SB02",
         "W1-SB01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte",
+        "hebehilfe": "Aufrichthilfe aus dem Bausatz (Kippstütze + Seilzug), sobald der Rahmen zu schwer für 2 Personen ist",
+        "hinweis": "Der Rahmen kippt über die Außenkante der unteren Schwelle hoch. Niemand steht auf der Seite, auf die er fallen könnte.",
+        "handgriffe": [
+          "Untere Schwelle auf der Sperrbahn an die Anrisslinie legen (Außenwände: Außenkante praktisch bündig mit der Plattenkante, 4 mm dahinter).",
+          "[[Für die {n:SB} Betonschrauben durch die Schwelle in die Platte vorbohren (Bohrhammer, Bohrer laut Packung der Schraube), Bohrloch ausblasen und die Schrauben eindrehen, bis der Kopf aufliegt.{?SB}]]",
+          "Rahmen am Rähm anheben und hochkippen; die obere Schwelle läuft dabei über die Außenkante der unteren und setzt sich bündig drauf.",
+          "Lot an beiden Endständern mit der 2-m-Wasserwaage prüfen und mit zwei Schrägstützen sichern (Stütze an einen Ständer schrauben, Fuß auf der Platte festschrauben).",
+          "Montagediagonale innen anbringen: Dachlatte 30/50 schräg vom Rähm bis zur unteren Schwelle, an jedem Ende 8 Nägel 3,1×80, an jedem Ständer, den sie kreuzt, 1 Nagel."
+        ],
+        "werkzeug": [
+          "Bohrhammer",
+          "Akku-Schlagschrauber mit Bit",
+          "Wasserwaage 2 m",
+          "Hammer",
+          "Schrägstützen (Bausatz)"
+        ],
+        "zeit_min": 30,
+        "gewicht_kg": 179
+      },
       "phase": "rohbau_waende",
       "lfd": 2
     },
@@ -4155,13 +4197,29 @@
       "modul": "W1",
       "nr": 3,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zuganker an den Enden der Wandabschnitte; Außenwände: Windrispenband kreuzweise (Bauzustand mit Dach)",
+      "titel": "Befestigen: Wandfuß, Nachbarwände und Elementstöße verschrauben",
       "bauteile": [
         "W1-SF04",
         "W1-SF03",
         "W1-SF02",
         "W1-SF01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, für die oberen Schrauben eine Stehleiter",
+        "hinweis": "Die Stützen bleiben stehen, bis die Querwände stehen und die Stöße oben verbunden sind. Die Montagediagonale bleibt bis zur OSB innen.",
+        "handgriffe": [
+          "[[Wandfuß: {n:SF} Schrauben VG 8×140 schräg durch die obere in die untere Schwelle, je Gefach wie im Plan.{?SF}]]",
+          "[[Wand an Wand und an Elementstößen: {n:SV} Schrauben VG 8×200 durch den Endständer in den Ständer der Nachbarwand, je Anschluss 4 Stück über die Höhe verteilt.{?SV}]]",
+          "Lot nach dem Verschrauben noch einmal an beiden Enden prüfen und die Stützen nachstellen."
+        ],
+        "werkzeug": [
+          "Akku-Schlagschrauber mit Bit",
+          "Stehleiter",
+          "Wasserwaage 2 m"
+        ],
+        "zeit_min": 20
+      },
       "phase": "rohbau_waende",
       "lfd": 3
     },
@@ -4176,6 +4234,23 @@
         "W1-PA02",
         "W1-PA01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, oben Stehleiter oder Arbeitsbock (das Gerüst kommt erst zum Dach)",
+        "hinweis": "Holzfaser 60 mm wiegt bei voller Breite ≈ 50 kg: immer zu zweit tragen und ansetzen.",
+        "handgriffe": [
+          "An der Ecke beginnen, an der die durchlaufende Wand endet: erste Platte unten auf die Schwelle stellen, Kante bündig mit der Rahmenkante.",
+          "Platten so ansetzen, dass jeder Stoß mittig auf einem Ständer liegt (Plattenbreiten im Reiter „Maße“), Platte für Platte dicht an die vorige drücken.",
+          "Jede Platte nach Herstellerangabe an Schwelle, Ständer und Rähm befestigen; Öffnungen erst nach dem Befestigen sauber ausschneiden."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Zollstock / Maßband",
+          "Stehleiter"
+        ],
+        "zeit_min": 40
+      },
       "phase": "aussen",
       "lfd": 64
     },
@@ -4201,6 +4276,23 @@
         "W1-PI02",
         "W1-PI01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte bzw. Decke, oben Arbeitsbock",
+        "hinweis": "Die OSB ist die luftdichte Ebene: danach wird sie nicht mehr durchbohrt.",
+        "handgriffe": [
+          "Platten wie im Plan von innen ansetzen, Stöße mittig auf Ständern, unten 1 cm Luft zur Bodenplatte.",
+          "Erste Platten verschrauben, erst dann die Montagediagonale abnehmen.",
+          "Alle Stöße und die Anschlüsse an Boden, Decke und OSB-Streifen der Innenwände mit Klebeband luftdicht verkleben."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Andrückroller",
+          "Cuttermesser"
+        ],
+        "zeit_min": 40
+      },
       "phase": "luftdicht",
       "lfd": 135
     },
@@ -4269,6 +4361,26 @@
         "W2-SO02",
         "W2-SO01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte (Wand liegt neben ihrer Stelle, Kopf nach innen)",
+        "hinweis": "Nackter Rahmen: leicht genug zum Verschieben, aber nicht steif. Nur an Schwelle und Rähm anfassen, nie an einer Ecke hochheben.",
+        "handgriffe": [
+          "Obere Schwelle und Rähm nebeneinander auf die Platte legen, Enden bündig, und alle Ständerachsen in einem Zug auf beide anreißen (Maße im Reiter „Maße“, Achsmaß {raster}).",
+          "Schwelle und Rähm auf Wandabstand auseinanderziehen, die {n:Ständer} Ständer dazwischenlegen: Kennzeichen nach oben, Reihenfolge wie im Plan von außen links nach rechts.",
+          "Jeden Ständer auf den Riss schieben, mit dem Winkel rechtwinklig stellen und die Schrauben laut Plan mittig durch Schwelle bzw. Rähm ins Hirnholz drehen (Punkte im Plan = Schrauben).",
+          "[[Sturz und Brüstungsriegel einsetzen und genauso verschrauben; Fensterständer kommen vorher an ihre Risse.{?Sturz/Riegel}]]",
+          "Beide Diagonalen messen. Weichen sie mehr als 3 mm ab, den Rahmen an der langen Diagonale zusammenschieben, bis beide gleich sind, dann die letzten Schrauben setzen."
+        ],
+        "werkzeug": [
+          "Zollstock / Maßband",
+          "Zimmermannswinkel",
+          "Bleistift",
+          "Akku-Schlagschrauber mit Bit",
+          "Schraubzwingen"
+        ],
+        "zeit_min": 45
+      },
       "phase": "rohbau_waende",
       "lfd": 4
     },
@@ -4277,7 +4389,7 @@
       "modul": "W2",
       "nr": 2,
       "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Dachlatte 30/50 C24 vom Rähm bis zur unteren Schwelle, je Ende 8 Nägel 3,1x80, an jedem Ständer 1 Nagel; Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, abstützen und Montagediagonale anbringen",
       "bauteile": [
         "W2-SW02",
         "W2-SB05",
@@ -4286,6 +4398,28 @@
         "W2-SB02",
         "W2-SB01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte",
+        "hebehilfe": "Aufrichthilfe aus dem Bausatz (Kippstütze + Seilzug), sobald der Rahmen zu schwer für 2 Personen ist",
+        "hinweis": "Der Rahmen kippt über die Außenkante der unteren Schwelle hoch. Niemand steht auf der Seite, auf die er fallen könnte.",
+        "handgriffe": [
+          "Untere Schwelle auf der Sperrbahn an die Anrisslinie legen (Außenwände: Außenkante praktisch bündig mit der Plattenkante, 4 mm dahinter).",
+          "[[Für die {n:SB} Betonschrauben durch die Schwelle in die Platte vorbohren (Bohrhammer, Bohrer laut Packung der Schraube), Bohrloch ausblasen und die Schrauben eindrehen, bis der Kopf aufliegt.{?SB}]]",
+          "Rahmen am Rähm anheben und hochkippen; die obere Schwelle läuft dabei über die Außenkante der unteren und setzt sich bündig drauf.",
+          "Lot an beiden Endständern mit der 2-m-Wasserwaage prüfen und mit zwei Schrägstützen sichern (Stütze an einen Ständer schrauben, Fuß auf der Platte festschrauben).",
+          "Montagediagonale innen anbringen: Dachlatte 30/50 schräg vom Rähm bis zur unteren Schwelle, an jedem Ende 8 Nägel 3,1×80, an jedem Ständer, den sie kreuzt, 1 Nagel."
+        ],
+        "werkzeug": [
+          "Bohrhammer",
+          "Akku-Schlagschrauber mit Bit",
+          "Wasserwaage 2 m",
+          "Hammer",
+          "Schrägstützen (Bausatz)"
+        ],
+        "zeit_min": 30,
+        "gewicht_kg": 146
+      },
       "phase": "rohbau_waende",
       "lfd": 5
     },
@@ -4294,7 +4428,7 @@
       "modul": "W2",
       "nr": 3,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zuganker an den Enden der Wandabschnitte; Außenwände: Windrispenband kreuzweise (Bauzustand mit Dach)",
+      "titel": "Befestigen: Wandfuß, Nachbarwände und Elementstöße verschrauben",
       "bauteile": [
         "W2-SF06",
         "W2-SF05",
@@ -4303,6 +4437,22 @@
         "W2-SF02",
         "W2-SF01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, für die oberen Schrauben eine Stehleiter",
+        "hinweis": "Die Stützen bleiben stehen, bis die Querwände stehen und die Stöße oben verbunden sind. Die Montagediagonale bleibt bis zur OSB innen.",
+        "handgriffe": [
+          "[[Wandfuß: {n:SF} Schrauben VG 8×140 schräg durch die obere in die untere Schwelle, je Gefach wie im Plan.{?SF}]]",
+          "[[Wand an Wand und an Elementstößen: {n:SV} Schrauben VG 8×200 durch den Endständer in den Ständer der Nachbarwand, je Anschluss 4 Stück über die Höhe verteilt.{?SV}]]",
+          "Lot nach dem Verschrauben noch einmal an beiden Enden prüfen und die Stützen nachstellen."
+        ],
+        "werkzeug": [
+          "Akku-Schlagschrauber mit Bit",
+          "Stehleiter",
+          "Wasserwaage 2 m"
+        ],
+        "zeit_min": 20
+      },
       "phase": "rohbau_waende",
       "lfd": 6
     },
@@ -4317,6 +4467,23 @@
         "W2-PA02",
         "W2-PA01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, oben Stehleiter oder Arbeitsbock (das Gerüst kommt erst zum Dach)",
+        "hinweis": "Holzfaser 60 mm wiegt bei voller Breite ≈ 50 kg: immer zu zweit tragen und ansetzen.",
+        "handgriffe": [
+          "An der Ecke beginnen, an der die durchlaufende Wand endet: erste Platte unten auf die Schwelle stellen, Kante bündig mit der Rahmenkante.",
+          "Platten so ansetzen, dass jeder Stoß mittig auf einem Ständer liegt (Plattenbreiten im Reiter „Maße“), Platte für Platte dicht an die vorige drücken.",
+          "Jede Platte nach Herstellerangabe an Schwelle, Ständer und Rähm befestigen; Öffnungen erst nach dem Befestigen sauber ausschneiden."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Zollstock / Maßband",
+          "Stehleiter"
+        ],
+        "zeit_min": 40
+      },
       "phase": "aussen",
       "lfd": 65
     },
@@ -4342,6 +4509,23 @@
         "W2-PI02",
         "W2-PI01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte bzw. Decke, oben Arbeitsbock",
+        "hinweis": "Die OSB ist die luftdichte Ebene: danach wird sie nicht mehr durchbohrt.",
+        "handgriffe": [
+          "Platten wie im Plan von innen ansetzen, Stöße mittig auf Ständern, unten 1 cm Luft zur Bodenplatte.",
+          "Erste Platten verschrauben, erst dann die Montagediagonale abnehmen.",
+          "Alle Stöße und die Anschlüsse an Boden, Decke und OSB-Streifen der Innenwände mit Klebeband luftdicht verkleben."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Andrückroller",
+          "Cuttermesser"
+        ],
+        "zeit_min": 40
+      },
       "phase": "luftdicht",
       "lfd": 136
     },
@@ -4425,6 +4609,26 @@
         "W3-SO02",
         "W3-SO01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte (Wand liegt neben ihrer Stelle, Kopf nach innen)",
+        "hinweis": "Nackter Rahmen: leicht genug zum Verschieben, aber nicht steif. Nur an Schwelle und Rähm anfassen, nie an einer Ecke hochheben.",
+        "handgriffe": [
+          "Obere Schwelle und Rähm nebeneinander auf die Platte legen, Enden bündig, und alle Ständerachsen in einem Zug auf beide anreißen (Maße im Reiter „Maße“, Achsmaß {raster}).",
+          "Schwelle und Rähm auf Wandabstand auseinanderziehen, die {n:Ständer} Ständer dazwischenlegen: Kennzeichen nach oben, Reihenfolge wie im Plan von außen links nach rechts.",
+          "Jeden Ständer auf den Riss schieben, mit dem Winkel rechtwinklig stellen und die Schrauben laut Plan mittig durch Schwelle bzw. Rähm ins Hirnholz drehen (Punkte im Plan = Schrauben).",
+          "[[Sturz und Brüstungsriegel einsetzen und genauso verschrauben; Fensterständer kommen vorher an ihre Risse.{?Sturz/Riegel}]]",
+          "Beide Diagonalen messen. Weichen sie mehr als 3 mm ab, den Rahmen an der langen Diagonale zusammenschieben, bis beide gleich sind, dann die letzten Schrauben setzen."
+        ],
+        "werkzeug": [
+          "Zollstock / Maßband",
+          "Zimmermannswinkel",
+          "Bleistift",
+          "Akku-Schlagschrauber mit Bit",
+          "Schraubzwingen"
+        ],
+        "zeit_min": 45
+      },
       "phase": "rohbau_waende",
       "lfd": 7
     },
@@ -4433,13 +4637,35 @@
       "modul": "W3",
       "nr": 2,
       "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Dachlatte 30/50 C24 vom Rähm bis zur unteren Schwelle, je Ende 8 Nägel 3,1x80, an jedem Ständer 1 Nagel; Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, abstützen und Montagediagonale anbringen",
       "bauteile": [
         "W3-SW02",
         "W3-SB03",
         "W3-SB02",
         "W3-SB01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte",
+        "hebehilfe": "Aufrichthilfe aus dem Bausatz (Kippstütze + Seilzug), sobald der Rahmen zu schwer für 2 Personen ist",
+        "hinweis": "Der Rahmen kippt über die Außenkante der unteren Schwelle hoch. Niemand steht auf der Seite, auf die er fallen könnte.",
+        "handgriffe": [
+          "Untere Schwelle auf der Sperrbahn an die Anrisslinie legen (Außenwände: Außenkante praktisch bündig mit der Plattenkante, 4 mm dahinter).",
+          "[[Für die {n:SB} Betonschrauben durch die Schwelle in die Platte vorbohren (Bohrhammer, Bohrer laut Packung der Schraube), Bohrloch ausblasen und die Schrauben eindrehen, bis der Kopf aufliegt.{?SB}]]",
+          "Rahmen am Rähm anheben und hochkippen; die obere Schwelle läuft dabei über die Außenkante der unteren und setzt sich bündig drauf.",
+          "Lot an beiden Endständern mit der 2-m-Wasserwaage prüfen und mit zwei Schrägstützen sichern (Stütze an einen Ständer schrauben, Fuß auf der Platte festschrauben).",
+          "Montagediagonale innen anbringen: Dachlatte 30/50 schräg vom Rähm bis zur unteren Schwelle, an jedem Ende 8 Nägel 3,1×80, an jedem Ständer, den sie kreuzt, 1 Nagel."
+        ],
+        "werkzeug": [
+          "Bohrhammer",
+          "Akku-Schlagschrauber mit Bit",
+          "Wasserwaage 2 m",
+          "Hammer",
+          "Schrägstützen (Bausatz)"
+        ],
+        "zeit_min": 30,
+        "gewicht_kg": 160
+      },
       "phase": "rohbau_waende",
       "lfd": 8
     },
@@ -4448,7 +4674,7 @@
       "modul": "W3",
       "nr": 3,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zuganker an den Enden der Wandabschnitte; Außenwände: Windrispenband kreuzweise (Bauzustand mit Dach)",
+      "titel": "Befestigen: Wandfuß, Nachbarwände und Elementstöße verschrauben",
       "bauteile": [
         "W3-SF06",
         "W3-SF05",
@@ -4457,6 +4683,22 @@
         "W3-SF02",
         "W3-SF01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, für die oberen Schrauben eine Stehleiter",
+        "hinweis": "Die Stützen bleiben stehen, bis die Querwände stehen und die Stöße oben verbunden sind. Die Montagediagonale bleibt bis zur OSB innen.",
+        "handgriffe": [
+          "[[Wandfuß: {n:SF} Schrauben VG 8×140 schräg durch die obere in die untere Schwelle, je Gefach wie im Plan.{?SF}]]",
+          "[[Wand an Wand und an Elementstößen: {n:SV} Schrauben VG 8×200 durch den Endständer in den Ständer der Nachbarwand, je Anschluss 4 Stück über die Höhe verteilt.{?SV}]]",
+          "Lot nach dem Verschrauben noch einmal an beiden Enden prüfen und die Stützen nachstellen."
+        ],
+        "werkzeug": [
+          "Akku-Schlagschrauber mit Bit",
+          "Stehleiter",
+          "Wasserwaage 2 m"
+        ],
+        "zeit_min": 20
+      },
       "phase": "rohbau_waende",
       "lfd": 9
     },
@@ -4471,6 +4713,23 @@
         "W3-PA02",
         "W3-PA01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, oben Stehleiter oder Arbeitsbock (das Gerüst kommt erst zum Dach)",
+        "hinweis": "Holzfaser 60 mm wiegt bei voller Breite ≈ 50 kg: immer zu zweit tragen und ansetzen.",
+        "handgriffe": [
+          "An der Ecke beginnen, an der die durchlaufende Wand endet: erste Platte unten auf die Schwelle stellen, Kante bündig mit der Rahmenkante.",
+          "Platten so ansetzen, dass jeder Stoß mittig auf einem Ständer liegt (Plattenbreiten im Reiter „Maße“), Platte für Platte dicht an die vorige drücken.",
+          "Jede Platte nach Herstellerangabe an Schwelle, Ständer und Rähm befestigen; Öffnungen erst nach dem Befestigen sauber ausschneiden."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Zollstock / Maßband",
+          "Stehleiter"
+        ],
+        "zeit_min": 40
+      },
       "phase": "aussen",
       "lfd": 66
     },
@@ -4495,6 +4754,23 @@
         "W3-PI02",
         "W3-PI01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte bzw. Decke, oben Arbeitsbock",
+        "hinweis": "Die OSB ist die luftdichte Ebene: danach wird sie nicht mehr durchbohrt.",
+        "handgriffe": [
+          "Platten wie im Plan von innen ansetzen, Stöße mittig auf Ständern, unten 1 cm Luft zur Bodenplatte.",
+          "Erste Platten verschrauben, erst dann die Montagediagonale abnehmen.",
+          "Alle Stöße und die Anschlüsse an Boden, Decke und OSB-Streifen der Innenwände mit Klebeband luftdicht verkleben."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Andrückroller",
+          "Cuttermesser"
+        ],
+        "zeit_min": 40
+      },
       "phase": "luftdicht",
       "lfd": 137
     },
@@ -4572,6 +4848,26 @@
         "W4-SO02",
         "W4-SO01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte (Wand liegt neben ihrer Stelle, Kopf nach innen)",
+        "hinweis": "Nackter Rahmen: leicht genug zum Verschieben, aber nicht steif. Nur an Schwelle und Rähm anfassen, nie an einer Ecke hochheben.",
+        "handgriffe": [
+          "Obere Schwelle und Rähm nebeneinander auf die Platte legen, Enden bündig, und alle Ständerachsen in einem Zug auf beide anreißen (Maße im Reiter „Maße“, Achsmaß {raster}).",
+          "Schwelle und Rähm auf Wandabstand auseinanderziehen, die {n:Ständer} Ständer dazwischenlegen: Kennzeichen nach oben, Reihenfolge wie im Plan von außen links nach rechts.",
+          "Jeden Ständer auf den Riss schieben, mit dem Winkel rechtwinklig stellen und die Schrauben laut Plan mittig durch Schwelle bzw. Rähm ins Hirnholz drehen (Punkte im Plan = Schrauben).",
+          "[[Sturz und Brüstungsriegel einsetzen und genauso verschrauben; Fensterständer kommen vorher an ihre Risse.{?Sturz/Riegel}]]",
+          "Beide Diagonalen messen. Weichen sie mehr als 3 mm ab, den Rahmen an der langen Diagonale zusammenschieben, bis beide gleich sind, dann die letzten Schrauben setzen."
+        ],
+        "werkzeug": [
+          "Zollstock / Maßband",
+          "Zimmermannswinkel",
+          "Bleistift",
+          "Akku-Schlagschrauber mit Bit",
+          "Schraubzwingen"
+        ],
+        "zeit_min": 45
+      },
       "phase": "rohbau_waende",
       "lfd": 10
     },
@@ -4580,7 +4876,7 @@
       "modul": "W4",
       "nr": 2,
       "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Dachlatte 30/50 C24 vom Rähm bis zur unteren Schwelle, je Ende 8 Nägel 3,1x80, an jedem Ständer 1 Nagel; Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, abstützen und Montagediagonale anbringen",
       "bauteile": [
         "W4-SW02",
         "W4-SB05",
@@ -4589,6 +4885,28 @@
         "W4-SB02",
         "W4-SB01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte",
+        "hebehilfe": "Aufrichthilfe aus dem Bausatz (Kippstütze + Seilzug), sobald der Rahmen zu schwer für 2 Personen ist",
+        "hinweis": "Der Rahmen kippt über die Außenkante der unteren Schwelle hoch. Niemand steht auf der Seite, auf die er fallen könnte.",
+        "handgriffe": [
+          "Untere Schwelle auf der Sperrbahn an die Anrisslinie legen (Außenwände: Außenkante praktisch bündig mit der Plattenkante, 4 mm dahinter).",
+          "[[Für die {n:SB} Betonschrauben durch die Schwelle in die Platte vorbohren (Bohrhammer, Bohrer laut Packung der Schraube), Bohrloch ausblasen und die Schrauben eindrehen, bis der Kopf aufliegt.{?SB}]]",
+          "Rahmen am Rähm anheben und hochkippen; die obere Schwelle läuft dabei über die Außenkante der unteren und setzt sich bündig drauf.",
+          "Lot an beiden Endständern mit der 2-m-Wasserwaage prüfen und mit zwei Schrägstützen sichern (Stütze an einen Ständer schrauben, Fuß auf der Platte festschrauben).",
+          "Montagediagonale innen anbringen: Dachlatte 30/50 schräg vom Rähm bis zur unteren Schwelle, an jedem Ende 8 Nägel 3,1×80, an jedem Ständer, den sie kreuzt, 1 Nagel."
+        ],
+        "werkzeug": [
+          "Bohrhammer",
+          "Akku-Schlagschrauber mit Bit",
+          "Wasserwaage 2 m",
+          "Hammer",
+          "Schrägstützen (Bausatz)"
+        ],
+        "zeit_min": 30,
+        "gewicht_kg": 168
+      },
       "phase": "rohbau_waende",
       "lfd": 11
     },
@@ -4597,7 +4915,7 @@
       "modul": "W4",
       "nr": 3,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zuganker an den Enden der Wandabschnitte; Außenwände: Windrispenband kreuzweise (Bauzustand mit Dach)",
+      "titel": "Befestigen: Wandfuß, Nachbarwände und Elementstöße verschrauben",
       "bauteile": [
         "W4-SF06",
         "W4-SF05",
@@ -4610,6 +4928,22 @@
         "W4-SV03",
         "W4-SV04"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, für die oberen Schrauben eine Stehleiter",
+        "hinweis": "Die Stützen bleiben stehen, bis die Querwände stehen und die Stöße oben verbunden sind. Die Montagediagonale bleibt bis zur OSB innen.",
+        "handgriffe": [
+          "[[Wandfuß: {n:SF} Schrauben VG 8×140 schräg durch die obere in die untere Schwelle, je Gefach wie im Plan.{?SF}]]",
+          "[[Wand an Wand und an Elementstößen: {n:SV} Schrauben VG 8×200 durch den Endständer in den Ständer der Nachbarwand, je Anschluss 4 Stück über die Höhe verteilt.{?SV}]]",
+          "Lot nach dem Verschrauben noch einmal an beiden Enden prüfen und die Stützen nachstellen."
+        ],
+        "werkzeug": [
+          "Akku-Schlagschrauber mit Bit",
+          "Stehleiter",
+          "Wasserwaage 2 m"
+        ],
+        "zeit_min": 20
+      },
       "phase": "rohbau_waende",
       "lfd": 12
     },
@@ -4625,6 +4959,23 @@
         "W4-PA02",
         "W4-PA01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, oben Stehleiter oder Arbeitsbock (das Gerüst kommt erst zum Dach)",
+        "hinweis": "Holzfaser 60 mm wiegt bei voller Breite ≈ 50 kg: immer zu zweit tragen und ansetzen.",
+        "handgriffe": [
+          "An der Ecke beginnen, an der die durchlaufende Wand endet: erste Platte unten auf die Schwelle stellen, Kante bündig mit der Rahmenkante.",
+          "Platten so ansetzen, dass jeder Stoß mittig auf einem Ständer liegt (Plattenbreiten im Reiter „Maße“), Platte für Platte dicht an die vorige drücken.",
+          "Jede Platte nach Herstellerangabe an Schwelle, Ständer und Rähm befestigen; Öffnungen erst nach dem Befestigen sauber ausschneiden."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Zollstock / Maßband",
+          "Stehleiter"
+        ],
+        "zeit_min": 40
+      },
       "phase": "aussen",
       "lfd": 67
     },
@@ -4650,6 +5001,23 @@
         "W4-PI02",
         "W4-PI01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte bzw. Decke, oben Arbeitsbock",
+        "hinweis": "Die OSB ist die luftdichte Ebene: danach wird sie nicht mehr durchbohrt.",
+        "handgriffe": [
+          "Platten wie im Plan von innen ansetzen, Stöße mittig auf Ständern, unten 1 cm Luft zur Bodenplatte.",
+          "Erste Platten verschrauben, erst dann die Montagediagonale abnehmen.",
+          "Alle Stöße und die Anschlüsse an Boden, Decke und OSB-Streifen der Innenwände mit Klebeband luftdicht verkleben."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Andrückroller",
+          "Cuttermesser"
+        ],
+        "zeit_min": 40
+      },
       "phase": "luftdicht",
       "lfd": 138
     },
@@ -4729,6 +5097,26 @@
         "W5-SO02",
         "W5-SO01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte (Wand liegt neben ihrer Stelle, Kopf nach innen)",
+        "hinweis": "Nackter Rahmen: leicht genug zum Verschieben, aber nicht steif. Nur an Schwelle und Rähm anfassen, nie an einer Ecke hochheben.",
+        "handgriffe": [
+          "Obere Schwelle und Rähm nebeneinander auf die Platte legen, Enden bündig, und alle Ständerachsen in einem Zug auf beide anreißen (Maße im Reiter „Maße“, Achsmaß {raster}).",
+          "Schwelle und Rähm auf Wandabstand auseinanderziehen, die {n:Ständer} Ständer dazwischenlegen: Kennzeichen nach oben, Reihenfolge wie im Plan von außen links nach rechts.",
+          "Jeden Ständer auf den Riss schieben, mit dem Winkel rechtwinklig stellen und die Schrauben laut Plan mittig durch Schwelle bzw. Rähm ins Hirnholz drehen (Punkte im Plan = Schrauben).",
+          "[[Sturz und Brüstungsriegel einsetzen und genauso verschrauben; Fensterständer kommen vorher an ihre Risse.{?Sturz/Riegel}]]",
+          "Beide Diagonalen messen. Weichen sie mehr als 3 mm ab, den Rahmen an der langen Diagonale zusammenschieben, bis beide gleich sind, dann die letzten Schrauben setzen."
+        ],
+        "werkzeug": [
+          "Zollstock / Maßband",
+          "Zimmermannswinkel",
+          "Bleistift",
+          "Akku-Schlagschrauber mit Bit",
+          "Schraubzwingen"
+        ],
+        "zeit_min": 45
+      },
       "phase": "rohbau_waende",
       "lfd": 13
     },
@@ -4737,7 +5125,7 @@
       "modul": "W5",
       "nr": 2,
       "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Dachlatte 30/50 C24 vom Rähm bis zur unteren Schwelle, je Ende 8 Nägel 3,1x80, an jedem Ständer 1 Nagel; Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, abstützen und Montagediagonale anbringen",
       "bauteile": [
         "W5-SW04",
         "W5-SW03",
@@ -4746,6 +5134,28 @@
         "W5-SB02",
         "W5-SB01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte",
+        "hebehilfe": "Aufrichthilfe aus dem Bausatz (Kippstütze + Seilzug), sobald der Rahmen zu schwer für 2 Personen ist",
+        "hinweis": "Der Rahmen kippt über die Außenkante der unteren Schwelle hoch. Niemand steht auf der Seite, auf die er fallen könnte.",
+        "handgriffe": [
+          "Untere Schwelle auf der Sperrbahn an die Anrisslinie legen (Außenwände: Außenkante praktisch bündig mit der Plattenkante, 4 mm dahinter).",
+          "[[Für die {n:SB} Betonschrauben durch die Schwelle in die Platte vorbohren (Bohrhammer, Bohrer laut Packung der Schraube), Bohrloch ausblasen und die Schrauben eindrehen, bis der Kopf aufliegt.{?SB}]]",
+          "Rahmen am Rähm anheben und hochkippen; die obere Schwelle läuft dabei über die Außenkante der unteren und setzt sich bündig drauf.",
+          "Lot an beiden Endständern mit der 2-m-Wasserwaage prüfen und mit zwei Schrägstützen sichern (Stütze an einen Ständer schrauben, Fuß auf der Platte festschrauben).",
+          "Montagediagonale innen anbringen: Dachlatte 30/50 schräg vom Rähm bis zur unteren Schwelle, an jedem Ende 8 Nägel 3,1×80, an jedem Ständer, den sie kreuzt, 1 Nagel."
+        ],
+        "werkzeug": [
+          "Bohrhammer",
+          "Akku-Schlagschrauber mit Bit",
+          "Wasserwaage 2 m",
+          "Hammer",
+          "Schrägstützen (Bausatz)"
+        ],
+        "zeit_min": 30,
+        "gewicht_kg": 158
+      },
       "phase": "rohbau_waende",
       "lfd": 14
     },
@@ -4754,7 +5164,7 @@
       "modul": "W5",
       "nr": 3,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zuganker an den Enden der Wandabschnitte; Außenwände: Windrispenband kreuzweise (Bauzustand mit Dach)",
+      "titel": "Befestigen: Wandfuß, Nachbarwände und Elementstöße verschrauben",
       "bauteile": [
         "W5-SF02",
         "W5-SF01",
@@ -4763,6 +5173,22 @@
         "W5-SV03",
         "W5-SV04"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, für die oberen Schrauben eine Stehleiter",
+        "hinweis": "Die Stützen bleiben stehen, bis die Querwände stehen und die Stöße oben verbunden sind. Die Montagediagonale bleibt bis zur OSB innen.",
+        "handgriffe": [
+          "[[Wandfuß: {n:SF} Schrauben VG 8×140 schräg durch die obere in die untere Schwelle, je Gefach wie im Plan.{?SF}]]",
+          "[[Wand an Wand und an Elementstößen: {n:SV} Schrauben VG 8×200 durch den Endständer in den Ständer der Nachbarwand, je Anschluss 4 Stück über die Höhe verteilt.{?SV}]]",
+          "Lot nach dem Verschrauben noch einmal an beiden Enden prüfen und die Stützen nachstellen."
+        ],
+        "werkzeug": [
+          "Akku-Schlagschrauber mit Bit",
+          "Stehleiter",
+          "Wasserwaage 2 m"
+        ],
+        "zeit_min": 20
+      },
       "phase": "rohbau_waende",
       "lfd": 15
     },
@@ -4777,6 +5203,23 @@
         "W5-PA02",
         "W5-PA01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, oben Stehleiter oder Arbeitsbock (das Gerüst kommt erst zum Dach)",
+        "hinweis": "Holzfaser 60 mm wiegt bei voller Breite ≈ 50 kg: immer zu zweit tragen und ansetzen.",
+        "handgriffe": [
+          "An der Ecke beginnen, an der die durchlaufende Wand endet: erste Platte unten auf die Schwelle stellen, Kante bündig mit der Rahmenkante.",
+          "Platten so ansetzen, dass jeder Stoß mittig auf einem Ständer liegt (Plattenbreiten im Reiter „Maße“), Platte für Platte dicht an die vorige drücken.",
+          "Jede Platte nach Herstellerangabe an Schwelle, Ständer und Rähm befestigen; Öffnungen erst nach dem Befestigen sauber ausschneiden."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Zollstock / Maßband",
+          "Stehleiter"
+        ],
+        "zeit_min": 40
+      },
       "phase": "aussen",
       "lfd": 68
     },
@@ -4802,6 +5245,23 @@
         "W5-PI02",
         "W5-PI01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte bzw. Decke, oben Arbeitsbock",
+        "hinweis": "Die OSB ist die luftdichte Ebene: danach wird sie nicht mehr durchbohrt.",
+        "handgriffe": [
+          "Platten wie im Plan von innen ansetzen, Stöße mittig auf Ständern, unten 1 cm Luft zur Bodenplatte.",
+          "Erste Platten verschrauben, erst dann die Montagediagonale abnehmen.",
+          "Alle Stöße und die Anschlüsse an Boden, Decke und OSB-Streifen der Innenwände mit Klebeband luftdicht verkleben."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Andrückroller",
+          "Cuttermesser"
+        ],
+        "zeit_min": 40
+      },
       "phase": "luftdicht",
       "lfd": 139
     },
@@ -4885,6 +5345,26 @@
         "W6-SO02",
         "W6-SO01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte (Wand liegt neben ihrer Stelle, Kopf nach innen)",
+        "hinweis": "Nackter Rahmen: leicht genug zum Verschieben, aber nicht steif. Nur an Schwelle und Rähm anfassen, nie an einer Ecke hochheben.",
+        "handgriffe": [
+          "Obere Schwelle und Rähm nebeneinander auf die Platte legen, Enden bündig, und alle Ständerachsen in einem Zug auf beide anreißen (Maße im Reiter „Maße“, Achsmaß {raster}).",
+          "Schwelle und Rähm auf Wandabstand auseinanderziehen, die {n:Ständer} Ständer dazwischenlegen: Kennzeichen nach oben, Reihenfolge wie im Plan von außen links nach rechts.",
+          "Jeden Ständer auf den Riss schieben, mit dem Winkel rechtwinklig stellen und die Schrauben laut Plan mittig durch Schwelle bzw. Rähm ins Hirnholz drehen (Punkte im Plan = Schrauben).",
+          "[[Sturz und Brüstungsriegel einsetzen und genauso verschrauben; Fensterständer kommen vorher an ihre Risse.{?Sturz/Riegel}]]",
+          "Beide Diagonalen messen. Weichen sie mehr als 3 mm ab, den Rahmen an der langen Diagonale zusammenschieben, bis beide gleich sind, dann die letzten Schrauben setzen."
+        ],
+        "werkzeug": [
+          "Zollstock / Maßband",
+          "Zimmermannswinkel",
+          "Bleistift",
+          "Akku-Schlagschrauber mit Bit",
+          "Schraubzwingen"
+        ],
+        "zeit_min": 45
+      },
       "phase": "rohbau_waende",
       "lfd": 16
     },
@@ -4893,13 +5373,35 @@
       "modul": "W6",
       "nr": 2,
       "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Dachlatte 30/50 C24 vom Rähm bis zur unteren Schwelle, je Ende 8 Nägel 3,1x80, an jedem Ständer 1 Nagel; Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, abstützen und Montagediagonale anbringen",
       "bauteile": [
         "W6-SW02",
         "W6-SB03",
         "W6-SB02",
         "W6-SB01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte",
+        "hebehilfe": "Aufrichthilfe aus dem Bausatz (Kippstütze + Seilzug), sobald der Rahmen zu schwer für 2 Personen ist",
+        "hinweis": "Der Rahmen kippt über die Außenkante der unteren Schwelle hoch. Niemand steht auf der Seite, auf die er fallen könnte.",
+        "handgriffe": [
+          "Untere Schwelle auf der Sperrbahn an die Anrisslinie legen (Außenwände: Außenkante praktisch bündig mit der Plattenkante, 4 mm dahinter).",
+          "[[Für die {n:SB} Betonschrauben durch die Schwelle in die Platte vorbohren (Bohrhammer, Bohrer laut Packung der Schraube), Bohrloch ausblasen und die Schrauben eindrehen, bis der Kopf aufliegt.{?SB}]]",
+          "Rahmen am Rähm anheben und hochkippen; die obere Schwelle läuft dabei über die Außenkante der unteren und setzt sich bündig drauf.",
+          "Lot an beiden Endständern mit der 2-m-Wasserwaage prüfen und mit zwei Schrägstützen sichern (Stütze an einen Ständer schrauben, Fuß auf der Platte festschrauben).",
+          "Montagediagonale innen anbringen: Dachlatte 30/50 schräg vom Rähm bis zur unteren Schwelle, an jedem Ende 8 Nägel 3,1×80, an jedem Ständer, den sie kreuzt, 1 Nagel."
+        ],
+        "werkzeug": [
+          "Bohrhammer",
+          "Akku-Schlagschrauber mit Bit",
+          "Wasserwaage 2 m",
+          "Hammer",
+          "Schrägstützen (Bausatz)"
+        ],
+        "zeit_min": 30,
+        "gewicht_kg": 160
+      },
       "phase": "rohbau_waende",
       "lfd": 17
     },
@@ -4908,7 +5410,7 @@
       "modul": "W6",
       "nr": 3,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zuganker an den Enden der Wandabschnitte; Außenwände: Windrispenband kreuzweise (Bauzustand mit Dach)",
+      "titel": "Befestigen: Wandfuß, Nachbarwände und Elementstöße verschrauben",
       "bauteile": [
         "W6-SF07",
         "W6-SF06",
@@ -4922,6 +5424,22 @@
         "W6-SV03",
         "W6-SV04"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, für die oberen Schrauben eine Stehleiter",
+        "hinweis": "Die Stützen bleiben stehen, bis die Querwände stehen und die Stöße oben verbunden sind. Die Montagediagonale bleibt bis zur OSB innen.",
+        "handgriffe": [
+          "[[Wandfuß: {n:SF} Schrauben VG 8×140 schräg durch die obere in die untere Schwelle, je Gefach wie im Plan.{?SF}]]",
+          "[[Wand an Wand und an Elementstößen: {n:SV} Schrauben VG 8×200 durch den Endständer in den Ständer der Nachbarwand, je Anschluss 4 Stück über die Höhe verteilt.{?SV}]]",
+          "Lot nach dem Verschrauben noch einmal an beiden Enden prüfen und die Stützen nachstellen."
+        ],
+        "werkzeug": [
+          "Akku-Schlagschrauber mit Bit",
+          "Stehleiter",
+          "Wasserwaage 2 m"
+        ],
+        "zeit_min": 20
+      },
       "phase": "rohbau_waende",
       "lfd": 18
     },
@@ -4936,6 +5454,23 @@
         "W6-PA02",
         "W6-PA01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, oben Stehleiter oder Arbeitsbock (das Gerüst kommt erst zum Dach)",
+        "hinweis": "Holzfaser 60 mm wiegt bei voller Breite ≈ 50 kg: immer zu zweit tragen und ansetzen.",
+        "handgriffe": [
+          "An der Ecke beginnen, an der die durchlaufende Wand endet: erste Platte unten auf die Schwelle stellen, Kante bündig mit der Rahmenkante.",
+          "Platten so ansetzen, dass jeder Stoß mittig auf einem Ständer liegt (Plattenbreiten im Reiter „Maße“), Platte für Platte dicht an die vorige drücken.",
+          "Jede Platte nach Herstellerangabe an Schwelle, Ständer und Rähm befestigen; Öffnungen erst nach dem Befestigen sauber ausschneiden."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Zollstock / Maßband",
+          "Stehleiter"
+        ],
+        "zeit_min": 40
+      },
       "phase": "aussen",
       "lfd": 69
     },
@@ -4960,6 +5495,23 @@
         "W6-PI02",
         "W6-PI01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte bzw. Decke, oben Arbeitsbock",
+        "hinweis": "Die OSB ist die luftdichte Ebene: danach wird sie nicht mehr durchbohrt.",
+        "handgriffe": [
+          "Platten wie im Plan von innen ansetzen, Stöße mittig auf Ständern, unten 1 cm Luft zur Bodenplatte.",
+          "Erste Platten verschrauben, erst dann die Montagediagonale abnehmen.",
+          "Alle Stöße und die Anschlüsse an Boden, Decke und OSB-Streifen der Innenwände mit Klebeband luftdicht verkleben."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Andrückroller",
+          "Cuttermesser"
+        ],
+        "zeit_min": 40
+      },
       "phase": "luftdicht",
       "lfd": 140
     },
@@ -5048,6 +5600,26 @@
         "W7-SO02",
         "W7-SO01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte (Wand liegt neben ihrer Stelle, Kopf nach innen)",
+        "hinweis": "Nackter Rahmen: leicht genug zum Verschieben, aber nicht steif. Nur an Schwelle und Rähm anfassen, nie an einer Ecke hochheben.",
+        "handgriffe": [
+          "Obere Schwelle und Rähm nebeneinander auf die Platte legen, Enden bündig, und alle Ständerachsen in einem Zug auf beide anreißen (Maße im Reiter „Maße“, Achsmaß {raster}).",
+          "Schwelle und Rähm auf Wandabstand auseinanderziehen, die {n:Ständer} Ständer dazwischenlegen: Kennzeichen nach oben, Reihenfolge wie im Plan von außen links nach rechts.",
+          "Jeden Ständer auf den Riss schieben, mit dem Winkel rechtwinklig stellen und die Schrauben laut Plan mittig durch Schwelle bzw. Rähm ins Hirnholz drehen (Punkte im Plan = Schrauben).",
+          "[[Sturz und Brüstungsriegel einsetzen und genauso verschrauben; Fensterständer kommen vorher an ihre Risse.{?Sturz/Riegel}]]",
+          "Beide Diagonalen messen. Weichen sie mehr als 3 mm ab, den Rahmen an der langen Diagonale zusammenschieben, bis beide gleich sind, dann die letzten Schrauben setzen."
+        ],
+        "werkzeug": [
+          "Zollstock / Maßband",
+          "Zimmermannswinkel",
+          "Bleistift",
+          "Akku-Schlagschrauber mit Bit",
+          "Schraubzwingen"
+        ],
+        "zeit_min": 45
+      },
       "phase": "rohbau_waende",
       "lfd": 19
     },
@@ -5056,7 +5628,7 @@
       "modul": "W7",
       "nr": 2,
       "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Dachlatte 30/50 C24 vom Rähm bis zur unteren Schwelle, je Ende 8 Nägel 3,1x80, an jedem Ständer 1 Nagel; Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, abstützen und Montagediagonale anbringen",
       "bauteile": [
         "W7-SW02",
         "W7-SB04",
@@ -5064,6 +5636,28 @@
         "W7-SB02",
         "W7-SB01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte",
+        "hebehilfe": "Aufrichthilfe aus dem Bausatz (Kippstütze + Seilzug), sobald der Rahmen zu schwer für 2 Personen ist",
+        "hinweis": "Der Rahmen kippt über die Außenkante der unteren Schwelle hoch. Niemand steht auf der Seite, auf die er fallen könnte.",
+        "handgriffe": [
+          "Untere Schwelle auf der Sperrbahn an die Anrisslinie legen (Außenwände: Außenkante praktisch bündig mit der Plattenkante, 4 mm dahinter).",
+          "[[Für die {n:SB} Betonschrauben durch die Schwelle in die Platte vorbohren (Bohrhammer, Bohrer laut Packung der Schraube), Bohrloch ausblasen und die Schrauben eindrehen, bis der Kopf aufliegt.{?SB}]]",
+          "Rahmen am Rähm anheben und hochkippen; die obere Schwelle läuft dabei über die Außenkante der unteren und setzt sich bündig drauf.",
+          "Lot an beiden Endständern mit der 2-m-Wasserwaage prüfen und mit zwei Schrägstützen sichern (Stütze an einen Ständer schrauben, Fuß auf der Platte festschrauben).",
+          "Montagediagonale innen anbringen: Dachlatte 30/50 schräg vom Rähm bis zur unteren Schwelle, an jedem Ende 8 Nägel 3,1×80, an jedem Ständer, den sie kreuzt, 1 Nagel."
+        ],
+        "werkzeug": [
+          "Bohrhammer",
+          "Akku-Schlagschrauber mit Bit",
+          "Wasserwaage 2 m",
+          "Hammer",
+          "Schrägstützen (Bausatz)"
+        ],
+        "zeit_min": 30,
+        "gewicht_kg": 182
+      },
       "phase": "rohbau_waende",
       "lfd": 20
     },
@@ -5072,7 +5666,7 @@
       "modul": "W7",
       "nr": 3,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zuganker an den Enden der Wandabschnitte; Außenwände: Windrispenband kreuzweise (Bauzustand mit Dach)",
+      "titel": "Befestigen: Wandfuß, Nachbarwände und Elementstöße verschrauben",
       "bauteile": [
         "W7-SF08",
         "W7-SF07",
@@ -5087,6 +5681,22 @@
         "W7-SV03",
         "W7-SV04"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, für die oberen Schrauben eine Stehleiter",
+        "hinweis": "Die Stützen bleiben stehen, bis die Querwände stehen und die Stöße oben verbunden sind. Die Montagediagonale bleibt bis zur OSB innen.",
+        "handgriffe": [
+          "[[Wandfuß: {n:SF} Schrauben VG 8×140 schräg durch die obere in die untere Schwelle, je Gefach wie im Plan.{?SF}]]",
+          "[[Wand an Wand und an Elementstößen: {n:SV} Schrauben VG 8×200 durch den Endständer in den Ständer der Nachbarwand, je Anschluss 4 Stück über die Höhe verteilt.{?SV}]]",
+          "Lot nach dem Verschrauben noch einmal an beiden Enden prüfen und die Stützen nachstellen."
+        ],
+        "werkzeug": [
+          "Akku-Schlagschrauber mit Bit",
+          "Stehleiter",
+          "Wasserwaage 2 m"
+        ],
+        "zeit_min": 20
+      },
       "phase": "rohbau_waende",
       "lfd": 21
     },
@@ -5101,6 +5711,23 @@
         "W7-PA02",
         "W7-PA01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, oben Stehleiter oder Arbeitsbock (das Gerüst kommt erst zum Dach)",
+        "hinweis": "Holzfaser 60 mm wiegt bei voller Breite ≈ 50 kg: immer zu zweit tragen und ansetzen.",
+        "handgriffe": [
+          "An der Ecke beginnen, an der die durchlaufende Wand endet: erste Platte unten auf die Schwelle stellen, Kante bündig mit der Rahmenkante.",
+          "Platten so ansetzen, dass jeder Stoß mittig auf einem Ständer liegt (Plattenbreiten im Reiter „Maße“), Platte für Platte dicht an die vorige drücken.",
+          "Jede Platte nach Herstellerangabe an Schwelle, Ständer und Rähm befestigen; Öffnungen erst nach dem Befestigen sauber ausschneiden."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Zollstock / Maßband",
+          "Stehleiter"
+        ],
+        "zeit_min": 40
+      },
       "phase": "aussen",
       "lfd": 70
     },
@@ -5125,6 +5752,23 @@
         "W7-PI02",
         "W7-PI01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte bzw. Decke, oben Arbeitsbock",
+        "hinweis": "Die OSB ist die luftdichte Ebene: danach wird sie nicht mehr durchbohrt.",
+        "handgriffe": [
+          "Platten wie im Plan von innen ansetzen, Stöße mittig auf Ständern, unten 1 cm Luft zur Bodenplatte.",
+          "Erste Platten verschrauben, erst dann die Montagediagonale abnehmen.",
+          "Alle Stöße und die Anschlüsse an Boden, Decke und OSB-Streifen der Innenwände mit Klebeband luftdicht verkleben."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Andrückroller",
+          "Cuttermesser"
+        ],
+        "zeit_min": 40
+      },
       "phase": "luftdicht",
       "lfd": 141
     },
@@ -5183,6 +5827,26 @@
         "W8-SO02",
         "W8-SO01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte (Wand liegt neben ihrer Stelle, Kopf nach innen)",
+        "hinweis": "Nackter Rahmen: leicht genug zum Verschieben, aber nicht steif. Nur an Schwelle und Rähm anfassen, nie an einer Ecke hochheben.",
+        "handgriffe": [
+          "Obere Schwelle und Rähm nebeneinander auf die Platte legen, Enden bündig, und alle Ständerachsen in einem Zug auf beide anreißen (Maße im Reiter „Maße“, Achsmaß {raster}).",
+          "Schwelle und Rähm auf Wandabstand auseinanderziehen, die {n:Ständer} Ständer dazwischenlegen: Kennzeichen nach oben, Reihenfolge wie im Plan von außen links nach rechts.",
+          "Jeden Ständer auf den Riss schieben, mit dem Winkel rechtwinklig stellen und die Schrauben laut Plan mittig durch Schwelle bzw. Rähm ins Hirnholz drehen (Punkte im Plan = Schrauben).",
+          "[[Sturz und Brüstungsriegel einsetzen und genauso verschrauben; Fensterständer kommen vorher an ihre Risse.{?Sturz/Riegel}]]",
+          "Beide Diagonalen messen. Weichen sie mehr als 3 mm ab, den Rahmen an der langen Diagonale zusammenschieben, bis beide gleich sind, dann die letzten Schrauben setzen."
+        ],
+        "werkzeug": [
+          "Zollstock / Maßband",
+          "Zimmermannswinkel",
+          "Bleistift",
+          "Akku-Schlagschrauber mit Bit",
+          "Schraubzwingen"
+        ],
+        "zeit_min": 45
+      },
       "phase": "rohbau_waende",
       "lfd": 22
     },
@@ -5191,13 +5855,34 @@
       "modul": "W8",
       "nr": 2,
       "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Dachlatte 30/50 C24 vom Rähm bis zur unteren Schwelle, je Ende 8 Nägel 3,1x80, an jedem Ständer 1 Nagel; Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, abstützen und Montagediagonale anbringen",
       "bauteile": [
         "W8-SW02",
         "W8-SB03",
         "W8-SB02",
         "W8-SB01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte",
+        "hinweis": "Der Rahmen kippt über die Außenkante der unteren Schwelle hoch. Niemand steht auf der Seite, auf die er fallen könnte.",
+        "handgriffe": [
+          "Untere Schwelle auf der Sperrbahn an die Anrisslinie legen (Außenwände: Außenkante praktisch bündig mit der Plattenkante, 4 mm dahinter).",
+          "[[Für die {n:SB} Betonschrauben durch die Schwelle in die Platte vorbohren (Bohrhammer, Bohrer laut Packung der Schraube), Bohrloch ausblasen und die Schrauben eindrehen, bis der Kopf aufliegt.{?SB}]]",
+          "Rahmen am Rähm anheben und hochkippen; die obere Schwelle läuft dabei über die Außenkante der unteren und setzt sich bündig drauf.",
+          "Lot an beiden Endständern mit der 2-m-Wasserwaage prüfen und mit zwei Schrägstützen sichern (Stütze an einen Ständer schrauben, Fuß auf der Platte festschrauben).",
+          "Montagediagonale innen anbringen: Dachlatte 30/50 schräg vom Rähm bis zur unteren Schwelle, an jedem Ende 8 Nägel 3,1×80, an jedem Ständer, den sie kreuzt, 1 Nagel."
+        ],
+        "werkzeug": [
+          "Bohrhammer",
+          "Akku-Schlagschrauber mit Bit",
+          "Wasserwaage 2 m",
+          "Hammer",
+          "Schrägstützen (Bausatz)"
+        ],
+        "zeit_min": 30,
+        "gewicht_kg": 99
+      },
       "phase": "rohbau_waende",
       "lfd": 23
     },
@@ -5206,13 +5891,29 @@
       "modul": "W8",
       "nr": 3,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zuganker an den Enden der Wandabschnitte; Außenwände: Windrispenband kreuzweise (Bauzustand mit Dach)",
+      "titel": "Befestigen: Wandfuß, Nachbarwände und Elementstöße verschrauben",
       "bauteile": [
         "W8-SF04",
         "W8-SF03",
         "W8-SF02",
         "W8-SF01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, für die oberen Schrauben eine Stehleiter",
+        "hinweis": "Die Stützen bleiben stehen, bis die Querwände stehen und die Stöße oben verbunden sind. Die Montagediagonale bleibt bis zur OSB innen.",
+        "handgriffe": [
+          "[[Wandfuß: {n:SF} Schrauben VG 8×140 schräg durch die obere in die untere Schwelle, je Gefach wie im Plan.{?SF}]]",
+          "[[Wand an Wand und an Elementstößen: {n:SV} Schrauben VG 8×200 durch den Endständer in den Ständer der Nachbarwand, je Anschluss 4 Stück über die Höhe verteilt.{?SV}]]",
+          "Lot nach dem Verschrauben noch einmal an beiden Enden prüfen und die Stützen nachstellen."
+        ],
+        "werkzeug": [
+          "Akku-Schlagschrauber mit Bit",
+          "Stehleiter",
+          "Wasserwaage 2 m"
+        ],
+        "zeit_min": 20
+      },
       "phase": "rohbau_waende",
       "lfd": 24
     },
@@ -5226,6 +5927,23 @@
         "W8-PA02",
         "W8-PA01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, oben Stehleiter oder Arbeitsbock (das Gerüst kommt erst zum Dach)",
+        "hinweis": "Holzfaser 60 mm wiegt bei voller Breite ≈ 50 kg: immer zu zweit tragen und ansetzen.",
+        "handgriffe": [
+          "An der Ecke beginnen, an der die durchlaufende Wand endet: erste Platte unten auf die Schwelle stellen, Kante bündig mit der Rahmenkante.",
+          "Platten so ansetzen, dass jeder Stoß mittig auf einem Ständer liegt (Plattenbreiten im Reiter „Maße“), Platte für Platte dicht an die vorige drücken.",
+          "Jede Platte nach Herstellerangabe an Schwelle, Ständer und Rähm befestigen; Öffnungen erst nach dem Befestigen sauber ausschneiden."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Zollstock / Maßband",
+          "Stehleiter"
+        ],
+        "zeit_min": 40
+      },
       "phase": "aussen",
       "lfd": 71
     },
@@ -5250,6 +5968,23 @@
         "W8-PI02",
         "W8-PI01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte bzw. Decke, oben Arbeitsbock",
+        "hinweis": "Die OSB ist die luftdichte Ebene: danach wird sie nicht mehr durchbohrt.",
+        "handgriffe": [
+          "Platten wie im Plan von innen ansetzen, Stöße mittig auf Ständern, unten 1 cm Luft zur Bodenplatte.",
+          "Erste Platten verschrauben, erst dann die Montagediagonale abnehmen.",
+          "Alle Stöße und die Anschlüsse an Boden, Decke und OSB-Streifen der Innenwände mit Klebeband luftdicht verkleben."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Andrückroller",
+          "Cuttermesser"
+        ],
+        "zeit_min": 40
+      },
       "phase": "luftdicht",
       "lfd": 142
     },
@@ -5313,6 +6048,26 @@
         "W9-SO02",
         "W9-SO01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte (Wand liegt neben ihrer Stelle, Kopf nach innen)",
+        "hinweis": "Nackter Rahmen: leicht genug zum Verschieben, aber nicht steif. Nur an Schwelle und Rähm anfassen, nie an einer Ecke hochheben.",
+        "handgriffe": [
+          "Obere Schwelle und Rähm nebeneinander auf die Platte legen, Enden bündig, und alle Ständerachsen in einem Zug auf beide anreißen (Maße im Reiter „Maße“, Achsmaß {raster}).",
+          "Schwelle und Rähm auf Wandabstand auseinanderziehen, die {n:Ständer} Ständer dazwischenlegen: Kennzeichen nach oben, Reihenfolge wie im Plan von außen links nach rechts.",
+          "Jeden Ständer auf den Riss schieben, mit dem Winkel rechtwinklig stellen und die Schrauben laut Plan mittig durch Schwelle bzw. Rähm ins Hirnholz drehen (Punkte im Plan = Schrauben).",
+          "[[Sturz und Brüstungsriegel einsetzen und genauso verschrauben; Fensterständer kommen vorher an ihre Risse.{?Sturz/Riegel}]]",
+          "Beide Diagonalen messen. Weichen sie mehr als 3 mm ab, den Rahmen an der langen Diagonale zusammenschieben, bis beide gleich sind, dann die letzten Schrauben setzen."
+        ],
+        "werkzeug": [
+          "Zollstock / Maßband",
+          "Zimmermannswinkel",
+          "Bleistift",
+          "Akku-Schlagschrauber mit Bit",
+          "Schraubzwingen"
+        ],
+        "zeit_min": 45
+      },
       "phase": "rohbau_waende",
       "lfd": 25
     },
@@ -5321,13 +6076,35 @@
       "modul": "W9",
       "nr": 2,
       "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Dachlatte 30/50 C24 vom Rähm bis zur unteren Schwelle, je Ende 8 Nägel 3,1x80, an jedem Ständer 1 Nagel; Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, abstützen und Montagediagonale anbringen",
       "bauteile": [
         "W9-SW02",
         "W9-SB03",
         "W9-SB02",
         "W9-SB01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte",
+        "hebehilfe": "Aufrichthilfe aus dem Bausatz (Kippstütze + Seilzug), sobald der Rahmen zu schwer für 2 Personen ist",
+        "hinweis": "Der Rahmen kippt über die Außenkante der unteren Schwelle hoch. Niemand steht auf der Seite, auf die er fallen könnte.",
+        "handgriffe": [
+          "Untere Schwelle auf der Sperrbahn an die Anrisslinie legen (Außenwände: Außenkante praktisch bündig mit der Plattenkante, 4 mm dahinter).",
+          "[[Für die {n:SB} Betonschrauben durch die Schwelle in die Platte vorbohren (Bohrhammer, Bohrer laut Packung der Schraube), Bohrloch ausblasen und die Schrauben eindrehen, bis der Kopf aufliegt.{?SB}]]",
+          "Rahmen am Rähm anheben und hochkippen; die obere Schwelle läuft dabei über die Außenkante der unteren und setzt sich bündig drauf.",
+          "Lot an beiden Endständern mit der 2-m-Wasserwaage prüfen und mit zwei Schrägstützen sichern (Stütze an einen Ständer schrauben, Fuß auf der Platte festschrauben).",
+          "Montagediagonale innen anbringen: Dachlatte 30/50 schräg vom Rähm bis zur unteren Schwelle, an jedem Ende 8 Nägel 3,1×80, an jedem Ständer, den sie kreuzt, 1 Nagel."
+        ],
+        "werkzeug": [
+          "Bohrhammer",
+          "Akku-Schlagschrauber mit Bit",
+          "Wasserwaage 2 m",
+          "Hammer",
+          "Schrägstützen (Bausatz)"
+        ],
+        "zeit_min": 30,
+        "gewicht_kg": 116
+      },
       "phase": "rohbau_waende",
       "lfd": 26
     },
@@ -5336,7 +6113,7 @@
       "modul": "W9",
       "nr": 3,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zuganker an den Enden der Wandabschnitte; Außenwände: Windrispenband kreuzweise (Bauzustand mit Dach)",
+      "titel": "Befestigen: Wandfuß, Nachbarwände und Elementstöße verschrauben",
       "bauteile": [
         "W9-SF05",
         "W9-SF04",
@@ -5344,6 +6121,22 @@
         "W9-SF02",
         "W9-SF01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, für die oberen Schrauben eine Stehleiter",
+        "hinweis": "Die Stützen bleiben stehen, bis die Querwände stehen und die Stöße oben verbunden sind. Die Montagediagonale bleibt bis zur OSB innen.",
+        "handgriffe": [
+          "[[Wandfuß: {n:SF} Schrauben VG 8×140 schräg durch die obere in die untere Schwelle, je Gefach wie im Plan.{?SF}]]",
+          "[[Wand an Wand und an Elementstößen: {n:SV} Schrauben VG 8×200 durch den Endständer in den Ständer der Nachbarwand, je Anschluss 4 Stück über die Höhe verteilt.{?SV}]]",
+          "Lot nach dem Verschrauben noch einmal an beiden Enden prüfen und die Stützen nachstellen."
+        ],
+        "werkzeug": [
+          "Akku-Schlagschrauber mit Bit",
+          "Stehleiter",
+          "Wasserwaage 2 m"
+        ],
+        "zeit_min": 20
+      },
       "phase": "rohbau_waende",
       "lfd": 27
     },
@@ -5358,6 +6151,23 @@
         "W9-PA02",
         "W9-PA01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, oben Stehleiter oder Arbeitsbock (das Gerüst kommt erst zum Dach)",
+        "hinweis": "Holzfaser 60 mm wiegt bei voller Breite ≈ 50 kg: immer zu zweit tragen und ansetzen.",
+        "handgriffe": [
+          "An der Ecke beginnen, an der die durchlaufende Wand endet: erste Platte unten auf die Schwelle stellen, Kante bündig mit der Rahmenkante.",
+          "Platten so ansetzen, dass jeder Stoß mittig auf einem Ständer liegt (Plattenbreiten im Reiter „Maße“), Platte für Platte dicht an die vorige drücken.",
+          "Jede Platte nach Herstellerangabe an Schwelle, Ständer und Rähm befestigen; Öffnungen erst nach dem Befestigen sauber ausschneiden."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Zollstock / Maßband",
+          "Stehleiter"
+        ],
+        "zeit_min": 40
+      },
       "phase": "aussen",
       "lfd": 72
     },
@@ -5382,6 +6192,23 @@
         "W9-PI02",
         "W9-PI01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte bzw. Decke, oben Arbeitsbock",
+        "hinweis": "Die OSB ist die luftdichte Ebene: danach wird sie nicht mehr durchbohrt.",
+        "handgriffe": [
+          "Platten wie im Plan von innen ansetzen, Stöße mittig auf Ständern, unten 1 cm Luft zur Bodenplatte.",
+          "Erste Platten verschrauben, erst dann die Montagediagonale abnehmen.",
+          "Alle Stöße und die Anschlüsse an Boden, Decke und OSB-Streifen der Innenwände mit Klebeband luftdicht verkleben."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Andrückroller",
+          "Cuttermesser"
+        ],
+        "zeit_min": 40
+      },
       "phase": "luftdicht",
       "lfd": 143
     },
@@ -5440,6 +6267,26 @@
         "W10-SO02",
         "W10-SO01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte (Wand liegt neben ihrer Stelle, Kopf nach innen)",
+        "hinweis": "Nackter Rahmen: leicht genug zum Verschieben, aber nicht steif. Nur an Schwelle und Rähm anfassen, nie an einer Ecke hochheben.",
+        "handgriffe": [
+          "Obere Schwelle und Rähm nebeneinander auf die Platte legen, Enden bündig, und alle Ständerachsen in einem Zug auf beide anreißen (Maße im Reiter „Maße“, Achsmaß {raster}).",
+          "Schwelle und Rähm auf Wandabstand auseinanderziehen, die {n:Ständer} Ständer dazwischenlegen: Kennzeichen nach oben, Reihenfolge wie im Plan von außen links nach rechts.",
+          "Jeden Ständer auf den Riss schieben, mit dem Winkel rechtwinklig stellen und die Schrauben laut Plan mittig durch Schwelle bzw. Rähm ins Hirnholz drehen (Punkte im Plan = Schrauben).",
+          "[[Sturz und Brüstungsriegel einsetzen und genauso verschrauben; Fensterständer kommen vorher an ihre Risse.{?Sturz/Riegel}]]",
+          "Beide Diagonalen messen. Weichen sie mehr als 3 mm ab, den Rahmen an der langen Diagonale zusammenschieben, bis beide gleich sind, dann die letzten Schrauben setzen."
+        ],
+        "werkzeug": [
+          "Zollstock / Maßband",
+          "Zimmermannswinkel",
+          "Bleistift",
+          "Akku-Schlagschrauber mit Bit",
+          "Schraubzwingen"
+        ],
+        "zeit_min": 45
+      },
       "phase": "rohbau_waende",
       "lfd": 28
     },
@@ -5448,13 +6295,35 @@
       "modul": "W10",
       "nr": 2,
       "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Dachlatte 30/50 C24 vom Rähm bis zur unteren Schwelle, je Ende 8 Nägel 3,1x80, an jedem Ständer 1 Nagel; Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, abstützen und Montagediagonale anbringen",
       "bauteile": [
         "W10-SW02",
         "W10-SB03",
         "W10-SB02",
         "W10-SB01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte",
+        "hebehilfe": "Aufrichthilfe aus dem Bausatz (Kippstütze + Seilzug), sobald der Rahmen zu schwer für 2 Personen ist",
+        "hinweis": "Der Rahmen kippt über die Außenkante der unteren Schwelle hoch. Niemand steht auf der Seite, auf die er fallen könnte.",
+        "handgriffe": [
+          "Untere Schwelle auf der Sperrbahn an die Anrisslinie legen (Außenwände: Außenkante praktisch bündig mit der Plattenkante, 4 mm dahinter).",
+          "[[Für die {n:SB} Betonschrauben durch die Schwelle in die Platte vorbohren (Bohrhammer, Bohrer laut Packung der Schraube), Bohrloch ausblasen und die Schrauben eindrehen, bis der Kopf aufliegt.{?SB}]]",
+          "Rahmen am Rähm anheben und hochkippen; die obere Schwelle läuft dabei über die Außenkante der unteren und setzt sich bündig drauf.",
+          "Lot an beiden Endständern mit der 2-m-Wasserwaage prüfen und mit zwei Schrägstützen sichern (Stütze an einen Ständer schrauben, Fuß auf der Platte festschrauben).",
+          "Montagediagonale innen anbringen: Dachlatte 30/50 schräg vom Rähm bis zur unteren Schwelle, an jedem Ende 8 Nägel 3,1×80, an jedem Ständer, den sie kreuzt, 1 Nagel."
+        ],
+        "werkzeug": [
+          "Bohrhammer",
+          "Akku-Schlagschrauber mit Bit",
+          "Wasserwaage 2 m",
+          "Hammer",
+          "Schrägstützen (Bausatz)"
+        ],
+        "zeit_min": 30,
+        "gewicht_kg": 104
+      },
       "phase": "rohbau_waende",
       "lfd": 29
     },
@@ -5463,7 +6332,7 @@
       "modul": "W10",
       "nr": 3,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zuganker an den Enden der Wandabschnitte; Außenwände: Windrispenband kreuzweise (Bauzustand mit Dach)",
+      "titel": "Befestigen: Wandfuß, Nachbarwände und Elementstöße verschrauben",
       "bauteile": [
         "W10-SF04",
         "W10-SF03",
@@ -5474,6 +6343,22 @@
         "W10-SV03",
         "W10-SV04"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, für die oberen Schrauben eine Stehleiter",
+        "hinweis": "Die Stützen bleiben stehen, bis die Querwände stehen und die Stöße oben verbunden sind. Die Montagediagonale bleibt bis zur OSB innen.",
+        "handgriffe": [
+          "[[Wandfuß: {n:SF} Schrauben VG 8×140 schräg durch die obere in die untere Schwelle, je Gefach wie im Plan.{?SF}]]",
+          "[[Wand an Wand und an Elementstößen: {n:SV} Schrauben VG 8×200 durch den Endständer in den Ständer der Nachbarwand, je Anschluss 4 Stück über die Höhe verteilt.{?SV}]]",
+          "Lot nach dem Verschrauben noch einmal an beiden Enden prüfen und die Stützen nachstellen."
+        ],
+        "werkzeug": [
+          "Akku-Schlagschrauber mit Bit",
+          "Stehleiter",
+          "Wasserwaage 2 m"
+        ],
+        "zeit_min": 20
+      },
       "phase": "rohbau_waende",
       "lfd": 30
     },
@@ -5487,6 +6372,23 @@
         "W10-PA02",
         "W10-PA01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, oben Stehleiter oder Arbeitsbock (das Gerüst kommt erst zum Dach)",
+        "hinweis": "Holzfaser 60 mm wiegt bei voller Breite ≈ 50 kg: immer zu zweit tragen und ansetzen.",
+        "handgriffe": [
+          "An der Ecke beginnen, an der die durchlaufende Wand endet: erste Platte unten auf die Schwelle stellen, Kante bündig mit der Rahmenkante.",
+          "Platten so ansetzen, dass jeder Stoß mittig auf einem Ständer liegt (Plattenbreiten im Reiter „Maße“), Platte für Platte dicht an die vorige drücken.",
+          "Jede Platte nach Herstellerangabe an Schwelle, Ständer und Rähm befestigen; Öffnungen erst nach dem Befestigen sauber ausschneiden."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Zollstock / Maßband",
+          "Stehleiter"
+        ],
+        "zeit_min": 40
+      },
       "phase": "aussen",
       "lfd": 73
     },
@@ -5511,6 +6413,23 @@
         "W10-PI02",
         "W10-PI01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte bzw. Decke, oben Arbeitsbock",
+        "hinweis": "Die OSB ist die luftdichte Ebene: danach wird sie nicht mehr durchbohrt.",
+        "handgriffe": [
+          "Platten wie im Plan von innen ansetzen, Stöße mittig auf Ständern, unten 1 cm Luft zur Bodenplatte.",
+          "Erste Platten verschrauben, erst dann die Montagediagonale abnehmen.",
+          "Alle Stöße und die Anschlüsse an Boden, Decke und OSB-Streifen der Innenwände mit Klebeband luftdicht verkleben."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Andrückroller",
+          "Cuttermesser"
+        ],
+        "zeit_min": 40
+      },
       "phase": "luftdicht",
       "lfd": 144
     },
@@ -5578,6 +6497,26 @@
         "W11-SO02",
         "W11-SO01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte (Wand liegt neben ihrer Stelle, Kopf nach innen)",
+        "hinweis": "Nackter Rahmen: leicht genug zum Verschieben, aber nicht steif. Nur an Schwelle und Rähm anfassen, nie an einer Ecke hochheben.",
+        "handgriffe": [
+          "Obere Schwelle und Rähm nebeneinander auf die Platte legen, Enden bündig, und alle Ständerachsen in einem Zug auf beide anreißen (Maße im Reiter „Maße“, Achsmaß {raster}).",
+          "Schwelle und Rähm auf Wandabstand auseinanderziehen, die {n:Ständer} Ständer dazwischenlegen: Kennzeichen nach oben, Reihenfolge wie im Plan von außen links nach rechts.",
+          "Jeden Ständer auf den Riss schieben, mit dem Winkel rechtwinklig stellen und die Schrauben laut Plan mittig durch Schwelle bzw. Rähm ins Hirnholz drehen (Punkte im Plan = Schrauben).",
+          "[[Sturz und Brüstungsriegel einsetzen und genauso verschrauben; Fensterständer kommen vorher an ihre Risse.{?Sturz/Riegel}]]",
+          "Beide Diagonalen messen. Weichen sie mehr als 3 mm ab, den Rahmen an der langen Diagonale zusammenschieben, bis beide gleich sind, dann die letzten Schrauben setzen."
+        ],
+        "werkzeug": [
+          "Zollstock / Maßband",
+          "Zimmermannswinkel",
+          "Bleistift",
+          "Akku-Schlagschrauber mit Bit",
+          "Schraubzwingen"
+        ],
+        "zeit_min": 45
+      },
       "phase": "rohbau_waende",
       "lfd": 31
     },
@@ -5586,13 +6525,35 @@
       "modul": "W11",
       "nr": 2,
       "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Dachlatte 30/50 C24 vom Rähm bis zur unteren Schwelle, je Ende 8 Nägel 3,1x80, an jedem Ständer 1 Nagel; Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, abstützen und Montagediagonale anbringen",
       "bauteile": [
         "W11-SW02",
         "W11-SB03",
         "W11-SB02",
         "W11-SB01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte",
+        "hebehilfe": "Aufrichthilfe aus dem Bausatz (Kippstütze + Seilzug), sobald der Rahmen zu schwer für 2 Personen ist",
+        "hinweis": "Der Rahmen kippt über die Außenkante der unteren Schwelle hoch. Niemand steht auf der Seite, auf die er fallen könnte.",
+        "handgriffe": [
+          "Untere Schwelle auf der Sperrbahn an die Anrisslinie legen (Außenwände: Außenkante praktisch bündig mit der Plattenkante, 4 mm dahinter).",
+          "[[Für die {n:SB} Betonschrauben durch die Schwelle in die Platte vorbohren (Bohrhammer, Bohrer laut Packung der Schraube), Bohrloch ausblasen und die Schrauben eindrehen, bis der Kopf aufliegt.{?SB}]]",
+          "Rahmen am Rähm anheben und hochkippen; die obere Schwelle läuft dabei über die Außenkante der unteren und setzt sich bündig drauf.",
+          "Lot an beiden Endständern mit der 2-m-Wasserwaage prüfen und mit zwei Schrägstützen sichern (Stütze an einen Ständer schrauben, Fuß auf der Platte festschrauben).",
+          "Montagediagonale innen anbringen: Dachlatte 30/50 schräg vom Rähm bis zur unteren Schwelle, an jedem Ende 8 Nägel 3,1×80, an jedem Ständer, den sie kreuzt, 1 Nagel."
+        ],
+        "werkzeug": [
+          "Bohrhammer",
+          "Akku-Schlagschrauber mit Bit",
+          "Wasserwaage 2 m",
+          "Hammer",
+          "Schrägstützen (Bausatz)"
+        ],
+        "zeit_min": 30,
+        "gewicht_kg": 124
+      },
       "phase": "rohbau_waende",
       "lfd": 32
     },
@@ -5601,7 +6562,7 @@
       "modul": "W11",
       "nr": 3,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zuganker an den Enden der Wandabschnitte; Außenwände: Windrispenband kreuzweise (Bauzustand mit Dach)",
+      "titel": "Befestigen: Wandfuß, Nachbarwände und Elementstöße verschrauben",
       "bauteile": [
         "W11-SF04",
         "W11-SF03",
@@ -5612,6 +6573,22 @@
         "W11-SV03",
         "W11-SV04"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, für die oberen Schrauben eine Stehleiter",
+        "hinweis": "Die Stützen bleiben stehen, bis die Querwände stehen und die Stöße oben verbunden sind. Die Montagediagonale bleibt bis zur OSB innen.",
+        "handgriffe": [
+          "[[Wandfuß: {n:SF} Schrauben VG 8×140 schräg durch die obere in die untere Schwelle, je Gefach wie im Plan.{?SF}]]",
+          "[[Wand an Wand und an Elementstößen: {n:SV} Schrauben VG 8×200 durch den Endständer in den Ständer der Nachbarwand, je Anschluss 4 Stück über die Höhe verteilt.{?SV}]]",
+          "Lot nach dem Verschrauben noch einmal an beiden Enden prüfen und die Stützen nachstellen."
+        ],
+        "werkzeug": [
+          "Akku-Schlagschrauber mit Bit",
+          "Stehleiter",
+          "Wasserwaage 2 m"
+        ],
+        "zeit_min": 20
+      },
       "phase": "rohbau_waende",
       "lfd": 33
     },
@@ -5626,6 +6603,23 @@
         "W11-PA02",
         "W11-PA01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, oben Stehleiter oder Arbeitsbock (das Gerüst kommt erst zum Dach)",
+        "hinweis": "Holzfaser 60 mm wiegt bei voller Breite ≈ 50 kg: immer zu zweit tragen und ansetzen.",
+        "handgriffe": [
+          "An der Ecke beginnen, an der die durchlaufende Wand endet: erste Platte unten auf die Schwelle stellen, Kante bündig mit der Rahmenkante.",
+          "Platten so ansetzen, dass jeder Stoß mittig auf einem Ständer liegt (Plattenbreiten im Reiter „Maße“), Platte für Platte dicht an die vorige drücken.",
+          "Jede Platte nach Herstellerangabe an Schwelle, Ständer und Rähm befestigen; Öffnungen erst nach dem Befestigen sauber ausschneiden."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Zollstock / Maßband",
+          "Stehleiter"
+        ],
+        "zeit_min": 40
+      },
       "phase": "aussen",
       "lfd": 74
     },
@@ -5650,6 +6644,23 @@
         "W11-PI02",
         "W11-PI01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte bzw. Decke, oben Arbeitsbock",
+        "hinweis": "Die OSB ist die luftdichte Ebene: danach wird sie nicht mehr durchbohrt.",
+        "handgriffe": [
+          "Platten wie im Plan von innen ansetzen, Stöße mittig auf Ständern, unten 1 cm Luft zur Bodenplatte.",
+          "Erste Platten verschrauben, erst dann die Montagediagonale abnehmen.",
+          "Alle Stöße und die Anschlüsse an Boden, Decke und OSB-Streifen der Innenwände mit Klebeband luftdicht verkleben."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Andrückroller",
+          "Cuttermesser"
+        ],
+        "zeit_min": 40
+      },
       "phase": "luftdicht",
       "lfd": 145
     },
@@ -5728,6 +6739,26 @@
         "W12-SO02",
         "W12-SO01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte (Wand liegt neben ihrer Stelle, Kopf nach innen)",
+        "hinweis": "Nackter Rahmen: leicht genug zum Verschieben, aber nicht steif. Nur an Schwelle und Rähm anfassen, nie an einer Ecke hochheben.",
+        "handgriffe": [
+          "Obere Schwelle und Rähm nebeneinander auf die Platte legen, Enden bündig, und alle Ständerachsen in einem Zug auf beide anreißen (Maße im Reiter „Maße“, Achsmaß {raster}).",
+          "Schwelle und Rähm auf Wandabstand auseinanderziehen, die {n:Ständer} Ständer dazwischenlegen: Kennzeichen nach oben, Reihenfolge wie im Plan von außen links nach rechts.",
+          "Jeden Ständer auf den Riss schieben, mit dem Winkel rechtwinklig stellen und die Schrauben laut Plan mittig durch Schwelle bzw. Rähm ins Hirnholz drehen (Punkte im Plan = Schrauben).",
+          "[[Sturz und Brüstungsriegel einsetzen und genauso verschrauben; Fensterständer kommen vorher an ihre Risse.{?Sturz/Riegel}]]",
+          "Beide Diagonalen messen. Weichen sie mehr als 3 mm ab, den Rahmen an der langen Diagonale zusammenschieben, bis beide gleich sind, dann die letzten Schrauben setzen."
+        ],
+        "werkzeug": [
+          "Zollstock / Maßband",
+          "Zimmermannswinkel",
+          "Bleistift",
+          "Akku-Schlagschrauber mit Bit",
+          "Schraubzwingen"
+        ],
+        "zeit_min": 45
+      },
       "phase": "rohbau_waende",
       "lfd": 34
     },
@@ -5736,7 +6767,7 @@
       "modul": "W12",
       "nr": 2,
       "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Dachlatte 30/50 C24 vom Rähm bis zur unteren Schwelle, je Ende 8 Nägel 3,1x80, an jedem Ständer 1 Nagel; Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, abstützen und Montagediagonale anbringen",
       "bauteile": [
         "W12-SW02",
         "W12-SB04",
@@ -5744,6 +6775,28 @@
         "W12-SB02",
         "W12-SB01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte",
+        "hebehilfe": "Aufrichthilfe aus dem Bausatz (Kippstütze + Seilzug), sobald der Rahmen zu schwer für 2 Personen ist",
+        "hinweis": "Der Rahmen kippt über die Außenkante der unteren Schwelle hoch. Niemand steht auf der Seite, auf die er fallen könnte.",
+        "handgriffe": [
+          "Untere Schwelle auf der Sperrbahn an die Anrisslinie legen (Außenwände: Außenkante praktisch bündig mit der Plattenkante, 4 mm dahinter).",
+          "[[Für die {n:SB} Betonschrauben durch die Schwelle in die Platte vorbohren (Bohrhammer, Bohrer laut Packung der Schraube), Bohrloch ausblasen und die Schrauben eindrehen, bis der Kopf aufliegt.{?SB}]]",
+          "Rahmen am Rähm anheben und hochkippen; die obere Schwelle läuft dabei über die Außenkante der unteren und setzt sich bündig drauf.",
+          "Lot an beiden Endständern mit der 2-m-Wasserwaage prüfen und mit zwei Schrägstützen sichern (Stütze an einen Ständer schrauben, Fuß auf der Platte festschrauben).",
+          "Montagediagonale innen anbringen: Dachlatte 30/50 schräg vom Rähm bis zur unteren Schwelle, an jedem Ende 8 Nägel 3,1×80, an jedem Ständer, den sie kreuzt, 1 Nagel."
+        ],
+        "werkzeug": [
+          "Bohrhammer",
+          "Akku-Schlagschrauber mit Bit",
+          "Wasserwaage 2 m",
+          "Hammer",
+          "Schrägstützen (Bausatz)"
+        ],
+        "zeit_min": 30,
+        "gewicht_kg": 173
+      },
       "phase": "rohbau_waende",
       "lfd": 35
     },
@@ -5752,7 +6805,7 @@
       "modul": "W12",
       "nr": 3,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zuganker an den Enden der Wandabschnitte; Außenwände: Windrispenband kreuzweise (Bauzustand mit Dach)",
+      "titel": "Befestigen: Wandfuß, Nachbarwände und Elementstöße verschrauben",
       "bauteile": [
         "W12-SF08",
         "W12-SF07",
@@ -5767,6 +6820,22 @@
         "W12-SV03",
         "W12-SV04"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, für die oberen Schrauben eine Stehleiter",
+        "hinweis": "Die Stützen bleiben stehen, bis die Querwände stehen und die Stöße oben verbunden sind. Die Montagediagonale bleibt bis zur OSB innen.",
+        "handgriffe": [
+          "[[Wandfuß: {n:SF} Schrauben VG 8×140 schräg durch die obere in die untere Schwelle, je Gefach wie im Plan.{?SF}]]",
+          "[[Wand an Wand und an Elementstößen: {n:SV} Schrauben VG 8×200 durch den Endständer in den Ständer der Nachbarwand, je Anschluss 4 Stück über die Höhe verteilt.{?SV}]]",
+          "Lot nach dem Verschrauben noch einmal an beiden Enden prüfen und die Stützen nachstellen."
+        ],
+        "werkzeug": [
+          "Akku-Schlagschrauber mit Bit",
+          "Stehleiter",
+          "Wasserwaage 2 m"
+        ],
+        "zeit_min": 20
+      },
       "phase": "rohbau_waende",
       "lfd": 36
     },
@@ -5781,6 +6850,23 @@
         "W12-PA02",
         "W12-PA01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, oben Stehleiter oder Arbeitsbock (das Gerüst kommt erst zum Dach)",
+        "hinweis": "Holzfaser 60 mm wiegt bei voller Breite ≈ 50 kg: immer zu zweit tragen und ansetzen.",
+        "handgriffe": [
+          "An der Ecke beginnen, an der die durchlaufende Wand endet: erste Platte unten auf die Schwelle stellen, Kante bündig mit der Rahmenkante.",
+          "Platten so ansetzen, dass jeder Stoß mittig auf einem Ständer liegt (Plattenbreiten im Reiter „Maße“), Platte für Platte dicht an die vorige drücken.",
+          "Jede Platte nach Herstellerangabe an Schwelle, Ständer und Rähm befestigen; Öffnungen erst nach dem Befestigen sauber ausschneiden."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Zollstock / Maßband",
+          "Stehleiter"
+        ],
+        "zeit_min": 40
+      },
       "phase": "aussen",
       "lfd": 75
     },
@@ -5806,6 +6892,23 @@
         "W12-PI02",
         "W12-PI01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte bzw. Decke, oben Arbeitsbock",
+        "hinweis": "Die OSB ist die luftdichte Ebene: danach wird sie nicht mehr durchbohrt.",
+        "handgriffe": [
+          "Platten wie im Plan von innen ansetzen, Stöße mittig auf Ständern, unten 1 cm Luft zur Bodenplatte.",
+          "Erste Platten verschrauben, erst dann die Montagediagonale abnehmen.",
+          "Alle Stöße und die Anschlüsse an Boden, Decke und OSB-Streifen der Innenwände mit Klebeband luftdicht verkleben."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Andrückroller",
+          "Cuttermesser"
+        ],
+        "zeit_min": 40
+      },
       "phase": "luftdicht",
       "lfd": 146
     },
@@ -5893,6 +6996,26 @@
         "W13-SO02",
         "W13-SO01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte (Wand liegt neben ihrer Stelle, Kopf nach innen)",
+        "hinweis": "Nackter Rahmen: leicht genug zum Verschieben, aber nicht steif. Nur an Schwelle und Rähm anfassen, nie an einer Ecke hochheben.",
+        "handgriffe": [
+          "Obere Schwelle und Rähm nebeneinander auf die Platte legen, Enden bündig, und alle Ständerachsen in einem Zug auf beide anreißen (Maße im Reiter „Maße“, Achsmaß {raster}).",
+          "Schwelle und Rähm auf Wandabstand auseinanderziehen, die {n:Ständer} Ständer dazwischenlegen: Kennzeichen nach oben, Reihenfolge wie im Plan von außen links nach rechts.",
+          "Jeden Ständer auf den Riss schieben, mit dem Winkel rechtwinklig stellen und die Schrauben laut Plan mittig durch Schwelle bzw. Rähm ins Hirnholz drehen (Punkte im Plan = Schrauben).",
+          "[[Sturz und Brüstungsriegel einsetzen und genauso verschrauben; Fensterständer kommen vorher an ihre Risse.{?Sturz/Riegel}]]",
+          "Beide Diagonalen messen. Weichen sie mehr als 3 mm ab, den Rahmen an der langen Diagonale zusammenschieben, bis beide gleich sind, dann die letzten Schrauben setzen."
+        ],
+        "werkzeug": [
+          "Zollstock / Maßband",
+          "Zimmermannswinkel",
+          "Bleistift",
+          "Akku-Schlagschrauber mit Bit",
+          "Schraubzwingen"
+        ],
+        "zeit_min": 45
+      },
       "phase": "rohbau_waende",
       "lfd": 37
     },
@@ -5901,13 +7024,35 @@
       "modul": "W13",
       "nr": 2,
       "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Dachlatte 30/50 C24 vom Rähm bis zur unteren Schwelle, je Ende 8 Nägel 3,1x80, an jedem Ständer 1 Nagel; Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, abstützen und Montagediagonale anbringen",
       "bauteile": [
         "W13-SW02",
         "W13-SB03",
         "W13-SB02",
         "W13-SB01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte",
+        "hebehilfe": "Aufrichthilfe aus dem Bausatz (Kippstütze + Seilzug), sobald der Rahmen zu schwer für 2 Personen ist",
+        "hinweis": "Der Rahmen kippt über die Außenkante der unteren Schwelle hoch. Niemand steht auf der Seite, auf die er fallen könnte.",
+        "handgriffe": [
+          "Untere Schwelle auf der Sperrbahn an die Anrisslinie legen (Außenwände: Außenkante praktisch bündig mit der Plattenkante, 4 mm dahinter).",
+          "[[Für die {n:SB} Betonschrauben durch die Schwelle in die Platte vorbohren (Bohrhammer, Bohrer laut Packung der Schraube), Bohrloch ausblasen und die Schrauben eindrehen, bis der Kopf aufliegt.{?SB}]]",
+          "Rahmen am Rähm anheben und hochkippen; die obere Schwelle läuft dabei über die Außenkante der unteren und setzt sich bündig drauf.",
+          "Lot an beiden Endständern mit der 2-m-Wasserwaage prüfen und mit zwei Schrägstützen sichern (Stütze an einen Ständer schrauben, Fuß auf der Platte festschrauben).",
+          "Montagediagonale innen anbringen: Dachlatte 30/50 schräg vom Rähm bis zur unteren Schwelle, an jedem Ende 8 Nägel 3,1×80, an jedem Ständer, den sie kreuzt, 1 Nagel."
+        ],
+        "werkzeug": [
+          "Bohrhammer",
+          "Akku-Schlagschrauber mit Bit",
+          "Wasserwaage 2 m",
+          "Hammer",
+          "Schrägstützen (Bausatz)"
+        ],
+        "zeit_min": 30,
+        "gewicht_kg": 182
+      },
       "phase": "rohbau_waende",
       "lfd": 38
     },
@@ -5916,7 +7061,7 @@
       "modul": "W13",
       "nr": 3,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zuganker an den Enden der Wandabschnitte; Außenwände: Windrispenband kreuzweise (Bauzustand mit Dach)",
+      "titel": "Befestigen: Wandfuß, Nachbarwände und Elementstöße verschrauben",
       "bauteile": [
         "W13-SF08",
         "W13-SF07",
@@ -5935,6 +7080,22 @@
         "W13-SV03",
         "W13-SV04"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, für die oberen Schrauben eine Stehleiter",
+        "hinweis": "Die Stützen bleiben stehen, bis die Querwände stehen und die Stöße oben verbunden sind. Die Montagediagonale bleibt bis zur OSB innen.",
+        "handgriffe": [
+          "[[Wandfuß: {n:SF} Schrauben VG 8×140 schräg durch die obere in die untere Schwelle, je Gefach wie im Plan.{?SF}]]",
+          "[[Wand an Wand und an Elementstößen: {n:SV} Schrauben VG 8×200 durch den Endständer in den Ständer der Nachbarwand, je Anschluss 4 Stück über die Höhe verteilt.{?SV}]]",
+          "Lot nach dem Verschrauben noch einmal an beiden Enden prüfen und die Stützen nachstellen."
+        ],
+        "werkzeug": [
+          "Akku-Schlagschrauber mit Bit",
+          "Stehleiter",
+          "Wasserwaage 2 m"
+        ],
+        "zeit_min": 20
+      },
       "phase": "rohbau_waende",
       "lfd": 39
     },
@@ -5948,6 +7109,23 @@
         "W13-PA02",
         "W13-PA01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, oben Stehleiter oder Arbeitsbock (das Gerüst kommt erst zum Dach)",
+        "hinweis": "Holzfaser 60 mm wiegt bei voller Breite ≈ 50 kg: immer zu zweit tragen und ansetzen.",
+        "handgriffe": [
+          "An der Ecke beginnen, an der die durchlaufende Wand endet: erste Platte unten auf die Schwelle stellen, Kante bündig mit der Rahmenkante.",
+          "Platten so ansetzen, dass jeder Stoß mittig auf einem Ständer liegt (Plattenbreiten im Reiter „Maße“), Platte für Platte dicht an die vorige drücken.",
+          "Jede Platte nach Herstellerangabe an Schwelle, Ständer und Rähm befestigen; Öffnungen erst nach dem Befestigen sauber ausschneiden."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Zollstock / Maßband",
+          "Stehleiter"
+        ],
+        "zeit_min": 40
+      },
       "phase": "aussen",
       "lfd": 76
     },
@@ -5972,6 +7150,23 @@
         "W13-PI02",
         "W13-PI01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte bzw. Decke, oben Arbeitsbock",
+        "hinweis": "Die OSB ist die luftdichte Ebene: danach wird sie nicht mehr durchbohrt.",
+        "handgriffe": [
+          "Platten wie im Plan von innen ansetzen, Stöße mittig auf Ständern, unten 1 cm Luft zur Bodenplatte.",
+          "Erste Platten verschrauben, erst dann die Montagediagonale abnehmen.",
+          "Alle Stöße und die Anschlüsse an Boden, Decke und OSB-Streifen der Innenwände mit Klebeband luftdicht verkleben."
+        ],
+        "werkzeug": [
+          "Handkreissäge mit Führungsschiene",
+          "Akku-Schlagschrauber mit Bit",
+          "Andrückroller",
+          "Cuttermesser"
+        ],
+        "zeit_min": 40
+      },
       "phase": "luftdicht",
       "lfd": 147
     },
@@ -6095,6 +7290,26 @@
         "W14-SO02",
         "W14-SO01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte (Wand liegt neben ihrer Stelle, Kopf nach innen)",
+        "hinweis": "Nackter Rahmen: leicht genug zum Verschieben, aber nicht steif. Nur an Schwelle und Rähm anfassen, nie an einer Ecke hochheben.",
+        "handgriffe": [
+          "Obere Schwelle und Rähm nebeneinander auf die Platte legen, Enden bündig, und alle Ständerachsen in einem Zug auf beide anreißen (Maße im Reiter „Maße“, Achsmaß {raster}).",
+          "Schwelle und Rähm auf Wandabstand auseinanderziehen, die {n:Ständer} Ständer dazwischenlegen: Kennzeichen nach oben, Reihenfolge wie im Plan von außen links nach rechts.",
+          "Jeden Ständer auf den Riss schieben, mit dem Winkel rechtwinklig stellen und die Schrauben laut Plan mittig durch Schwelle bzw. Rähm ins Hirnholz drehen (Punkte im Plan = Schrauben).",
+          "[[Sturz und Brüstungsriegel einsetzen und genauso verschrauben; Fensterständer kommen vorher an ihre Risse.{?Sturz/Riegel}]]",
+          "Beide Diagonalen messen. Weichen sie mehr als 3 mm ab, den Rahmen an der langen Diagonale zusammenschieben, bis beide gleich sind, dann die letzten Schrauben setzen."
+        ],
+        "werkzeug": [
+          "Zollstock / Maßband",
+          "Zimmermannswinkel",
+          "Bleistift",
+          "Akku-Schlagschrauber mit Bit",
+          "Schraubzwingen"
+        ],
+        "zeit_min": 30
+      },
       "phase": "rohbau_waende",
       "lfd": 40
     },
@@ -6103,7 +7318,7 @@
       "modul": "W14",
       "nr": 2,
       "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Dachlatte 30/50 C24 vom Rähm bis zur unteren Schwelle, je Ende 8 Nägel 3,1x80, an jedem Ständer 1 Nagel; Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, abstützen und Montagediagonale anbringen",
       "bauteile": [
         "W14-SW06",
         "W14-SW05",
@@ -6118,6 +7333,29 @@
         "W14-SB02",
         "W14-SB01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte",
+        "hebehilfe": "Aufrichthilfe aus dem Bausatz (Kippstütze + Seilzug), sobald der Rahmen zu schwer für 2 Personen ist",
+        "hinweis": "Der Rahmen kippt über die Außenkante der unteren Schwelle hoch. Niemand steht auf der Seite, auf die er fallen könnte.",
+        "handgriffe": [
+          "Wo die Innenwand an eine Außenwand stößt: vorher einen OSB-Streifen auf den Außenwandrahmen an die Anschlussstelle schrauben. Daran wird später die OSB innen luftdicht angeschlossen.",
+          "Untere Schwelle auf der Sperrbahn an die Anrisslinie legen (Außenwände: Außenkante praktisch bündig mit der Plattenkante, 4 mm dahinter).",
+          "[[Für die {n:SB} Betonschrauben durch die Schwelle in die Platte vorbohren (Bohrhammer, Bohrer laut Packung der Schraube), Bohrloch ausblasen und die Schrauben eindrehen, bis der Kopf aufliegt.{?SB}]]",
+          "Rahmen am Rähm anheben und hochkippen; die obere Schwelle läuft dabei über die Außenkante der unteren und setzt sich bündig drauf.",
+          "Lot an beiden Endständern mit der 2-m-Wasserwaage prüfen und mit zwei Schrägstützen sichern (Stütze an einen Ständer schrauben, Fuß auf der Platte festschrauben).",
+          "Montagediagonale innen anbringen: Dachlatte 30/50 schräg vom Rähm bis zur unteren Schwelle, an jedem Ende 8 Nägel 3,1×80, an jedem Ständer, den sie kreuzt, 1 Nagel."
+        ],
+        "werkzeug": [
+          "Bohrhammer",
+          "Akku-Schlagschrauber mit Bit",
+          "Wasserwaage 2 m",
+          "Hammer",
+          "Schrägstützen (Bausatz)"
+        ],
+        "zeit_min": 20,
+        "gewicht_kg": 172
+      },
       "phase": "rohbau_waende",
       "lfd": 41
     },
@@ -6126,7 +7364,7 @@
       "modul": "W14",
       "nr": 3,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zuganker an den Enden der Wandabschnitte; Außenwände: Windrispenband kreuzweise (Bauzustand mit Dach)",
+      "titel": "Befestigen: Wandfuß, Nachbarwände und Elementstöße verschrauben",
       "bauteile": [
         "W14-SF10",
         "W14-SF09",
@@ -6147,6 +7385,22 @@
         "W14-SV03",
         "W14-SV04"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, für die oberen Schrauben eine Stehleiter",
+        "hinweis": "Die Stützen bleiben stehen, bis die Querwände stehen und die Stöße oben verbunden sind. Die Montagediagonale bleibt bis zur OSB innen.",
+        "handgriffe": [
+          "[[Wandfuß: {n:SF} Schrauben VG 8×140 schräg durch die obere in die untere Schwelle, je Gefach wie im Plan.{?SF}]]",
+          "[[Wand an Wand und an Elementstößen: {n:SV} Schrauben VG 8×200 durch den Endständer in den Ständer der Nachbarwand, je Anschluss 4 Stück über die Höhe verteilt.{?SV}]]",
+          "Lot nach dem Verschrauben noch einmal an beiden Enden prüfen und die Stützen nachstellen."
+        ],
+        "werkzeug": [
+          "Akku-Schlagschrauber mit Bit",
+          "Stehleiter",
+          "Wasserwaage 2 m"
+        ],
+        "zeit_min": 15
+      },
       "phase": "rohbau_waende",
       "lfd": 42
     },
@@ -6266,6 +7520,26 @@
         "W15-SO02",
         "W15-SO01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte (Wand liegt neben ihrer Stelle, Kopf nach innen)",
+        "hinweis": "Nackter Rahmen: leicht genug zum Verschieben, aber nicht steif. Nur an Schwelle und Rähm anfassen, nie an einer Ecke hochheben.",
+        "handgriffe": [
+          "Obere Schwelle und Rähm nebeneinander auf die Platte legen, Enden bündig, und alle Ständerachsen in einem Zug auf beide anreißen (Maße im Reiter „Maße“, Achsmaß {raster}).",
+          "Schwelle und Rähm auf Wandabstand auseinanderziehen, die {n:Ständer} Ständer dazwischenlegen: Kennzeichen nach oben, Reihenfolge wie im Plan von außen links nach rechts.",
+          "Jeden Ständer auf den Riss schieben, mit dem Winkel rechtwinklig stellen und die Schrauben laut Plan mittig durch Schwelle bzw. Rähm ins Hirnholz drehen (Punkte im Plan = Schrauben).",
+          "[[Sturz und Brüstungsriegel einsetzen und genauso verschrauben; Fensterständer kommen vorher an ihre Risse.{?Sturz/Riegel}]]",
+          "Beide Diagonalen messen. Weichen sie mehr als 3 mm ab, den Rahmen an der langen Diagonale zusammenschieben, bis beide gleich sind, dann die letzten Schrauben setzen."
+        ],
+        "werkzeug": [
+          "Zollstock / Maßband",
+          "Zimmermannswinkel",
+          "Bleistift",
+          "Akku-Schlagschrauber mit Bit",
+          "Schraubzwingen"
+        ],
+        "zeit_min": 30
+      },
       "phase": "rohbau_waende",
       "lfd": 43
     },
@@ -6274,7 +7548,7 @@
       "modul": "W15",
       "nr": 2,
       "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Dachlatte 30/50 C24 vom Rähm bis zur unteren Schwelle, je Ende 8 Nägel 3,1x80, an jedem Ständer 1 Nagel; Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, abstützen und Montagediagonale anbringen",
       "bauteile": [
         "W15-SW04",
         "W15-SW03",
@@ -6286,6 +7560,29 @@
         "W15-SB02",
         "W15-SB01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte",
+        "hebehilfe": "Aufrichthilfe aus dem Bausatz (Kippstütze + Seilzug), sobald der Rahmen zu schwer für 2 Personen ist",
+        "hinweis": "Der Rahmen kippt über die Außenkante der unteren Schwelle hoch. Niemand steht auf der Seite, auf die er fallen könnte.",
+        "handgriffe": [
+          "Wo die Innenwand an eine Außenwand stößt: vorher einen OSB-Streifen auf den Außenwandrahmen an die Anschlussstelle schrauben. Daran wird später die OSB innen luftdicht angeschlossen.",
+          "Untere Schwelle auf der Sperrbahn an die Anrisslinie legen (Außenwände: Außenkante praktisch bündig mit der Plattenkante, 4 mm dahinter).",
+          "[[Für die {n:SB} Betonschrauben durch die Schwelle in die Platte vorbohren (Bohrhammer, Bohrer laut Packung der Schraube), Bohrloch ausblasen und die Schrauben eindrehen, bis der Kopf aufliegt.{?SB}]]",
+          "Rahmen am Rähm anheben und hochkippen; die obere Schwelle läuft dabei über die Außenkante der unteren und setzt sich bündig drauf.",
+          "Lot an beiden Endständern mit der 2-m-Wasserwaage prüfen und mit zwei Schrägstützen sichern (Stütze an einen Ständer schrauben, Fuß auf der Platte festschrauben).",
+          "Montagediagonale innen anbringen: Dachlatte 30/50 schräg vom Rähm bis zur unteren Schwelle, an jedem Ende 8 Nägel 3,1×80, an jedem Ständer, den sie kreuzt, 1 Nagel."
+        ],
+        "werkzeug": [
+          "Bohrhammer",
+          "Akku-Schlagschrauber mit Bit",
+          "Wasserwaage 2 m",
+          "Hammer",
+          "Schrägstützen (Bausatz)"
+        ],
+        "zeit_min": 20,
+        "gewicht_kg": 130
+      },
       "phase": "rohbau_waende",
       "lfd": 44
     },
@@ -6294,7 +7591,7 @@
       "modul": "W15",
       "nr": 3,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zuganker an den Enden der Wandabschnitte; Außenwände: Windrispenband kreuzweise (Bauzustand mit Dach)",
+      "titel": "Befestigen: Wandfuß, Nachbarwände und Elementstöße verschrauben",
       "bauteile": [
         "W15-SF08",
         "W15-SF07",
@@ -6309,6 +7606,22 @@
         "W15-SV03",
         "W15-SV04"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, für die oberen Schrauben eine Stehleiter",
+        "hinweis": "Die Stützen bleiben stehen, bis die Querwände stehen und die Stöße oben verbunden sind. Die Montagediagonale bleibt bis zur OSB innen.",
+        "handgriffe": [
+          "[[Wandfuß: {n:SF} Schrauben VG 8×140 schräg durch die obere in die untere Schwelle, je Gefach wie im Plan.{?SF}]]",
+          "[[Wand an Wand und an Elementstößen: {n:SV} Schrauben VG 8×200 durch den Endständer in den Ständer der Nachbarwand, je Anschluss 4 Stück über die Höhe verteilt.{?SV}]]",
+          "Lot nach dem Verschrauben noch einmal an beiden Enden prüfen und die Stützen nachstellen."
+        ],
+        "werkzeug": [
+          "Akku-Schlagschrauber mit Bit",
+          "Stehleiter",
+          "Wasserwaage 2 m"
+        ],
+        "zeit_min": 15
+      },
       "phase": "rohbau_waende",
       "lfd": 45
     },
@@ -6428,6 +7741,26 @@
         "W16-SO02",
         "W16-SO01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte (Wand liegt neben ihrer Stelle, Kopf nach innen)",
+        "hinweis": "Nackter Rahmen: leicht genug zum Verschieben, aber nicht steif. Nur an Schwelle und Rähm anfassen, nie an einer Ecke hochheben.",
+        "handgriffe": [
+          "Obere Schwelle und Rähm nebeneinander auf die Platte legen, Enden bündig, und alle Ständerachsen in einem Zug auf beide anreißen (Maße im Reiter „Maße“, Achsmaß {raster}).",
+          "Schwelle und Rähm auf Wandabstand auseinanderziehen, die {n:Ständer} Ständer dazwischenlegen: Kennzeichen nach oben, Reihenfolge wie im Plan von außen links nach rechts.",
+          "Jeden Ständer auf den Riss schieben, mit dem Winkel rechtwinklig stellen und die Schrauben laut Plan mittig durch Schwelle bzw. Rähm ins Hirnholz drehen (Punkte im Plan = Schrauben).",
+          "[[Sturz und Brüstungsriegel einsetzen und genauso verschrauben; Fensterständer kommen vorher an ihre Risse.{?Sturz/Riegel}]]",
+          "Beide Diagonalen messen. Weichen sie mehr als 3 mm ab, den Rahmen an der langen Diagonale zusammenschieben, bis beide gleich sind, dann die letzten Schrauben setzen."
+        ],
+        "werkzeug": [
+          "Zollstock / Maßband",
+          "Zimmermannswinkel",
+          "Bleistift",
+          "Akku-Schlagschrauber mit Bit",
+          "Schraubzwingen"
+        ],
+        "zeit_min": 30
+      },
       "phase": "rohbau_waende",
       "lfd": 46
     },
@@ -6436,7 +7769,7 @@
       "modul": "W16",
       "nr": 2,
       "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Dachlatte 30/50 C24 vom Rähm bis zur unteren Schwelle, je Ende 8 Nägel 3,1x80, an jedem Ständer 1 Nagel; Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, abstützen und Montagediagonale anbringen",
       "bauteile": [
         "W16-SW04",
         "W16-SW03",
@@ -6447,6 +7780,29 @@
         "W16-SB02",
         "W16-SB01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte",
+        "hebehilfe": "Aufrichthilfe aus dem Bausatz (Kippstütze + Seilzug), sobald der Rahmen zu schwer für 2 Personen ist",
+        "hinweis": "Der Rahmen kippt über die Außenkante der unteren Schwelle hoch. Niemand steht auf der Seite, auf die er fallen könnte.",
+        "handgriffe": [
+          "Wo die Innenwand an eine Außenwand stößt: vorher einen OSB-Streifen auf den Außenwandrahmen an die Anschlussstelle schrauben. Daran wird später die OSB innen luftdicht angeschlossen.",
+          "Untere Schwelle auf der Sperrbahn an die Anrisslinie legen (Außenwände: Außenkante praktisch bündig mit der Plattenkante, 4 mm dahinter).",
+          "[[Für die {n:SB} Betonschrauben durch die Schwelle in die Platte vorbohren (Bohrhammer, Bohrer laut Packung der Schraube), Bohrloch ausblasen und die Schrauben eindrehen, bis der Kopf aufliegt.{?SB}]]",
+          "Rahmen am Rähm anheben und hochkippen; die obere Schwelle läuft dabei über die Außenkante der unteren und setzt sich bündig drauf.",
+          "Lot an beiden Endständern mit der 2-m-Wasserwaage prüfen und mit zwei Schrägstützen sichern (Stütze an einen Ständer schrauben, Fuß auf der Platte festschrauben).",
+          "Montagediagonale innen anbringen: Dachlatte 30/50 schräg vom Rähm bis zur unteren Schwelle, an jedem Ende 8 Nägel 3,1×80, an jedem Ständer, den sie kreuzt, 1 Nagel."
+        ],
+        "werkzeug": [
+          "Bohrhammer",
+          "Akku-Schlagschrauber mit Bit",
+          "Wasserwaage 2 m",
+          "Hammer",
+          "Schrägstützen (Bausatz)"
+        ],
+        "zeit_min": 20,
+        "gewicht_kg": 122
+      },
       "phase": "rohbau_waende",
       "lfd": 47
     },
@@ -6455,7 +7811,7 @@
       "modul": "W16",
       "nr": 3,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zuganker an den Enden der Wandabschnitte; Außenwände: Windrispenband kreuzweise (Bauzustand mit Dach)",
+      "titel": "Befestigen: Wandfuß, Nachbarwände und Elementstöße verschrauben",
       "bauteile": [
         "W16-SF07",
         "W16-SF06",
@@ -6469,6 +7825,22 @@
         "W16-SV03",
         "W16-SV04"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, für die oberen Schrauben eine Stehleiter",
+        "hinweis": "Die Stützen bleiben stehen, bis die Querwände stehen und die Stöße oben verbunden sind. Die Montagediagonale bleibt bis zur OSB innen.",
+        "handgriffe": [
+          "[[Wandfuß: {n:SF} Schrauben VG 8×140 schräg durch die obere in die untere Schwelle, je Gefach wie im Plan.{?SF}]]",
+          "[[Wand an Wand und an Elementstößen: {n:SV} Schrauben VG 8×200 durch den Endständer in den Ständer der Nachbarwand, je Anschluss 4 Stück über die Höhe verteilt.{?SV}]]",
+          "Lot nach dem Verschrauben noch einmal an beiden Enden prüfen und die Stützen nachstellen."
+        ],
+        "werkzeug": [
+          "Akku-Schlagschrauber mit Bit",
+          "Stehleiter",
+          "Wasserwaage 2 m"
+        ],
+        "zeit_min": 15
+      },
       "phase": "rohbau_waende",
       "lfd": 48
     },
@@ -6557,6 +7929,26 @@
         "W17-SO02",
         "W17-SO01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte (Wand liegt neben ihrer Stelle, Kopf nach innen)",
+        "hinweis": "Nackter Rahmen: leicht genug zum Verschieben, aber nicht steif. Nur an Schwelle und Rähm anfassen, nie an einer Ecke hochheben.",
+        "handgriffe": [
+          "Obere Schwelle und Rähm nebeneinander auf die Platte legen, Enden bündig, und alle Ständerachsen in einem Zug auf beide anreißen (Maße im Reiter „Maße“, Achsmaß {raster}).",
+          "Schwelle und Rähm auf Wandabstand auseinanderziehen, die {n:Ständer} Ständer dazwischenlegen: Kennzeichen nach oben, Reihenfolge wie im Plan von außen links nach rechts.",
+          "Jeden Ständer auf den Riss schieben, mit dem Winkel rechtwinklig stellen und die Schrauben laut Plan mittig durch Schwelle bzw. Rähm ins Hirnholz drehen (Punkte im Plan = Schrauben).",
+          "[[Sturz und Brüstungsriegel einsetzen und genauso verschrauben; Fensterständer kommen vorher an ihre Risse.{?Sturz/Riegel}]]",
+          "Beide Diagonalen messen. Weichen sie mehr als 3 mm ab, den Rahmen an der langen Diagonale zusammenschieben, bis beide gleich sind, dann die letzten Schrauben setzen."
+        ],
+        "werkzeug": [
+          "Zollstock / Maßband",
+          "Zimmermannswinkel",
+          "Bleistift",
+          "Akku-Schlagschrauber mit Bit",
+          "Schraubzwingen"
+        ],
+        "zeit_min": 30
+      },
       "phase": "rohbau_waende",
       "lfd": 49
     },
@@ -6565,7 +7957,7 @@
       "modul": "W17",
       "nr": 2,
       "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Dachlatte 30/50 C24 vom Rähm bis zur unteren Schwelle, je Ende 8 Nägel 3,1x80, an jedem Ständer 1 Nagel; Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, abstützen und Montagediagonale anbringen",
       "bauteile": [
         "W17-SW02",
         "W17-SB05",
@@ -6574,6 +7966,28 @@
         "W17-SB02",
         "W17-SB01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte",
+        "hinweis": "Der Rahmen kippt über die Außenkante der unteren Schwelle hoch. Niemand steht auf der Seite, auf die er fallen könnte.",
+        "handgriffe": [
+          "Wo die Innenwand an eine Außenwand stößt: vorher einen OSB-Streifen auf den Außenwandrahmen an die Anschlussstelle schrauben. Daran wird später die OSB innen luftdicht angeschlossen.",
+          "Untere Schwelle auf der Sperrbahn an die Anrisslinie legen (Außenwände: Außenkante praktisch bündig mit der Plattenkante, 4 mm dahinter).",
+          "[[Für die {n:SB} Betonschrauben durch die Schwelle in die Platte vorbohren (Bohrhammer, Bohrer laut Packung der Schraube), Bohrloch ausblasen und die Schrauben eindrehen, bis der Kopf aufliegt.{?SB}]]",
+          "Rahmen am Rähm anheben und hochkippen; die obere Schwelle läuft dabei über die Außenkante der unteren und setzt sich bündig drauf.",
+          "Lot an beiden Endständern mit der 2-m-Wasserwaage prüfen und mit zwei Schrägstützen sichern (Stütze an einen Ständer schrauben, Fuß auf der Platte festschrauben).",
+          "Montagediagonale innen anbringen: Dachlatte 30/50 schräg vom Rähm bis zur unteren Schwelle, an jedem Ende 8 Nägel 3,1×80, an jedem Ständer, den sie kreuzt, 1 Nagel."
+        ],
+        "werkzeug": [
+          "Bohrhammer",
+          "Akku-Schlagschrauber mit Bit",
+          "Wasserwaage 2 m",
+          "Hammer",
+          "Schrägstützen (Bausatz)"
+        ],
+        "zeit_min": 20,
+        "gewicht_kg": 73
+      },
       "phase": "rohbau_waende",
       "lfd": 50
     },
@@ -6582,7 +7996,7 @@
       "modul": "W17",
       "nr": 3,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zuganker an den Enden der Wandabschnitte; Außenwände: Windrispenband kreuzweise (Bauzustand mit Dach)",
+      "titel": "Befestigen: Wandfuß, Nachbarwände und Elementstöße verschrauben",
       "bauteile": [
         "W17-SF06",
         "W17-SF05",
@@ -6599,6 +8013,22 @@
         "W17-SV03",
         "W17-SV04"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, für die oberen Schrauben eine Stehleiter",
+        "hinweis": "Die Stützen bleiben stehen, bis die Querwände stehen und die Stöße oben verbunden sind. Die Montagediagonale bleibt bis zur OSB innen.",
+        "handgriffe": [
+          "[[Wandfuß: {n:SF} Schrauben VG 8×140 schräg durch die obere in die untere Schwelle, je Gefach wie im Plan.{?SF}]]",
+          "[[Wand an Wand und an Elementstößen: {n:SV} Schrauben VG 8×200 durch den Endständer in den Ständer der Nachbarwand, je Anschluss 4 Stück über die Höhe verteilt.{?SV}]]",
+          "Lot nach dem Verschrauben noch einmal an beiden Enden prüfen und die Stützen nachstellen."
+        ],
+        "werkzeug": [
+          "Akku-Schlagschrauber mit Bit",
+          "Stehleiter",
+          "Wasserwaage 2 m"
+        ],
+        "zeit_min": 15
+      },
       "phase": "rohbau_waende",
       "lfd": 51
     },
@@ -6682,6 +8112,26 @@
         "W18-SO02",
         "W18-SO01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte (Wand liegt neben ihrer Stelle, Kopf nach innen)",
+        "hinweis": "Nackter Rahmen: leicht genug zum Verschieben, aber nicht steif. Nur an Schwelle und Rähm anfassen, nie an einer Ecke hochheben.",
+        "handgriffe": [
+          "Obere Schwelle und Rähm nebeneinander auf die Platte legen, Enden bündig, und alle Ständerachsen in einem Zug auf beide anreißen (Maße im Reiter „Maße“, Achsmaß {raster}).",
+          "Schwelle und Rähm auf Wandabstand auseinanderziehen, die {n:Ständer} Ständer dazwischenlegen: Kennzeichen nach oben, Reihenfolge wie im Plan von außen links nach rechts.",
+          "Jeden Ständer auf den Riss schieben, mit dem Winkel rechtwinklig stellen und die Schrauben laut Plan mittig durch Schwelle bzw. Rähm ins Hirnholz drehen (Punkte im Plan = Schrauben).",
+          "[[Sturz und Brüstungsriegel einsetzen und genauso verschrauben; Fensterständer kommen vorher an ihre Risse.{?Sturz/Riegel}]]",
+          "Beide Diagonalen messen. Weichen sie mehr als 3 mm ab, den Rahmen an der langen Diagonale zusammenschieben, bis beide gleich sind, dann die letzten Schrauben setzen."
+        ],
+        "werkzeug": [
+          "Zollstock / Maßband",
+          "Zimmermannswinkel",
+          "Bleistift",
+          "Akku-Schlagschrauber mit Bit",
+          "Schraubzwingen"
+        ],
+        "zeit_min": 30
+      },
       "phase": "rohbau_waende",
       "lfd": 52
     },
@@ -6690,7 +8140,7 @@
       "modul": "W18",
       "nr": 2,
       "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Dachlatte 30/50 C24 vom Rähm bis zur unteren Schwelle, je Ende 8 Nägel 3,1x80, an jedem Ständer 1 Nagel; Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, abstützen und Montagediagonale anbringen",
       "bauteile": [
         "W18-SW02",
         "W18-SB04",
@@ -6698,6 +8148,28 @@
         "W18-SB02",
         "W18-SB01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte",
+        "hinweis": "Der Rahmen kippt über die Außenkante der unteren Schwelle hoch. Niemand steht auf der Seite, auf die er fallen könnte.",
+        "handgriffe": [
+          "Wo die Innenwand an eine Außenwand stößt: vorher einen OSB-Streifen auf den Außenwandrahmen an die Anschlussstelle schrauben. Daran wird später die OSB innen luftdicht angeschlossen.",
+          "Untere Schwelle auf der Sperrbahn an die Anrisslinie legen (Außenwände: Außenkante praktisch bündig mit der Plattenkante, 4 mm dahinter).",
+          "[[Für die {n:SB} Betonschrauben durch die Schwelle in die Platte vorbohren (Bohrhammer, Bohrer laut Packung der Schraube), Bohrloch ausblasen und die Schrauben eindrehen, bis der Kopf aufliegt.{?SB}]]",
+          "Rahmen am Rähm anheben und hochkippen; die obere Schwelle läuft dabei über die Außenkante der unteren und setzt sich bündig drauf.",
+          "Lot an beiden Endständern mit der 2-m-Wasserwaage prüfen und mit zwei Schrägstützen sichern (Stütze an einen Ständer schrauben, Fuß auf der Platte festschrauben).",
+          "Montagediagonale innen anbringen: Dachlatte 30/50 schräg vom Rähm bis zur unteren Schwelle, an jedem Ende 8 Nägel 3,1×80, an jedem Ständer, den sie kreuzt, 1 Nagel."
+        ],
+        "werkzeug": [
+          "Bohrhammer",
+          "Akku-Schlagschrauber mit Bit",
+          "Wasserwaage 2 m",
+          "Hammer",
+          "Schrägstützen (Bausatz)"
+        ],
+        "zeit_min": 20,
+        "gewicht_kg": 62
+      },
       "phase": "rohbau_waende",
       "lfd": 53
     },
@@ -6706,7 +8178,7 @@
       "modul": "W18",
       "nr": 3,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zuganker an den Enden der Wandabschnitte; Außenwände: Windrispenband kreuzweise (Bauzustand mit Dach)",
+      "titel": "Befestigen: Wandfuß, Nachbarwände und Elementstöße verschrauben",
       "bauteile": [
         "W18-SF05",
         "W18-SF04",
@@ -6722,6 +8194,22 @@
         "W18-SV03",
         "W18-SV04"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, für die oberen Schrauben eine Stehleiter",
+        "hinweis": "Die Stützen bleiben stehen, bis die Querwände stehen und die Stöße oben verbunden sind. Die Montagediagonale bleibt bis zur OSB innen.",
+        "handgriffe": [
+          "[[Wandfuß: {n:SF} Schrauben VG 8×140 schräg durch die obere in die untere Schwelle, je Gefach wie im Plan.{?SF}]]",
+          "[[Wand an Wand und an Elementstößen: {n:SV} Schrauben VG 8×200 durch den Endständer in den Ständer der Nachbarwand, je Anschluss 4 Stück über die Höhe verteilt.{?SV}]]",
+          "Lot nach dem Verschrauben noch einmal an beiden Enden prüfen und die Stützen nachstellen."
+        ],
+        "werkzeug": [
+          "Akku-Schlagschrauber mit Bit",
+          "Stehleiter",
+          "Wasserwaage 2 m"
+        ],
+        "zeit_min": 15
+      },
       "phase": "rohbau_waende",
       "lfd": 54
     },
@@ -6805,6 +8293,26 @@
         "W19-SO02",
         "W19-SO01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte (Wand liegt neben ihrer Stelle, Kopf nach innen)",
+        "hinweis": "Nackter Rahmen: leicht genug zum Verschieben, aber nicht steif. Nur an Schwelle und Rähm anfassen, nie an einer Ecke hochheben.",
+        "handgriffe": [
+          "Obere Schwelle und Rähm nebeneinander auf die Platte legen, Enden bündig, und alle Ständerachsen in einem Zug auf beide anreißen (Maße im Reiter „Maße“, Achsmaß {raster}).",
+          "Schwelle und Rähm auf Wandabstand auseinanderziehen, die {n:Ständer} Ständer dazwischenlegen: Kennzeichen nach oben, Reihenfolge wie im Plan von außen links nach rechts.",
+          "Jeden Ständer auf den Riss schieben, mit dem Winkel rechtwinklig stellen und die Schrauben laut Plan mittig durch Schwelle bzw. Rähm ins Hirnholz drehen (Punkte im Plan = Schrauben).",
+          "[[Sturz und Brüstungsriegel einsetzen und genauso verschrauben; Fensterständer kommen vorher an ihre Risse.{?Sturz/Riegel}]]",
+          "Beide Diagonalen messen. Weichen sie mehr als 3 mm ab, den Rahmen an der langen Diagonale zusammenschieben, bis beide gleich sind, dann die letzten Schrauben setzen."
+        ],
+        "werkzeug": [
+          "Zollstock / Maßband",
+          "Zimmermannswinkel",
+          "Bleistift",
+          "Akku-Schlagschrauber mit Bit",
+          "Schraubzwingen"
+        ],
+        "zeit_min": 30
+      },
       "phase": "rohbau_waende",
       "lfd": 55
     },
@@ -6813,7 +8321,7 @@
       "modul": "W19",
       "nr": 2,
       "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Dachlatte 30/50 C24 vom Rähm bis zur unteren Schwelle, je Ende 8 Nägel 3,1x80, an jedem Ständer 1 Nagel; Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, abstützen und Montagediagonale anbringen",
       "bauteile": [
         "W19-SW02",
         "W19-SB04",
@@ -6821,6 +8329,28 @@
         "W19-SB02",
         "W19-SB01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte",
+        "hinweis": "Der Rahmen kippt über die Außenkante der unteren Schwelle hoch. Niemand steht auf der Seite, auf die er fallen könnte.",
+        "handgriffe": [
+          "Wo die Innenwand an eine Außenwand stößt: vorher einen OSB-Streifen auf den Außenwandrahmen an die Anschlussstelle schrauben. Daran wird später die OSB innen luftdicht angeschlossen.",
+          "Untere Schwelle auf der Sperrbahn an die Anrisslinie legen (Außenwände: Außenkante praktisch bündig mit der Plattenkante, 4 mm dahinter).",
+          "[[Für die {n:SB} Betonschrauben durch die Schwelle in die Platte vorbohren (Bohrhammer, Bohrer laut Packung der Schraube), Bohrloch ausblasen und die Schrauben eindrehen, bis der Kopf aufliegt.{?SB}]]",
+          "Rahmen am Rähm anheben und hochkippen; die obere Schwelle läuft dabei über die Außenkante der unteren und setzt sich bündig drauf.",
+          "Lot an beiden Endständern mit der 2-m-Wasserwaage prüfen und mit zwei Schrägstützen sichern (Stütze an einen Ständer schrauben, Fuß auf der Platte festschrauben).",
+          "Montagediagonale innen anbringen: Dachlatte 30/50 schräg vom Rähm bis zur unteren Schwelle, an jedem Ende 8 Nägel 3,1×80, an jedem Ständer, den sie kreuzt, 1 Nagel."
+        ],
+        "werkzeug": [
+          "Bohrhammer",
+          "Akku-Schlagschrauber mit Bit",
+          "Wasserwaage 2 m",
+          "Hammer",
+          "Schrägstützen (Bausatz)"
+        ],
+        "zeit_min": 20,
+        "gewicht_kg": 66
+      },
       "phase": "rohbau_waende",
       "lfd": 56
     },
@@ -6829,7 +8359,7 @@
       "modul": "W19",
       "nr": 3,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zuganker an den Enden der Wandabschnitte; Außenwände: Windrispenband kreuzweise (Bauzustand mit Dach)",
+      "titel": "Befestigen: Wandfuß, Nachbarwände und Elementstöße verschrauben",
       "bauteile": [
         "W19-SF05",
         "W19-SF04",
@@ -6845,6 +8375,22 @@
         "W19-SV03",
         "W19-SV04"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, für die oberen Schrauben eine Stehleiter",
+        "hinweis": "Die Stützen bleiben stehen, bis die Querwände stehen und die Stöße oben verbunden sind. Die Montagediagonale bleibt bis zur OSB innen.",
+        "handgriffe": [
+          "[[Wandfuß: {n:SF} Schrauben VG 8×140 schräg durch die obere in die untere Schwelle, je Gefach wie im Plan.{?SF}]]",
+          "[[Wand an Wand und an Elementstößen: {n:SV} Schrauben VG 8×200 durch den Endständer in den Ständer der Nachbarwand, je Anschluss 4 Stück über die Höhe verteilt.{?SV}]]",
+          "Lot nach dem Verschrauben noch einmal an beiden Enden prüfen und die Stützen nachstellen."
+        ],
+        "werkzeug": [
+          "Akku-Schlagschrauber mit Bit",
+          "Stehleiter",
+          "Wasserwaage 2 m"
+        ],
+        "zeit_min": 15
+      },
       "phase": "rohbau_waende",
       "lfd": 57
     },
@@ -6932,6 +8478,26 @@
         "W20-SO02",
         "W20-SO01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte (Wand liegt neben ihrer Stelle, Kopf nach innen)",
+        "hinweis": "Nackter Rahmen: leicht genug zum Verschieben, aber nicht steif. Nur an Schwelle und Rähm anfassen, nie an einer Ecke hochheben.",
+        "handgriffe": [
+          "Obere Schwelle und Rähm nebeneinander auf die Platte legen, Enden bündig, und alle Ständerachsen in einem Zug auf beide anreißen (Maße im Reiter „Maße“, Achsmaß {raster}).",
+          "Schwelle und Rähm auf Wandabstand auseinanderziehen, die {n:Ständer} Ständer dazwischenlegen: Kennzeichen nach oben, Reihenfolge wie im Plan von außen links nach rechts.",
+          "Jeden Ständer auf den Riss schieben, mit dem Winkel rechtwinklig stellen und die Schrauben laut Plan mittig durch Schwelle bzw. Rähm ins Hirnholz drehen (Punkte im Plan = Schrauben).",
+          "[[Sturz und Brüstungsriegel einsetzen und genauso verschrauben; Fensterständer kommen vorher an ihre Risse.{?Sturz/Riegel}]]",
+          "Beide Diagonalen messen. Weichen sie mehr als 3 mm ab, den Rahmen an der langen Diagonale zusammenschieben, bis beide gleich sind, dann die letzten Schrauben setzen."
+        ],
+        "werkzeug": [
+          "Zollstock / Maßband",
+          "Zimmermannswinkel",
+          "Bleistift",
+          "Akku-Schlagschrauber mit Bit",
+          "Schraubzwingen"
+        ],
+        "zeit_min": 30
+      },
       "phase": "rohbau_waende",
       "lfd": 58
     },
@@ -6940,7 +8506,7 @@
       "modul": "W20",
       "nr": 2,
       "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Dachlatte 30/50 C24 vom Rähm bis zur unteren Schwelle, je Ende 8 Nägel 3,1x80, an jedem Ständer 1 Nagel; Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, abstützen und Montagediagonale anbringen",
       "bauteile": [
         "W20-SW04",
         "W20-SW03",
@@ -6949,6 +8515,28 @@
         "W20-SB02",
         "W20-SB01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte",
+        "hinweis": "Der Rahmen kippt über die Außenkante der unteren Schwelle hoch. Niemand steht auf der Seite, auf die er fallen könnte.",
+        "handgriffe": [
+          "Wo die Innenwand an eine Außenwand stößt: vorher einen OSB-Streifen auf den Außenwandrahmen an die Anschlussstelle schrauben. Daran wird später die OSB innen luftdicht angeschlossen.",
+          "Untere Schwelle auf der Sperrbahn an die Anrisslinie legen (Außenwände: Außenkante praktisch bündig mit der Plattenkante, 4 mm dahinter).",
+          "[[Für die {n:SB} Betonschrauben durch die Schwelle in die Platte vorbohren (Bohrhammer, Bohrer laut Packung der Schraube), Bohrloch ausblasen und die Schrauben eindrehen, bis der Kopf aufliegt.{?SB}]]",
+          "Rahmen am Rähm anheben und hochkippen; die obere Schwelle läuft dabei über die Außenkante der unteren und setzt sich bündig drauf.",
+          "Lot an beiden Endständern mit der 2-m-Wasserwaage prüfen und mit zwei Schrägstützen sichern (Stütze an einen Ständer schrauben, Fuß auf der Platte festschrauben).",
+          "Montagediagonale innen anbringen: Dachlatte 30/50 schräg vom Rähm bis zur unteren Schwelle, an jedem Ende 8 Nägel 3,1×80, an jedem Ständer, den sie kreuzt, 1 Nagel."
+        ],
+        "werkzeug": [
+          "Bohrhammer",
+          "Akku-Schlagschrauber mit Bit",
+          "Wasserwaage 2 m",
+          "Hammer",
+          "Schrägstützen (Bausatz)"
+        ],
+        "zeit_min": 20,
+        "gewicht_kg": 51
+      },
       "phase": "rohbau_waende",
       "lfd": 59
     },
@@ -6957,7 +8545,7 @@
       "modul": "W20",
       "nr": 3,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zuganker an den Enden der Wandabschnitte; Außenwände: Windrispenband kreuzweise (Bauzustand mit Dach)",
+      "titel": "Befestigen: Wandfuß, Nachbarwände und Elementstöße verschrauben",
       "bauteile": [
         "W20-SF02",
         "W20-SF01",
@@ -6970,6 +8558,22 @@
         "W20-SV03",
         "W20-SV04"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, für die oberen Schrauben eine Stehleiter",
+        "hinweis": "Die Stützen bleiben stehen, bis die Querwände stehen und die Stöße oben verbunden sind. Die Montagediagonale bleibt bis zur OSB innen.",
+        "handgriffe": [
+          "[[Wandfuß: {n:SF} Schrauben VG 8×140 schräg durch die obere in die untere Schwelle, je Gefach wie im Plan.{?SF}]]",
+          "[[Wand an Wand und an Elementstößen: {n:SV} Schrauben VG 8×200 durch den Endständer in den Ständer der Nachbarwand, je Anschluss 4 Stück über die Höhe verteilt.{?SV}]]",
+          "Lot nach dem Verschrauben noch einmal an beiden Enden prüfen und die Stützen nachstellen."
+        ],
+        "werkzeug": [
+          "Akku-Schlagschrauber mit Bit",
+          "Stehleiter",
+          "Wasserwaage 2 m"
+        ],
+        "zeit_min": 15
+      },
       "phase": "rohbau_waende",
       "lfd": 60
     },
@@ -7044,6 +8648,26 @@
         "W21-SO02",
         "W21-SO01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte (Wand liegt neben ihrer Stelle, Kopf nach innen)",
+        "hinweis": "Nackter Rahmen: leicht genug zum Verschieben, aber nicht steif. Nur an Schwelle und Rähm anfassen, nie an einer Ecke hochheben.",
+        "handgriffe": [
+          "Obere Schwelle und Rähm nebeneinander auf die Platte legen, Enden bündig, und alle Ständerachsen in einem Zug auf beide anreißen (Maße im Reiter „Maße“, Achsmaß {raster}).",
+          "Schwelle und Rähm auf Wandabstand auseinanderziehen, die {n:Ständer} Ständer dazwischenlegen: Kennzeichen nach oben, Reihenfolge wie im Plan von außen links nach rechts.",
+          "Jeden Ständer auf den Riss schieben, mit dem Winkel rechtwinklig stellen und die Schrauben laut Plan mittig durch Schwelle bzw. Rähm ins Hirnholz drehen (Punkte im Plan = Schrauben).",
+          "[[Sturz und Brüstungsriegel einsetzen und genauso verschrauben; Fensterständer kommen vorher an ihre Risse.{?Sturz/Riegel}]]",
+          "Beide Diagonalen messen. Weichen sie mehr als 3 mm ab, den Rahmen an der langen Diagonale zusammenschieben, bis beide gleich sind, dann die letzten Schrauben setzen."
+        ],
+        "werkzeug": [
+          "Zollstock / Maßband",
+          "Zimmermannswinkel",
+          "Bleistift",
+          "Akku-Schlagschrauber mit Bit",
+          "Schraubzwingen"
+        ],
+        "zeit_min": 30
+      },
       "phase": "rohbau_waende",
       "lfd": 61
     },
@@ -7052,7 +8676,7 @@
       "modul": "W21",
       "nr": 2,
       "vorlage": "wand.aufrichten",
-      "titel": "Untere Schwelle setzen, Rahmen aufrichten, lotrecht ausrichten, abstützen und Montagediagonale anbringen (Dachlatte 30/50 C24 vom Rähm bis zur unteren Schwelle, je Ende 8 Nägel 3,1x80, an jedem Ständer 1 Nagel; Innenwand an Außenwand: vorher OSB-Streifen an den Anschluss)",
+      "titel": "Untere Schwelle setzen, Rahmen aufrichten, abstützen und Montagediagonale anbringen",
       "bauteile": [
         "W21-SW04",
         "W21-SW03",
@@ -7061,6 +8685,28 @@
         "W21-SB02",
         "W21-SB01"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte",
+        "hinweis": "Der Rahmen kippt über die Außenkante der unteren Schwelle hoch. Niemand steht auf der Seite, auf die er fallen könnte.",
+        "handgriffe": [
+          "Wo die Innenwand an eine Außenwand stößt: vorher einen OSB-Streifen auf den Außenwandrahmen an die Anschlussstelle schrauben. Daran wird später die OSB innen luftdicht angeschlossen.",
+          "Untere Schwelle auf der Sperrbahn an die Anrisslinie legen (Außenwände: Außenkante praktisch bündig mit der Plattenkante, 4 mm dahinter).",
+          "[[Für die {n:SB} Betonschrauben durch die Schwelle in die Platte vorbohren (Bohrhammer, Bohrer laut Packung der Schraube), Bohrloch ausblasen und die Schrauben eindrehen, bis der Kopf aufliegt.{?SB}]]",
+          "Rahmen am Rähm anheben und hochkippen; die obere Schwelle läuft dabei über die Außenkante der unteren und setzt sich bündig drauf.",
+          "Lot an beiden Endständern mit der 2-m-Wasserwaage prüfen und mit zwei Schrägstützen sichern (Stütze an einen Ständer schrauben, Fuß auf der Platte festschrauben).",
+          "Montagediagonale innen anbringen: Dachlatte 30/50 schräg vom Rähm bis zur unteren Schwelle, an jedem Ende 8 Nägel 3,1×80, an jedem Ständer, den sie kreuzt, 1 Nagel."
+        ],
+        "werkzeug": [
+          "Bohrhammer",
+          "Akku-Schlagschrauber mit Bit",
+          "Wasserwaage 2 m",
+          "Hammer",
+          "Schrägstützen (Bausatz)"
+        ],
+        "zeit_min": 20,
+        "gewicht_kg": 33
+      },
       "phase": "rohbau_waende",
       "lfd": 62
     },
@@ -7069,7 +8715,7 @@
       "modul": "W21",
       "nr": 3,
       "vorlage": "wand.befestigen",
-      "titel": "Befestigen: an Nachbarwände und Elementstöße schrauben, Zuganker an den Enden der Wandabschnitte; Außenwände: Windrispenband kreuzweise (Bauzustand mit Dach)",
+      "titel": "Befestigen: Wandfuß, Nachbarwände und Elementstöße verschrauben",
       "bauteile": [
         "W21-SV05",
         "W21-SV06",
@@ -7080,6 +8726,22 @@
         "W21-SV03",
         "W21-SV04"
       ],
+      "montage": {
+        "personen": 2,
+        "stand": "Bodenplatte, für die oberen Schrauben eine Stehleiter",
+        "hinweis": "Die Stützen bleiben stehen, bis die Querwände stehen und die Stöße oben verbunden sind. Die Montagediagonale bleibt bis zur OSB innen.",
+        "handgriffe": [
+          "[[Wandfuß: {n:SF} Schrauben VG 8×140 schräg durch die obere in die untere Schwelle, je Gefach wie im Plan.{?SF}]]",
+          "[[Wand an Wand und an Elementstößen: {n:SV} Schrauben VG 8×200 durch den Endständer in den Ständer der Nachbarwand, je Anschluss 4 Stück über die Höhe verteilt.{?SV}]]",
+          "Lot nach dem Verschrauben noch einmal an beiden Enden prüfen und die Stützen nachstellen."
+        ],
+        "werkzeug": [
+          "Akku-Schlagschrauber mit Bit",
+          "Stehleiter",
+          "Wasserwaage 2 m"
+        ],
+        "zeit_min": 15
+      },
       "phase": "rohbau_waende",
       "lfd": 63
     },
