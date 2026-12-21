@@ -13,8 +13,8 @@ import { modules as handModules, PROJEKT_EXPORT, wandWerkzeuge } from './modules
 
 /** Bauabschnitte (ablauf[].id), die in der Übersicht unter „Rohbau“ stehen; alle übrigen unter „Hülle & Ausbau“ */
 export const ROHBAU_ABSCHNITTE = ['rohbau_waende', 'aussen']
-/** Bauabschnitte unter „Decken & Dach“ */
-export const DACH_ABSCHNITTE = ['dach']
+/** Bauabschnitte unter „Decken & Dach – Hülle schließen“ (M3: Fenster, Türen, Fassade) */
+export const DACH_ABSCHNITTE = ['dach', 'huelle']
 
 const nr = (id) => Number(String(id).replace(/\D+/g, '')) || 0
 

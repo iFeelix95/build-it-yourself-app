@@ -73,6 +73,52 @@ export const catalog = {
   BJ: { name: 'Rillennagel 3,1×90', preis: 0.03, richtpreis: true },
   BK: { name: 'Holzbauschraube 5×80', preis: 0.07, richtpreis: true },
   BL: { name: 'Schraube VG 8×240', preis: 1.3, richtpreis: true },
+  // Dachhaut (codes.json 2.1, M3): Preis je Stück bzw. je lfm
+  BM: { name: 'Dachstein Frankfurter Pfanne', preis: 2.19, richtpreis: true },
+  BN: { name: 'Ortgangstein links/rechts', preis: 7.5, richtpreis: true },
+  BO: { name: 'Firststein', preis: 4.2, richtpreis: true },
+  BP: { name: 'Firstendscheibe', preis: 9.0, richtpreis: true },
+  BQ: { name: 'Lüftungskamm Traufe (1 m)', preis: 2.9, richtpreis: true },
+  BR: { name: 'Lüftungsgitter Traufe (Insektenschutz)', preis: 3.5, richtpreis: true },
+  BS: { name: 'Lüftungsfirstrolle 300 (5 m)', preis: 29.0, richtpreis: true },
+  BT: { name: 'Traufblech (2 m)', preis: 14.0, richtpreis: true },
+  BU: { name: 'Dachrinne halbrund NW 125 (3 m)', preis: 26.0, richtpreis: true },
+  BV: { name: 'Rinnenverbinder', preis: 6.5, richtpreis: true },
+  BW: { name: 'Rinnenendstück', preis: 4.5, richtpreis: true },
+  BX: { name: 'Rinnenstutzen', preis: 12.0, richtpreis: true },
+  BY: { name: 'Fallrohr DN 100 mit Bögen', preis: 45.0, richtpreis: true },
+  BZ: { name: 'Rinnenhalter', preis: 3.8, richtpreis: true },
+  CA: { name: 'Firstlattenhalter', preis: 2.2, richtpreis: true },
+  CB: { name: 'Fallrohrschelle mit Stockschraube', preis: 5.5, richtpreis: true },
+  CC: { name: 'Edelstahlschraube 4,5×60 mit Dichtscheibe', preis: 0.12, richtpreis: true },
+  CD: { name: 'Sturmklammer', preis: 0.25, richtpreis: true },
+  CE: { name: 'Firstklammer', preis: 0.35, richtpreis: true },
+  // Fenster und Außentüren (codes.json 2.2, M3): generisch, Glas kommt mit dem Element (Preis 0)
+  CF: { name: 'Fenster 3-fach 103×136', preis: 420.0, richtpreis: true },
+  CG: { name: 'Fenster 3-fach 40×74', preis: 190.0, richtpreis: true },
+  CH: { name: 'Fenster 3-fach 103×99', preis: 360.0, richtpreis: true },
+  CI: { name: 'Isolierglas (im Fenster)', preis: 0, richtpreis: true },
+  CJ: { name: 'Isolierglas (im Fenster)', preis: 0, richtpreis: true },
+  CK: { name: 'Isolierglas (im Fenster)', preis: 0, richtpreis: true },
+  CL: { name: 'Hebeschiebetür 3-fach 228×225', preis: 3900.0, richtpreis: true },
+  CM: { name: 'Hebeschiebetür-Flügel (mit der Tür)', preis: 0, richtpreis: true },
+  CN: { name: 'Isolierglas (mit der Tür)', preis: 0, richtpreis: true },
+  CO: { name: 'Haustür gedämmt 103×212', preis: 1900.0, richtpreis: true },
+  CP: { name: 'Multifunktionsband 3E', preis: 3.2, einheit: 'lfm', richtpreis: true },
+  CQ: { name: 'Fensterbank-Anschlussband', preis: 4.5, einheit: 'lfm', richtpreis: true },
+  CR: { name: 'Butyl-Abdichtungsband 200', preis: 5.0, einheit: 'lfm', richtpreis: true },
+  CS: { name: 'Fensterrahmenschraube 7,5×112', preis: 0.25, richtpreis: true },
+  CT: { name: 'Tragklotz', preis: 0.15, richtpreis: true },
+  CU: { name: 'Alu-Fensterbank 195', preis: 22.0, einheit: 'lfm', richtpreis: true },
+  CV: { name: 'Bodeneinstandsprofil 175', preis: 38.0, einheit: 'lfm', richtpreis: true },
+  // Holzfassade Stülpschalung (codes.json 2.3, M3)
+  CW: { name: 'Douglasie 19×146 (Stülpschalung)', preis: 3.6, einheit: 'lfm', richtpreis: true },
+  CX: { name: 'Eckbrett Douglasie 45×195', preis: 11.0, einheit: 'lfm', richtpreis: true },
+  CY: { name: 'Eckbrett Douglasie 45×145', preis: 8.5, einheit: 'lfm', richtpreis: true },
+  CZ: { name: 'Lüftungsprofil Alu gelocht 30', preis: 2.4, einheit: 'lfm', richtpreis: true },
+  DA: { name: 'Holzbauschraube 6×140', preis: 0.18, richtpreis: true },
+  DB: { name: 'Edelstahl-Fassadenschraube 4,5×70', preis: 0.11, richtpreis: true },
+  DC: { name: 'Edelstahl-Fassadenschraube 4,5×50', preis: 0.08, richtpreis: true },
 }
 
 export const fallbackIcon = asset('/icons/biy_icon.png')
@@ -85,7 +131,7 @@ export function formatMaterial(code) {
   switch (gruppe) {
     case 'KVH': return `KVH ${typ} ${m} mm`
     case 'OSB': return `OSB/${typ} ${m} mm${code.endsWith('-NF') ? ' Nut und Feder' : ''}`
-    case 'SCH': return `${{ VG: 'Vollgewinde', TG: 'Teilgewinde', SP: 'Holzschraube', TK: 'Tellerkopf', HB: 'Holzbauschraube' }[typ] || 'Schraube'} ${m} mm`
+    case 'SCH': return `${{ VG: 'Vollgewinde', TG: 'Teilgewinde', SP: 'Holzschraube', TK: 'Tellerkopf', HB: 'Holzbauschraube', FA: 'Edelstahl-Fassadenschraube', FR: 'Fensterrahmenschraube', ED: 'Edelstahlschraube' }[typ] || 'Schraube'} ${m} mm`
     case 'HFU': return `Holzfaserplatte ${typ}${m ? ' ' + m : ''} mm`.replace('  ', ' ')
     case 'DAE': return `${typ === 'MW' ? 'Mineralwolle' : 'Dämmung'} ${m} mm`
     case 'ZUG': return 'Stahlwinkel verzinkt'
@@ -94,6 +140,7 @@ export function formatMaterial(code) {
     case 'KLA': return `Breitrückenklammer ${m} mm`
     case 'RSP': return `Rauspund Fichte ${typ} mm`
     case 'LAT': return `Dachlatte ${typ} ${m} mm`
+    case 'DOU': return code.split('-').length > 2 ? `Douglasie ${m} mm${typ === 'STP' ? ' (Stülpschalung)' : ''}` : `Douglasie ${typ.replace(/x/g, ' × ')} mm gehobelt`
     case 'BRE': return `Brett ${typ} ${m} mm`
     case 'UDB': return 'Unterdeckbahn diffusionsoffen'
     case 'WRB': return `Windrispenband ${m} mm`
