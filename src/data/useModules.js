@@ -12,7 +12,7 @@ import { loadExport } from './biyExport'
 import { modules as handModules, PROJEKT_EXPORT, wandWerkzeuge } from './modules'
 
 /** Bauabschnitte (ablauf[].id), die in der Übersicht unter „Rohbau“ stehen; alle übrigen unter „Hülle & Ausbau“ */
-export const ROHBAU_ABSCHNITTE = ['rohbau_waende', 'aussen']
+export const ROHBAU_ABSCHNITTE = ['vorleistung', 'rohbau_waende', 'aussen']
 /** Bauabschnitte unter „Decken & Dach – Hülle schließen“ (M3: Fenster, Türen, Fassade) */
 export const DACH_ABSCHNITTE = ['dach', 'huelle']
 
@@ -63,6 +63,12 @@ export function phaseModulesFromExport(exp, datei) {
         const m = exp.module.find((x) => x.id === id)
         return { id, art: m && m.art === 'IW' ? 'Innenwand' : 'Außenwand', schritte: st.filter((s) => s.modul === id).length }
       }),
+      // Modulschritte ohne Wand in einem Wand-Bauabschnitt (z. B. WR Aussteifung nach dem Stellen aller Wände): eigene Karte
+      zusatz: wn.length ? [...new Set(st.map((s) => s.modul).filter((m) => !/^W\d+$/.test(m)))].map((id) => {
+        const m = exp.module.find((x) => x.id === id)
+        const titel = (m && m.titel) || id
+        return { id, titel, kurz: titel.split(' ')[0], schritte: st.filter((s) => s.modul === id).length }
+      }) : [],
     })
   })
   return out
@@ -104,7 +110,22 @@ export function moduleForWall(mod, wall) {
     title: `${mod.title} · ${wall}`,
     shortTitle: `${mod.shortTitle} · ${wall}`,
     description: w ? `${wall} – ${w.art} · ${w.schritte} ${w.schritte === 1 ? 'Schritt' : 'Schritte'}` : mod.description,
-    export: { ...mod.export, waende: [wall] },
+    // eine Wand: nur ihre Schritte, keine Modulschritte des Bauabschnitts (die haben eine eigene Karte)
+    export: { ...mod.export, waende: [wall], module: [] },
+  }
+}
+
+/** Bauabschnitt auf ein Modul ohne Wand eingeschränkt (z. B. WR Aussteifung im Bauabschnitt Rohbau) */
+export function moduleForZusatz(mod, id) {
+  const z = (mod.zusatz || []).find((x) => x.id === id)
+  if (!z) return mod
+  return {
+    ...mod,
+    id: `${mod.id}-${id.toLowerCase()}`,
+    title: `${mod.title} · ${z.titel}`,
+    shortTitle: `${mod.shortTitle} · ${z.titel}`,
+    description: `${z.titel} · ${z.schritte} ${z.schritte === 1 ? 'Schritt' : 'Schritte'}`,
+    export: { ...mod.export, waende: [], module: [id] },
   }
 }
 

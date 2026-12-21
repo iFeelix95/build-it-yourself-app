@@ -3,6 +3,7 @@ import { buildStepPlan, cm, planSvg } from '../anim/stepPlan'
 import { buildVorwandPlan, vorwandSvg } from '../anim/vorwandPlan'
 import { buildRoofPlan, roofSvg } from '../anim/roofPlan'
 import { buildFacadePlan, facadeSvg } from '../anim/facadePlan'
+import { buildAnrissPlan, anrissSvg } from '../anim/anrissPlan'
 import { wallGeometry } from '../data/biyExport'
 
 /**
@@ -16,13 +17,14 @@ export default function StepPlan({ source, stepId, Zoom, label, typ = 'wand' }) 
       if (typ === 'vorwand') return buildVorwandPlan(source.exp, stepId)
       if (typ === 'dach') return buildRoofPlan(source.exp, stepId)
       if (typ === 'fassade') return buildFacadePlan(source.exp, stepId)
+      if (typ === 'anriss') return buildAnrissPlan(source.exp, stepId)
       return buildStepPlan(source.exp, stepId, { geometry: wallGeometry })
     } catch (e) {
       console.error(e)
       return null
     }
   }, [source, stepId, typ])
-  const svg = useMemo(() => (plan ? (plan.typ === 'vorwand' ? vorwandSvg(plan) : plan.typ === 'dach' ? roofSvg(plan) : plan.typ === 'fassade' ? facadeSvg(plan) : planSvg(plan)) : null), [plan])
+  const svg = useMemo(() => (plan ? (plan.typ === 'vorwand' ? vorwandSvg(plan) : plan.typ === 'dach' ? roofSvg(plan) : plan.typ === 'fassade' ? facadeSvg(plan) : plan.typ === 'anriss' ? anrissSvg(plan) : planSvg(plan)) : null), [plan])
   const src = svg ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) : null
   const vb = svg ? svg.match(/viewBox="0 0 (\d+) (\d+)"/) : null
   // Vollbild wie bei der Animation (ohne Fullscreen-API, z. B. iPhone: als Overlay)

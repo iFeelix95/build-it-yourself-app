@@ -90,7 +90,51 @@ export function toolsForStep(vorlage, teile = []) {
   return out
 }
 
+/**
+ * Werkzeug aus dem Revit-Export (`montage.werkzeug`, Freitext aus steps.json) auf bekannte Werkzeuge abbilden.
+ * Unbekannte Einträge bleiben als eigenes Werkzeug mit dem Text aus Revit stehen (nichts erfinden, nichts verlieren).
+ */
+const TEXT_ZU_ID = [
+  [/schlag-?schrauber/i, 'schlagschrauber'],
+  [/akkuschrauber/i, 'akkuschrauber'],
+  [/bohrhammer/i, 'bohrhammer'],
+  [/kappsäge/i, 'kappsaege'],
+  [/handkreissäge/i, 'handkreissaege'],
+  [/wasserwaage/i, 'wasserwaage'],
+  [/linienlaser/i, 'laser'],
+  [/^(steh|bock)leiter$/i, 'leiter'],
+  [/schlagschnur/i, 'kreidschnur'],
+  [/maßband|zollstock/i, 'massband'],
+  [/zimmermannswinkel/i, 'winkel'],
+  [/schraubzwinge/i, 'zwingen'],
+  [/^hammer$/i, 'hammer'],
+  [/^keile$/i, 'keile'],
+  [/schrägstützen/i, 'stuetzen'],
+  [/klammergerät|tacker|nagler/i, 'nagler'],
+  [/cutter/i, 'cutter'],
+  [/handschuhe/i, 'psa'],
+]
+const ICON_TEXT = [[/leiter|gerüst|aufzug/i, 'ladder'], [/säge|schere|schleifer|messer/i, 'cut'], [/schnur|lehre|maß|kreide|bleistift|winkel/i, 'pencil-ruler'], [/hammer|schlagholz/i, 'hammer']]
+const EXTRA = new Map()
+/** Werkzeug-IDs aus Freitext; unbekannte werden als `txt:<Text>` angelegt */
+export function toolsFromText(list = []) {
+  const out = []
+  for (const raw of list) {
+    const t = String(raw).trim()
+    if (!t) continue
+    const hit = TEXT_ZU_ID.find(([re]) => re.test(t))
+    if (hit) { out.push(hit[1]); continue }
+    const id = `txt:${t}`
+    if (!EXTRA.has(id)) {
+      const ic = ICON_TEXT.find(([re]) => re.test(t))
+      EXTRA.set(id, { name: t, zweck: 'Laut Arbeitsschritt im Revit-Modell (steps.json).', icon: svg(ic ? ic[1] : 'tool') })
+    }
+    out.push(id)
+  }
+  return out
+}
+
 /** Werkzeugliste eines Moduls (Vereinigung aller Schritte, in Reihenfolge des ersten Gebrauchs) */
 export function toolList(ids) {
-  return [...new Set(ids)].filter((id) => WERKZEUGE[id]).map((id) => ({ id, ...WERKZEUGE[id] }))
+  return [...new Set(ids)].filter((id) => WERKZEUGE[id] || EXTRA.has(id)).map((id) => ({ id, ...(WERKZEUGE[id] || EXTRA.get(id)) }))
 }

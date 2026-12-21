@@ -5,11 +5,12 @@
  * Mengen, Buchstaben, Schritte und Reihenfolge kommen ausschließlich aus dem Export.
  * Aus der App kommen nur: Katalog je Buchstabe (Bild, Preis) und Schrittvorlagen (Texte, Hinweise).
  */
-import { toolsForStep, toolList } from './tools'
+import { toolsForStep, toolsFromText, toolList } from './tools'
 import { useEffect, useState } from 'react'
 import { asset } from '../utils/asset'
 import { catalog, fallbackIcon, formatEuro, formatMaterial } from './catalog'
 import { fallbackTemplate, templateFor } from './stepTemplates'
+import { dachSchritte } from '../anim/roofPlan'
 
 /** Bauabschnitte, die die gemeinsame Dach-/Hüllen-Szene (roofScene) zeigen */
 export const SZENE_DACH = ['dach', 'huelle']
@@ -320,7 +321,7 @@ export function positionsOf(teile) {
 /** Montagehinweise eines Modulschritts (steps.json 4.3 `montage`, Ausführung mit 2 Personen) */
 export function montageNotes(m) {
   const out = []
-  if (m.personen || m.stand) out.push(`${m.personen || 2} Personen${m.stand ? ` · Standfläche: ${m.stand}` : ''}`)
+  if (m.personen || m.stand) out.push(`${m.personen === 1 ? '1 Person' : `${m.personen || 2} Personen`}${m.stand ? ` · Standfläche: ${m.stand}` : ''}`)
   if (m.hebehilfe) out.push(`Hebehilfe: ${m.hebehilfe}${m.gewicht_kg ? ` (Rahmen ≈ ${m.gewicht_kg} kg)` : ''}`)
   else if (m.gewicht_kg) out.push(`Rahmen ≈ ${m.gewicht_kg} kg: zu zweit ohne Hebehilfe`)
   if (m.hinweis && !(m.handgriffe && m.handgriffe.length)) out.push(m.hinweis)
@@ -354,7 +355,9 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
   const sourceOf = (modul) => { if (!sources.has(modul)) sources.set(modul, { exp, modul }); return sources.get(modul) }
   // Decke und Dach (Bauabschnitt „dach“): eine gemeinsame Szene für alle Dachmodule
   // M3: Hülle (Fenster, Fassade, Fallrohre) läuft in derselben Szene weiter
-  const dachIds = new Set((exp.ablauf || []).filter((p) => SZENE_DACH.includes(p.id)).flatMap((p) => p.schritte))
+  // Haus-Szene: Bodenplatte, Aussteifung, Decke/Dach, Hülle (dieselbe Liste wie Szene und Zeichnung)
+  const dachIds = new Set(dachSchritte(exp))
+  const boIds = new Set(exp.schritte.filter((s) => s.modul === 'BO').map((s) => s.id))
   const huelleIds = new Set(((exp.ablauf || []).find((p) => p.id === 'huelle') || { schritte: [] }).schritte)
   const teileVon = (id) => exp.bauteile.filter((b) => b.schritt === id).sort((a, b) => a.reihenfolge - b.reihenfolge)
   const wand = (modul) => exp.module.find((m) => m.id === modul)
@@ -364,6 +367,7 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
     const letters = [...new Set(teile.map((b) => b.buchstabe).filter(Boolean))].sort()
     const tools = toolsForStep(s.vorlage, teile)
     if (v4 && s.vorlage === 'wand.aufrichten' && !tools.includes('diagonale')) tools.push('diagonale')
+    for (const id of toolsFromText(s.montage && s.montage.werkzeug)) if (!tools.includes(id)) tools.push(id)
     const ph = phasen.get(s.id)
     const w = wand(s.modul)
     const istWand = w && w.typ === 'wand'
@@ -379,14 +383,14 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
       vorlage: s.vorlage,
       modul: s.modul,
       phase: ph || null,
-      time: s.montage && s.montage.zeit_min ? `${s.montage.zeit_min} min bei ${s.montage.personen || 2} Personen` : tpl.time,
+      time: s.montage && s.montage.zeit_min ? `${s.montage.zeit_min} min ${s.montage.personen === 1 ? 'für 1 Person' : `bei ${s.montage.personen || 2} Personen`}` : tpl.time,
       focus: tpl.focus,
       image: meta.photos?.[s.id] ? asset(meta.photos[s.id]) : undefined,
       animation: istWand || istVorwand ? { scene: istVorwand ? 'vorwand' : 'wand', steps: [s.nr], source: sourceOf(s.modul) }
         : istDach ? { scene: 'dach', steps: [s.id], source: sourceOf('DACH') } : undefined,
       // Maßzeichnung (Reiter „Maße“, src/components/StepPlan.jsx) aus derselben Wand-Geometrie
       plan: (istWand && MASSE_WAENDE.test(s.modul)) || istVorwand ? { source: sourceOf(s.modul), typ: istVorwand ? 'vorwand' : 'wand' }
-        : istDach ? { source: sourceOf('DACH'), typ: huelleIds.has(s.id) ? 'fassade' : 'dach' } : undefined,
+        : istDach ? { source: sourceOf('DACH'), typ: boIds.has(s.id) || s.modul === 'WR' ? 'anriss' : huelleIds.has(s.id) ? 'fassade' : 'dach' } : undefined,
       // Handgriffe und Werkzeug aus steps.json `montage` (Dach, R17): nummerierte Arbeitsanweisung unter dem Text
       // Wandschritte (steps.json 4.10): Platzhalter {n:X}, {raster}, [[…]] wie im Schritttext füllen, leere Sätze weglassen
       handgriffe: ((s.montage && s.montage.handgriffe) || [])
@@ -415,7 +419,11 @@ export function buildGuideModule(meta, exp) {
     if (!ph) throw new Error(`Bauabschnitt ${meta.export.phase} fehlt im Export.`)
     const nur = meta.export.waende ? new Set(meta.export.waende) : null
     const byId = new Map(exp.schritte.map((s) => [s.id, s]))
-    schritte = ph.schritte.map((id) => byId.get(id)).filter((s) => s && (!nur || nur.has(s.modul) || !/^W\d+$/.test(s.modul)))
+    // export.module: Modulschritte ohne Wand (z. B. WR); fehlt es, sind alle dabei
+    const nurModule = meta.export.module ? new Set(meta.export.module) : null
+    schritte = ph.schritte.map((id) => byId.get(id)).filter((s) => s && (/^W\d+$/.test(s.modul)
+      ? !nur || nur.has(s.modul)
+      : !nurModule || nurModule.has(s.modul)))
     const ids = new Set(schritte.map((s) => s.id))
     materials = positionsOf(exp.bauteile.filter((b) => ids.has(b.schritt))).map((p) => materialEntry(exp, p))
     const mods = new Set(schritte.map((s) => s.modul))

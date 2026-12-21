@@ -24,7 +24,7 @@ export const catalog = {
   },
   D: { name: 'OSB/3-Platte 15', icon: asset('/icons/osb.png'), preis: 9.0, einheit: 'm2', richtpreis: true },
   E: { name: 'Schraube', icon: asset('/icons/schraube_35_40.png'), preis: 0.04 },
-  F: { name: 'Zugverankerung', icon: asset('/icons/zugverankerung.png'), preis: 7.42 },
+  F: { name: 'Zuganker Vplus 90×65×3 mit Nägeln + Betonschraube', icon: asset('/icons/zugverankerung.png'), preis: 10.0, richtpreis: true },
   G: { name: 'Dämmplatte', icon: asset('/icons/daemmplatte.png'), preis: 35.39 },
   H: { name: 'Ständer', icon: asset('/icons/stuetze.png'), preis: null },
   I: { name: 'Brüstungsriegel 45/160', icon: asset('/icons/balken.png'), preis: 5.0, einheit: 'lfm', richtpreis: true },
@@ -128,6 +128,10 @@ export const catalog = {
   DA: { name: 'Holzbauschraube 6×140', preis: 0.18, richtpreis: true },
   DB: { name: 'Edelstahl-Fassadenschraube 4,5×70', preis: 0.11, richtpreis: true },
   DC: { name: 'Edelstahl-Fassadenschraube 4,5×50', preis: 0.08, richtpreis: true },
+  // 21.12.2026: Bodenplatte (Sperrbahn) und Aussteifung der Wände (Lochblech über den Elementstoß)
+  DD: { name: 'Mauersperrbahn R 500, 19 cm (Außenwand)', preis: 3.2, einheit: 'm2', richtpreis: true },
+  DE: { name: 'Mauersperrbahn R 500, 14 cm (Innenwand)', preis: 3.2, einheit: 'm2', richtpreis: true },
+  DF: { name: 'Lochblech 60×2, 40 cm, mit 16 Kammnägeln', preis: 4.5, richtpreis: true },
 }
 
 export const fallbackIcon = asset('/icons/biy_icon.png')
@@ -143,7 +147,9 @@ export function formatMaterial(code) {
     case 'SCH': return `${{ VG: 'Vollgewinde', TG: 'Teilgewinde', SP: 'Holzschraube', TK: 'Tellerkopf', HB: 'Holzbauschraube', FA: 'Edelstahl-Fassadenschraube', FR: 'Fensterrahmenschraube', ED: 'Edelstahlschraube' }[typ] || 'Schraube'} ${m} mm`
     case 'HFU': return `Holzfaserplatte ${typ}${m ? ' ' + m : ''} mm`.replace('  ', ' ')
     case 'DAE': return `${typ === 'MW' ? 'Mineralwolle' : 'Dämmung'} ${m} mm`
-    case 'ZUG': return 'Stahlwinkel verzinkt'
+    case 'ZUG': return 'Zuganker verzinkt'
+    case 'SPB': return `Mauersperrbahn ${typ} · ${Number(mass) / 10} cm`
+    case 'LB': return `Lochblech ${m} mm, verzinkt`
     case 'WV': return `Winkelverbinder ${code.slice(3).replace(/x/g, ' × ').replace('.', ',')} mm, verzinkt`
     case 'NAG': return `Rillennagel ${m} mm`
     case 'KLA': return `Breitrückenklammer ${m} mm`
