@@ -59,11 +59,22 @@ const OBERFLAECHE = {
   anthrazit: { color: '#3a3e42', metalness: 0.3, roughness: 0.5 },
   kunststoff: { color: '#1d1e20', metalness: 0, roughness: 0.6 },
   dachstein: { color: '#8f3d27', metalness: 0, roughness: 0.82 },
+  weiss: { color: '#eceeee', metalness: 0, roughness: 0.45 },
+  glas: { color: '#a9c4cc', metalness: 0.1, roughness: 0.05, opacity: 0.35 },
+  dichtband: { color: '#3c3f42', metalness: 0, roughness: 0.9 },
+  douglasie: { color: '#b98260', metalness: 0, roughness: 0.75 },
+  latte: { color: '#cfb38c', metalness: 0, roughness: 0.85 },
 }
 const ROLLE_OBERFLAECHE = {
   DST: 'dachstein', OGS: 'dachstein', FST: 'dachstein', FES: 'dachstein',
   RIN: 'anthrazit', RVB: 'anthrazit', REN: 'anthrazit', RST: 'anthrazit', FAR: 'anthrazit', TBL: 'anthrazit', RHT: 'anthrazit', FRS: 'anthrazit',
   TKM: 'kunststoff', LFR: 'kunststoff', LGT: 'alu', SKL: 'edelstahl', OSS: 'edelstahl', FKL: 'edelstahl', FLH: 'edelstahl',
+  // Fenster/Türen (M3)
+  FEN: 'weiss', HST: 'weiss', HSF: 'weiss', FGL: 'glas', HSG: 'glas', HTU: 'anthrazit',
+  FMB: 'dichtband', FBD: 'dichtband', DBA: 'dichtband', FSR: 'verzinkt', FKZ: 'kunststoff', TSP: 'kunststoff', FBA: 'alu',
+  // Fassade (M3): Stülpschalung Douglasie
+  FSB: 'douglasie', FLB: 'douglasie', FAL: 'douglasie', FGA: 'douglasie', FEB: 'douglasie', FLA: 'latte',
+  FLP: 'alu', FLV: 'verzinkt', FEV: 'edelstahl', FSS: 'edelstahl',
 }
 const oberflaeche = (b) => OBERFLAECHE[ROLLE_OBERFLAECHE[b.rolle] || 'verzinkt']
 
@@ -268,7 +279,9 @@ export function createRoofScene(container, hooks = {}, source) {
     const key = `m|${o.color}`
     if (!mats.has(key)) {
       // ohne Umgebungslicht (alter Look) wirkt Metall schwarz: dann weniger metallisch
-      mats.set(key, new THREE.MeshStandardMaterial({ color: o.color, roughness: o.roughness, metalness: look ? o.metalness : Math.min(o.metalness, 0.45) }))
+      const m = new THREE.MeshStandardMaterial({ color: o.color, roughness: o.roughness, metalness: look ? o.metalness : Math.min(o.metalness, 0.45) })
+      if (o.opacity != null) { m.transparent = true; m.opacity = o.opacity; m.depthWrite = false; m.userData.opacity = o.opacity }
+      mats.set(key, m)
     }
     return mats.get(key)
   }
@@ -448,7 +461,8 @@ export function createRoofScene(container, hooks = {}, source) {
       const glow = tt < tr.s ? 0 : tt < tr.e ? 1 : clamp(1 - (tt - tr.e) / 1.2)
       if (op < 1 || glow > 0) {
         if (!tr.live) { tr.live = tr.base.clone(); tr.live.emissive = new THREE.Color() }
-        tr.live.transparent = op < 1; tr.live.opacity = op; tr.live.depthWrite = op >= 1
+        const glas = tr.base.userData.opacity
+        tr.live.transparent = op < 1 || glas != null; tr.live.opacity = op * (glas != null ? glas : 1); tr.live.depthWrite = op >= 1 && glas == null
         tr.live.emissive.copy(BLACK).lerp(GLOW, glow * 0.6)
         m.material = tr.live
       } else m.material = tr.base
