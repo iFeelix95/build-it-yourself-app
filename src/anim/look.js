@@ -20,8 +20,8 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { asset } from '../utils/asset'
 
-/** Wände mit dem neuen Look (erst W1, Felix 18.12.2026) */
-export const LOOK_WAENDE = ['W1']
+/** Wände mit dem neuen Look: erst W1 (Felix 18.12.2026), seit 21.12.2026 alle Wände W1, W2 … */
+export const LOOK_WAENDE = /^W\d+$/
 /** weitere Szenen mit dem neuen Look (Decke + Dach, 21.12.2026) */
 export const LOOK_SZENEN = ['dach']
 
@@ -45,7 +45,7 @@ export function setQuality(q) { try { localStorage.setItem(KEY, q) } catch { /* 
 /** Look für ein Modul: null = alter Look */
 export function lookFor(modul) {
   if (params().get('look') === 'alt' || (typeof location !== 'undefined' && location.hash === '#look-alt')) return null
-  return LOOK_WAENDE.includes(modul) || LOOK_SZENEN.includes(modul) ? getQuality() : null
+  return LOOK_WAENDE.test(modul || '') || LOOK_SZENEN.includes(modul) ? getQuality() : null
 }
 
 /* ── Umgebung ── */

@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { buildStepPlan, planSvg } from '../src/anim/stepPlan.js'
+import { buildAnrissPlan, anrissSvg } from '../src/anim/anrissPlan.js'
 
 const exp = JSON.parse(readFileSync(new URL('../public/data/project-automation/biy-export.json', import.meta.url)))
 const out = process.argv[2]
@@ -44,6 +45,17 @@ for (const s of exp.schritte) {
   if (!p) continue
   const svg = planSvg(p)
   assert.ok(!/NaN|Infinity/.test(svg), `${s.id}: NaN/Infinity im SVG`)
+  if (out) writeFileSync(`${out}/${s.id}.svg`, svg)
+  n++
+}
+// Bodenplatte (BO) und Aussteifung (WR): Draufsicht mit Lage je Bauteil (21.12.2026)
+for (const s of exp.schritte.filter((x) => x.modul === 'BO' || x.modul === 'WR')) {
+  const p = buildAnrissPlan(exp, s.id)
+  assert.ok(p, `${s.id}: kein Anrissplan`)
+  const svg = anrissSvg(p)
+  assert.ok(!/NaN|Infinity/.test(svg), `${s.id}: NaN/Infinity im Anrissplan`)
+  const teile = exp.bauteile.filter((b) => b.schritt === s.id).length
+  if (s.modul === 'WR') assert.equal(p.extra[0].zeilen.length, teile, `${s.id}: Lage für jedes Bauteil`)
   if (out) writeFileSync(`${out}/${s.id}.svg`, svg)
   n++
 }

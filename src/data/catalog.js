@@ -11,44 +11,53 @@ import { asset } from '../utils/asset'
  */
 export const catalog = {
   A: { name: 'Schraube', icon: asset('/icons/schraube_80_160.png'), preis: 0.7 },
-  B: { name: 'Ständer', icon: asset('/icons/stuetze.png'), preis: 23.17 },
+  // Wände (codes.json): KVH C24 ≈ 660 €/m³ brutto → Preis je lfm nach Querschnitt (wie Dach, Stand 12/2026)
+  B: { name: 'Ständer 80/160', icon: asset('/icons/stuetze.png'), preis: 8.5, einheit: 'lfm', richtpreis: true },
   C: {
-    name: 'Rähm / Schwelle',
+    name: 'Schwelle / Rähm 80/160',
     icon: asset('/icons/balken.png'),
-    preis: 23.17,
+    preis: 8.5,
+    einheit: 'lfm',
+    richtpreis: true,
     shopUrl:
       'https://www.holzland.de/p/konstruktionsvollholz-fichte-nsi-nicht-sichtbarer-einbau-c24/HL1634565/?itemId=7000537361&pmzr=10133',
   },
-  D: { name: 'OSB-Platte', icon: asset('/icons/osb.png'), preis: 26.97 },
+  D: { name: 'OSB/3-Platte 15', icon: asset('/icons/osb.png'), preis: 9.0, einheit: 'm2', richtpreis: true },
   E: { name: 'Schraube', icon: asset('/icons/schraube_35_40.png'), preis: 0.04 },
-  F: { name: 'Zugverankerung', icon: asset('/icons/zugverankerung.png'), preis: 7.42 },
+  F: { name: 'Zuganker Vplus 90×65×3 mit Nägeln + Betonschraube', icon: asset('/icons/zugverankerung.png'), preis: 10.0, richtpreis: true },
   G: { name: 'Dämmplatte', icon: asset('/icons/daemmplatte.png'), preis: 35.39 },
   H: { name: 'Ständer', icon: asset('/icons/stuetze.png'), preis: null },
-  I: { name: 'Sturz / Riegel', icon: asset('/icons/balken.png'), preis: null },
+  I: { name: 'Brüstungsriegel 45/160', icon: asset('/icons/balken.png'), preis: 5.0, einheit: 'lfm', richtpreis: true },
   J: { name: 'Sturz / Riegel', icon: asset('/icons/balken.png'), preis: null },
   K: { name: 'Holzfaserplatte 60 (Wand außen, Traufstreifen)', icon: asset('/icons/daemmplatte.png'), preis: 24.0, einheit: 'm2', richtpreis: true },
-  L: { name: 'Anschlussständer', icon: asset('/icons/stuetze.png'), preis: null },
+  L: { name: 'Anschlussständer 100/160', icon: asset('/icons/stuetze.png'), preis: 10.5, einheit: 'lfm', richtpreis: true },
+  O: { name: 'Ständer 60/100 (Innenwand)', icon: asset('/icons/stuetze.png'), preis: 4.2, einheit: 'lfm', richtpreis: true },
+  P: { name: 'Anschlussständer 100/100 (Innenwand)', icon: asset('/icons/stuetze.png'), preis: 6.8, einheit: 'lfm', richtpreis: true },
+  T: { name: 'Schwelle / Rähm 80/100 (Innenwand)', icon: asset('/icons/balken.png'), preis: 5.4, einheit: 'lfm', richtpreis: true },
+  U: { name: 'Sturz 45/100 (Innenwand)', icon: asset('/icons/balken.png'), preis: 3.2, einheit: 'lfm', richtpreis: true },
+  X: { name: 'Schraube VG 8×200 (Wand an Wand)', preis: 1.05, richtpreis: true },
+  Y: { name: 'Betonschraube 10×160 (Schwelle an Bodenplatte)', preis: 1.9, richtpreis: true },
   // Bad-Vorwand (codes.json 1.5): Bild rendert die App aus der Revit-Geometrie (partThumb)
-  N: { name: 'Gipskartonplatte', preis: null },
-  Z: { name: 'Schwelle / Rähm (Vorwand)', preis: null },
-  AA: { name: 'Ständer (Vorwand)', preis: null },
-  AB: { name: 'Sims-Riegel', preis: null },
-  AC: { name: 'Installationselement WC', preis: null },
-  AD: { name: 'Installationselement Waschtisch', preis: null },
-  AE: { name: 'Wand-WC', preis: null },
-  AF: { name: 'Waschtisch', preis: null },
+  N: { name: 'Gipskartonplatte 12,5', preis: 3.5, einheit: 'm2', richtpreis: true },
+  Z: { name: 'Schwelle / Rähm 60/80 (Vorwand)', preis: 3.4, einheit: 'lfm', richtpreis: true },
+  AA: { name: 'Ständer 60/80 (Vorwand)', preis: 3.4, einheit: 'lfm', richtpreis: true },
+  AB: { name: 'Sims-Riegel 60/80', preis: 3.4, einheit: 'lfm', richtpreis: true },
+  AC: { name: 'Installationselement WC', preis: 260.0, richtpreis: true },
+  AD: { name: 'Installationselement Waschtisch', preis: 140.0, richtpreis: true },
+  AE: { name: 'Wand-WC', preis: 280.0, richtpreis: true },
+  AF: { name: 'Waschtisch', preis: 160.0, richtpreis: true },
   // Rohre und Formteile (Buchstaben hat „Vorwand anleiten“ am 16.12. in codes.json vergeben)
-  AG: { name: 'FlowFit Bogen 90° (Trinkwasser)', preis: null },
-  AH: { name: 'Silent-PP Bogen d 90', preis: null },
-  AI: { name: 'Silent-PP Bogen d 50', preis: null },
-  AJ: { name: 'Systemrohr ML d 20 (Trinkwasser)', preis: null },
-  AK: { name: 'Silent-PP Rohr d 90 (Abwasser)', preis: null },
-  AL: { name: 'Silent-PP Rohr d 50 (Abwasser)', preis: null },
+  AG: { name: 'FlowFit Bogen 90° (Trinkwasser)', preis: 9.5, richtpreis: true },
+  AH: { name: 'Silent-PP Bogen d 90', preis: 6.0, richtpreis: true },
+  AI: { name: 'Silent-PP Bogen d 50', preis: 3.5, richtpreis: true },
+  AJ: { name: 'Systemrohr ML d 20 (Trinkwasser)', preis: 3.2, einheit: 'lfm', richtpreis: true },
+  AK: { name: 'Silent-PP Rohr d 90 (Abwasser)', preis: 9.0, einheit: 'lfm', richtpreis: true },
+  AL: { name: 'Silent-PP Rohr d 50 (Abwasser)', preis: 5.5, einheit: 'lfm', richtpreis: true },
   // Wand-Statik (codes.json 1.6) und Decke/Dach (codes.json 1.7, M2): Bild aus der Revit-Geometrie
-  AM: { name: 'Sturz 160/120', preis: null },
-  AN: { name: 'Sturz 160/200', preis: null },
-  AO: { name: 'Schraube VG 6×140', preis: null },
-  AQ: { name: 'Laibungsständer', preis: null },
+  AM: { name: 'Sturz 160/120', preis: 12.5, einheit: 'lfm', richtpreis: true },
+  AN: { name: 'Sturz 160/200', preis: 21.0, einheit: 'lfm', richtpreis: true },
+  AO: { name: 'Schraube VG 6×140', preis: 0.35, richtpreis: true },
+  AQ: { name: 'Laibungsständer 60/160', preis: 6.5, einheit: 'lfm', richtpreis: true },
   AR: { name: 'Deckenbalken 80/280', preis: 15.0, einheit: 'lfm', richtpreis: true },
   AS: { name: 'Sparren 80/160', preis: 8.5, einheit: 'lfm', richtpreis: true },
   AT: { name: 'Kehlbalkenzange 60/160', preis: 6.5, einheit: 'lfm', richtpreis: true },
@@ -119,6 +128,10 @@ export const catalog = {
   DA: { name: 'Holzbauschraube 6×140', preis: 0.18, richtpreis: true },
   DB: { name: 'Edelstahl-Fassadenschraube 4,5×70', preis: 0.11, richtpreis: true },
   DC: { name: 'Edelstahl-Fassadenschraube 4,5×50', preis: 0.08, richtpreis: true },
+  // 21.12.2026: Bodenplatte (Sperrbahn) und Aussteifung der Wände (Lochblech über den Elementstoß)
+  DD: { name: 'Mauersperrbahn R 500, 19 cm (Außenwand)', preis: 3.2, einheit: 'm2', richtpreis: true },
+  DE: { name: 'Mauersperrbahn R 500, 14 cm (Innenwand)', preis: 3.2, einheit: 'm2', richtpreis: true },
+  DF: { name: 'Lochblech 60×2, 40 cm, mit 16 Kammnägeln', preis: 4.5, richtpreis: true },
 }
 
 export const fallbackIcon = asset('/icons/biy_icon.png')
@@ -134,7 +147,9 @@ export function formatMaterial(code) {
     case 'SCH': return `${{ VG: 'Vollgewinde', TG: 'Teilgewinde', SP: 'Holzschraube', TK: 'Tellerkopf', HB: 'Holzbauschraube', FA: 'Edelstahl-Fassadenschraube', FR: 'Fensterrahmenschraube', ED: 'Edelstahlschraube' }[typ] || 'Schraube'} ${m} mm`
     case 'HFU': return `Holzfaserplatte ${typ}${m ? ' ' + m : ''} mm`.replace('  ', ' ')
     case 'DAE': return `${typ === 'MW' ? 'Mineralwolle' : 'Dämmung'} ${m} mm`
-    case 'ZUG': return 'Stahlwinkel verzinkt'
+    case 'ZUG': return 'Zuganker verzinkt'
+    case 'SPB': return `Mauersperrbahn ${typ} · ${Number(mass) / 10} cm`
+    case 'LB': return `Lochblech ${m} mm, verzinkt`
     case 'WV': return `Winkelverbinder ${code.slice(3).replace(/x/g, ' × ').replace('.', ',')} mm, verzinkt`
     case 'NAG': return `Rillennagel ${m} mm`
     case 'KLA': return `Breitrückenklammer ${m} mm`

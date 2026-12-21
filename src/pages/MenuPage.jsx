@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { moduleForWall, useModules } from '../data/useModules'
+import { moduleForWall, moduleForZusatz, useModules } from '../data/useModules'
 import { GRUPPEN, modulBild } from '../data/menuBilder'
 import HoverRevealCards from '../components/ui/HoverRevealCards'
 import WallPlan from '../components/WallPlan'
@@ -407,6 +407,26 @@ export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfa
             </div>
           )
         })}
+
+        {modul && (modul.zusatz || []).length > 0 && (
+          <div className="mx-section">
+            <h2 className="mx-section-title">Nach dem Stellen aller Wände <span>{modul.zusatz.length}</span></h2>
+            <HoverRevealCards
+              size="sm"
+              className="hr-grid--plan"
+              label="Nach dem Stellen aller Wände"
+              items={modul.zusatz.map((z) => ({
+                id: z.id,
+                subtitle: 'Ganzes Haus',
+                title: z.kurz,
+                meta: plural(z.schritte, 'Schritt', 'Schritte'),
+                visual: <WallPlan grundriss={modul.grundriss} aktiv="*" />,
+                action: 'Starten',
+              }))}
+              onSelect={(it) => onOpenModule(moduleForZusatz(modul, it.id))}
+            />
+          </div>
+        )}
       </div>
 
       {/* ── Purchase Modal ── */}

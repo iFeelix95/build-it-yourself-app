@@ -1116,7 +1116,9 @@ export function createWallScene(container, hooks = {}, source) {
 
   function currentPhase() {
     let ph = phases[0]
-    for (const p of phases) if (state.t >= p.t0) ph = p
+    // am Ende des Abschnitts den letzten Teilschritt zeigen, nicht schon den ersten des nächsten Schritts
+    const t = state.range ? Math.min(state.t, state.range[1] - 1e-4) : state.t
+    for (const p of phases) if (t >= p.t0) ph = p
     return ph
   }
 

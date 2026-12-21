@@ -19,6 +19,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { catalog, formatMaterial } from '../data/catalog'
 import { createLook, lookFor, tileFor, boxUV, rnd } from './look'
+import { dachSchritte } from './roofPlan'
 
 const MM = 0.001
 const clamp = (x) => (x < 0 ? 0 : x > 1 ? 1 : x)
@@ -37,7 +38,7 @@ const farbe = (b) => (b.material || '').startsWith('HFU') ? FARBE.Holzfaser : FA
 
 /** Schritte des Bauabschnitts „dach“ in Bau-Reihenfolge */
 export function roofSteps(exp) {
-  const ids = (exp.ablauf || []).filter((p) => p.id === 'dach' || p.id === 'huelle').flatMap((p) => p.schritte) // M3: Hülle
+  const ids = dachSchritte(exp) // M3: Hülle; 21.12.: Bodenplatte und Aussteifung der Wände
   if (!ids.length) return []
   const byId = new Map(exp.schritte.map((s) => [s.id, s]))
   return ids.map((id) => byId.get(id)).filter(Boolean)
@@ -293,22 +294,28 @@ export function createRoofScene(container, hooks = {}, source) {
   const slabs = slab(exp, betonMat)
   for (const m of slabs) { scene.add(m); geos.push(m.geometry) }
 
-  // Wände als fertiger Kontext (ohne Schrauben), je Material zu einem Körper zusammengefasst
+  // Wände als fertiger Kontext (ohne Schrauben), je Material und Wand-Schritt zusammengefasst. Sichtbar erst, wenn ihr
+  // Schritt vor dem aktuellen liegt (lfd): bei der Bodenplatte noch keine Wände, beim Dach noch keine OSB innen
+  const wandKontext = []
   {
-    const byMat = new Map()
+    const lfdOf = new Map(exp.schritte.map((s) => [s.id, s.lfd ?? 0]))
+    const byKey = new Map()
     for (const b of exp.bauteile) {
       if (!/^W\d+$/.test(b.modul) || !b.lage || b.bauteilart === 'Verbindungsmittel' || b.bauteilart === 'Zugverankerung') continue
       const mat = holzMat(b)
-      if (!byMat.has(mat)) byMat.set(mat, [])
-      byMat.get(mat).push(boxGeometry(b, rand))
+      const lfd = lfdOf.get(b.schritt) ?? 0
+      const key = `${mat.uuid}|${lfd}`
+      if (!byKey.has(key)) byKey.set(key, { mat, lfd, list: [] })
+      byKey.get(key).list.push(boxGeometry(b, rand))
     }
-    for (const [mat, list] of byMat) {
+    for (const { mat, lfd, list } of byKey.values()) {
       const g = mergeGeometries(list, false)
       list.forEach((x) => x.dispose())
       g.userData.uvMeter = true
       const m = new THREE.Mesh(g, mat)
       m.castShadow = m.receiveShadow = true
-      scene.add(m); geos.push(g)
+      m.userData.lfd = lfd
+      scene.add(m); geos.push(g); wandKontext.push(m)
     }
   }
 
@@ -435,7 +442,9 @@ export function createRoofScene(container, hooks = {}, source) {
   const GLOW = new THREE.Color('#6a4210'), BLACK = new THREE.Color(0)
 
   function currentPhase() {
-    return phases.find((p) => state.t >= p.t0 && state.t < p.t1) || phases[phases.length - 1] || { text: '', step: { nr: 0, title: '', lage: '' } }
+    // am Ende des Abschnitts den letzten Teilschritt zeigen, nicht schon den ersten des nächsten Schritts
+    const t = Math.min(state.t, state.range[1] - 1e-4)
+    return phases.find((p) => t >= p.t0 && t < p.t1) || phases[phases.length - 1] || { text: '', step: { nr: 0, title: '', lage: '' } }
   }
   /** Kamera wie ein Betrachter neben dem Haus: von außen auf den Bereich, schräg von oben */
   const DEF = new THREE.Vector3(0.66, 0, 0.75)
@@ -469,6 +478,8 @@ export function createRoofScene(container, hooks = {}, source) {
       m.position.copy(tr.from).multiplyScalar(1 - k)
     }
     const ph = currentPhase()
+    const jetztLfd = ph.step && ph.step.lfd != null ? ph.step.lfd : Infinity
+    for (const m of wandKontext) m.visible = m.userData.lfd < jetztLfd
     zone.material.opacity = ph.leer ? 0.07 : 0
     zoneEdges.material.opacity = ph.leer ? 0.9 : 0
     zone.visible = !!ph.leer
