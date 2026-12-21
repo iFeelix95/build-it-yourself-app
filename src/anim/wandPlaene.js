@@ -1,0 +1,338 @@
+/**
+ * Zeichnungen der Rohbauwände im Reiter „Maße“, passend zu wandRegie.js: Plan, Zuschnitt, Verbindung, Prüfliste je
+ * Schritt. Alle Bilder schneidet bauBild.js aus den Bauteilen des Exports. Von innen gesehen: links = Wandanfang.
+ */
+import { cm } from './stepPlan.js'
+import { AKZENT, M, blatt, cm2, legende, linie, poly, text, titel } from './zeichnen.js'
+import { C } from './roofPlan.js'
+import { bild, liste, stapel, tabelle } from './bauBild.js'
+import { wandLokal } from './regieHilfe.js'
+import { alsStab, hatWandRegie } from './wandRegie.js'
+
+const WOLLE = ['#ecdf8e', '#a8973c'], HFU = ['#a9764a', '#5b3a1f'], OSBF = ['#e3bf85', C.jetztRand], BAND = ['#4a86c5', '#1d3f63'], STAHL = ['#8d9ba7', '#36424d'], BETON = '#dcd8d2'
+const STAENDER = ['ES', 'AS', 'ST', 'KS'], HOLZ = [...STAENDER, 'BP', 'TP', 'TR', 'HD', 'SL', 'CT', 'CB', 'QR']
+const NAME = { ES: 'Randständer', AS: 'Anschlussständer', ST: 'Ständer', KS: 'Öffnungsständer', TR: 'Laibungsständer', HD: 'Sturz', SL: 'Brüstungsriegel', CT: 'Füllholz über dem Sturz', CB: 'Füllholz unter der Brüstung', QR: 'Querriegel', BP: 'Schwelle', TP: 'Rähm' }
+
+/** Wand in eigenen Ansichten + Bauteile dieses Schritts und alles, was an dieser Wand schon sitzt */
+function lage(step, exp, modul) {
+  const w = wandLokal(exp, modul), tief = w.rein[0] ? 0 : 1, laengs = 1 - tief
+  const rolle = (...r) => w.rolle(...r).map((q) => (q.b.bauteilart === 'Verbindungsmittel' ? w.ort(alsStab(q.b)) : q))
+  const lfd = new Map(exp.schritte.map((s) => [s.id, s.lfd])), da = exp.bauteile.filter((b) => (lfd.get(b.schritt) ?? 0) < step.lfd)
+  const im = (...r) => rolle(...r).filter((q) => q.b.schritt === step.id), bis = (...r) => rolle(...r).filter((q) => (lfd.get(q.b.schritt) ?? 0) <= step.lfd)
+  const V = {
+    innen: { p: (q) => { const [u, s, z] = w.Q(q); return [u, z, s] }, achse: tief },
+    aussen: { p: (q) => { const [u, s, z] = w.Q(q); return [-u, z, -s] }, achse: tief },
+    quer: { p: (q) => { const [u, s, z] = w.Q(q); return [s, z, -u] }, achse: laengs }, // außen links, innen rechts
+    oben: { p: (q) => { const [u, s, z] = w.Q(q); return [u, -s, z] }, achse: 2 }, // innen unten
+    liegend: { p: (q) => { const [u, s, z] = w.Q(q); return [u, -z, -s] }, achse: tief }, // Rahmen liegt, Rähm zu euch
+  }
+  const b = (l) => l.map((q) => q.b)
+  return { ...w, V, im, bis, b, da, haus: da.filter((x) => x.modul !== modul && x.lage && /^W\d/.test(x.modul)), umfeld: (r) => da.filter((x) => { if (x.rolle !== r) return false; const q = w.ort(x), s = (q.s0 + q.s1) / 2; return s > -40 && s < w.tief + 60 && q.u1 > 0 && q.u0 < w.lang }) }
+}
+/** Zweites Bild neben dem ersten: eigene Überschrift statt Nummer am Blattrand */
+function neben(o, exp, { t = '', sub = '', tx = null, ...opt }) {
+  const n = o.length, k = bild(o, exp, { ...opt, nr: '', t: '', sub: '' })
+  o.splice(n, 3)
+  if (t) text(o, tx ?? opt.x, opt.y + 40, t, { g: 25, fett: true })
+  if (sub) text(o, tx ?? opt.x, opt.y + 68, sub, { g: 18, farbe: '#6b5a48' })
+  return k
+}
+/** Laufende Maße unter der Kette; zu enge Zahlen rutschen eine Zeile tiefer */
+const laufend = (k, P, us, z, s = 0) => { let alt = -1e9, tief = false; for (const u of us) { const x = k.p(P(u, s, z))[0]; tief = x - alt < 52 && !tief; k.label(P(u, s, z), cm2(u), { dy: tief ? 98 : 78, g: 16, farbe: '#6b5a48' }); alt = x } }
+/** Mehrere Bilder untereinander zu einem Blatt */
+const fertig = (step, o, bilder) => { const B = stapel(o, bilder); return blatt(o, B.h, step, B.tabs) }
+const kette = (k, w, us, z, opt = {}, s = 0) => { for (let i = 1; i < us.length; i++) k.mass(w.P(us[i - 1], s, z), w.P(us[i], s, z), cm2(us[i] - us[i - 1]), { ab: -28, seite: -1, g: 17, ...opt }) }
+/** Fläche in Wandkoordinaten (Beton, Nachbarwand) */
+const flaeche = (o, k, pts, fill, rand = 'none', w = 1, mehr = '') => poly(o, pts.map((p) => k.p(p)), fill, rand, w, mehr)
+
+/* ── 01 Rahmen liegend ── */
+function vormontage(w, step, exp) {
+  const { P, V, im, b, lang, tief, H } = w, o = [], st = im(...STAENDER), bp = im('BP'), tp = im('TP')[0], hd = im('HD')[0], tr = im('TR'), all = im('ALL'), soe = im('SOE')[0], sla = im('SLA')[0]
+  const su = im('SU'), so = im('SO'), holz = im(...HOLZ), us = st.map((q) => q.u)
+  const gruppen = []
+  for (const q of holz) { const g = gruppen.find((e) => e.b.rolle === q.b.rolle && e.b.buchstabe === q.b.buchstabe && Math.abs(e.b.laenge - q.b.laenge) < 1); if (g) g.n++; else gruppen.push({ b: q.b, n: 1 }) }
+  const latten = [...all.slice(0, 1).map((q) => [q.b.buchstabe, 'Auflagerlatte', '3 × 5', String(all.length), `${cm(q.b.laenge)} cm`]), ...im('TRL').map((q) => [q.b.buchstabe, 'Latte über der Türöffnung', '3 × 5', '1', `${cm(q.b.laenge)} cm`]), ...im('ULH').map((q) => [q.b.buchstabe, 'Unterleghölzer (Verschnitt)', '8 × 16', String(q.b.menge), `${cm(q.b.laenge)} cm`])]
+  gruppen.sort((p, q) => HOLZ.indexOf(p.b.rolle) - HOLZ.indexOf(q.b.rolle))
+  return fertig(step, o, [
+    ['Plan', (y, nr) => {
+      const k = bild(o, exp, { nr, t: `Rahmen ${w.modul}, so liegt er vor euch`, sub: 'Von oben auf den liegenden Rahmen gesehen. Ihr steht unten am Rähm, oben ist der Platz der Wand.', y, ansicht: V.liegend, f: [-60, -H - 40, lang + 60, -40], w: 960, h: 830, x: 130 })
+      k.zeichne(b(holz), { art: 'jetzt' }).zeichne(b(all), { farbe: ['#caa36a', C.jetztRand] })
+      st.forEach((q, i) => k.nr(P(q.u, 0, 1750), i + 1, { r: 15 }))
+      kette(k, w, [0, ...us, lang], H); laufend(k, P, us, H); k.label(P(0, 0, H), 'ab links:', { dy: 78, dx: -52, g: 16, farbe: '#6b5a48' })
+      k.mass(P(0, 0, H), P(lang, 0, H), `${cm2(lang)}  Gesamtlänge`, { ab: -132, seite: -1 }).mass(P(0, 0, 80), P(0, 0, H), cm(H - 80), { ab: 44 })
+      if (bp.length > 1) k.mass(P(bp[0].u1, 0, 80), P(bp[1].u0, 0, 80), `${cm(bp[1].u0 - bp[0].u1)}  Öffnung`, { ab: 28 })
+      const x = k.x1 + 60
+      k.hin(P(lang - 60, 0, 120), 120, -40, 'obere Schwelle', { chip: bp[0].b.buchstabe }).hin(P(lang - 60, 0, H - 40), 120, 30, 'Rähm', { chip: tp.b.buchstabe })
+      if (hd) k.hin(P(hd.u1 - 80, 0, (hd.z0 + hd.z1) / 2), P(lang, 0, 0) && 230 + (lang - hd.u1) * k.s, -40, 'Sturz', { chip: hd.b.buchstabe })
+      if (tr.length) k.hin(P(tr[tr.length - 1].u, 0, 1000), 150 + (lang - tr[tr.length - 1].u) * k.s, 0, 'Laibungsständer', { chip: tr[0].b.buchstabe })
+      liste(o, x + 60, k.y0 + 420, 'Lesen', ['Kette: Mitte zu Mitte', ['unterste Zeile: Maßband', 'am linken Ende anlegen'], ['Nummern 1 bis ' + st.length + ':', 'die langen Ständer']])
+      return k.y1 + 160
+    }],
+    ['Zuschnitt', (y, nr) => {
+      titel(o, String(nr), M, y + 40, 'Diese Hölzer sägt ihr zu', 'Jede Länge erst messen, dann sägen. Gleiche Längen mit einem Anschlag sägen.')
+      const e = tabelle(o, 90, y + 120, 'Schnittliste', [['Teil', 60], ['Bauteil', 330], ['Querschnitt', 170, 'end'], ['Stück', 110, 'end'], ['Länge', 160, 'end']], gruppen.map((g) => [g.b.buchstabe, NAME[g.b.rolle] || g.b.rolle_name, `${cm(Math.min(g.b.b, g.b.h))} × ${cm(Math.max(g.b.b, g.b.h))}`, String(g.n), `${cm(g.b.laenge)} cm`]).concat(latten), { g: 19, zh: 32 })
+      const vm = [...su, ...so], vg = [...new Set(vm.map((q) => q.b.name))].map((t) => { const l = vm.filter((q) => q.b.name === t); return [l[0].b.buchstabe, `${cm(l[0].b.b * 10)} × ${Math.round(l[0].b.laenge)}`, 'Schwelle und Rähm', String(l.length)] })
+      const zaehl = (l) => String(l.reduce((a, q) => a + q.b.teile.zyl.length, 0)), rest = [
+        ...(soe ? [[soe.b.buchstabe, '8 × 160', 'Sturzenden', zaehl([soe])]] : []), ...(sla ? [[sla.b.buchstabe, '6 × 120', 'Laibungsständer', zaehl(im('SLA'))]] : []),
+        ...(all.length || im('TRL').length ? [['BJ', '3,1 × 90', 'Latten (Nägel)', zaehl([...all, ...im('TRL')])]] : [])]
+      tabelle(o, 1000, y + 120, 'Schrauben und Nägel', [['Teil', 60], ['Maß', 130], ['wofür', 220], ['Stück', 90, 'end']], [...vg, ...rest], { g: 19, zh: 32 })
+      return e + 10
+    }],
+    ['Verbindung', (y, nr) => {
+      const q0 = st[0], a = su.filter((q) => Math.abs(q.u - q0.u) < 5), k = bild(o, exp, { nr, t: 'Ständer an die Schwelle', sub: 'Schnitt durch einen Ständer. Oben am Rähm genauso.', y, ansicht: V.quer, f: [-40, 60, tief + 40, 360], w: 560, h: 560, x: 170 })
+      k.zeichne(b(bp), { art: 'jetzt', schnitt: -(q0.u) }).zeichne([q0.b], { farbe: ['#ecd0a0', C.jetztRand], schnitt: -q0.u }).zeichne(b(a), { art: 'jetzt' })
+      const s = a.map((q) => (q.s0 + q.s1) / 2).sort((p, q) => p - q)
+      k.mass(P(q0.u, 0, 80), P(q0.u, s[0], 80), cm(s[0]), { ab: -30, seite: -1 }).mass(P(q0.u, s[1], 80), P(q0.u, tief, 80), cm(tief - s[1]), { ab: -30, seite: -1 }).mass(P(q0.u, tief, 160), P(q0.u, tief, a[0].z1), cm(a[0].z1 - 160), { ab: -34 })
+      k.hin(P(q0.u, s[0], 200), -110, -60, [`${cm(a[0].b.b * 10)} × ${a[0].b.laenge}`], { chip: a[0].b.buchstabe }).label(P(q0.u, 80, 300), 'Ständer').label(P(q0.u, 80, 118), 'Schwelle')
+      if (!hd || !soe) return k.y1 + 50
+      const z = soe.b.teile.zyl.map(w.Q).filter((v) => v[0] < hd.u), ks = im('KS')[0], zs = (hd.z0 + hd.z1) / 2, X = 900
+      const d = neben(o, exp, { t: 'Sturz an den Öffnungsständer', sub: 'Blick von oben auf den stehenden Rahmen', tx: X, y, ansicht: V.oben, f: [ks.u0 - 60, -tief - 40, ks.u1 + 200, 40], w: 520, h: 420, x: X + 60, oben: 100 })
+      d.zeichne([ks.b], { art: 'jetzt', schnitt: zs }).zeichne([hd.b], { farbe: ['#ecd0a0', C.jetztRand], schnitt: zs }).zeichne([{ ...soe.b, teile: { zyl: soe.b.teile.zyl.filter((v) => w.Q(v)[0] < hd.u) } }], { art: 'jetzt' })
+      const ss = z.map((v) => v[1]).sort((p, q) => p - q)
+      d.mass(P(ks.u0, 0, zs), P(ks.u0, ss[0], zs), cm(ss[0]), { ab: 30 }).mass(P(ks.u0, ss[0], zs), P(ks.u0, ss[1], zs), cm(ss[1] - ss[0]), { ab: 30 }).mass(P(ks.u1, tief, zs), P(ks.u0 + 160, tief, zs), '8', { ab: -28, seite: -1 })
+      d.hin(P(ks.u + 15, 20, zs), 60, -70, 'Öffnungsständer', { chip: ks.b.buchstabe }).label(P(ks.u1 + 110, tief / 2, zs), 'Sturz').hin(P(ks.u0 + 20, ss[1], zs), 20, 110, '2 Schrauben 8 × 160 je Ende', { chip: soe.b.buchstabe })
+      return Math.max(k.y1 + 60, d.y1 + 90)
+    }],
+    ['Prüfen', (y, nr) => {
+      const k = bild(o, exp, { nr, t: 'Rechter Winkel und Prüfliste', sub: 'Diagonalen messen, bevor ihr aufrichtet. Danach lässt sich der Rahmen kaum noch schieben.', y, ansicht: V.liegend, f: [-60, -H - 40, lang + 60, -40], w: 700, h: 520, x: 120 })
+      k.zeichne(b(holz))
+      const di = `${cm(Math.hypot(lang, H - 80))} cm`
+      k.schnur(P(0, 0, 80), P(lang, 0, H), { farbe: AKZENT, w: 3, strich: '' }).schnur(P(lang, 0, 80), P(0, 0, H), { farbe: AKZENT, w: 3, strich: '' })
+      k.label(P(lang * 0.25, 0, 80 + (H - 80) * 0.25), di, { g: 22, fett: true, farbe: AKZENT }).label(P(lang * 0.75, 0, 80 + (H - 80) * 0.25), di, { g: 22, fett: true, farbe: AKZENT })
+      liste(o, k.x1 + 90, k.y0 + 20, 'Fertig, wenn alles stimmt', [['Beide Diagonalen gleich lang,', 'höchstens 3 mm Unterschied'], 'Jeder Ständer steht auf seinem Strich', 'Schwelle und Rähm an beiden Enden bündig', ['An jedem Ständer 2 Schrauben oben und', '2 Schrauben unten'], ...(sla ? ['Köpfe im Laibungsständer bündig'] : []), ...(im('TRL').length ? ['Latte unten über der Türöffnung'] : []), ...(all.length ? ['Auflagerlatten am breiten Ständer'] : [])], { haken: true })
+      return k.y1 + 40
+    }],
+  ])
+}
+
+/* ── 02 Aufrichten ── */
+function aufrichten(w, step, exp) {
+  const { P, V, im, b, lang, tief, H } = w, o = [], bp = im('BP'), sb = im('SB'), anb = im('ANB')[0], stw = im('STW'), mdg = im('MDG')[0], mlf = im('MLF')[0], spb = w.umfeld('SPB'), auk = w.umfeld('AUK')
+  const alt = w.bis(...HOLZ).filter((q) => q.b.schritt !== step.id), kopf = sb.map((q) => w.Q(q.b.teile.zyl[0].slice(0, 3))), us = kopf.map((q) => q[0])
+  const beton = (k, u, s0, s1) => flaeche(o, k, [P(u, s0, -15), P(u, s1, -15), P(u, s1, -190), P(u, s0, -190)], BETON, '#8f8a83', 1.6)
+  return fertig(step, o, [
+    ['Plan', (y, nr) => {
+      const k = bild(o, exp, { nr, t: 'Untere Schwelle und Betonschrauben von oben', sub: 'Maße ab dem linken Ende, von innen gesehen. Außen ist oben.', y, ansicht: V.oben, f: [-60, -tief - 90, lang + 60, 130], w: 1380, h: 260, x: 110, oben: 90 })
+      k.zeichne(spb, { farbe: ['#7a8189', '#4a4f55'] }).zeichne(b(bp), { art: 'jetzt' }).zeichne(anb ? [anb.b] : [], { farbe: ['#caa36a', C.jetztRand], vm: false })
+      sb.forEach((q, i) => k.nr(P(us[i], tief / 2, 80), i + 1, { r: 13, fill: C.vm }))
+      bp.forEach((q) => { const l = us.filter((u) => u > q.u0 && u < q.u1); kette(k, w, [q.u0, ...l, q.u1], 80, {}, tief) })
+      k.mass(P(0, tief / 2, 80), P(0, tief, 80), cm(tief / 2), { ab: 30 })
+      laufend(k, P, us, 80, tief)
+      if (anb) k.hin(P(anb.u0 + 100, -15, 80), 90, -52, 'Anschlagbrett außen', { chip: anb.b.buchstabe })
+      if (bp.length > 1) k.mass(P(bp[0].u1, 0, 80), P(bp[1].u0, 0, 80), `${cm(bp[1].u0 - bp[0].u1)}  Öffnung`, { ab: 24 })
+      legende(o, 1000, k.y1 + 124, [['#7a8189', '#4a4f55', 'Sperrbahn']])
+      text(o, 110, k.y1 + 124, `${sb.length} Betonschrauben (${sb[0].b.buchstabe}). Unterste Zeile: Maßband ab dem linken Ende.`, { g: 18 })
+      return k.y1 + 140
+    }],
+    ['Wandfuß', (y, nr) => {
+      const u = us[0], k = bild(o, exp, { nr, t: 'Schnitt durch die untere Schwelle', sub: 'Links außen, rechts innen. Unter der Schwelle: Sperrbahn, darunter 1,5 cm Luft für den Mörtel.', y, ansicht: V.quer, f: [-120, -150, tief + 160, 330], w: 620, h: 720, x: 200 })
+      beton(k, u, -5, tief + 160)
+      k.zeichne(auk, { farbe: ['#caa36a', C.jetztRand], vm: false }).zeichne(spb, { schnitt: -u, farbe: ['#4a4f55', '#222'] }).zeichne(b(bp), { art: 'jetzt', schnitt: -u })
+      if (anb) k.zeichne([anb.b], { farbe: ['#caa36a', C.jetztRand], vm: false })
+      const q = sb[0].b, z0 = kopf[0][2]; k.zeichne([q], { art: 'jetzt' })
+      k.mass(P(u, tief, 0), P(u, tief, 80), '8', { ab: -30 }).mass(P(u, tief, z0), P(u, tief, 80), cm(80 - z0), { ab: -90 }).mass(P(u, tief, z0 - q.laenge), P(u, tief, -15), `${cm(-15 - z0 + q.laenge)} im Beton`, { ab: -30 })
+      if (anb) k.mass(P(u, -24, 80), P(u, -24, 300), '22', { ab: 26 }).hin(P(u, -12, 260), -90, -30, 'außen', { chip: anb.b.buchstabe })
+      k.hin(P(u, 40, -7), -160, 60, 'Klotz 15 mm').label(P(u, tief / 2, -120), 'Bodenplatte', {})
+      liste(o, k.x1 + 210, k.y0 + 90, 'So setzt ihr eine Betonschraube', ['Schwelle mit 30er Forstner 1,2 cm ansenken', 'mit dem Betonbohrer durch Holz und Beton', 'Loch ausblasen oder aussaugen', ['Schraube mit dem Schlagschrauber eindrehen,', 'bis der Kopf unter der Holzkante sitzt'], ['Kopf steht über? Herausdrehen, tiefer bohren.', 'Nie mit Gewalt nachziehen.']])
+      return k.y1 + 30
+    }],
+    ['Aufrichten', (y, nr) => {
+      const r = H - 80, sB = -300, k = bild(o, exp, { nr, t: 'Hochkippen, von der Seite gesehen', sub: 'Der Rahmen dreht sich um die Innenkante der unteren Schwelle (Punkt D).', y, ansicht: { ...V.quer }, f: [sB, -60, tief + r + 700, H + 380], w: 1100, h: 720, x: 120 })
+      flaeche(o, k, [P(0, -5, -15), P(0, tief + r + 700, -15), P(0, tief + r + 700, -60), P(0, -5, -60)], BETON, '#8f8a83', 1.4)
+      const rahmen = (g, fill, rand, strich = '') => { const c = Math.cos(g * Math.PI / 180), s = Math.sin(g * Math.PI / 180), T = (a, h) => P(0, tief + h * s - (tief - a) * c, 80 + h * c + (tief - a) * s); flaeche(o, k, [T(0, 0), T(tief, 0), T(tief, r), T(0, r)], fill, rand, 2, strich ? `stroke-dasharray="${strich}"` : ''); return T }
+      const T0 = rahmen(90, C.jetzt, C.jetztRand), T1 = rahmen(48, '#f3e3c8', C.jetztRand, '9 6'); rahmen(0, '#f3e3c8', C.jetztRand, '9 6')
+      k.zeichne([bp[0].b], { art: 'jetzt' }).zeichne(anb ? [anb.b] : [], { farbe: ['#caa36a', C.jetztRand], vm: false })
+      const bogen = Array.from({ length: 16 }, (_, i) => { const g = (84 - i * 4.8) * Math.PI / 180; return k.p(P(0, tief + (r + 110) * Math.sin(g), 80 + (r + 110) * Math.cos(g))) })
+      for (let i = 1; i < bogen.length; i++) linie(o, bogen[i - 1], bogen[i], { farbe: AKZENT, w: 4 })
+      k.pfeil(P(0, tief + (r + 110) * Math.sin(0.21), 80 + (r + 110) * Math.cos(0.21)), P(0, tief + (r + 110) * Math.sin(0.08), 80 + (r + 110) * Math.cos(0.08)))
+      k.nr(P(0, tief, 80), 'D', { r: 15, fill: C.vm }).label(T0(tief / 2, r / 2), 'Rahmen liegt', { dy: 0 }).label(T1(tief / 2, r * 0.6), 'unterwegs', { dreh: -42 })
+      k.mass(P(0, tief, -15), P(0, tief + r, -15), `${cm(r)}  so viel Platz braucht ihr innen`, { ab: -34, seite: -1 })
+      if (anb) k.hin(P(0, -12, 280), -30, -70, 'Anschlag')
+      const kg = step.montage && step.montage.gewicht_kg
+      liste(o, k.x1 + 60, k.y0 + 60, 'Sicher aufrichten', [...(kg ? [`Rahmen wiegt rund ${Math.round(kg / 10) * 10} kg`, ['am Rähm hängt davon die', `Hälfte, rund ${Math.round(kg / 20) * 10} kg`]] : []), ...(mlf ? [['Materiallift in der Mitte', 'des Rähms einhängen']] : []), ['niemand steht unter', 'dem Rahmen'], ['bei starkem Wind', 'nicht aufrichten']])
+      return k.y1 + 70
+    }],
+    ['Stützen', (y, nr) => {
+      const k = bild(o, exp, { nr, t: 'Stützen und Montagediagonale von innen', sub: 'Lot prüfen, dann erst die Diagonale nageln.', y, ansicht: V.innen, f: [-60, -40, lang + 60, H + 40], w: 760, h: 700, x: 130 })
+      k.zeichne(b(alt)).zeichne(b(bp)).zeichne(b(stw), { farbe: STAHL, vm: true }).zeichne(mdg ? [mdg.b] : [], { art: 'jetzt' })
+      stw.forEach((q, i) => k.nr(P(q.u, tief, 1500), `S${i + 1}`, { r: 17 })); kette(k, w, [0, ...stw.map((q) => q.u), lang], 0)
+      if (mdg) { const z = mdg.b.teile.zyl.map(w.Q), un = z.filter((q) => q[2] < 200), ob = z.filter((q) => q[2] > H - 100), m = (l) => l.reduce((a, q) => a + q[0], 0) / l.length
+        kette(k, w, [0, m(un)], 0, { ab: -72 }); k.hin(P(m(un), tief, 90), 120, -90, '8 Nägel').hin(P(m(ob), tief, H - 45), 90, -50, '8 Nägel 3,1 × 90', { chip: mdg.b.buchstabe }) }
+      const q = stw[0], s = neben(o, exp, { t: 'Stütze von der Seite', y, ansicht: V.quer, f: [-60, -60, 1700, H + 40], w: 480, h: 700, x: 1010 })
+      flaeche(o, s, [P(q.u, -5, -15), P(q.u, 1700, -15), P(q.u, 1700, -60), P(q.u, -5, -60)], BETON, '#8f8a83', 1.4)
+      s.zeichne(b(alt.filter((e) => Math.abs(e.u - q.u) < 60 || /^(BP|TP)$/.test(e.b.rolle)))).zeichne([bp[0].b]).zeichne([q.b], { farbe: STAHL })
+      s.mass(P(q.u, tief, 0), P(q.u, tief, 1950), '195', { ab: -30 }).mass(P(q.u, tief, -15), P(q.u, tief + 1350, -15), '135', { ab: -34, seite: -1 }).mass(P(q.u, 0, 0), P(q.u, 0, H), `${cm(H)}`, { ab: 28 })
+      s.hin(P(q.u, tief + 700, 1000), 60, -60, 'Richtstütze', { chip: q.b.buchstabe })
+      return Math.max(k.y1 + 100, s.y1 + 80)
+    }],
+  ])
+}
+
+/* ── 03 Befestigen ── */
+function befestigen(w, step, exp) {
+  const { P, V, im, b, lang, tief, H } = w, o = [], sf = im('SF'), sfk = im('SFK'), sv = im('SV'), pi = im('PI'), osn = im('OSN'), klf = im('KLF'), holz = w.bis(...HOLZ), sb = w.bis('SB'), all = w.bis('ALL')
+  const bp = w.bis('BP'), us = sf.map((q) => q.u), nach = exp.bauteile.filter((x) => w.nachbarn.includes(x.modul) && x.lage && /^(ES|BP)$/.test(x.rolle))
+  const B = [['Plan', (y, nr) => {
+    const k = bild(o, exp, { nr, t: `Wandfuß ${w.modul} von innen`, sub: 'Rot: Schrauben dieses Schritts. Grau: Betonschrauben, dort nicht bohren. Maßband am linken Ende anlegen.', y, ansicht: V.innen, f: [-60, -40, lang + 60, 620], w: 1380, h: 420, x: 110 })
+    k.zeichne(b(holz)).zeichne(b(sf), { art: 'jetzt' }).zeichne(b(sfk), { art: 'jetzt' }).zeichne(b(pi), { farbe: OSBF })
+    sf.forEach((q, i) => k.nr(P(q.u, tief, 230), i + 1, { r: 14, fill: C.vm })); sb.forEach((q) => k.nr(P(q.u, tief, 40), 'B', { r: 11, fill: '#8c8379' }))
+    sfk.forEach((q) => q.b.teile.zyl.forEach((v) => k.nr([v[0], v[1], 270], '45°', { r: 14, fill: C.vm })))
+    const alle = [...us, ...sfk.flatMap((q) => q.b.teile.zyl.map((v) => w.Q(v)[0]))].sort((p, q) => p - q)
+    kette(k, w, [0, ...alle], 0); laufend(k, P, alle, 0)
+    if (pi[0]) k.hin(P(pi[0].u, tief, 450), 130, -20, 'OSB-Streifen', { chip: pi[0].b.buchstabe })
+    text(o, 110, k.y1 + 118, `${sf.length} Schrauben 8 × 140 senkrecht${sfk.length ? `, ${sfk.reduce((a, q) => a + q.b.teile.zyl.length, 0)} schräg im 45°-Winkel am kurzen Stück` : ''}${sv.length ? `, ${sv.length} Schrauben 8 × 200 zur Nachbarwand` : ''}.`, { g: 18 })
+    return k.y1 + 134
+  }]]
+  if (sf.length) B.push(['Schrauben', (y, nr) => {
+    const q = sf[0], male = (x, t, u, teile, senk) => {
+      const k = (x < 500 ? bild : neben)(o, exp, { nr, t: x < 500 ? 'Schnitt durch beide Schwellen' : '', sub: x < 500 ? 'Links außen, rechts innen.' : '', y, ansicht: V.quer, f: [-30, -10, tief + 60, 190], w: 480, h: 460, x, oben: 90 })
+      k.zeichne(b(bp), { art: 'vorher', schnitt: -u }).zeichne(teile, { art: 'jetzt' }).label(P(u, 40, 120), 'obere', { g: 17 }).label(P(u, 40, 40), 'untere', { g: 17 }).label(P(u, tief / 2, 190), t, { dy: -40, g: 20, fett: true })
+      senk(k); return k
+    }
+    const k = male(170, 'Im freien Feld: senkrecht', q.u, [q.b], (e) => e.mass(P(q.u, 0, 160), P(q.u, tief / 2, 160), cm(tief / 2), { ab: 26 }).mass(P(q.u, tief, q.z0), P(q.u, tief, 80), cm(80 - q.z0), { ab: -30 }).hin(P(q.u, tief / 2, 130), 190, -50, '8 × 140', { chip: q.b.buchstabe }))
+    if (sfk[0]) { const v = w.Q(sfk[0].b.teile.zyl[0]); male(900, 'Am kurzen Stück: schräg von innen', v[0], [{ ...sfk[0].b, teile: { zyl: [sfk[0].b.teile.zyl[0]] } }], (e) => e.mass(P(v[0], tief, 80), P(v[0], tief, v[2]), cm(v[2] - 80), { ab: -30 }).hin(P(v[0], tief - 25, v[2] - 25), 120, -70, '8 × 140, 45°', { chip: sfk[0].b.buchstabe })) }
+    return k.y1 + 30
+  }])
+  for (const q of pi) B.push(['OSB-Streifen', (y, nr) => {
+    const n = osn.find((e) => Math.abs(e.u - q.u) < 40), z = [...new Set(n.b.teile.zyl.map((v) => Math.round(v[2])))].sort((p, r) => p - r), zh = 1200
+    const k = bild(o, exp, { nr, t: 'Anschluss der Innenwand, waagerecht geschnitten', sub: 'Außen ist oben. Gestrichelt: die Innenwand, die erst danach kommt.', y, ansicht: V.oben, f: [q.u - 190, -tief - 170, q.u + 190, 10], w: 900, h: 480, x: 130 })
+    k.zeichne(nach, { schnitt: zh, art: 'leise', strich: '8 6' }).zeichne(b(holz), { schnitt: zh }).zeichne(b(all), { schnitt: zh, farbe: ['#caa36a', C.jetztRand], vm: false }).zeichne([q.b], { schnitt: zh, farbe: OSBF }).zeichne(b(klf), { schnitt: zh, farbe: BAND })
+    k.mass(P(q.u0, tief + 15, zh), P(q.u1, tief + 15, zh), `${cm(q.u1 - q.u0)}`, { ab: -170, seite: -1 })
+    k.hin(P(q.u + 20, tief + 8, zh), 300, 80, 'OSB-Streifen', { chip: q.b.buchstabe }); if (klf[0]) k.hin(P(q.u1 + 20, tief + 16, zh), 220, 10, 'Klebeband, halb lose', { chip: klf[0].b.buchstabe }); if (all[0]) k.hin(P(q.u1 + 15, tief - 30, zh), 230, -40, 'Auflagerlatte', { chip: all[0].b.buchstabe })
+    k.label(P(q.u, tief / 2, zh), 'Ständer', { g: 17 }).label(P(q.u, tief + 60, zh), 'Innenwand', { g: 17, farbe: '#6b5a48' })
+    liste(o, 1180, k.y0 + 160, 'Reihenfolge', [['Streifen auf 1-cm-Klotz', 'stellen, bündig am Ständer'], [`nageln: 2 Reihen, alle ${cm(z[2] - z[1])} cm`, `${n.b.teile.zyl.length} Rillennägel 2,8 × 60 (${n.b.buchstabe})`], ['Klebeband halb aufkleben,', 'Schutzpapier außen dranlassen'], 'erst jetzt die Innenwand stellen'], { haken: true })
+    return k.y1 + 60
+  }])
+  return fertig(step, o, B)
+}
+
+/* ── 04 Holzfaser außen ── */
+function holzfaser(w, step, exp) {
+  const { P, V, im, b, lang, tief, H } = w, o = [], pa = im('PA').reverse(), hfw = im('HFW'), eck = im('DGF'), holz = w.bis(...HOLZ), zu = (q) => hfw.find((e) => e.u > q.u0 && e.u < q.u1)
+  const cut = (q) => (q.b.aussparungen || []).length > 0, ueber = pa[0].u1 - lang, bpl = im('PA').length
+  const loch = (q) => (w.m.oeffnungen || []).map((f) => { const a = w.Q([w.m.achse.start[0], w.m.achse.start[1], 0])[0]; return { u0: a + f.u0, u1: a + f.u1, z0: f.zs, z1: f.zh } }).filter((f) => f.u1 > q.u0 && f.u0 < q.u1).map((f) => ({ u0: Math.max(f.u0, q.u0), u1: Math.min(f.u1, q.u1), z0: f.z0, z1: f.z1 }))
+  return fertig(step, o, [
+    ['Verlegeplan', (y, nr) => {
+      const k = bild(o, exp, { nr, t: `${w.modul} von außen: ${bpl} Platten`, sub: 'Bei Nummer 1 anfangen. Maße sind Plattenbreiten.', y, ansicht: V.aussen, f: [-lang - 100, -40, 60, H + 40], w: 900, h: 780, x: 150 })
+      k.zeichne(b(holz)).zeichne(b(pa), { farbe: HFU, deck: 0.8 }).zeichne(b(hfw), { art: 'jetzt' })
+      pa.forEach((q, i) => { k.nr(P(q.u, -60, H - 215), i + 1, { r: 20, fill: i ? undefined : AKZENT }); k.mass(P(q.u1, -60, H), P(q.u0, -60, H), cm2(q.u1 - q.u0), { ab: 32 }) })
+      k.mass(P(0, -60, 0), P(0, -60, H), cm(H), { ab: -44 })
+      if (ueber > 20) k.label(P(lang, 0, 0), `Hausecke, Platte steht ${cm(ueber)} cm über`, { dy: 34, dx: 130, g: 18, fett: true, farbe: AKZENT })
+      liste(o, k.x1 + 150, k.y0 + 60, 'So wird es dicht', ['Unterkante = Unterkante Schwelle', 'jeder Stoß mittig auf einem Ständer', 'Platten dicht aneinander drücken', ['Fugen über 2 mm mit Holzfaser', 'stopfen, nicht mit Schaum'], ['je Ständer 4 Tellerkopfschrauben', `6 × 120 (${hfw[0].b.buchstabe})`]])
+      return k.y1 + 60
+    }],
+    ['Zuschnitt', (y, nr) => {
+      titel(o, String(nr), M, y + 40, 'Platten am Boden zuschneiden', 'Von außen gesehen, so wie ihr davorsteht. Alle Platten sind gleich hoch wie die Wand.')
+      let x = 110, unten = 0
+      for (const [i, q] of pa.entries()) {
+        const br = q.u1 - q.u0, s = 0.2, k = neben(o, exp, { y: y + 30, ansicht: V.aussen, f: [-q.u1, 0, -q.u0, H], w: br * s, h: H * s, x, oben: 60 })
+        k.zeichne([q.b], { farbe: HFU }); k.nr(P(q.u, -60, H - 190), i + 1)
+        k.mass(P(q.u1, -60, H), P(q.u0, -60, H), cm2(br), { ab: 26 }).mass(P(q.u1, -60, 0), P(q.u1, -60, H), cm(H), { ab: 24 })
+        for (const f of loch(q)) { if (cut(q)) { k.mass(P(f.u1, -60, f.z0 || 0), P(f.u0, -60, f.z0 || 0), cm2(f.u1 - f.u0), { ab: -26, seite: -1 }); k.mass(P(f.u1 < q.u1 - 5 ? f.u1 : f.u0, -60, f.z0), P(f.u1 < q.u1 - 5 ? f.u1 : f.u0, -60, f.z1), cm(f.z1 - f.z0), { ab: f.u1 < q.u1 - 5 ? -20 : 20 }) } }
+        x = k.x1 + 170; unten = k.y1
+      }
+      return unten + 70
+    }],
+    ['Hausecke', (y, nr) => {
+      const zh = 1200, k = bild(o, exp, { nr, t: 'Hausecke, waagerecht geschnitten', sub: 'Von oben gesehen, außen ist oben. Links geht die Wand weiter, rechts unten steht die Nachbarwand.', y, ansicht: V.oben, f: [lang - 520, -tief - 260, lang + 110, 110], w: 900, h: 520, x: 130 })
+      const nachPa = exp.bauteile.filter((e) => w.nachbarnAW.includes(e.modul) && e.lage && e.rolle === 'PA')
+      k.zeichne(w.haus, { schnitt: zh, art: 'leise' }).zeichne(nachPa, { schnitt: zh, art: 'leise', strich: '8 6' }).zeichne(b(holz), { schnitt: zh }).zeichne(b(eck), { schnitt: zh, farbe: WOLLE }).zeichne(b(pa), { schnitt: zh, farbe: HFU })
+      if (ueber > 20) k.mass(P(lang, -60, zh), P(pa[0].u1, -60, zh), cm(ueber), { ab: 24 })
+      if (eck[0]) k.hin(P(eck[0].u, 60, zh), -200, -170, ['Mineralwolle, von außen', 'vor der ersten Platte'], { chip: eck[0].b.buchstabe })
+      k.hin(P(lang - 60, -30, zh), 330, -30, 'Platte 1', { chip: pa[0].b.buchstabe }).hin(P(lang + 30, 140, zh), 200, 60, ['Platte der Nachbarwand', 'stößt später hier an'])
+      return k.y1 + 40
+    }],
+    ['Schraubbild', (y, nr) => {
+      const q = pa[pa.length - 1], h = zu(q), v = h.b.teile.zyl.map(w.Q), k = bild(o, exp, { nr, t: `Schrauben in Platte ${pa.length}`, sub: 'Von außen. Alle anderen Platten bekommen dieselben Höhen.', y, ansicht: V.aussen, f: [-q.u1 - 30, -30, -q.u0 + 30, H + 30], w: 520, h: 760, x: 260 })
+      k.zeichne([q.b], { farbe: ['#c79a70', HFU[1]] }).zeichne([h.b], { art: 'jetzt' })
+      const zs = [...new Set(v.map((e) => Math.round(e[2])))].sort((p, r) => p - r), ax = [...new Set(v.map((e) => Math.round(e[0])))].sort((p, r) => r - p)
+      ;[0, ...zs].forEach((z, i, l) => i && k.mass(P(q.u1, -60, l[i - 1]), P(q.u1, -60, z), cm(z - l[i - 1]), { ab: 34 }))
+      ;[q.u1, ...ax, q.u0].forEach((u, i, l) => i && k.mass(P(l[i - 1], -60, 0), P(u, -60, 0), cm2(l[i - 1] - u), { ab: -28, seite: -1, g: 16 }))
+      for (const u of ax) k.schnur(P(u, -60, 0), P(u, -60, H), { w: 1.4 })
+      liste(o, k.x1 + 160, k.y0 + 90, 'Prüfen', [`${v.length} Schrauben in dieser Platte`, ['blaue Linie = Ständermitte,', 'vor dem Ansetzen anreißen'], ['Teller bündig mit der Platte,', 'nicht tiefer einziehen'], ['Schraube greift nicht?', 'Ständer verfehlt, 3 cm daneben neu']], { haken: true })
+      return k.y1 + 60
+    }],
+  ])
+}
+
+/* ── 06 Dämmung ── */
+function daemmung(w, step, exp) {
+  const { P, V, im, b, lang, tief, H } = w, o = [], f = im('DGF'), holz = w.bis(...HOLZ), pi = w.bis('PI'), pa = w.bis('PA'), all = w.bis('ALL'), fuge = f.filter((q) => q.u1 - q.u0 <= 120)
+  return fertig(step, o, [
+    ['Plan', (y, nr) => {
+      const k = bild(o, exp, { nr, t: `${w.modul} von innen: ${f.length} Felder`, sub: 'Nummern wie in der Zuschnittliste.', y, ansicht: V.innen, f: [-60, -40, lang + 60, H + 40], w: 860, h: 760, x: 120 })
+      k.zeichne(b(f), { farbe: WOLLE }).zeichne(b(holz)).zeichne(b(pi), { farbe: OSBF })
+      f.forEach((q, i) => k.nr(P(q.u, tief, q.z0 + (q.z1 - q.z0) * (q.u1 - q.u0 < 120 ? 0.7 : 0.5)), i + 1, { r: 16 })); kette(k, w, [0, ...f.filter((q) => q.z0 < 300).flatMap((q) => [q.u0, q.u1]), lang].filter((u, i, l) => !i || u - l[i - 1] > 1), 0, { g: 15 })
+      const e = tabelle(o, k.x1 + 80, k.y0 + 20, 'Mineralwolle zuschneiden', [['Feld', 70], ['Feld lichte', 190, 'end'], ['Zuschnitt', 200, 'end']], f.map((q, i) => [String(i + 1), `${cm(q.u1 - q.u0)} × ${cm(q.z1 - q.z0)}`, `${cm(q.u1 - q.u0 + 10)} × ${cm(q.z1 - q.z0 + 10)}`]), { g: 19, zh: 32 })
+      text(o, k.x1 + 86, e + 24, `alles ${cm(tief)} cm dick, 1 cm Übermaß ist eingerechnet`, { g: 17 })
+      return k.y1 + 70
+    }],
+    ['Schnitt', (y, nr) => {
+      const zh = 1200, k = bild(o, exp, { nr, t: 'Waagerechter Schnitt: so sitzt die Wolle', sub: 'Außen ist oben. Sie füllt das Feld ganz, von der Holzfaser bis zur Innenkante der Ständer.', y, ansicht: V.oben, f: [-40, -tief - 60, Math.min(lang, 1700), 100], w: 1380, h: 340, x: 110 })
+      k.zeichne(b(pa), { schnitt: zh }).zeichne(b(f), { schnitt: zh, farbe: WOLLE }).zeichne(b(holz), { schnitt: zh, farbe: ['#dfb778', C.jetztRand] }).zeichne(b([...pi, ...all]), { schnitt: zh, farbe: OSBF, vm: false })
+      k.mass(P(0, 0, zh), P(0, tief, zh), cm(tief), { ab: 26 }).hin(P(f[1].u, 80, zh), 60, 130, 'Mineralwolle, bündig mit dem Ständer', { chip: f[0].b.buchstabe })
+      const e = liste(o, 110, k.y1 + 110, 'Prüfen, bevor die OSB kommt', ['kein Spalt an Ständern, Schwelle und Rähm', ...(fuge.length ? ['auch die schmalen Schlitze sind gefüllt'] : []), 'nichts steht über, nichts ist gestaucht', 'Wolle ist trocken. Nasse Stücke austauschen.'], { haken: true })
+      return e + 10
+    }],
+  ])
+}
+
+/* ── 07 OSB innen ── */
+function osbInnen(w, step, exp) {
+  const { P, V, im, b, lang, tief, H } = w, o = [], pi = im('PI'), osn = im('OSN'), klf = im('KLF')[0], klr = im('KLR')[0], holz = w.bis(...HOLZ), mdg = w.bis('MDG')[0], alt = w.bis('PI', 'KLF').filter((q) => q.b.schritt !== step.id)
+  const unter = (q) => mdg && q.u1 > mdg.u0 && q.u0 < mdg.u1, folge = [...pi].sort((p, q) => unter(p) - unter(q) || (q.u1 - q.u0) - (p.u1 - p.u0)), nrVon = (q) => folge.findIndex((e) => e.b === q.b) + 1
+  const zu = (q) => osn.find((e) => e.u > q.u0 && e.u < q.u1), klink = (q) => (q.b.aussparungen || []).filter((c) => c.u1 < 600), tuer = (q) => (q.b.aussparungen || []).filter((c) => c.u1 >= 600)
+  const fuss = (q) => w.Q(q.b.lage.ursprung)
+  return fertig(step, o, [
+    ['Verlegeplan', (y, nr) => {
+      const k = bild(o, exp, { nr, t: `${w.modul} von innen: ${pi.length} OSB-Platten`, sub: 'Nummern = Reihenfolge. Die Platten hinter der Montagediagonale kommen zuletzt.', y, ansicht: V.innen, f: [-60, -40, lang + 60, H + 40], w: 900, h: 780, x: 130 })
+      k.zeichne(b(holz)).zeichne(b(pi), { farbe: OSBF, deck: 0.85 }).zeichne(b(alt.filter((q) => q.b.rolle === 'PI')), { farbe: ['#cdbb9c', C.jetztRand] })
+      if (mdg) k.zeichne([mdg.b], { farbe: ['none', AKZENT], strich: '8 6', vm: false })
+      pi.forEach((q) => k.nr(P(q.u, tief + 15, H - 210), nrVon(q), { r: 20, fill: nrVon(q) === 1 ? AKZENT : undefined }))
+      const us = [...pi, ...alt.filter((q) => q.b.rolle === 'PI')].sort((p, q) => p.u0 - q.u0); us.forEach((q) => k.mass(P(q.u0, tief, H), P(q.u1, tief, H), cm2(q.u1 - q.u0), { ab: 32, g: 16 }))
+      liste(o, k.x1 + 110, k.y0 + 60, 'Regeln', ['jede Platte auf 1-cm-Klötze stellen', 'Ränder liegen auf Holz', ['erst Platte 1 rundum nageln,', 'dann die nächste ansetzen'], ['Diagonale erst abnehmen, wenn die', 'Platten daneben genagelt sind'], ...(alt.length ? [['graubrauner Streifen: sitzt schon,', 'davor steht die Innenwand']] : [])])
+      return k.y1 + 40
+    }],
+    ['Zuschnitt', (y, nr) => {
+      titel(o, String(nr), M, y + 40, 'Platten zuschneiden', 'Von innen gesehen, so wie ihr davorsteht. Ausschnitte vor dem Ansetzen sägen.')
+      let x = 120, unten = 0
+      for (const q of folge) {
+        const br = q.u1 - q.u0, s = 0.2, k = neben(o, exp, { y: y + 30, ansicht: V.innen, f: [q.u0, q.z0, q.u1, q.z1], w: br * s, h: (q.z1 - q.z0) * s, x, oben: 60 }), a = fuss(q), ri = w.Q([0, 1, 2].map((i) => q.b.lage.ursprung[i] + q.b.lage.y[i] * 100))[0] > a[0] ? 1 : -1
+        k.zeichne([q.b], { farbe: OSBF }).nr(P(q.u, tief + 15, q.z1 - 200), nrVon(q))
+        k.mass(P(q.u0, tief, q.z1), P(q.u1, tief, q.z1), cm2(br), { ab: 26 }).mass(P(q.u0, tief, q.z0), P(q.u0, tief, q.z1), cm(q.z1 - q.z0), { ab: 22 })
+        for (const c of [...klink(q), ...tuer(q)]) { const e = [a[0] + ri * c.v0, a[0] + ri * c.v1].sort((p, r) => p - r), t = !klink(q).includes(c); k.mass(P(e[0], tief, q.z0), P(e[1], tief, q.z0), cm2(e[1] - e[0]), { ab: t ? -26 : -58, seite: -1, g: 16 }); k.mass(P(e[1] < q.u1 - 5 ? e[1] : e[0], tief, q.z0 + c.u0), P(e[1] < q.u1 - 5 ? e[1] : e[0], tief, q.z0 + c.u1), cm(c.u1 - c.u0), { ab: e[1] < q.u1 - 5 ? -18 : 18, g: 16 }) }
+        x = k.x1 + 160; unten = k.y1
+      }
+      text(o, 120, unten + 104, 'Die kleinen Ausschnitte unten sind für die Zuganker, mit 5 mm Luft ringsum.', { g: 18 })
+      return unten + 124
+    }],
+    ['Nagelbild', (y, nr) => {
+      const q = [...pi].sort((p, r) => (p.b.aussparungen || []).length - (r.b.aussparungen || []).length || (r.u1 - r.u0) - (p.u1 - p.u0))[0], n = zu(q), v = n.b.teile.zyl.map(w.Q), k = bild(o, exp, { nr, t: `Nägel in Platte ${nrVon(q)}`, sub: 'Gezeigt sind die unteren 90 cm. Nach oben geht es genauso weiter.', y, ansicht: V.innen, f: [q.u0 - 20, q.z0 - 20, q.u1 + 20, q.z0 + 900], w: 780, h: 760, x: 200 })
+      k.zeichne([q.b], { farbe: OSBF }).zeichne([n.b], { art: 'jetzt' })
+      const ax = [...new Set(v.map((e) => Math.round(e[0])))].sort((p, r) => p - r), reihe = (u) => v.filter((e) => Math.abs(e[0] - u) < 2).map((e) => e[2]).sort((p, r) => p - r), rr = reihe(ax[0]), mi = ax.find((u) => u > q.u0 + 60 && u < q.u1 - 60 && reihe(u).length > 10)
+      const rz = rr.filter((z) => z > q.z0 + 420).slice(0, 3); for (let i = 1; i < rz.length; i++) k.mass(P(q.u0, tief, rz[i - 1]), P(q.u0, tief, rz[i]), cm(rz[i] - rz[i - 1]), { ab: 36 })
+      if (mi != null) { const m = reihe(mi).filter((z) => z > q.z0 + 350).slice(0, 2); k.mass(P(mi, tief, m[0]), P(mi, tief, m[1]), cm(m[1] - m[0]), { ab: -24 }) }
+      k.mass(P(ax[ax.length - 1], tief, q.z0), P(q.u1, tief, q.z0), cm(q.u1 - ax[ax.length - 1]), { ab: -28, seite: -1 })
+      liste(o, k.x1 + 110, k.y0 + 80, 'Nageln', [`${v.length} Rillennägel 2,8 × 60 (${n.b.buchstabe}) in dieser Platte`, 'Ränder: höchstens alle 7,5 cm', 'Ständer dazwischen: höchstens alle 15 cm', '2 cm Abstand zur Plattenkante', ['Kopf bündig. Druckluftnagler', 'erst an einem Rest einstellen']])
+      return k.y1 + 60
+    }],
+    ['Luftdicht', (y, nr) => {
+      const q = folge[0], u = klr.u0 + 160, k = bild(o, exp, { nr, t: 'Anschluss an die Bodenplatte', sub: 'Schnitt durch den Wandfuß. Links außen, rechts innen.', y, ansicht: V.quer, f: [-80, -110, tief + 190, 260], w: 760, h: 620, x: 130 })
+      flaeche(o, k, [P(u, -5, -15), P(u, tief + 190, -15), P(u, tief + 190, -110), P(u, -5, -110)], BETON, '#8f8a83', 1.6)
+      const S = { schnitt: -u }
+      k.zeichne(w.umfeld('QMB'), { ...S, farbe: ['#b7b2aa', '#77726a'] }).zeichne(w.umfeld('SPB'), { ...S, farbe: ['#4a4f55', '#222'] }).zeichne(b(w.bis('PA')), S).zeichne(b(w.bis('BP')), S).zeichne(b(w.bis('DGF')), { ...S, farbe: WOLLE }).zeichne(b(w.bis('PI')), { ...S, farbe: OSBF }).zeichne([klr.b], { ...S, farbe: BAND })
+      k.mass(P(u, tief + 15, 0), P(u, tief + 15, 10), '1', { ab: -120 })
+      k.hin(P(u, tief + 17, 40), 130, -110, ['Anschlussband 150,', 'halb OSB, halb Beton'], { chip: klr.b.buchstabe }).hin(P(u, tief + 8, 200), 110, -60, 'OSB', { chip: q.b.buchstabe }).label(P(u, tief / 2, 40), 'untere Schwelle', { g: 17 }).label(P(u, tief / 2, 120), 'obere Schwelle', { g: 17 }).label(P(u, tief / 2, -70), 'Bodenplatte', { g: 17 })
+      liste(o, k.x1 + 330, k.y0 + 120, 'Fertig, wenn', ['alle 1-cm-Klötze entfernt sind', ['die Sperrbahn bündig mit der', 'OSB abgeschnitten ist'], ['jede Fuge ihr Band hat', klf ? `(${klf.b.buchstabe}, 6 cm, mittig)` : ''], 'das Band keine Falten hat', ['Beton vor dem Kleben', 'grundiert wurde'], ['auch die Ausschnitte an den', 'Zugankern verklebt sind']], { haken: true })
+      return k.y1 + 40
+    }],
+  ])
+}
+
+const BLATT = { 'wand.vormontage': vormontage, 'wand.aufrichten': aufrichten, 'wand.befestigen': befestigen, 'wand.wetterschutz': holzfaser, 'wand.daemmung_klemmfilz': daemmung, 'wand.osb_innen': osbInnen }
+
+/** Zeichenblatt eines Wandschritts oder null (dann zeichnet planSvg) */
+export function wandBlatt({ id }, exp, modul) {
+  const step = exp.schritte.find((s) => s.id === id)
+  return hatWandRegie(exp, step) && BLATT[step.vorlage] ? BLATT[step.vorlage](lage(step, exp, modul), step, exp) : null
+}

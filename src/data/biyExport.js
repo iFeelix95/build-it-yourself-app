@@ -11,6 +11,7 @@ import { asset } from '../utils/asset'
 import { catalog, fallbackIcon, formatEuro, formatMaterial } from './catalog'
 import { fallbackTemplate, templateFor } from './stepTemplates'
 import { dachSchritte } from '../anim/roofPlan'
+import { hatWandRegie } from '../anim/wandRegie'
 
 /**
  * Bauabschnitte, die die gemeinsame Dach-/Hüllen-Szene (roofScene) zeigen. Seit steps.json 4.15 ist „Decke und Dach“
@@ -391,7 +392,8 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
       time: s.montage && s.montage.zeit_min ? `${s.montage.zeit_min} min ${s.montage.personen === 1 ? 'für 1 Person' : `bei ${s.montage.personen || 2} Personen`}` : tpl.time,
       focus: tpl.focus,
       image: meta.photos?.[s.id] ? asset(meta.photos[s.id]) : undefined,
-      animation: istWand || istVorwand ? { scene: istVorwand ? 'vorwand' : 'wand', steps: [s.nr], source: sourceOf(s.modul) }
+      // Wände mit Drehbuch laufen in derselben Szene wie das Dach, alle anderen Wandschritte in der Wand-Szene
+      animation: istWand && hatWandRegie(exp, s) ? { scene: 'dach', steps: [s.id], source: sourceOf(s.modul) } : istWand || istVorwand ? { scene: istVorwand ? 'vorwand' : 'wand', steps: [s.nr], source: sourceOf(s.modul) }
         : istDach ? { scene: 'dach', steps: [s.id], source: sourceOf('DACH') } : undefined,
       // Maßzeichnung (Reiter „Maße“, src/components/StepPlan.jsx) aus derselben Wand-Geometrie
       plan: (istWand && MASSE_WAENDE.test(s.modul)) || istVorwand ? { source: sourceOf(s.modul), typ: istVorwand ? 'vorwand' : 'wand' }

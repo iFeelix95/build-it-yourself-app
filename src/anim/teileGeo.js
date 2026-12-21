@@ -29,6 +29,10 @@ export const OBERFLAECHE = {
   dichtband: { color: '#3c3f42', metalness: 0, roughness: 0.9 },
   douglasie: { color: '#b98260', metalness: 0, roughness: 0.75 },
   latte: { color: '#cfb38c', metalness: 0, roughness: 0.85 },
+  moertel: { color: '#8f8f8a', metalness: 0, roughness: 0.95 },
+  wolle: { color: '#d9c25e', metalness: 0, roughness: 1 },
+  klebeband: { color: '#2c5f9e', metalness: 0, roughness: 0.55 },
+  miete: { color: '#d9822b', metalness: 0.2, roughness: 0.5 },
   netz: { color: '#5f7f9a', metalness: 0.2, roughness: 0.6 },
 }
 const ROLLE_OBERFLAECHE = {
@@ -41,6 +45,8 @@ const ROLLE_OBERFLAECHE = {
   // Fassade (M3): Stülpschalung Douglasie
   FSB: 'douglasie', FLB: 'douglasie', FAL: 'douglasie', FGA: 'douglasie', FEB: 'douglasie', FLA: 'latte',
   MLT: 'latte', // Montagelatten
+  // Rohbauwände (22.12.2026)
+  ULH: 'latte', ALL: 'latte', ANB: 'latte', TRL: 'latte', MDG: 'latte', MLF: 'miete', DGF: 'wolle', KLF: 'klebeband', KLR: 'klebeband', AUK: 'kunststoff', QMB: 'moertel', SPB: 'dichtband',
   GRN: 'netz', // Dachfang-Schutzwand
   FLP: 'alu', FLV: 'verzinkt', FEV: 'edelstahl', FSS: 'edelstahl',
 }
@@ -82,7 +88,7 @@ export function partsGeometry(b, fein) {
     const len = a.distanceTo(e)
     if (len < 1e-4) continue
     const d = (z[6] || 4) * MM
-    if (b.bauteilart === 'Gerüst') { // Gerüstrohr: gerades Rohr ohne Kopf und Spitze
+    if (b.bauteilart === 'Gerüst' || d > 0.02) { // Gerüstrohr, Richtstütze, Rolle: gerades Rohr ohne Kopf und Spitze
       const g = new THREE.CylinderGeometry(d / 2, d / 2, len, d > 0.02 ? 10 : 4)
       g.translate(0, len / 2, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, e.clone().sub(a).normalize()))
       g.translate(a.x, a.y, a.z)

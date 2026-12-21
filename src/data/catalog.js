@@ -135,6 +135,16 @@ export const catalog = {
   // 21.12.2026: Bodenplatte (Sperrbahn) und Aussteifung der Wände (Lochblech über den Elementstoß)
   DD: { name: 'Mauersperrbahn R 500, 19 cm (Außenwand)', preis: 3.2, einheit: 'm2', richtpreis: true },
   DE: { name: 'Mauersperrbahn R 500, 14 cm (Innenwand)', preis: 3.2, einheit: 'm2', richtpreis: true },
+  // 22.12.2026 (codes.json 2.6): Wände im Detailgrad der Dachschritte. Hilfsmittel: Miete bzw. Verschnitt, kein Kaufteil
+  DJ: { name: 'Ausgleichsklötze Kunststoff 70×70', preis: 0.35, richtpreis: true },
+  DK: { name: 'Quellmörtel zum Unterstopfen', preis: null },
+  DL: { name: 'Richtstütze bis 2,60 m (Miete)', preis: null },
+  DM: { name: 'Dachlatte 30/50, Montagehilfe (mehrfach nutzen)', preis: null },
+  DN: { name: 'Anschlagbrett 24×200, 30 cm (Verschnitt)', preis: null },
+  DO: { name: 'Materiallift mit Kranarm (Miete)', preis: null },
+  DP: { name: 'Unterleghölzer 8 cm (Verschnitt)', preis: null },
+  DQ: { name: 'Luftdicht-Klebeband 60 mm', preis: 0.9, einheit: 'lfm', richtpreis: true },
+  DR: { name: 'Luftdicht-Anschlussband 150 mm', preis: 2.6, einheit: 'lfm', richtpreis: true },
   DF: { name: 'Lochblech 60×2, 40 cm, mit 16 Kammnägeln', preis: 4.5, richtpreis: true },
 }
 
@@ -162,6 +172,14 @@ export function formatMaterial(code) {
     case 'DOU': return code.split('-').length > 2 ? `Douglasie ${m} mm${typ === 'STP' ? ' (Stülpschalung)' : ''}` : `Douglasie ${typ.replace(/x/g, ' × ')} mm gehobelt`
     case 'GER': return 'Miete, stellt der Gerüstbauer'
     case 'BRE': return `Brett ${typ} ${m} mm`
+    case 'AGK': return 'Ausgleichsklötze, Stärken 1 bis 10 mm'
+    case 'QM': return 'Quellmörtel, Sackware'
+    case 'RST': return 'Stahl, ausziehbar'
+    case 'MDG': return 'Dachlatte S10 30 × 50 mm'
+    case 'ANB': return `Brett ${code.slice(4).replace(/x/g, ' × ')} mm`
+    case 'MLF': return 'Tragkraft mindestens 300 kg'
+    case 'UNTERLAGE': return 'KVH-Reste 80 × 160 mm, 30 cm lang'
+    case 'KLB': return `Klebeband ${typ} mm`
     case 'UDB': return 'Unterdeckbahn diffusionsoffen'
     case 'WRB': return `Windrispenband ${m} mm`
     case 'GKB': return `Gipskarton GKB ${typ.replace('.', ',')} mm`

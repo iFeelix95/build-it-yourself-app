@@ -109,7 +109,7 @@ const TEXT_ZU_ID = [
   [/schraubzwinge/i, 'zwingen'],
   [/^hammer$/i, 'hammer'],
   [/^keile$/i, 'keile'],
-  [/schrägstützen/i, 'stuetzen'],
+  [/schrägstützen|richtstütze/i, 'stuetzen'],
   [/klammergerät|tacker|nagler/i, 'nagler'],
   [/cutter/i, 'cutter'],
   [/handschuhe/i, 'psa'],

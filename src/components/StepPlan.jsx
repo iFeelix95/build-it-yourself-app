@@ -3,6 +3,7 @@ import { buildStepPlan, cm, planSvg } from '../anim/stepPlan'
 import { buildVorwandPlan, vorwandSvg } from '../anim/vorwandPlan'
 import { buildRoofPlan, roofSvg } from '../anim/roofPlan'
 import { blattBild, dachBlatt } from '../anim/dachPlaene'
+import { wandBlatt } from '../anim/wandPlaene'
 import { buildFacadePlan, facadeSvg } from '../anim/facadePlan'
 import { buildAnrissPlan, anrissSvg } from '../anim/anrissPlan'
 import { wallGeometry } from '../data/biyExport'
@@ -26,7 +27,7 @@ export default function StepPlan({ source, stepId, Zoom, label, typ = 'wand' }) 
     }
   }, [source, stepId, typ])
   // Schritte mit eigenem Zeichenblatt: mehrere Bilder (Plan, Details), eins davon groß
-  const blatt = useMemo(() => (plan && plan.typ === 'dach' ? dachBlatt(plan, source.exp) : null), [plan, source])
+  const blatt = useMemo(() => (plan && plan.typ === 'dach' ? dachBlatt(plan, source.exp) : plan && typ === 'wand' ? wandBlatt(plan.step, source.exp, source.modul) : null), [plan, source, typ])
   const [bild, setBild] = useState(0)
   useEffect(() => { setBild(0) }, [stepId])
   const nr = blatt ? Math.min(bild, blatt.bilder.length - 1) : 0

@@ -30,4 +30,13 @@ Verbindlich für alle Module (Felix, 21.12.2026). Maßstab ist: Nach dem Schritt
 - Danach Details in großem Maßstab: jedes Teil beschriftet, Abstände vermaßt, Nägel und Schrauben an ihrem Platz.
 - Alle Maße beziehen sich auf die Außenkante der Wandrahmen.
 
+## Wände (`src/anim/wandRegie.js`, `src/anim/wandPlaene.js`)
+
+- Welche Wände das neue Drehbuch zeigen, steht in `WAND_REGIE` (Pilot: W1). Alle anderen behalten Wand-Szene und Maßblatt.
+- Beide Dateien rechnen in Wandkoordinaten aus `regieHilfe.wandLokal`: `u` von links nach rechts (von innen gesehen), `s` von der
+  Außenkante des Rahmens nach innen, `z` über Unterkante Schwelle. `P(u, s, z)` = stehende Wand, `L(u, s, z)` = liegender Rahmen.
+  Keine Maße einer bestimmten Wand in den Code schreiben.
+- Zusätzliche Kapitelfelder: `kippen` (Rahmen dreht sich um eine Kante), `farbig` (Teile früherer Schritte behalten ihre Farbe),
+  `waende` (nur diese Wände zeigen). Zusätzlich je Bewegung: `kippId` (Teil gehört zum liegenden Rahmen), `mit` (Lift fährt mit).
+
 Test: `node scripts/test-dach-regie.mjs [export.json]`. Schritte ohne Drehbuch behalten die alte Darstellung.

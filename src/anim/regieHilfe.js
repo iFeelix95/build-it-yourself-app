@@ -77,3 +77,71 @@ export function dach(h, alle) {
   }
   return { L, c, s, first: first[1], mid, xs, fuss, zg, sued: alsSeite(false), nord: alsSeite(true) }
 }
+
+/**
+ * Umriss einer Platte (l × w) mit Ausschnitten [{ u0, u1, v0, v1 }], auch am Rand oder über Eck: [Außenkontur, ...Löcher].
+ * Ein Umriss statt vieler Rechtecke, damit im Bild und in der Zeichnung keine Fugen entstehen, die es nicht gibt.
+ */
+export function plattenUmriss(l, w, cuts) {
+  const werte = (ende, k) => [...new Set([0, ende, ...cuts.flatMap((c) => [c[k + '0'], c[k + '1']])])].filter((v) => v >= 0 && v <= ende).sort((a, b) => a - b)
+  const U = werte(l, 'u'), V = werte(w, 'v')
+  const voll = (i, j) => i >= 0 && j >= 0 && i < U.length - 1 && j < V.length - 1
+    && !cuts.some((c) => (U[i] + U[i + 1]) / 2 > c.u0 && (U[i] + U[i + 1]) / 2 < c.u1 && (V[j] + V[j + 1]) / 2 > c.v0 && (V[j] + V[j + 1]) / 2 < c.v1)
+  const von = new Map() // Kanten der gefüllten Zellen, gegen den Uhrzeigersinn
+  const kante = (a, b, c, d) => { const k = `${a},${b}`; if (!von.has(k)) von.set(k, []); von.get(k).push([c, d]) }
+  for (let i = 0; i < U.length - 1; i++) for (let j = 0; j < V.length - 1; j++) {
+    if (!voll(i, j)) continue
+    if (!voll(i, j - 1)) kante(i, j, i + 1, j)
+    if (!voll(i + 1, j)) kante(i + 1, j, i + 1, j + 1)
+    if (!voll(i, j + 1)) kante(i + 1, j + 1, i, j + 1)
+    if (!voll(i - 1, j)) kante(i, j + 1, i, j)
+  }
+  const ringe = []
+  while (von.size) {
+    const start = von.keys().next().value, ring = []
+    let k = start
+    do {
+      const [i, j] = k.split(',').map(Number), n = von.get(k)
+      ring.push([U[i], V[j]])
+      const z = n.pop(); if (!n.length) von.delete(k)
+      k = `${z[0]},${z[1]}`
+    } while (k !== start && von.has(k))
+    ringe.push(ring.filter((p, i) => { const a = ring[(i + ring.length - 1) % ring.length], b = ring[(i + 1) % ring.length]; return (p[0] - a[0]) * (b[1] - p[1]) !== (p[1] - a[1]) * (b[0] - p[0]) }))
+  }
+  const flaeche = (r) => Math.abs(r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1] }, 0))
+  return ringe.sort((a, b) => flaeche(b) - flaeche(a))
+}
+
+/**
+ * Wand in eigenen Koordinaten (mm), von der Raumseite aus gesehen: u = von links nach rechts, s = von der Außenkante des
+ * Rahmens nach innen, z = über Unterkante Schwelle. P(u, s, z) → Revit-Punkt; L(u, s, z) = derselbe Punkt des Rahmens,
+ * solange er vor dem Aufrichten liegt (Rähm zur Hausmitte, gedreht um die Innenkante der unteren Schwelle).
+ */
+export function wandLokal(exp, modul) {
+  const m = exp.module.find((q) => q.id === modul), teile = exp.bauteile.filter((b) => b.modul === modul)
+  const holz = teile.filter((b) => b.lage && b.bauteilart !== 'Verbindungsmittel' && !/^P[IA]$/.test(b.rolle))
+  if (!m || !m.aussen || !holz.length) return null
+  const rein = m.aussen.map((v) => -v), d = [-rein[1], rein[0], 0] // Blick nach außen, rechts = d
+  const punkt = (a, b) => a[0] * b[0] + a[1] * b[1]
+  const ecken = holz.flatMap((b) => { const q = box(b); return [q.lo, q.hi] })
+  const u0 = Math.min(...ecken.map((p) => punkt(p, d))), s0 = Math.min(...ecken.map((p) => punkt(p, rein)))
+  const tief = Math.max(...ecken.map((p) => punkt(p, rein))) - s0
+  const P = (u, s, z) => [0, 1].map((i) => d[i] * (u0 + u) + rein[i] * (s0 + s)).concat(z)
+  const zp = 80 // Oberkante untere Schwelle
+  const L = (u, s, z) => P(u, tief + z - zp, zp + tief - s)
+  const Q = (p) => [punkt(p, d) - u0, punkt(p, rein) - s0, p[2]]
+  const richt = (u, s, z) => [d[0] * u + rein[0] * s, d[1] * u + rein[1] * s, z]
+  const ort = (b) => { // Ausdehnung eines Bauteils (Holz, Platte, Einzelteile) in u, s, z
+    const pts = b.lage ? (({ lo, hi }) => [lo, hi])(box(b)) : [...(b.teile.zyl || []).flatMap((q) => [q.slice(0, 3), q.slice(3, 6)]),
+      ...(b.teile.quader || []).flatMap((q) => [0, 1].flatMap((i) => [0, 1].flatMap((j) => [0, 1].map((k) => [0, 1, 2].map((a) => q[a] + i * q[3 + a] * q[12] + j * q[6 + a] * q[13] + k * q[9 + a] * q[14])))))]
+    const q = pts.map(Q), g = (i, f) => f(...q.map((p) => p[i]))
+    return { b, u0: g(0, Math.min), u1: g(0, Math.max), s0: g(1, Math.min), s1: g(1, Math.max), z0: g(2, Math.min), z1: g(2, Math.max), get u() { return (this.u0 + this.u1) / 2 } }
+  }
+  const nachbarn = [...(m.anschluesse_text || []).join(' ').matchAll(/\((W\d+)\)/g)].map((q) => q[1])
+  return {
+    m, modul, teile, P, L, Q, richt, ort, tief, zp, d, rein, nachbarn, nachbarnAW: nachbarn.filter((id) => (exp.module.find((q) => q.id === id) || {}).art === 'AW'), aw: m.art === 'AW',
+    lang: Math.max(...ecken.map((p) => punkt(p, d))) - u0, H: Math.max(...ecken.map((p) => p[2])),
+    achse: d, // Drehachse: positive Drehung legt den Rahmen nach innen um
+    rolle: (...r) => teile.filter((b) => r.includes(b.rolle)).map(ort).sort((a, b) => a.u0 - b.u0 || a.z0 - b.z0),
+  }
+}

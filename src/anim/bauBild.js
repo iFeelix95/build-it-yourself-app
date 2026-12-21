@@ -4,6 +4,7 @@
  * von Hand nachgezeichnet. Ein Schnitt schneidet jeden Körper wirklich auf (Welle des Dachsteins, Rinne, Traufblech).
  */
 import { C, hull, quaderCorners } from './roofPlan.js'
+import { plattenUmriss } from './regieHilfe.js'
 import { AKZENT, TEXT, VW, M, kreis, linie, pfeil, poly, rect, text, titel } from './zeichnen.js'
 
 const plus = (a, b, f = 1) => [a[0] + b[0] * f, a[1] + b[1] * f, a[2] + b[2] * f]
@@ -16,6 +17,10 @@ const prisma = (o, e, i) => { const [a, b] = [0, 1, 2].filter((k) => k !== i).ma
 export function koerper(b, exp, { nur = null, achse = 0 } = {}) {
   if (b.profil) { const { von, bis, punkte } = b.profil; return [{ basis: punkte.map((p) => [von, p[0], p[1]]), dir: [bis - von, 0, 0] }] }
   const laengste = (e) => e.map((v, i) => [Math.abs(v[achse]), i]).sort((p, q) => q[0] - p[0])[0][1]
+  if (b.lage && b.aussparungen && b.aussparungen.length) {
+    const { ursprung, x, y, z } = b.lage, dir = z.map((q) => q * b.h), [rand, ...loecher] = plattenUmriss(b.laenge, b.b, b.aussparungen)
+    return [{ basis: rand.map(([u, v]) => plus(plus(ursprung, x, u), y, v)), dir, loecher: loecher.map((r) => r.map(([u, v]) => plus(plus(ursprung, x, u), y, v))) }]
+  }
   if (b.lage) { const { ursprung, x, y, z } = b.lage, e = [x, y, z].map((v, i) => v.map((q) => q * [b.laenge, b.b, b.h][i])); return [prisma(ursprung, e, laengste(e))] }
   const out = [], fam = b.familie && b.familie.orte && exp.familien
   if (fam) {
@@ -101,7 +106,7 @@ export function bild(o, exp, { nr, t, sub, y, x = M + 60, oben = 60, ansicht, f,
           if (q.vm && !vm) continue
           const A = ansicht.p(q.a), B = ansicht.p(q.b), a = auf(A), e = auf(B)
           if (c != null && (Math.min(A[2], B[2]) > c + tol || Math.max(A[2], B[2]) < c - tol)) continue
-          const l = Math.hypot(a[0] - e[0], a[1] - e[1]), d = Math.max(q.d * s, 2.4), rot = q.vm && b.bauteilart !== 'Gerüst'
+          const l = Math.hypot(a[0] - e[0], a[1] - e[1]), d = Math.max(q.d * s, 2.4), rot = q.vm && b.bauteilart !== 'Gerüst' && q.d <= 20 // dicker = Rohr, kein Verbinder
           liste.push([1e6 + Math.max(A[2], B[2]), (z) => {
             if (!rot) { if (l > 1) linie(z, a, e, { farbe: ra, w: d }); if (l > 1 && d > 5) linie(z, a, e, { farbe: fi, w: d - 3 }); return }
             const m = art === 'jetzt' ? C.vm : '#a79c90'
