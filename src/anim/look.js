@@ -22,6 +22,8 @@ import { asset } from '../utils/asset'
 
 /** Wände mit dem neuen Look (erst W1, Felix 18.12.2026) */
 export const LOOK_WAENDE = ['W1']
+/** weitere Szenen mit dem neuen Look (Decke + Dach, 21.12.2026) */
+export const LOOK_SZENEN = ['dach']
 
 const KEY = 'biy-3d-qualitaet'
 const params = () => { try { return new URLSearchParams(window.location.search) } catch { return new URLSearchParams() } }
@@ -43,7 +45,7 @@ export function setQuality(q) { try { localStorage.setItem(KEY, q) } catch { /* 
 /** Look für ein Modul: null = alter Look */
 export function lookFor(modul) {
   if (params().get('look') === 'alt' || (typeof location !== 'undefined' && location.hash === '#look-alt')) return null
-  return LOOK_WAENDE.includes(modul) ? getQuality() : null
+  return LOOK_WAENDE.includes(modul) || LOOK_SZENEN.includes(modul) ? getQuality() : null
 }
 
 /* ── Umgebung ── */
@@ -71,8 +73,11 @@ const SETS = {
   kies: { files: 'kies', hi: false, tile: [2.48, 2.48], color: 0xffffff, rough: 1, noRoughMap: true },
 }
 
+/** Kachelgröße (m) einer Textur: [quer, längs zur Maserung] – für Szenen, die ihre UVs selbst setzen */
+export function tileFor(kind) { const s = SETS[kind === 'helfer' ? 'kvh' : kind]; return s ? s.tile : [1, 1] }
+
 /** Pseudo-Zufall (reproduzierbar) für den Versatz der Texturen je Bauteil */
-function rnd(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296) }
+export function rnd(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296) }
 
 /**
  * Würfel-UVs im echten Maßstab: jede Fläche bekommt Koordinaten in Metern / Kachelgröße,
@@ -278,7 +283,8 @@ export function createLook({ renderer, scene, camera, sun, hemi, quality, azimut
       const m = o.material, kind = m.userData.kind
       if (!kind || !SETS[kind === 'helfer' ? 'kvh' : kind]) return
       const s = SETS[kind === 'helfer' ? 'kvh' : kind]
-      if (o.geometry && o.geometry.type === 'BoxGeometry') boxUV(o.geometry, s.tile, r)
+      if (o.geometry && o.geometry.userData.uvMeter) { /* UVs hat die Szene schon in Metern gesetzt */ }
+      else if (o.geometry && o.geometry.type === 'BoxGeometry') boxUV(o.geometry, s.tile, r)
       else if (o.geometry && o.geometry.type === 'ExtrudeGeometry') planarUV(o.geometry, s.tile[0])
       if (seen.has(m)) return
       seen.add(m)

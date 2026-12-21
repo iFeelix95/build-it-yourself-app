@@ -31,3 +31,10 @@ Die Texturen liegen im echten Maßstab auf den Bauteilen (`boxUV`: Meter / Kache
 
 ## Gelände
 Der Hintergrund ist die HDRI auf einer Kugel um die Kamera (keine Bodenprojektion, die verschmiert die Wiese am Horizont). Rasen (300 m Radius, Kachelmuster per Mischung zweier Maßstäbe gebrochen) blendet zum Horizont hin in die Wiese der HDRI über. Um die Platte liegt ein Kies-/Sandstreifen (3 m, Baustelle). Beides ist Umgebung, kein Bauteil.
+
+## Dach (21.12.2026)
+
+- Decke und Dach (`src/anim/roofScene.js`) nutzen denselben Look (`LOOK_SZENEN` in `look.js`), `?look=alt` zeigt den alten.
+- Profil-Bauteile (Sparren, Latten, Platten aus Revit-Zuschnittprofil): UVs in Metern, Maserung entlang der längsten Profilkante.
+- Holzfaser-Unterdeckplatte neu: `scripts/look/mktex_hfu.py` (feiner, gleichmäßiger Faserfilz; die alte Fassung wirkte auf großen Dachflächen fleckig). Gilt auch für die HFU-Außenbeplankung der Wände.
+- Metall und Dachhaut je Rolle (`ROLLE_OBERFLAECHE` in `roofScene.js`): verzinkt, Edelstahl, Alu, Stahl beschichtet anthrazit, Kunststoff schwarz, Betondachstein ziegelrot.
