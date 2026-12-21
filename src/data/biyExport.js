@@ -246,7 +246,9 @@ function zuschnittText(p) {
 function materialEntry(exp, p) {
   const kat = catalog[p.buchstabe] || {}
   const preis = kat.preis ?? null
-  const total = preis == null ? null : Math.round(preis * p.stueck * 100) / 100
+  const basis = kat.einheit === 'lfm' ? p.lfm : kat.einheit === 'm2' ? p.m2 : p.stueck
+  const total = preis == null || basis == null ? null : Math.round(preis * basis * 100) / 100
+  const je = kat.einheit === 'lfm' ? ' / lfm' : kat.einheit === 'm2' ? ' / m²' : ''
   return {
     key: p.buchstabe,
     name: kat.name || p.name || p.bauteilart || 'Bauteil',
@@ -257,8 +259,9 @@ function materialEntry(exp, p) {
     qty: p.stueck,
     lfm: p.lfm,
     m2: p.m2,
-    price: formatEuro(preis),
-    total: formatEuro(total),
+    price: (kat.richtpreis && preis != null ? '≈ ' : '') + formatEuro(preis) + (preis != null ? je : ''),
+    total: (kat.richtpreis && total != null ? '≈ ' : '') + formatEuro(total),
+    richtpreis: !!kat.richtpreis,
     totalValue: total || 0,
     shopUrl: kat.shopUrl,
     unmapped: !catalog[p.buchstabe],
@@ -288,10 +291,12 @@ export function positionsOf(teile) {
   }
   return [...groups.entries()].map(([buchstabe, list]) => {
     const art = list[0].bauteilart
-    const how = ['Beplankung', 'Bahn'].includes(art) ? 'm2' : ['Verbindungsmittel', 'Zugverankerung'].includes(art) ? 'stk' : 'lfm'
+    const how = ['Beplankung', 'Bahn'].includes(art) ? 'm2' : ['Verbindungsmittel', 'Zugverankerung', 'Winkelverbinder'].includes(art) ? 'stk' : 'lfm'
+    // Plattenbreite: Wandplatten tragen die Breite in b, Dachplatten (Profil) in h, die Dicke im jeweils anderen Maß
+    const breite = (b) => Math.max(b.b || 0, b.h || 0)
     const cuts = new Map()
     for (const b of list) {
-      const k = how === 'm2' ? `${b.laenge}|${b.b}` : how === 'lfm' ? `${b.laenge}` : null
+      const k = how === 'm2' ? `${b.laenge}|${breite(b)}` : how === 'lfm' ? `${b.laenge}` : null
       if (k) cuts.set(k, (cuts.get(k) || 0) + (b.menge || 1))
     }
     const zuschnitte = [...cuts.entries()].map(([k, stueck]) => {
@@ -302,8 +307,8 @@ export function positionsOf(teile) {
     return {
       buchstabe, material: list[0].material, bauteilart: art, name: list[0].name,
       stueck: list.reduce((n, b) => n + (b.menge || 1), 0),
-      lfm: how === 'lfm' ? r2(list.reduce((n, b) => n + (b.laenge || 0), 0) / 1000) : null,
-      m2: how === 'm2' ? r2(list.reduce((n, b) => n + (b.laenge || 0) * (b.b || 0), 0) / 1e6) : null,
+      lfm: how === 'lfm' ? r2(list.reduce((n, b) => n + (b.laenge || 0) * (b.menge || 1), 0) / 1000) : null,
+      m2: how === 'm2' ? r2(list.reduce((n, b) => n + (b.laenge || 0) * breite(b) * (b.menge || 1), 0) / 1e6) : null,
       zuschnitte, bauteile: list.map((b) => b.id),
     }
   }).sort(byLetter)
@@ -314,7 +319,7 @@ export function montageNotes(m) {
   const out = []
   if (m.personen || m.stand) out.push(`${m.personen || 2} Personen${m.stand ? ` · Standfläche: ${m.stand}` : ''}`)
   if (m.hebehilfe) out.push(`Hebehilfe: ${m.hebehilfe}`)
-  if (m.hinweis) out.push(m.hinweis)
+  if (m.hinweis && !(m.handgriffe && m.handgriffe.length)) out.push(m.hinweis)
   return out
 }
 
@@ -323,7 +328,8 @@ function dachText(s, teile) {
   if (!teile.length) return `${s.titel}. Für diesen Schritt gibt es noch keine Bauteile im Revit-Modell.`
   const n = new Map()
   for (const b of teile) {
-    const k = `${b.rolle_name || b.name} (${b.buchstabe})`
+    // Verbinder: was es ist (Rillennagel 2,8x60) und wofür (Nagelbild Firstlasche)
+    const k = b.teile ? `${b.name} für ${b.rolle_name || ''} (${b.buchstabe})` : `${b.rolle_name || b.name} (${b.buchstabe})`
     n.set(k, (n.get(k) || 0) + (b.menge || 1))
   }
   return `${s.titel}: ${[...n.entries()].map(([k, c]) => `${c} × ${k}`).join(', ')}.`
@@ -367,13 +373,17 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
       vorlage: s.vorlage,
       modul: s.modul,
       phase: ph || null,
-      time: tpl.time,
+      time: s.montage && s.montage.zeit_min ? `${s.montage.zeit_min} min bei ${s.montage.personen || 2} Personen` : tpl.time,
       focus: tpl.focus,
       image: meta.photos?.[s.id] ? asset(meta.photos[s.id]) : undefined,
       animation: istWand || istVorwand ? { scene: istVorwand ? 'vorwand' : 'wand', steps: [s.nr], source: sourceOf(s.modul) }
         : istDach ? { scene: 'dach', steps: [s.id], source: sourceOf('DACH') } : undefined,
       // Maßzeichnung (Reiter „Maße“, src/components/StepPlan.jsx) aus derselben Wand-Geometrie
-      plan: (istWand && MASSE_WAENDE.includes(s.modul)) || istVorwand ? { source: sourceOf(s.modul), typ: istVorwand ? 'vorwand' : 'wand' } : undefined,
+      plan: (istWand && MASSE_WAENDE.includes(s.modul)) || istVorwand ? { source: sourceOf(s.modul), typ: istVorwand ? 'vorwand' : 'wand' }
+        : istDach ? { source: sourceOf('DACH'), typ: 'dach' } : undefined,
+      // Handgriffe und Werkzeug aus steps.json `montage` (Dach, R17): nummerierte Arbeitsanweisung unter dem Text
+      handgriffe: (s.montage && s.montage.handgriffe) || [],
+      werkzeug: (s.montage && s.montage.werkzeug) || [],
       materials: letters,
       tools: toolList(tools),
       text: fillText(tpl.text, { teile, raster: istWand ? rasterOf(exp, s.modul) : null, modul: s.modul, vars: istVorwand ? vorwandVars(exp, s.modul) : {} }) || (istDach ? dachText(s, teile) : ''),

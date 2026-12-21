@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { buildStepPlan, cm, planSvg } from '../anim/stepPlan'
 import { buildVorwandPlan, vorwandSvg } from '../anim/vorwandPlan'
+import { buildRoofPlan, roofSvg } from '../anim/roofPlan'
 import { wallGeometry } from '../data/biyExport'
 
 /**
@@ -12,13 +13,14 @@ export default function StepPlan({ source, stepId, Zoom, label, typ = 'wand' }) 
   const plan = useMemo(() => {
     try {
       if (typ === 'vorwand') return buildVorwandPlan(source.exp, stepId)
+      if (typ === 'dach') return buildRoofPlan(source.exp, stepId)
       return buildStepPlan(source.exp, stepId, { geometry: wallGeometry })
     } catch (e) {
       console.error(e)
       return null
     }
   }, [source, stepId, typ])
-  const svg = useMemo(() => (plan ? (plan.typ === 'vorwand' ? vorwandSvg(plan) : planSvg(plan)) : null), [plan])
+  const svg = useMemo(() => (plan ? (plan.typ === 'vorwand' ? vorwandSvg(plan) : plan.typ === 'dach' ? roofSvg(plan) : planSvg(plan)) : null), [plan])
   const src = svg ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) : null
   const vb = svg ? svg.match(/viewBox="0 0 (\d+) (\d+)"/) : null
   // Vollbild wie bei der Animation (ohne Fullscreen-API, z. B. iPhone: als Overlay)
@@ -52,7 +54,7 @@ export default function StepPlan({ source, stepId, Zoom, label, typ = 'wand' }) 
           {full ? '✕' : '⛶'}
         </button>
         <button type="button" className="sp-more" onClick={() => infoRef.current && infoRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-          Anreißen und Zuschnitt ↓
+          {plan.typ === 'dach' ? 'Maße, Verbinder und Zuschnitt ↓' : 'Anreißen und Zuschnitt ↓'}
         </button>
       </div>
       <div className="sp-info" ref={infoRef}>
@@ -71,7 +73,7 @@ export default function StepPlan({ source, stepId, Zoom, label, typ = 'wand' }) 
 
         {run && (
           <div className="sp-block">
-            <h4>Anreißen <small>{plan.typ === 'vorwand'
+            <h4>Anreißen <small>{plan.typ === 'dach' ? `Achsen ${run.abText}, in cm` : plan.typ === 'vorwand'
               ? `${run.titel} (${plan.ansichtText}), in cm`
               : `Ständerachsen ab linker Außenkante (${plan.ansicht === 'innen' ? 'von innen' : 'von außen'} gesehen), in cm`}</small></h4>
             <ol className="sp-run">

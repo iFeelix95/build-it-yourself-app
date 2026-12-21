@@ -879,7 +879,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
               <span role="columnheader">Bauteil</span>
               <span role="columnheader">Schritt</span>
               <span role="columnheader" className="num">Menge</span>
-              <span role="columnheader" className="num">Preis / Stk</span>
+              <span role="columnheader" className="num">Preis</span>
               <span role="columnheader" className="num">Gesamt</span>
               <span aria-hidden="true" />
             </div>
@@ -909,7 +909,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
                     ))}
                   </div>
                   <span className="num gd-mat-qty" role="cell"><em>Menge </em>{item.qty} Stk</span>
-                  <span className="num gd-mat-price" role="cell"><em>Preis / Stk </em>{item.price}</span>
+                  <span className="num gd-mat-price" role="cell"><em>Preis </em>{item.price}</span>
                   <strong className="num gd-mat-total" role="cell"><em>Gesamt </em>{item.total}</strong>
                   <span role="cell" className="gd-mat-actions">
                     {shop && (
@@ -927,7 +927,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
               )
             })}
             <div className="gd-mat-row gd-mat-row--sum" role="row">
-              <span role="cell">Summe Material</span>
+              <span role="cell">Summe Material{module.materials.some((m) => m.richtpreis) && <small className="gd-richtpreis"> ≈ = Richtpreis, noch nicht mit Händler abgeglichen</small>}</span>
               <span role="cell" />
               <span role="cell" />
               <span role="cell" />
@@ -970,6 +970,17 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
               {/* Instruction Text */}
               <p className="gd-step-text">{currentStep.text}</p>
 
+              {/* Handgriffe (Dach: steps.json montage.handgriffe) – Arbeitsanweisung Schritt für Schritt, zu zweit */}
+              {currentStep.handgriffe && currentStep.handgriffe.length > 0 && (
+                <div className="gd-handgriffe">
+                  <h3 className="gd-handgriffe-title">So geht's</h3>
+                  <ol>{currentStep.handgriffe.map((h, i) => <li key={i}>{h}</li>)}</ol>
+                  {currentStep.werkzeug && currentStep.werkzeug.length > 0 && (
+                    <p className="gd-handgriffe-tools"><strong>Werkzeug:</strong> {currentStep.werkzeug.join(', ')}</p>
+                  )}
+                </div>
+              )}
+
               {/* Material Reference Chips — nur für diesen Schritt */}
               {currentStep.materials && currentStep.materials.length > 0 && (
                 <div className="gd-mat-section" aria-label="Material-Referenz für diesen Schritt">
@@ -988,7 +999,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
                             type="button"
                             className={`gd-mat-chip${isShopLink ? ' gd-mat-chip--clickable' : ''}`}
                             onClick={() => isShopLink && setActiveProduct(productModals.materialC)}
-                            aria-label={`Material ${mat.key}: ${mat.name}, ${mat.qty} Stk, ${mat.price} pro Stück`}
+                            aria-label={`Material ${mat.key}: ${mat.name}, ${mat.qty} Stk, ${mat.price}`}
                             disabled={!isShopLink}
                           >
                             <span className="gd-mat-code">{mat.key}</span>
@@ -1014,7 +1025,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
                                 <span>Menge</span><strong>{mat.qty} Stk</strong>
                               </div>
                               <div className="gd-mat-tooltip-row">
-                                <span>Preis / Stk</span><strong>{mat.price}</strong>
+                                <span>Preis</span><strong>{mat.price}</strong>
                               </div>
                               <div className="gd-mat-tooltip-row gd-mat-tooltip-row--total">
                                 <span>Gesamt</span><strong>{mat.total}</strong>

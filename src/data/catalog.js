@@ -4,6 +4,8 @@ import { asset } from '../utils/asset'
  * App-Katalog, Schlüssel = Bauteilbuchstabe (docs/data-contract.md §7 in biy-revit-tools).
  *
  * Hier steht nur, was Revit nicht weiß: Bild, Anzeigename für Laien, Preis (Platzhalter), Shop-Link.
+ * `einheit` 'lfm' / 'm2': Preis je laufendem Meter bzw. Quadratmeter (sonst je Stück).
+ * `richtpreis`: grob geschätzter Händlerpreis (brutto, Stand 12/2026), noch nicht mit einem Lieferanten abgeglichen.
  * Welcher Buchstabe welches Material ist und wie viele Stück gebraucht werden, kommt aus dem Export.
  * Fehlt ein Buchstabe hier, zeigt die App einen neutralen Platzhalter.
  */
@@ -24,7 +26,7 @@ export const catalog = {
   H: { name: 'Ständer', icon: asset('/icons/stuetze.png'), preis: null },
   I: { name: 'Sturz / Riegel', icon: asset('/icons/balken.png'), preis: null },
   J: { name: 'Sturz / Riegel', icon: asset('/icons/balken.png'), preis: null },
-  K: { name: 'Holzfaserplatte', icon: asset('/icons/daemmplatte.png'), preis: null },
+  K: { name: 'Holzfaserplatte 60 (Wand außen, Traufstreifen)', icon: asset('/icons/daemmplatte.png'), preis: 24.0, einheit: 'm2', richtpreis: true },
   L: { name: 'Anschlussständer', icon: asset('/icons/stuetze.png'), preis: null },
   // Bad-Vorwand (codes.json 1.5): Bild rendert die App aus der Revit-Geometrie (partThumb)
   N: { name: 'Gipskartonplatte', preis: null },
@@ -47,19 +49,30 @@ export const catalog = {
   AN: { name: 'Sturz 160/200', preis: null },
   AO: { name: 'Schraube VG 6×140', preis: null },
   AQ: { name: 'Laibungsständer', preis: null },
-  AR: { name: 'Deckenbalken 80/280', preis: null },
-  AS: { name: 'Sparren 80/160', preis: null },
-  AT: { name: 'Kehlbalkenzange 60/160', preis: null },
-  AU: { name: 'Firstlasche OSB', preis: null },
+  AR: { name: 'Deckenbalken 80/280', preis: 15.0, einheit: 'lfm', richtpreis: true },
+  AS: { name: 'Sparren 80/160', preis: 8.5, einheit: 'lfm', richtpreis: true },
+  AT: { name: 'Kehlbalkenzange 60/160', preis: 6.5, einheit: 'lfm', richtpreis: true },
+  AU: { name: 'Firstlasche OSB 22', preis: 1.8, richtpreis: true },
   AV: { name: 'Leitersprosse', preis: null },
-  AX: { name: 'Brett 24/200', preis: null },
+  AX: { name: 'Stirnbrett 24/200', preis: 3.2, einheit: 'lfm', richtpreis: true },
   AY: { name: 'Rauspund 24 mm', preis: null },
-  AZ: { name: 'Dachlatte 30/50', preis: null },
+  AZ: { name: 'Dachlatte 30/50', preis: 0.85, einheit: 'lfm', richtpreis: true },
   BA: { name: 'Unterdeckbahn', preis: null },
-  BB: { name: 'Windrispenband', preis: null },
-  BC: { name: 'OSB-Verlegeplatte 22 N+F', preis: null },
-  BD: { name: 'Holzfaser-Unterdeckplatte 22', preis: null },
-  BE: { name: 'Sparren 80/180', preis: null },
+  BB: { name: 'Windrispenband 40×2', preis: 1.3, einheit: 'lfm', richtpreis: true },
+  BC: { name: 'OSB-Verlegeplatte 22 N+F', preis: 14.5, einheit: 'm2', richtpreis: true },
+  BD: { name: 'Holzfaser-Unterdeckplatte 22', preis: 13.5, einheit: 'm2', richtpreis: true },
+  BE: { name: 'Sparren 80/180', preis: 9.5, einheit: 'lfm', richtpreis: true },
+  // Verbindungsmittel und Metallteile Dach (codes.json 2.0, R17): Preis je Stück
+  AP: { name: 'Rillennagel 2,8×60', preis: 0.02, richtpreis: true },
+  V: { name: 'Schraube VG 8×160', preis: 0.75, richtpreis: true },
+  W: { name: 'Schraube VG 8×140', preis: 0.65, richtpreis: true },
+  BF: { name: 'Schraube VG 8×300 (Sparrenfuß)', preis: 1.6, richtpreis: true },
+  BG: { name: 'Winkelverbinder 90×90×65', preis: 1.4, richtpreis: true },
+  BH: { name: 'Breitrückenklammer 50', preis: 0.01, richtpreis: true },
+  BI: { name: 'Tellerkopfschraube 6×120', preis: 0.28, richtpreis: true },
+  BJ: { name: 'Rillennagel 3,1×90', preis: 0.03, richtpreis: true },
+  BK: { name: 'Holzbauschraube 5×80', preis: 0.07, richtpreis: true },
+  BL: { name: 'Schraube VG 8×240', preis: 1.3, richtpreis: true },
 }
 
 export const fallbackIcon = asset('/icons/biy_icon.png')
@@ -72,10 +85,13 @@ export function formatMaterial(code) {
   switch (gruppe) {
     case 'KVH': return `KVH ${typ} ${m} mm`
     case 'OSB': return `OSB/${typ} ${m} mm${code.endsWith('-NF') ? ' Nut und Feder' : ''}`
-    case 'SCH': return `${{ VG: 'Vollgewinde', TG: 'Teilgewinde', SP: 'Holzschraube' }[typ] || 'Schraube'} ${m} mm`
+    case 'SCH': return `${{ VG: 'Vollgewinde', TG: 'Teilgewinde', SP: 'Holzschraube', TK: 'Tellerkopf', HB: 'Holzbauschraube' }[typ] || 'Schraube'} ${m} mm`
     case 'HFU': return `Holzfaserplatte ${typ}${m ? ' ' + m : ''} mm`.replace('  ', ' ')
     case 'DAE': return `${typ === 'MW' ? 'Mineralwolle' : 'Dämmung'} ${m} mm`
     case 'ZUG': return 'Stahlwinkel verzinkt'
+    case 'WV': return `Winkelverbinder ${code.slice(3).replace(/x/g, ' × ').replace('.', ',')} mm, verzinkt`
+    case 'NAG': return `Rillennagel ${m} mm`
+    case 'KLA': return `Breitrückenklammer ${m} mm`
     case 'RSP': return `Rauspund Fichte ${typ} mm`
     case 'LAT': return `Dachlatte ${typ} ${m} mm`
     case 'BRE': return `Brett ${typ} ${m} mm`
