@@ -27,7 +27,14 @@ export default function StepPlan({ source, stepId, Zoom, label, typ = 'wand' }) 
     }
   }, [source, stepId, typ])
   // Schritte mit eigenem Zeichenblatt: mehrere Bilder (Plan, Details), eins davon groß
-  const blatt = useMemo(() => (plan && plan.typ === 'dach' ? dachBlatt(plan, source.exp) : plan && typ === 'wand' ? wandBlatt(plan.step, source.exp, source.modul) : null), [plan, source, typ])
+  const blatt = useMemo(() => {
+    try {
+      return plan && plan.typ === 'dach' ? dachBlatt(plan, source.exp) : plan && typ === 'wand' ? wandBlatt(plan.step, source.exp, source.modul) : null
+    } catch (e) { // älterer Export ohne die neuen Bauteile: einfache Maßzeichnung statt leerer Seite
+      console.error(e)
+      return null
+    }
+  }, [plan, source, typ])
   const [bild, setBild] = useState(0)
   useEffect(() => { setBild(0) }, [stepId])
   const nr = blatt ? Math.min(bild, blatt.bilder.length - 1) : 0
