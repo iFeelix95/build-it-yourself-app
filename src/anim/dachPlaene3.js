@@ -162,7 +162,7 @@ function unterdeck(plan, exp) {
     ['First', (y, nr) => {
       const Fz = d.first, k = bild(o, exp, { nr, t: 'Am First bleibt ein Spalt', sub: 'Schnitt durch den First. Hier zieht später die warme Luft ab: nicht zukleben.', y, ansicht: ANSICHT.quer, f: [d.mid - 420, Fz - 330, d.mid + 420, Fz + 90], w: 1000, h: 520, x: 240 })
       k.zeichne([...v('SP'), ...v('UDP')], { schnitt: x }).zeichne(r('UDP'), { art: 'jetzt', schnitt: x })
-      const q = S.P(x, fk, 22); k.mass(q, [x, d.mid, q[2]], cm(Math.abs(q[1] - d.mid)), { ab: 40 })
+      const q = S.P(x, fk, 0); k.mass(q, [x, d.mid, q[2]], cm(Math.abs(q[1] - d.mid)), { ab: 90 })
       k.schnur([x, d.mid, Fz - 330], [x, d.mid, Fz + 80], { farbe: C.linie, w: 1.4, strich: '14 5 3 5' }).label([x, d.mid, Fz + 60], 'Hausmitte', { dx: 12, an: 'start' })
       return k.y1 + 20
     }],
