@@ -29,7 +29,7 @@ const VM_ROT = new Set([...VM_ARTEN, 'Band', 'Halter'])
 const istVm = (b) => VM_ROT.has(b.bauteilart) || (!!b.teile && !b.bauteilart)
 
 /** Bauabschnitte der Haus-Szene (Dach-Szene): Bodenplatte, Rohbau-Module (Aussteifung), Decke/Dach, Hülle */
-export const SZENE_HAUS = ['vorleistung', 'rohbau_waende', 'aussen', 'dach', 'huelle']
+export const SZENE_HAUS = ['vorleistung', 'rohbau_waende', 'aussen', 'decke', 'dachstuhl', 'unterdach', 'eindeckung', 'dach', 'huelle']
 /**
  * Schritte der Haus-Szene in Bau-Reihenfolge: alle Modulschritte dieser Bauabschnitte, ohne die Wandschritte
  * (W1.01 …, die haben ihre eigene Wand-Szene). Seit 21.12.2026 auch Bodenplatte (BO) und Aussteifung (WR).

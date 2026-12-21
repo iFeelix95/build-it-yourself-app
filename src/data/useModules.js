@@ -8,13 +8,13 @@
  * - Fehlt der Export oder ist er kaputt, zeigt die App nur die Hand-Module (nichts geht kaputt).
  */
 import { useEffect, useState } from 'react'
-import { loadExport } from './biyExport'
+import { loadExport, SZENE_DACH } from './biyExport'
 import { modules as handModules, PROJEKT_EXPORT, wandWerkzeuge } from './modules'
 
 /** Bauabschnitte (ablauf[].id), die in der Übersicht unter „Rohbau“ stehen; alle übrigen unter „Hülle & Ausbau“ */
 export const ROHBAU_ABSCHNITTE = ['vorleistung', 'rohbau_waende', 'aussen']
 /** Bauabschnitte unter „Decken & Dach – Hülle schließen“ (M3: Fenster, Türen, Fassade) */
-export const DACH_ABSCHNITTE = ['dach', 'huelle']
+export const DACH_ABSCHNITTE = SZENE_DACH
 
 const nr = (id) => Number(String(id).replace(/\D+/g, '')) || 0
 

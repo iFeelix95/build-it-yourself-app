@@ -12,8 +12,11 @@ import { catalog, fallbackIcon, formatEuro, formatMaterial } from './catalog'
 import { fallbackTemplate, templateFor } from './stepTemplates'
 import { dachSchritte } from '../anim/roofPlan'
 
-/** Bauabschnitte, die die gemeinsame Dach-/Hüllen-Szene (roofScene) zeigen */
-export const SZENE_DACH = ['dach', 'huelle']
+/**
+ * Bauabschnitte, die die gemeinsame Dach-/Hüllen-Szene (roofScene) zeigen. Seit steps.json 4.15 ist „Decke und Dach“
+ * geteilt: Decke, Dachstuhl, Unterdach, Eindeckung. 'dach' = ältere Exporte mit einem gemeinsamen Abschnitt.
+ */
+export const SZENE_DACH = ['decke', 'dachstuhl', 'unterdach', 'eindeckung', 'dach', 'huelle']
 
 export const SCHEMA = 'biy-export/1'
 

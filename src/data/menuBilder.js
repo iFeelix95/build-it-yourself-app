@@ -40,7 +40,11 @@ export const GRUPPEN = [
 const ABSCHNITT_BILD = {
   rohbau_waende: ['/menu/rahmen.jpg'],
   aussen: ['/menu/holzfaser.jpg'],
-  dach: ['/landing/haus-fertig-1200.jpg', '42% center'],
+  decke: ['/menu/decke.jpg'],
+  dachstuhl: ['/menu/dachstuhl.jpg'],
+  unterdach: ['/menu/unterdach.jpg'],
+  eindeckung: ['/menu/eindeckung.jpg'],
+  dach: ['/landing/haus-fertig-1200.jpg', '42% center'], // ältere Exporte: Decke und Dach in einem Abschnitt
   huelle: ['/landing/haus-fertig-1200.jpg', '75% center'],
   leitungen: ['/menu/leitungen.jpg'],
   daemmung_aw: ['/menu/daemmung.jpg'],
