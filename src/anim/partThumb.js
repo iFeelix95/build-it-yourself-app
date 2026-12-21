@@ -63,7 +63,7 @@ function buildObject(b) {
 
   const stahl = () => new THREE.MeshStandardMaterial({ color: 0xc3c9ce, metalness: 0.35, roughness: 0.38, side: THREE.DoubleSide })
   if (b.familie && b.familie.koerper) { // Bauteilfamilie: echtes Lochbild
-    add(familieGeometry(b.familie), stahl())
+    add(familieGeometry(b.familie), art === 'Winkelverbinder' ? stahl() : new THREE.MeshStandardMaterial({ ...oberflaeche(b), side: THREE.DoubleSide }))
     grp.children[0].rotation.x = -Math.PI / 2 // z der Familie nach oben
     grp.rotation.set(0.5, -0.75, 0)
     return { grp, disp }

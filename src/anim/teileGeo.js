@@ -137,6 +137,27 @@ function rundeKontur(k, r) {
   return s
 }
 
+/** Punktzug mit runden Bögen als Rohr (Wandstärke nur an den Enden sichtbar) oder voller Stab */
+function rohrGeometry({ rohr, d, wand, radius = 0 }) {
+  const p = rohr.map((q) => new THREE.Vector3(...q)), pfad = new THREE.CurvePath()
+  let von = p[0]
+  for (let i = 1; i < p.length; i++) {
+    if (i === p.length - 1 || !radius) { pfad.add(new THREE.LineCurve3(von, p[i])); von = p[i]; continue }
+    const a = von.clone().sub(p[i]).normalize(), b = p[i + 1].clone().sub(p[i]).normalize()
+    const t = Math.min(radius * Math.tan((Math.PI - a.angleTo(b)) / 2), p[i].distanceTo(p[i + 1]) * 0.49, p[i].distanceTo(von) * 0.98)
+    const e = p[i].clone().addScaledVector(a, t), f = p[i].clone().addScaledVector(b, t)
+    pfad.add(new THREE.LineCurve3(von, e)); pfad.add(new THREE.QuadraticBezierCurve3(e, p[i], f)); von = f
+  }
+  const n = radius ? 90 : 1, out = [new THREE.TubeGeometry(pfad, n, d / 2, 28, false)]
+  const enden = [[p[0], p[1]], [p[p.length - 1], p[p.length - 2]]]
+  for (const [q, innen] of enden) {
+    const g = wand ? new THREE.RingGeometry(d / 2 - wand, d / 2, 28) : new THREE.CircleGeometry(d / 2, 28)
+    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), q.clone().sub(innen).normalize())).translate(q.x, q.y, q.z)
+    out.push(g)
+  }
+  return out.map((g) => { g.deleteAttribute('uv'); return g.toNonIndexed() })
+}
+
 /**
  * Bauteilfamilie (biy-revit-tools rules/familien.json, im Export unter `familien`): dieselbe Beschreibung, aus der die
  * Revit-Familie entsteht, mit Löchern, Rippen und Rundungen. Rückgabe in m, Achsen der Familie (x, y, z).
@@ -144,6 +165,7 @@ function rundeKontur(k, r) {
 export function familieGeometry(fam) {
   const gs = []
   for (const k of fam.koerper) {
+    if (k.rohr) { gs.push(...rohrGeometry(k)); continue }
     const shape = rundeKontur(k.kontur, k.radius)
     for (const [x, y, d] of k.loecher || []) shape.holes.push(new THREE.Path().absarc(x, y, d / 2, 0, Math.PI * 2, true))
     const g = new THREE.ExtrudeGeometry(shape, { depth: k.dicke, bevelEnabled: false, curveSegments: 10 })
