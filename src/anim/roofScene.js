@@ -12,6 +12,7 @@
  */
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { catalog, formatMaterial } from '../data/catalog'
 
 const MM = 0.001
@@ -53,6 +54,44 @@ function profileGeometry(b) {
   g.applyMatrix4(m)
   g.computeVertexNormals()
   return g
+}
+
+/**
+ * Verbindungsmittel und Metallteile (R17): Bauteil mit `teile` = Einzelteile aus Revit (Welt-mm).
+ * zyl [x0,y0,z0,x1,y1,z1,d] (Schraube/Nagel, Spitze bei p1), quader [o(3),ex(3),ey(3),ez(3),lx,ly,lz] (Winkel, Band, Klammer).
+ * Schrauben und Nägel bekommen einen Kopf, damit man Einschraubpunkt und Richtung erkennt.
+ */
+const UP = new THREE.Vector3(0, 1, 0)
+function partsGeometry(b) {
+  const gs = []
+  for (const z of b.teile.zyl || []) {
+    const a = R(z.slice(0, 3)), e = R(z.slice(3, 6))
+    const len = a.distanceTo(e)
+    if (len < 1e-4) continue
+    const r = Math.max(0.0025, (z[6] || 4) * MM * 0.5)
+    const dir = e.clone().sub(a).normalize()
+    const q = new THREE.Quaternion().setFromUnitVectors(UP, dir)
+    const shaft = new THREE.CylinderGeometry(r, r * 0.6, len, 6).translate(0, len / 2, 0)
+    const head = new THREE.CylinderGeometry(r * 2.1, r * 2.1, Math.max(0.003, r), 8).translate(0, 0, 0)
+    for (const g of [shaft, head]) {
+      g.applyQuaternion(q); g.translate(a.x, a.y, a.z)
+      gs.push(g.index ? g.toNonIndexed() : g)
+    }
+  }
+  for (const k of b.teile.quader || []) {
+    const o = R(k.slice(0, 3))
+    const ex = Rdir(k.slice(3, 6)).multiplyScalar(Math.max(k[12], 1) * MM)
+    const ey = Rdir(k.slice(6, 9)).multiplyScalar(Math.max(k[13], 1) * MM)
+    const ez = Rdir(k.slice(9, 12)).multiplyScalar(Math.max(k[14], 1.5) * MM)
+    const g = new THREE.BoxGeometry(1, 1, 1).translate(0.5, 0.5, 0.5)
+    g.applyMatrix4(new THREE.Matrix4().makeBasis(ex, ey, ez).setPosition(o))
+    gs.push(g.toNonIndexed())
+  }
+  if (!gs.length) return null
+  for (const g of gs) { g.deleteAttribute('uv') }
+  const m = mergeGeometries(gs, false)
+  m.computeVertexNormals()
+  return m
 }
 
 const unitBox = new THREE.BoxGeometry(1, 1, 1).translate(0.5, 0.5, 0.5)
@@ -127,7 +166,7 @@ export function createRoofScene(container, hooks = {}, source) {
   let t = 0
   const T_TEIL = 0.55, T_MIN = 1.6, T_MAX = 6, T_LEER = 2.6
   for (const s of steps) {
-    const teile = exp.bauteile.filter((b) => b.schritt === s.id && (b.profil || b.lage)).sort((a, b) => a.reihenfolge - b.reihenfolge)
+    const teile = exp.bauteile.filter((b) => b.schritt === s.id && (b.profil || b.lage || b.teile)).sort((a, b) => a.reihenfolge - b.reihenfolge)
     const st = { id: s.id, nr: s.nr, title: s.titel, t0: t, lfd: s.lfd, box: new THREE.Box3(), lage: s.montage && s.montage.stand ? `Stand: ${s.montage.stand}` : s.id }
     if (!teile.length) {
       phases.push({ t0: t, t1: t + T_LEER, step: st, text: `${s.titel} – noch nicht im Revit-Modell`, leer: true })
@@ -154,23 +193,25 @@ export function createRoofScene(container, hooks = {}, source) {
         const n = list.length
         const dur = Math.min(T_MAX, Math.max(T_MIN, n * 0.12 + T_TEIL))
         const cnt = new Map()
-        for (const b of list) { const key = `${b.rolle_name || b.name} (${b.buchstabe})`; cnt.set(key, (cnt.get(key) || 0) + 1) }
+        for (const b of list) { const key = `${b.rolle_name || b.name} (${b.buchstabe})`; cnt.set(key, (cnt.get(key) || 0) + (b.menge || 1)) }
         const g = { teile: list }
-        const ph = { t0: t, t1: t + dur, step: st, text: [...cnt.entries()].map(([key, c]) => `${key} × ${c}`).join(', ') }
+        const ph = { t0: t, t1: t + dur, step: st, box: new THREE.Box3(), text: [...cnt.entries()].map(([key, c]) => `${key} × ${c}`).join(', ') }
         phases.push(ph)
         g.teile.forEach((b, i) => {
-          const geo = b.profil ? profileGeometry(b) : unitBox
-          const mat = new THREE.MeshStandardMaterial({ color: farbe(b), roughness: 0.8, transparent: true, opacity: 0, side: THREE.DoubleSide })
+          const metall = !!b.teile
+          const geo = b.profil ? profileGeometry(b) : metall ? partsGeometry(b) : unitBox
+          if (!geo) return
+          const mat = new THREE.MeshStandardMaterial({ color: metall ? '#9aa3ab' : farbe(b), roughness: metall ? 0.35 : 0.8, metalness: metall ? 0.45 : 0, transparent: true, opacity: 0, side: THREE.DoubleSide })
           if (b.bauteilart === 'Bahn') { mat.roughness = 0.5; mat.metalness = 0.05 }
           const m = new THREE.Mesh(geo, mat)
-          if (!b.profil) { m.matrixAutoUpdate = false; m.matrix.copy(boxMatrix(b)) }
+          if (!b.profil && !metall) { m.matrixAutoUpdate = false; m.matrix.copy(boxMatrix(b)) }
           m.userData.part = b
           m.visible = false
           scene.add(m)
           const bb = new THREE.Box3().setFromObject(m)
-          st.box.union(bb); all.union(bb)
+          st.box.union(bb); all.union(bb); ph.box.union(bb)
           const s0 = t + (n > 1 ? (i / (n - 1)) * (dur - T_TEIL) : 0)
-          tracks.push({ m, s: s0, e: s0 + T_TEIL, home: m.matrixAutoUpdate ? m.position.clone() : null, base: m.matrix.clone() })
+          tracks.push({ m, drop: metall ? 0.12 : 0.5, s: s0, e: s0 + T_TEIL, home: m.matrixAutoUpdate ? m.position.clone() : null, base: m.matrix.clone() })
         })
         t += dur
       }
@@ -197,7 +238,7 @@ export function createRoofScene(container, hooks = {}, source) {
   }
   function aimAt(box) {
     const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3())
-    const r = Math.max(4, s.length() * 0.75)
+    const r = Math.max(2.8, s.length() * 0.75)
     camGoal.target.copy(c)
     camGoal.pos.set(c.x + r * 0.75, c.y + r * 0.55, c.z + r * 0.85)
   }
@@ -208,7 +249,7 @@ export function createRoofScene(container, hooks = {}, source) {
       tr.m.visible = tt >= tr.s
       tr.m.material.opacity = k
       tr.m.material.transparent = k < 1
-      const dz = (1 - k) * 0.5
+      const dz = (1 - k) * tr.drop
       if (tr.home) tr.m.position.copy(tr.home).setY(tr.home.y + dz)
       else { lift.makeTranslation(0, dz, 0); tr.m.matrix.multiplyMatrices(lift, tr.base) }
       tr.m.material.emissive = tr.m.material.emissive || new THREE.Color()
@@ -216,7 +257,8 @@ export function createRoofScene(container, hooks = {}, source) {
     }
     const ph = currentPhase()
     zone.material.opacity = ph.leer ? 0.18 : 0
-    if (!state.free) aimAt(ph.leer || ph.step.box.isEmpty() ? all : ph.step.box)
+    // Kamera folgt dem Teilschritt (z. B. ein Sparrenpaar mit seinen Schrauben), damit Verbinder erkennbar sind
+    if (!state.free) aimAt(ph.leer || ph.step.box.isEmpty() ? all : ph.box && !ph.box.isEmpty() ? ph.box : ph.step.box)
     emit()
   }
   function emit() {
@@ -311,7 +353,7 @@ export function createRoofScene(container, hooks = {}, source) {
       renderer.domElement.removeEventListener('pointerup', onUp)
       scene.traverse((o) => {
         if (o.isMesh) {
-          if (o.geometry !== unitBox) o.geometry.dispose()
+          if (o.geometry !== unitBox) o.geometry.dispose() // auch Verbinder-Geometrie
           if (!mats.has(o.material.color && '#' + o.material.color.getHexString())) o.material.dispose()
         }
       })
