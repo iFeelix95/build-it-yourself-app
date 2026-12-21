@@ -159,7 +159,7 @@ function rinne(step, teile, h, alle) {
       schnur: { a: [hoch.p[0], ys - 64, hoch.p[2]], b: [tief.p[0], ys - 64, tief.p[2]], ab: 2 },
       masse: [{ a: [hoch.p[0], ys - 64, hoch.p[2] - 60], b: [tief.p[0], ys - 64, tief.p[2] - 60], text: `${zahl(Math.round(len / 100) / 10)} m, Gefälle ${cm(fall)} cm`, dy: 24, ab: 2.4 }] },
     { titel: 'Alle anderen Halter an die Schnur', dauer: 6.5, ohne: S.ohne, kamera: S.traufe,
-      text: `Schnur zwischen beiden Haltern spannen. An jeden Sparrenkopf kommt ein Halter, alle 62,5 cm, die Vorderkante genau an der Schnur. Zusammen ${A.ht.length} Stück.`,
+      text: `Schnur zwischen beiden Haltern spannen. An die Sparrenköpfe kommt alle 62,5 cm ein Halter, die Vorderkante genau an der Schnur. Zusammen ${A.ht.length} Stück.`,
       schnur: { a: [hoch.p[0], ys - 64, hoch.p[2]], b: [tief.p[0], ys - 64, tief.p[2]] },
       bewegungen: A.ht.slice(1, -1).map((q, k) => satz(A.RHT, q.i, 0.4 + k * 0.24, 0.5, [0, -250, 0])),
       masse: [2, 3, 4].map((i) => ({ a: [A.ht[i].p[0], ys - 64, A.ht[i].p[2] + 4], b: [A.ht[i + 1].p[0], ys - 64, A.ht[i + 1].p[2] + 4], text: `${cm(Math.abs(A.ht[i + 1].p[0] - A.ht[i].p[0]))} cm`, dy: 26, ab: 1.6 + i * 0.3 })) },

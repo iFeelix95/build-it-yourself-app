@@ -129,7 +129,7 @@ function oberraehmBlatt(plan, exp) {
       const k = bild(o, exp, { nr, t: `Giebel ${G.name}: die zwei schrägen Hölzer`, sub: `Ansicht vom Dachraum aus, Süden ist ${G.west ? 'links' : 'rechts'}. Erst Süd (1), dann Nord (2).`, y: yy, ansicht: G.A, f: ausschnitt(G, h.y0 - 60, h.y1 + 60, zu - 120, first + 80), w: 1380, h: 620, x: 110 })
       k.zeichne(rb).zeichne(nahe(db, 0, G.x, 900)).zeichne(st).zeichne(gor, { art: 'jetzt' })
       gor.forEach((b, i) => { k.nr([0, i ? ym + 2180 : ym - 2180, first - 2180 * d.s / d.c - 100], i + 1, { r: 18, fill: i ? undefined : '#c4632a' }) })
-      for (const b of gsk) { const q = b.teile.zyl[0]; k.nr([0, q[1], q[2] + 90], '2×', { r: 14, fill: C.vm }) }
+      for (const b of gsk) { const q = b.teile.zyl[0]; k.nr([0, b.teile.zyl.length > 2 ? ym : q[1], q[2] + (b.teile.zyl.length > 2 ? 140 : 90)], `${b.teile.zyl.length}×`, { r: 14, fill: C.vm }) }
       const yf = Math.min(...P.map((p) => p[0]))
       k.mass([0, h.y0, zu - 100], [0, yf, zu - 100], cm(yf - h.y0), { ab: -26, seite: -1 }).mass([0, yf, zu - 100], [0, ym, zu - 100], cm(ym - yf), { ab: -26, seite: -1 })
       k.mass([0, ym, zo], [0, ym, first], `${cm(first - zo)} über den Deckenplatten`, { ab: G.west ? -60 : 60 })
@@ -150,6 +150,8 @@ function oberraehmBlatt(plan, exp) {
       const m = z[0], k = bild(o, exp, { nr, t: 'Ständerkopf: 2 Schrauben von oben', sub: 'Links von der Seite, rechts in Richtung First gesehen.', y: yy, ansicht: ANSICHT.quer, f: [m[1] - 190, m[2] - 260, m[1] + 190, m[2] + 90], w: 620, h: 560, x: 130 })
       k.zeichne(st).zeichne([gor[0]], { art: 'jetzt' }).zeichne([gsk[2]], { art: 'jetzt' })
       k.hin([m[0], m[1] + 10, m[2] - 17], 90, -70, ['rechtwinklig', 'zum schrägen Holz'], { chip: 'BI' })
+      const sm = (() => { const s = st.find((q) => Math.abs(mitte(q)[1] - (m[1] + m[4]) / 2) < 60), y = s ? (Math.min(...s.profil.punkte.map((p) => p[0])) + Math.max(...s.profil.punkte.map((p) => p[0]))) / 2 : m[1]; return [0, y, m[2] + (y - m[1]) * d.s / d.c] })()
+      if (sm[1] - m[1] > 5) k.mass([0, m[1], m[2]], sm, cm(Math.hypot(sm[1] - m[1], sm[2] - m[2])), { ab: 70 }).schnur([0, sm[1], sm[2] + 50], [0, sm[1], sm[2] - 250], { farbe: C.linie, w: 1.6, strich: '14 5 3 5' }).label([0, sm[1], sm[2] - 240], 'Mitte Ständer', { dx: 12, an: 'start', g: 16 })
       const A = ANSICHT.sued, k2 = bild(o, exp, { nr, t: 'Ständerkopf: 2 Schrauben von oben', sub: '', y: yy, ansicht: A, f: [G.x - 130, m[2] - 260, G.x + 130, m[2] + 90], w: 420, h: 560, x: 960 })
       const b = st.find((q) => Math.abs(mitte(q)[1] - (m[1] + m[4]) / 2) < 60)
       k2.zeichne([b, gor[0]].filter(Boolean).slice(0, 1), {}).zeichne([gor[0]], { art: 'jetzt', schnitt: -m[1] }).zeichne([gsk[2]], { art: 'jetzt' })
@@ -211,7 +213,7 @@ function firstBild(o, exp, d, fl, fln, sp, y, nr) {
   for (let i = 1; i < ys.length; i++) { const a = re.filter((q) => Math.round(q[1]) === ys[i - 1])[0], b = re.filter((q) => Math.round(q[1]) === ys[i])[0]; if (i === 1) k.mass(a, b, cm(Math.hypot(b[1] - a[1], b[2] - a[2])), { ab: 60, g: 17 }) }
   const e = re.filter((q) => Math.round(q[1]) === ys[0]); if (e.length > 1) k.mass(e[1], e[0], cm(e[0][2] - e[1][2]), { ab: 60 })
   k.mass([x, y0, e[0][2]], e[0], cm(e[0][1] - y0), { ab: 0, g: 16 })
-  liste(o, 1200, y + 190, 'Je Lasche', [`${z.length} Rillennägel 2,8 × 60 (AP)`, `je Sparren 2 Reihen mit ${re.length / 2} Stück`, ['3 cm unter der Sparrenspitze,', 'sonst stört sie die Dachplatten'], ['Lasche: OSB 22 mm (AU),', '60 cm breit, 20 cm hoch']])
+  liste(o, 1200, y + 190, 'Je Lasche', [`${z.length} Rillennägel 2,8 × 60 (AP)`, `je Sparren 2 Reihen mit ${re.length / 2} Stück`, ['oben 5 mm Luft, damit sie den', 'Dachplatten nicht im Weg ist'], ['Lasche: OSB 22 mm (AU),', '60 cm breit, 20 cm hoch']])
   return k.y1 + 30
 }
 function achsen(teile, mid) {

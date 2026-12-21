@@ -42,7 +42,7 @@ function traufstreifen(plan, exp) {
       const x0 = d.xs[1] - 60, x1 = d.xs[3] + 60, k = bild(o, exp, { nr, t: 'Ein Feld zwischen zwei Sparren', sub: 'Von außen gesehen. Schrauben sitzen genau vor den Balkenköpfen.', y, ansicht: ANSICHT.sued, f: [x0, zu - 40, x1, zu + 460], w: 1050, h: 480, x: 140 })
       k.zeichne(db, { art: 'leise', vm: false }).zeichne(sp).zeichne([g], { art: 'jetzt', deck: 0.55 }).zeichne([a[0].b], { art: 'jetzt', deck: 0.85 }).zeichne([s[0].b], { art: 'jetzt' })
       k.mass([q[1][0], 0, zo + 100], [q[1][0] + q[1][13], 0, zo + 100], `Gitterbreite ${cm(q[1][13])}`, { ab: 0 }).mass([q[2][0] + q[2][13], 0, zo], [q[2][0] + q[2][13], 0, zo + q[2][12]], cm(q[2][12]), { ab: -80 }).mass([x1 - 60, 0, zu], [x1 - 60, 0, zo], cm(zo - zu), { ab: -80 })
-      k.mass(z[1], z[2], cm2(z[2][0] - z[1][0]), { ab: -44, seite: -1 }).mass([x0 + 60, 0, zu], [x0 + 60, 0, z[1][2]], cm(z[1][2] - zu), { ab: 90 })
+      k.mass(z[2], z[3], cm2(z[3][0] - z[2][0]), { ab: -76, seite: -1 }).mass([x0 + 60, 0, zu], [x0 + 60, 0, z[1][2]], cm(z[1][2] - zu), { ab: 90 })
       liste(o, k.x1 + 140, k.y0 + 20, 'Merken', [['1 Schraube je Balkenkopf:', 'Tellerkopf 6 × 120 (BI)'], ['Streifen stumpf und', 'dicht stoßen'], ['Gitter unten am Streifen,', 'seitlich an den Sparren', 'anklammern']])
       return k.y1 + 50
     }],
@@ -84,7 +84,7 @@ function stirnbrett(plan, exp) {
       k.zeichne(sp).zeichne([b[0].b], { art: 'jetzt', deck: 0.8 }).zeichne([b[1].b], { art: 'jetzt', farbe: ZWEI, deck: 0.8 }).zeichne([s[0].b, s[1].b], { art: 'jetzt' })
       const l = [...s[0].b.teile.zyl, ...s[1].b.teile.zyl].filter((c) => Math.abs(c[0] - st) < 60).sort((c, e) => c[0] - e[0]), li = l[0], re = l[l.length - 1]
       k.mass([li[0], 0, zo], [st, 0, zo], cm(st - li[0]), { ab: 36 }).mass([st, 0, zo], [re[0], 0, zo], cm(re[0] - st), { ab: 36 })
-      for (const [c, m] of [[st - 40, -1], [st + 40, 1]]) { linie(o, k.p([c, 0, zu]), k.p([c, 0, zo]), { farbe: '#7a6a58', w: 1.2, strich: '7 5' }); void m }
+      for (const c of [st - 40, st + 40]) { linie(o, k.p([c, 0, zu]), k.p([c, 0, zo]), { farbe: '#7a6a58', w: 1.2, strich: '7 5' }) }
       k.label([st - 160, 0, zu + 100], 'Brett 1', { fett: true }).label([st + 160, 0, zu + 100], 'Brett 2', { fett: true }).hin([st + 34, 0, zu + 12], 150, 60, 'gestrichelt: Sparren 8 cm breit')
       return k.y1 + 30
     }],
@@ -136,20 +136,20 @@ function unterdeck(plan, exp) {
       pl.forEach((p, i) => k.nr(S.P((p.x0 + p.x1) / 2, (p.t0 + p.t1) / 2), i + 1, { r: 14, fill: i ? undefined : START }))
       R.forEach((q, i) => k.label(S.P(S.nord ? h.x1 : h.x0, (q[0].t0 + q[0].t1) / 2), `Reihe ${i + 1}`, { dx: -14, an: 'end', g: 17 }))
       k.label(S.P(h.x0, 0), start, { an: S.nord ? 'end' : 'start', dy: 40, farbe: START, fett: true, g: 20 }).label(S.P((h.x0 + h.x1) / 2, d.L), 'First', { dy: -26 })
-      const a = k.p(S.P(h.x0, 0)); k.pfeil(S.P(h.x0 + 3300, -290), S.P(h.x0 + 4600, -290)); void a
+      k.pfeil(S.P(h.x0 + 3300, -290), S.P(h.x0 + 4600, -290))
       const n = (f) => pl.filter(f).length, halb = pl.find((p) => p.l < voll - 5 && !letzte.includes(p))
       legende(o, 150, k.y1 + 84, [['#d9b36a', C.jetztRand, `ganze Platte ${cm(voll)} (${n((p) => p.l > voll - 5 && !letzte.includes(p))})`], ['#b9772a', C.jetztRand, `Zuschnitt ${halb ? cm(halb.l) : ''} (${n((p) => p.l < voll - 5 && !letzte.includes(p))})`], ['#a9b98a', C.jetztRand, `letzte Reihe, ${cm(letzte[0].t1 - letzte[0].t0)} breit (${letzte.length})`]])
       return k.y1 + 100
     }],
     ['Klammern', (y, nr) => {
-      const k = bild(o, exp, { nr, t: 'Platte 1: Lage und Klammern', sub: 'Eine Breitrückenklammer 50 mm (BH) je Sparren. Sie hält nur, bis die Konterlatten verschraubt sind.', y, ansicht: A, f: S.nord ? [-p1.x1 - 60, -70, -p1.x0 + 90, 690] : [p1.x0 - 90, -70, p1.x1 + 60, 690], w: 1130, h: 480, x: 170 })
+      const k = bild(o, exp, { nr, t: 'Platte 1: Lage und Klammern', sub: 'Eine Breitrückenklammer 50 mm (BH) je Sparren. Sie hält nur, bis die Konterlatten verschraubt sind.', y, ansicht: A, f: S.nord ? [-p1.x1 - 60, -70, -p1.x0 + 90, 690] : [p1.x0 - 90, -70, p1.x1 + 60, 690], w: 1060, h: 480, x: 150 })
       k.zeichne(sp).zeichne([p1.b], { art: 'jetzt', deck: 0.8 })
       for (const q of kq) k.nr(q, '', { r: 6, fill: C.vm })
       const q = [...kq].sort((a, b) => a[0] - b[0]), t = S.T(q[0])[0]
       const ko = p1.t1 - 11; k.mass(S.P(p1.x1, t), S.P(p1.x1, ko), cm(ko - t), { ab: S.nord ? 60 : -60 }).mass(S.P(p1.x0, p1.t0), S.P(p1.x0, ko), cm(ko - p1.t0), { ab: S.nord ? -70 : 70 })
       for (let i = 1; i < q.length; i++) k.mass(S.P(q[i - 1][0], p1.t0), S.P(q[i][0], p1.t0), cm2(q[i][0] - q[i - 1][0]), { ab: -36, seite: -1, g: 17 })
       k.mass(S.P(d.xs[0] - 40, ko), S.P(p1.x0, ko), cm(p1.x0 - d.xs[0] + 40), { ab: 40 })
-      liste(o, 1370, k.y0 + 10, 'Prüfen', [['unten bündig', 'mit dem Sparren'], ['am Giebel 1 cm', 'Sparren frei'], ['Feder zeigt', 'zum First']], { haken: true })
+      liste(o, 1385, k.y0 + 10, 'Prüfen', [['unten bündig', 'mit dem Sparren'], ['am Giebel 1 cm', 'Sparren frei'], ['Feder zeigt', 'zum First']], { haken: true })
       return k.y1 + 50
     }],
     ['Fuge', (y, nr) => {
@@ -186,10 +186,10 @@ function rinne(plan, exp) {
       return k.y1 + 110
     }],
     ['Halterhöhen', (y, nr) => {
-      const k = bild(o, exp, { nr, t: 'Halter anzeichnen', sub: 'Schnitt durch das Stirnbrett. Gemessen wird immer von der Brettoberkante bis zur Rinnenmitte.', y, ansicht: ANSICHT.quer, f: [h.y0 - 850, 2640, h.y0 - 560, 2900], w: 640, h: 600, x: 150 })
-      k.zeichne([...stb, ...S.von(v('SP')), ...S.von(v('UDP'))], { schnitt: hoch[0] }).zeichne([RIN], { art: 'jetzt', schnitt: hoch[0] + 20, farbe: '#36424d' }).zeichne([RHT], { art: 'jetzt', schnitt: hoch[0] })
-      k.mass([0, h.y0 - 655, hoch[2]], [0, h.y0 - 655, zo], cm(zo - hoch[2]), { ab: 0 }).hin([0, h.y0 - 660, hoch[2] - 38], 130, 90, ['Halter mit 2 Schrauben', '5 × 40 am Brett'], { chip: 'BZ' }).hin([0, hoch[1], hoch[2] - 61], 60, 90, 'Rinne NW 125', { chip: 'BU' })
-      const z = folge.map((q, i) => [String(i + 1), cm2(Math.abs(q[0] - folge[0][0])), cm2(zo - q[2])]), H = Math.ceil(z.length / 2), sp = [['Halter', 70], ['Abstand', 120, 'end'], ['unter Brett', 130, 'end']]
+      const k = bild(o, exp, { nr, t: 'Halter anzeichnen', sub: 'Schnitt durch das Stirnbrett. Gemessen wird immer von der Brettoberkante bis zur Rinnenmitte.', y, ansicht: ANSICHT.quer, f: [h.y0 - 850, 2640, h.y0 - 560, 2900], w: 640, h: 600, x: 80 })
+      k.zeichne([...stb, ...S.von(v('SP')), ...S.von(v('UDP'))], { schnitt: hoch[0] }).zeichne([RIN], { art: 'jetzt', schnitt: hoch[0] + 20, farbe: ['#36424d', '#36424d'] }).zeichne([RHT], { art: 'jetzt', schnitt: hoch[0] })
+      k.mass([0, h.y0 - 655, hoch[2]], [0, h.y0 - 655, zo], cm(zo - hoch[2]), { ab: 0 }).hin([0, h.y0 - 660, hoch[2] - 38], 110, 90, ['Halter mit 2 Schrauben', '5 × 40 am Brett'], { chip: 'BZ' }).hin([0, hoch[1], hoch[2] - 61], 60, 90, 'Rinne NW 125', { chip: 'BU' })
+      const z = folge.map((q, i) => [String(i + 1), cm(Math.abs(q[0] - folge[0][0])), cm(zo - q[2])]), H = Math.ceil(z.length / 2), sp = [['Halter', 70], ['Abstand', 120, 'end'], ['unter Brett', 130, 'end']]
       tabelle(o, 900, y + 110, 'Alle Halter, vom hohen Ende (West) gemessen', sp, z.slice(0, H)); tabelle(o, 1240, y + 110, ' ', sp, z.slice(H))
       text(o, 900, y + 110 + 80 + H * 28, 'Abstand vom ersten Halter und Maß unter der Brettoberkante, in cm.', { g: 17 })
       text(o, 900, y + 110 + 108 + H * 28, 'Nordseite: dieselbe Tabelle, vom hohen Ende (Ost) gemessen.', { g: 17 })
@@ -216,21 +216,21 @@ function traufblech(plan, exp) {
       const k = bild(o, exp, { nr, t: 'Traufe Süd: Bleche und Reihenfolge', sub: 'Von außen auf das Dach gesehen. Beginn am Ablauf, damit jede Überlappung mit dem Wasser läuft.', y, ansicht: aufDach(S), f: [h.x0 - 320, -140, h.x1 + 320, 420], w: 1420, h: 240, x: 90, oben: 90 })
       k.zeichne(S.von(v('UDP'))); [...f].forEach((p, i) => { k.zeichne([teil(p.i)], { art: 'jetzt', farbe: [i % 2 ? '#7fa3c7' : '#4a78a8', BLAU[1]] }); k.nr(S.P((p.x0 + p.x1) / 2, 60), i + 1, { fill: i ? undefined : START }) })
       f.forEach((p) => k.mass(S.P(p.x0, -130), S.P(p.x1, -130), cm(p.x1 - p.x0), { ab: -22 - (p.i % 2) * 30, seite: -1, g: 16 }))
-      k.hin(S.P(abl, -80), -40, -190, 'Ablauf: hier anfangen')
+      k.hin(S.P(abl, -80), -130, -96, 'Ablauf: hier anfangen')
       text(o, 90, k.y1 + 120, 'Traufe Nord: gleiche Bleche, Beginn am Ablauf im Westen. Das letzte Blech bündig zum Stirnbrett schneiden.')
       return k.y1 + 130
     }],
     ['Schnitt', (y, nr) => {
       const k = traufe(bild(o, exp, { nr, t: 'So liegt das Blech', sub: 'Schnitt durch die Traufe. Das Wasser tropft vom Blech in die Rinne, nie dahinter.', y, ansicht: ANSICHT.quer, f: [h.y0 - 830, 2650, h.y0 - 400, 3000], w: 860, h: 680, x: 320 }), L, S, x)
-      k.zeichne(S.von([...v('RIN')]), { schnitt: x + 60, farbe: '#36424d' }).zeichne([a], { art: 'jetzt', schnitt: x + 60, rand: 4, farbe: BLAU })
-      const K = exp.familien['TBL-ST-250'].koerper[0].kontur, ox = a.familie.orte[0], tropf = ox[2] - Math.max(...K.map((c) => c[0])), stbv = h.y0 - 655.1
+      k.zeichne(S.von([...v('RIN')]), { schnitt: x + 60, farbe: ['#36424d', '#36424d'] }).zeichne([a], { art: 'jetzt', schnitt: x + 60, rand: 4, farbe: BLAU })
+      const K = exp.familien['TBL-ST-250'].koerper[0].kontur, tropf = a.familie.orte[0][2] - Math.max(...K.map((c) => c[0])), stbv = h.y0 - 655.1
       k.mass([0, tropf, 2900], [0, stbv, 2900], cm(stbv - tropf), { ab: 90 }).hin([0, tropf + 3, 2800], -150, 20, ['Tropfkante hängt', 'in der Rinne'], { chip: 'BT' }).hin(S.P(0, 120, 24), 120, -110, ['liegt auf der Holzfaserplatte,', 'alle 30 cm ein Breitkopfstift']).hin([0, h.y0 - 640, 2700], 150, 40, 'Stirnbrett', { chip: 'AX' })
       return k.y1 + 20
     }],
     ['Überlappung', (y, nr) => {
       const [p, c] = f, xe = p.x0 > c.x0 ? p.x0 : p.x1, k = bild(o, exp, { nr, t: 'Bleche 10 cm überlappen', sub: 'Rechtwinklig auf das Dach gesehen. Das neue Blech liegt oben.', y, ansicht: aufDach(S), f: [xe - 380, -140, xe + 480, 260], w: 1050, h: 440, x: 240 })
       k.zeichne(S.von(v('UDP'))).zeichne([teil(p.i)], { art: 'jetzt', farbe: BLAU }).zeichne([teil(c.i)], { art: 'jetzt', farbe: ['#7fa3c7', BLAU[1]], deck: 0.8 })
-      k.mass(S.P(xe, 150), S.P(xe + (p.x0 > c.x0 ? lapp : -lapp), 150), cm(lapp), { ab: 40 }).label(S.P(xe + 330, 20), 'Blech 1', { farbe: '#fff', fett: true }).label(S.P(xe - 250, 20), 'Blech 2', { fett: true })
+      k.mass(S.P(xe, 150), S.P(xe + (p.x0 > c.x0 ? lapp : -lapp), 150), cm(lapp), { ab: 40 }).label(S.P(xe + 330, 20), 'Blech 1', { fett: true }).label(S.P(xe - 250, 20), 'Blech 2', { fett: true })
       return k.y1 + 20
     }],
   ])
@@ -254,9 +254,9 @@ function konterlatten(plan, exp) {
       const k = bild(o, exp, { nr, t: 'Schraubabstände auf einer Latte', sub: 'Dachneigung liegend gezeichnet: links Traufe, rechts First.', y, ansicht: flach(S), f: [-40, -210, d.L + 40, 80], w: 1380, h: 200, x: 110, oben: 90 })
       k.zeichne([...S.von(v('SP')), ...S.von(v('UDP'))], { schnitt: x }).zeichne([l[0]], { art: 'jetzt', schnitt: x }).zeichne([l[1]], { art: 'jetzt', schnitt: x, farbe: ZWEI }).zeichne(s, { art: 'jetzt' })
       for (let i = 0; i <= 3; i++) k.mass([i ? z[i - 1] : a[0], 52], [z[i], 52], cm(z[i] - (i ? z[i - 1] : a[0])), { ab: 30, roh: true, g: 17 })
-      const m = z.findIndex((q) => q > a[1]); k.mass([z[m - 1], 52], [a[1], 52], cm(a[1] - z[m - 1]), { ab: 30, roh: true, g: 17 }).mass([a[1], 52], [z[m], 52], cm(z[m] - a[1]), { ab: 62, roh: true, g: 17 }).hin([a[1], 40], 40, 130, 'Stoß der Latten, stumpf', { roh: true })
-      text(o, 110, k.y1 + 60, `Von unten gemessen: ${z.map((q) => cm(q - a[0])).join(' · ')}`, { farbe: C.mass, fett: true }); text(o, 110, k.y1 + 90, `${z.length} Tellerkopfschrauben 6 × 120 (BI) je Sparren`, { fett: true })
-      return k.y1 + 100
+      const m = z.findIndex((q) => q > a[1]); k.mass([z[m - 1], 52], [a[1], 52], cm(a[1] - z[m - 1]), { ab: 30, roh: true, g: 17 }).mass([a[1], 52], [z[m], 52], cm(z[m] - a[1]), { ab: 62, roh: true, g: 17 }).hin([a[1], 40], 40, 96, 'Stoß der Latten, stumpf', { roh: true })
+      text(o, 110, k.y1 + 74, `Von unten gemessen: ${z.map((q) => cm(q - a[0])).join(' · ')}`, { farbe: C.mass, fett: true }); text(o, 110, k.y1 + 104, `${z.length} Tellerkopfschrauben 6 × 120 (BI) je Sparren`, { fett: true })
+      return k.y1 + 114
     }],
     ['Schnitt', (y, nr) => {
       const c = z[0], k = bild(o, exp, { nr, t: 'Durch Latte und Platte in den Sparren', sub: 'Schnitt rechtwinklig zur Dachneigung.', y, ansicht: stirn(S), f: [x - 170, -150, x + 170, 80], w: 900, h: 600, x: 300 })
@@ -282,7 +282,9 @@ function traglatten(plan, exp) {
       R.forEach((q, i) => k.nr(S.P(h.x0 - 280, q[0].t0 + 25), i + 1, { r: 13, fill: i ? undefined : START })); k.hin(S.P(h.x0 + 1500, 0), 60, 70, 'zuerst die Traufbohle, hochkant')
       R[0].forEach((q) => k.mass(S.P(q.b.profil.von, d.L), S.P(q.b.profil.bis, d.L), cm2(q.b.laenge), { ab: 24 }))
       text(o, 150, k.y1 + 110, `Zwei Farben = einzelne Latten. Jeder Stoß liegt auf einer Konterlatte. An beiden Giebeln ragen die Latten ${cm(ue)} cm über den Sparren hinaus.`)
-      return k.y1 + 120
+      const reih = (q) => q.map((p) => cm(p.b.laenge)).join(' + ')
+      text(o, 150, k.y1 + 138, `Ungerade Reihen: ${reih(R[0])} cm. Gerade Reihen: ${reih(R[1])} cm. So liegt kein Stoß über dem anderen.`, { fett: true })
+      return k.y1 + 150
     }],
     ['Lattmaß', (y, nr) => {
       const k = bild(o, exp, { nr, t: 'Lattmaß: alle Striche in einem Zug', sub: 'Maßband an der Unterkante der Konterlatte anlegen und nicht verrücken. Strich = Oberkante der Latte.', y, ansicht: flach(S), f: [-40, -60, 1600, 130], w: 1000, h: 150, x: 110, oben: 110 })
@@ -320,7 +322,7 @@ function ortgang(plan, exp) {
       const k = bild(o, exp, { nr, t: 'Giebel West von außen: 2 Bretter', sub: 'Norden ist links. Erst Süd (1), dann Nord (2). Giebel Ost genauso.', y, ansicht: { p: (q) => [-q[1], q[2], -q[0]], achse: 0 }, f: [-h.y1 - 740, 2600, -h.y0 + 740, fz + 60], w: 1380, h: 640, x: 110 })
       k.zeichne([...v('RB'), ...v('GST'), ...v('GOR'), ...v('SP')].filter((q) => mitte(q)[0] < h.x0 + 200), { art: 'leise', vm: false }).zeichne(b, { art: 'jetzt' }).zeichne(n, { art: 'jetzt' })
       k.nr([0, d.mid - 2000, fz - 2000 * d.s / d.c - 290], 1, { r: 18, fill: START }).nr([0, d.mid + 2000, fz - 2000 * d.s / d.c - 290], 2, { r: 18 })
-      k.hin([0, d.mid, fz - 30], 200, -10, 'stumpfer Stoß auf der Hausmitte').hin(z[6], 100, -120, `1 Schraube je Lattenende, ${z.length} je Brett`, { chip: 'BK' }).hin([0, Math.min(...P.map((p) => p[0])) + 10, 2760], -190, 10, 'bündig mit dem Stirnbrett')
+      k.hin([0, d.mid, fz - 30], 200, -10, 'stumpfer Stoß auf der Hausmitte').hin(z[6], 60, -90, ['1 Schraube je Lattenende,', `${z.length} je Brett`], { chip: 'BK' }).hin([0, Math.min(...P.map((p) => p[0])) + 10, 2760], -190, 10, 'bündig mit dem Stirnbrett')
       return k.y1 + 20
     }],
     ['Zuschnitt', (y, nr) => {
@@ -352,7 +354,7 @@ function hochfoerdern(plan, exp) {
     ['Plan', (y, nr) => {
       const k = bild(o, exp, { nr, t: 'Wohin mit den Steinstapeln?', sub: `${zahl(Math.round(n / 10) * 10)} Steine, zusammen ${cm(n * 4.35 / 100)} Tonnen. Dachseite Süd von außen gesehen, Nord genauso.`, y, ansicht: aufDach(S), f: [h.x0 - 300, -80, h.x1 + 300, d.L + 40], w: 1100, h: 600, x: 110 })
       k.zeichne(S.von(v('UDP')), { art: 'leise' }).zeichne(S.von([...v('KL'), ...v('TL')])).zeichne([k0], { art: 'jetzt' })
-      reihen.forEach((t, i) => sp.forEach((x, j) => { const q = k.p(S.P(x + (i % 2 ? 625 : 0), t)); o.push(`<rect x="${(q[0] - 19).toFixed(1)}" y="${(q[1] - 13).toFixed(1)}" width="38" height="26" rx="3" fill="#cf6f4d" stroke="#6d2614" stroke-width="1.6"/>`); void j }))
+      reihen.forEach((t, i) => sp.forEach((x) => { const q = k.p(S.P(x + (i % 2 ? 625 : 0), t)); o.push(`<rect x="${(q[0] - 19).toFixed(1)}" y="${(q[1] - 13).toFixed(1)}" width="38" height="26" rx="3" fill="#cf6f4d" stroke="#6d2614" stroke-width="1.6"/>`) }))
       const a = k.p(S.P(xl, 0)); linie(o, a, [a[0], a[1] + 90], { farbe: '#36424d', w: 14 }); k.hin(S.P(xl, -100), 60, 60, 'Dachdeckeraufzug (Miete)')
       liste(o, k.x1 + 50, k.y0 + 10, 'Regeln', [['6 Steine je Stapel, quer', 'auf den Latten'], 'immer über einem Sparren', ['Süd und Nord im Wechsel', 'beladen'], ['Ortgangsteine getrennt', 'an die Giebel legen'], ['niemand steht unter', 'der Dachkante']], { haken: true })
       text(o, 110, k.y1 + 120, 'Die Stapel sind ein Beispiel für gleichmäßiges Verteilen, die genaue Lage ist frei.', { g: 17 })
@@ -360,8 +362,8 @@ function hochfoerdern(plan, exp) {
     }],
     ['Traufkamm', (y, nr) => {
       const x = d.xs[2], k = traufe(bild(o, exp, { nr, t: 'Traufkamm auf der Traufbohle', sub: `Schnitt durch die Traufe. ${k0.familie.orte.length} Stücke zu 1 m je Traufe, stumpf aneinander, vor den Steinen anbringen.`, y, ansicht: ANSICHT.quer, f: [h.y0 - 800, 2740, h.y0 - 280, 3080], w: 960, h: 620, x: 280 }), L, S, x)
-      k.zeichne([k0], { art: 'jetzt', schnitt: x, rand: 4 })
-      k.hin(S.P(x, S.T(mitte(k0))[0], 130), -110, -40, ['Kamm mit den Zähnen nach oben,', 'auf die Traufbohle nageln'], { chip: 'BQ' }).hin(S.P(x, 180, 35), 120, 120, 'hier strömt Luft unter die Steine')
+      k.zeichne([k0], { art: 'jetzt', rand: 3 })
+      k.hin(S.P(x, S.T(mitte(k0))[0] - 1, S.T(k0.familie.orte[0].slice(1, 4))[1] + 60), -90, -60, ['Kamm mit den Zähnen nach oben,', 'auf die Traufbohle nageln'], { chip: 'BQ' }).hin(S.P(x, 180, 35), 120, 120, 'hier strömt Luft unter die Steine')
       return k.y1 + 20
     }],
   ])
@@ -372,45 +374,47 @@ function decken(plan, exp) {
   const L = lageplan(plan, exp), { h, d, teile, r, v } = L, S = mitte(teile[0])[1] > d.mid ? d.nord : d.sued, o = [], R = r('DST').sort((a, b) => mitte(a)[2] - mitte(b)[2]), og = r('OGS'), skl = r('SKL')[0], oss = r('OSS')[0]
   if (R.length < 6 || og.length !== 2 || !skl || !oss) return null
   const n = R[0].familie.orte.length + 2, rechts = (b) => S.v * mitte(b)[0], [li, re] = [...og].sort((a, b) => rechts(a) - rechts(b)), ort = (b, i) => b.familie.orte[i].slice(1, 4), lm = S.T(ort(R[2], 0))[0] - S.T(ort(R[1], 0))[0], latten = S.von([...v('TL'), ...v('TB'), ...v('KL'), ...v('UDP'), ...v('SP')])
-  const quad = skl.teile.quader.map(quaderMitte), xR = Math.max(...R[0].familie.orte.map((q) => S.v * q[1])), T = R[0].familie.orte.find((q) => S.v * q[1] === xR)
+  const quad = skl.teile.quader.map(quaderMitte)
   return blattAus(o, plan, [
     ['Verlegeplan', (y, nr) => {
       const f = S.nord ? [-h.x1 - 320, -180, -h.x0 + 320, d.L + 40] : [h.x0 - 320, -180, h.x1 + 320, d.L + 40]
       const k = bild(o, exp, { nr, t: `Dachseite ${S.name}: ${R.length} Reihen mit je ${n} Steinen`, sub: 'Von außen gesehen, Traufe unten. Immer von rechts nach links, von unten nach oben.', y, ansicht: aufDach(S), f, w: 1330, h: 760, x: 150 })
-      const grob = (b, farbe) => b.familie.orte.forEach((q) => { const a = k.p(q.slice(1, 4)), t = k.s; const w = 300 * t, x0 = S.v * q[1], e = k.auf([S.v * (q[1] + q[4] * 300), S.T(q.slice(1, 4))[0]]); o.push(`<rect x="${Math.min(a[0], e[0]).toFixed(1)}" y="${a[1].toFixed(1)}" width="${w.toFixed(1)}" height="${(420 * t).toFixed(1)}" fill="${farbe}" stroke="#6d2614" stroke-width="1"/>`); void x0 })
+      const grob = (b, farbe) => b.familie.orte.forEach((q) => { const a = k.p(q.slice(1, 4)), t = k.s, w = 300 * t, e = k.auf([S.v * (q[1] + q[4] * 300), S.T(q.slice(1, 4))[0]]); o.push(`<rect x="${Math.min(a[0], e[0]).toFixed(1)}" y="${a[1].toFixed(1)}" width="${w.toFixed(1)}" height="${(420 * t).toFixed(1)}" fill="${farbe}" stroke="#6d2614" stroke-width="1"/>`) })
       R.forEach((b, i) => { grob(b, '#d98a6b'); grob(li, i ? 'none' : '#b9573a'); grob(re, i ? 'none' : '#b9573a') }); grob(li, '#b9573a'); grob(re, '#b9573a')
       for (const q of quad) k.nr(q, '', { r: 3.5, fill: '#1d3f63' }); for (const q of oss.teile.zyl) k.nr(q, '', { r: 3.5, fill: C.vm })
       R.forEach((b, i) => k.label([S.nord ? h.x1 : h.x0, S.P(0, S.T(ort(b, 0))[0] - 200)[1], S.P(0, S.T(ort(b, 0))[0] - 200)[2]], `Reihe ${i + 1}`, { dx: -40, an: 'end', g: 15 }))
-      const e = k.p(S.P(S.nord ? h.x0 : h.x1, -150)); k.nr(S.P((S.nord ? h.x0 : h.x1) + S.v * 130, 60), 1, { fill: START, r: 14 })
-      k.pfeil(S.P(S.nord ? h.x0 : h.x1, -330), S.P((S.nord ? h.x0 : h.x1) - S.v * 2200, -330)); k.label(S.P(S.nord ? h.x0 : h.x1, -330), 'Start', { dx: 34, an: 'middle', farbe: START, fett: true }); void e
+      k.nr(S.P((S.nord ? h.x0 : h.x1) + S.v * 130, 60), 1, { fill: START, r: 14 })
+      k.pfeil(S.P(S.nord ? h.x0 : h.x1, -330), S.P((S.nord ? h.x0 : h.x1) - S.v * 2200, -330)); k.label(S.P(S.nord ? h.x0 : h.x1, -330), 'Start', { dx: 34, an: 'middle', farbe: START, fett: true })
       legende(o, 150, k.y1 + 80, [['#d98a6b', '#6d2614', 'Dachstein (BM)'], ['#b9573a', '#6d2614', 'Ortgangstein (BN)'], ['#1d3f63', '#1d3f63', `Sturmklammer (CD), ${quad.length} Stück`], [C.vm, C.vm, `Schraube (CC), ${oss.teile.zyl.length} Stück`]])
       return k.y1 + 90
     }],
     ['Überdeckung', (y, nr) => {
-      const x = T[1] + 122, z = (l) => k.zeichne(l, { art: 'jetzt', schnitt: x }), k = bild(o, exp, { nr, t: 'Schnitt: So hängen die Steine', sub: `Schnitt durch die Traufe ${S.name}. Die Nase hängt hinter der Latte.`, y, ansicht: S.nord ? ANSICHT.querOst : ANSICHT.quer, f: S.nord ? [-h.y1 - 850, 2700, -h.y1 + 330, 3480] : [h.y0 - 850, 2700, h.y0 + 330, 3480], w: 1020, h: 680, x: 200 })
-      k.zeichne([...latten, ...S.von(v('STB', 'RIN', 'TBL'))], { schnitt: x }); z(R.slice(0, 4))
+      const x = d.xs[10], xs = S.nord ? -x : x, z = (l) => k.zeichne(l, { art: 'jetzt', schnitt: xs }), k = bild(o, exp, { nr, t: 'Schnitt: So hängen die Steine', sub: `Schnitt durch die Traufe ${S.name}. Die Nase hängt hinter der Latte.`, y, ansicht: S.nord ? ANSICHT.querOst : ANSICHT.quer, f: S.nord ? [-h.y1 - 850, 2700, -h.y1 + 330, 3480] : [h.y0 - 850, 2700, h.y0 + 330, 3480], w: 1020, h: 680, x: 200 })
+      k.zeichne([...latten, ...S.von(v('STB', 'RIN', 'TBL'))], { schnitt: xs }); z(R.slice(0, 4))
       const u = (i) => S.T(ort(R[i], 0))[0]
       k.mass(S.P(x, u(1) - 420, 105), S.P(x, u(0), 105), `${cm(u(0) - u(1) + 420)} Überdeckung`, { ab: 60 }).mass(S.P(x, u(1), 60), S.P(x, u(2), 60), `Lattmaß ${cm(lm)}`, { ab: 130 })
-      k.hin(S.P(x, u(0) - 405, 80), -70, -110, 'Vorderkante an der Schnur')
+      k.hin(S.P(x, u(0) - 414, 112), -30, -95, 'Vorderkante an der Schnur')
       liste(o, 1270, k.y0 + 140, 'Prüfen', [['Überdeckung', 'mindestens 7,5 cm'], 'Stein wackelt nicht', 'Reihe läuft gerade'], { haken: true })
       return k.y1 + 20
     }],
     ['Falz und Klammer', (y, nr) => {
-      const t = S.T(quad[0])[0] - 60, x = T[1], c = quad.reduce((a, q) => (Math.hypot(S.T(q)[0] - S.T(ort(R[0], 0))[0], q[0] - x) < Math.hypot(S.T(a)[0] - S.T(ort(R[0], 0))[0], a[0] - x) ? q : a))
-      const u = S.T(ort(R[0], 0))[0] - 60, k = bild(o, exp, { nr, t: 'Schnitt: Falz und Sturmklammer', sub: 'In Richtung First gesehen. Der linke Stein liegt immer über dem Falz des rechten.', y, ansicht: stirn(S), f: [S.v * x - 260, 20, S.v * x + 420, 160], w: 1300, h: 340, x: 150 })
-      k.zeichne(latten, { schnitt: -u - 0 }).zeichne([R[0]], { art: 'jetzt', schnitt: -u }).zeichne(og, { art: 'jetzt', schnitt: -u })
-      const i = quad.indexOf(c); k.zeichne([{ ...skl, teile: { quader: [skl.teile.quader[i]] } }], { art: 'jetzt', farbe: BLAU }); k.hin(c, -60, -90, ['Sturmklammer über den offenen', 'Falz in die Latte schlagen'], { chip: 'CD' })
-      k.mass([S.v * x, 30], [S.v * x + (S.v > 0 ? 300 : -300) * 1, 30], cm(300), { ab: 0, roh: true }); void t
+      const kopf = S.T(ort(R[0], 0))[0], c = quad.filter((q) => Math.abs(S.T(q)[0] - kopf) < 90).sort((a, b) => S.v * (b[0] - a[0]))[1], cx = S.v * c[0], ct = S.T(c)[0], i = quad.indexOf(c)
+      const k = bild(o, exp, { nr, t: 'Schnitt: Falz und Sturmklammer', sub: 'In Richtung First gesehen. Der linke Stein liegt immer über dem Falz des rechten.', y, ansicht: stirn(S), f: [cx - 340, 20, cx + 340, 150], w: 1300, h: 340, x: 150, oben: 90 })
+      k.zeichne(latten, { schnitt: -ct }).zeichne([R[0]], { art: 'jetzt', schnitt: 150 - kopf }).zeichne(og, { art: 'jetzt', schnitt: 150 - kopf })
+      k.zeichne([{ ...skl, teile: { quader: [skl.teile.quader[i]] } }], { art: 'jetzt', farbe: BLAU }).hin(c, -90, -120, ['Sturmklammer: über den offenen', 'Falz links in die Latte schlagen'], { chip: 'CD' })
+      const n1 = R[0].familie.orte.map((q) => S.v * q[1]).sort((a, b) => a - b), a1 = n1.filter((q) => q > cx - 60)[0]
+      k.mass([a1, 30], [a1 + 300, 30], `Deckbreite ${cm(n1[1] - n1[0])}`, { ab: 0, roh: true })
       const s = (r0) => { const o0 = S.T(ort(R[r0], 0))[0]; return quad.filter((q) => Math.abs(S.T(q)[0] - o0) < 90).length }
-      text(o, 150, k.y1 + 70, `Klammern: Reihe 1 und Reihe ${R.length} jeder Stein (${s(0)} und ${s(R.length - 1)}), in den Reihen dazwischen nur neben den Ortgangsteinen (je ${s(3)}).`, { fett: true })
+      text(o, 150, k.y1 + 40, `Klammern: Reihe 1 und Reihe ${R.length} jeder Stein (${s(0)} und ${s(R.length - 1)}), in den Reihen dazwischen nur neben den Ortgangsteinen (je ${s(3)}).`, { fett: true })
       return k.y1 + 80
     }],
     ['Ortgang', (y, nr) => {
-      const u = S.T(re.familie.orte.map((q) => q.slice(1, 4)).sort((a, b) => S.T(a)[0] - S.T(b)[0])[3])[0] - 60, x = re.familie.orte[0][1] * S.v, k = bild(o, exp, { nr, t: 'Schnitt: Ortgangstein rechts', sub: 'In Richtung First gesehen. Der Lappen deckt das Ortgangbrett ab.', y, ansicht: stirn(S), f: [x - 120, -120, x + 360, 160], w: 1000, h: 560, x: 240 })
-      k.zeichne([...latten, ...S.von(v('OGB'))], { schnitt: -u + 25 }).zeichne([re, ...R], { art: 'jetzt', schnitt: -u })
-      const q = oss.teile.zyl.filter((c) => S.v * c[0] > x - 100).sort((a, b) => Math.abs(S.T(a)[0] - u) - Math.abs(S.T(b)[0] - u))[0]
-      if (q) k.zeichne([{ ...oss, teile: { zyl: [q] } }], { art: 'jetzt' }).hin(q, -150, -80, ['Edelstahlschraube 4,5 × 60', 'mit Dichtscheibe'], { chip: 'CC' })
-      k.hin([S.v * mitte(S.von(v('OGB')).sort((a, b) => S.v * (mitte(b)[0] - mitte(a)[0]))[0])[0], -20], 150, 80, 'Ortgangbrett', { roh: true, chip: 'AX' })
+      const u = S.T(re.familie.orte.map((q) => q.slice(1, 4)).sort((a, b) => S.T(a)[0] - S.T(b)[0])[3])[0], ob = S.von(v('OGB')).map((b) => S.v * mitte(b)[0]).sort((a, b) => b - a)[0]
+      const q = oss.teile.zyl.filter((c) => S.v * c[0] > ob - 400).sort((a, b) => Math.abs(S.T(a)[0] - u) - Math.abs(S.T(b)[0] - u))[0]
+      const k = bild(o, exp, { nr, t: 'Schnitt: Ortgangstein rechts', sub: 'In Richtung First gesehen. Der Lappen deckt das Ortgangbrett ab.', y, ansicht: stirn(S), f: [ob - 400, -160, ob + 60, 150], w: 900, h: 560, x: 300 })
+      k.zeichne([...latten, ...S.von(v('OGB'))], { schnitt: -S.T(q)[0] }).zeichne([re, ...R], { art: 'jetzt', schnitt: 150 - u })
+      k.zeichne([{ ...oss, teile: { zyl: [q] } }], { art: 'jetzt' }).hin(q, -60, -130, ['Edelstahlschraube 4,5 × 60', 'mit Dichtscheibe'], { chip: 'CC' })
+      k.hin([S.v * mitte(S.von(v('OGB')).sort((a, b) => S.v * (mitte(b)[0] - mitte(a)[0]))[0])[0], -100], 110, 40, 'Ortgangbrett', { roh: true, chip: 'AX' })
       return k.y1 + 30
     }],
   ])
@@ -426,15 +430,15 @@ function firstBlatt(plan, exp) {
       const k = bild(o, exp, { nr, t: 'Aufbau am First', sub: 'Schnitt durch den First. Die Zahlen sind die Reihenfolge.', y, ansicht: ANSICHT.quer, f: [d.mid - 380, F - 200, d.mid + 380, F + 200], w: 1100, h: 600, x: 240 })
       k.zeichne(v('SP', 'UDP', 'KL', 'TL', 'DST'), { schnitt: x }).zeichne([fl], { art: 'jetzt', schnitt: x, farbe: BLAU }).zeichne(fi.map((q) => q.b), { art: 'jetzt', schnitt: x }).zeichne([lf], { art: 'jetzt', schnitt: x, rand: 5 }).zeichne([fs], { art: 'jetzt', schnitt: x })
       k.mass([0, d.mid, F], [0, d.mid, zo], cm(zo - F), { ab: -330 })
-      k.hin([0, d.mid + 16, F + 82], 250, 70, ['1  Firstlattenhalter', 'auf jedem Sparren'], { chip: 'CA' }).hin([0, d.mid, zo - 14], -330, -90, '2  Firstlatte hochkant', { chip: 'AZ' }).hin([0, d.mid - 110, zo - 63], -190, 10, ['3  Lüftungsrolle,', 'auf die Steine kleben'], { chip: 'BS' }).hin([0, d.mid + 90, zo - 18], 210, -90, '4  Firststein und Klammer', { chip: 'BO' })
+      k.hin([0, d.mid + 16, F + 82], 260, 210, ['1  Firstlattenhalter', 'auf jedem Sparren'], { chip: 'CA' }).hin([0, d.mid, zo - 14], -330, -90, '2  Firstlatte hochkant', { chip: 'AZ' }).hin([0, d.mid - 110, zo - 63], -190, 10, ['3  Lüftungsrolle,', 'auf die Steine kleben'], { chip: 'BS' }).hin([0, d.mid + 90, zo - 18], 210, -90, '4  Firststein und Klammer', { chip: 'BO' })
       return k.y1 + 20
     }],
     ['Verlegeplan', (y, nr) => {
       const k = bild(o, exp, { nr, t: `${so.length} Firststeine, Beginn am Giebel Ost`, sub: 'Von Süden gesehen. So zeigen die Überlappungen vom Westwind weg.', y, ansicht: ANSICHT.sued, f: [h.x0 - 300, F - 160, h.x1 + 300, F + 240], w: 1420, h: 200, x: 90, oben: 80 })
       k.zeichne(v('DST').filter((b) => mitte(b)[2] > F - 300 && mitte(b)[1] < d.mid)).zeichne([...fe, fs], { art: 'jetzt' })
-      so.forEach((q, i) => k.nr([q + 195, 0, zo - 25], i + 1, { r: 12, fill: i ? undefined : START }))
+      so.forEach((q, i) => k.nr([q - 195, 0, zo - 25], i + 1, { r: 12, fill: i ? undefined : START }))
       k.pfeil([h.x1, 0, F + 330], [h.x1 - 2200, 0, F + 330]); k.label([h.x1, 0, F + 330], 'Start', { dx: 34, farbe: START, fett: true })
-      k.mass([so[1], 0, zo], [so[0], 0, zo], `${cm(ab)} von Stein zu Stein`, { ab: 30, g: 17 })
+      k.mass([so[15], 0, zo], [so[14], 0, zo], `${cm(ab)} von Stein zu Stein`, { ab: 30, g: 17 })
       text(o, 90, k.y1 + 40, 'Die letzten 5 Steine erst lose auflegen und die Abstände leicht anpassen. An beide Enden kommt eine Endscheibe (BP).')
       return k.y1 + 50
     }],

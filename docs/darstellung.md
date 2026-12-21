@@ -18,9 +18,14 @@ Verbindlich für alle Module (Felix, 21.12.2026). Maßstab ist: Nach dem Schritt
 - Jeder Verbinder wird einmal groß gezeigt und benannt, bevor er in Serie geht.
 - Maße und Fahnen kommen aus dem Modell. Codes stehen in der Fahne, wie in der Materialliste.
 - Personen zeigen, von wo aus zu zweit gearbeitet wird.
+- Kapitelfelder über `bewegungen` und `fahnen` hinaus: `glas` macht Teile durchsichtig (Schraube im Holz sehen), `grau` nimmt
+  Teilen dieses Schritts die Farbe, `ohne` blendet Gerüstseiten aus, `schnur`, `risse`, `leitern`, `stapel`, `personen`.
 
 ## Zeichnung (`src/anim/dachPlaene.js`)
 
+- Aufbau eines Blatts: Plan, Zuschnitt, Verbindung, Prüfliste. Alle Bilder kommen aus `src/anim/bauBild.js`: Es schneidet und
+  projiziert die Bauteile des Exports, nichts wird von Hand nachgezeichnet. Hilfen (Maße, Fahnen, Tabellen) in `zeichnen.js`.
+- Ein Schnitt, der falsch aussieht, ist meist ein Modellfehler: erst das Modell prüfen, dann die Zeichnung.
 - Bild 1 ist immer der Plan: nummerierte Teile, Startecke, Richtung, Wände als Orientierung.
 - Danach Details in großem Maßstab: jedes Teil beschriftet, Abstände vermaßt, Nägel und Schrauben an ihrem Platz.
 - Alle Maße beziehen sich auf die Außenkante der Wandrahmen.

@@ -210,16 +210,16 @@ function giebelOberraehm(step, teile, h, alle) {
     {
       titel: '2 Schrauben in jeden Ständerkopf', dauer: 8, glas: [gor[0].b, ...alle.filter((b) => b.rolle === 'GST' && Math.abs(mitte(b)[0] - X(80)) < 50 && Math.abs(mitte(b)[1] - s0.m[1]) < 50)], ohne: ['Süd'],
       kamera: { pos: [X(80 + 620), s0.m[1] - 560, kopf[2] + 620], ziel: [X(80), s0.m[1] - 10, kopf[2] - 30] },
-      text: 'Von oben, rechtwinklig zum schrägen Holz: je Ständer zwei Tellerkopfschrauben 6 × 120 (BI) nebeneinander, 4 cm links und 4 cm rechts der Mitte.',
+      text: 'Von oben, rechtwinklig zum schrägen Holz: je Ständer zwei Tellerkopfschrauben 6 × 120 (BI) nebeneinander, 8 cm Abstand. 6 cm unterhalb der Ständermitte ansetzen, dann sitzt die Spitze mitten im Ständer.',
       bewegungen: [{ b: s0.b, teil: 0, start: 1, dauer: 2, von: [0, -90, 156] }, { b: s0.b, teil: 1, start: 3.4, dauer: 2, von: [0, -90, 156] }],
       masse: [{ a: [q[0][0], kopf[1], kopf[2] + 4], b: [q[1][0], kopf[1], kopf[2] + 4], text: `${cm(Math.abs(q[1][0] - q[0][0]))} cm`, dy: -24, ab: 5.4 }],
       fahnen: [{ an: q[0].slice(0, 3), text: 'Tellerkopfschraube 6 × 120', chip: 'BI', dx: -130, dy: -100, ab: 3 }, { an: [X(160), s0.m[1] + 10, kopf[2] - 230], text: 'Ständerkopf', chip: 'B', dx: v * 90, dy: 90 }],
     },
     {
       titel: 'Alle Ständerköpfe verschrauben', dauer: 6.5, kamera: weit,
-      text: `Dasselbe an allen ${gsk.length} Ständern. Am First gehen die Schrauben durch das Ende des südlichen Holzes, dort langsam schrauben, damit nichts spaltet.`,
+      text: `Dasselbe an allen ${gsk.length} Ständern. Am First bekommt jedes der beiden Hölzer seine 2 Schrauben, 7,5 cm unter der Spitze. Dort vorbohren, damit das Ende nicht spaltet.`,
       bewegungen: gsk.filter((s) => s !== s0).map((s, i) => ({ b: s.b, start: 0.4 + i * 0.5, dauer: 0.45, von: [0, 0, 160] })),
-      fahnen: gsk.map((s, i) => ({ an: [X(80), s.m[1], s.m[2] + 60], text: '2 ×', dx: 0, dy: -24, ab: s === s0 ? 0 : 0.8 + (i > 2 ? i - 1 : i) * 0.5 })),
+      fahnen: gsk.map((s, i) => ({ an: [X(80), s.m[1], s.m[2] + 60], text: `${s.b.teile.zyl.length} ×`, dx: 0, dy: -24, ab: s === s0 ? 0 : 0.8 + (i > 2 ? i - 1 : i) * 0.5 })),
     },
     {
       titel: 'Giebel mit einer Strebe sichern', dauer: 8, kamera: { pos: [X(4300), ym - 3000, zu + 1700], ziel: [X(850), ym, zu + 650] },
@@ -306,12 +306,12 @@ function giebelsparren(step, teile, h, alle) {
     },
     {
       titel: 'Firstlaschen annageln', dauer: 9, kamera: { pos: [x + 1050, mid - 850, first + 260], ziel: [x + 20, mid, first - 170] },
-      text: `Auf beide Seiten eine Firstlasche (AU), 3 cm unter der Sparrenoberkante. Je Lasche ${z1.length} Rillennägel (AP): 2 Reihen mit 6 Stück in jeden Sparren.`,
+      text: `Auf beide Seiten eine Firstlasche (AU), 5 mm unter der Sparrenoberkante. Je Lasche ${z1.length} Rillennägel (AP): 2 Reihen mit 6 Stück in jeden Sparren.`,
       bewegungen: [
         { b: w.fl[1], start: 0.5, dauer: 1.2, von: [300, 0, 0] }, ...n1[0].map((i, k) => ({ b: w.fln[1], teil: i, start: 2 + k * 0.28, dauer: 0.26, von: [90, 0, 0] })), { b: w.fln[1], teil: n1[1], start: 5.6, dauer: 0.8, von: [90, 0, 0] },
         { b: w.fl[0], start: 6.6, dauer: 0.8, von: [-300, 0, 0] }, { b: w.fln[0], start: 7.6, dauer: 0.7, von: [-90, 0, 0] },
       ],
-      masse: [{ a: [x + 64, mid, first - 30], b: [x + 64, mid, first], text: '3 cm', dx: 40, dy: -8, ab: 1.8 }],
+      masse: [{ a: [x + 64, mid, first - 5], b: [x + 64, mid, first], text: '5 mm', dx: 40, dy: -8, ab: 1.8 }],
       fahnen: [{ an: [x + 63, mid + 180, first - 240], text: 'Firstlasche, OSB 60 cm', chip: 'AU', dx: 120, dy: 90, ab: 1.8 }, { an: z1[n1[0][4]].slice(0, 3), text: '2 × 6 Nägel je Sparren', chip: 'AP', dx: -130, dy: 60, ab: 4 }],
     },
     {
@@ -337,7 +337,7 @@ function sparrenpaare(step, teile, h, alle) {
   const { mid, achsen } = sparrenAchsen(teile)
   if (achsen.length < 6 || achsen.some((a) => a.sp.length !== 2 || a.fl.length !== 2 || a.fln.length !== 2)) return null
   const n = achsen.length, a = achsen[0], zo = boden(alle), p = a.sp[0].profil.punkte, first = Math.max(...p.map((q) => q[1])), kz = 3030
-  const pz = zo + 40 // Drehachse: Sparren liegt mit seiner Seite auf den Platten
+  const pz = zo + 63 // Drehachse: halbe Sparrenbreite 40 + untere Lasche 22, das Paar liegt auf der Lasche
   const spitze = first - pz // so weit ragt das liegende Paar vom Fuß nach Osten
   // Wo das liegende Paar die Strebe am Giebel Ost oder den Giebel selbst treffen würde, werden die Sparren einzeln gestellt
   const strebe = alle.find((b) => b.id === 'GO-MLT01'), frei = strebe ? Math.min(...strebe.teile.zyl.map((q) => q[0])) - 100 : h.x1 - 200
@@ -375,13 +375,13 @@ function sparrenpaare(step, teile, h, alle) {
     },
     {
       titel: 'Obere Lasche auflegen und nageln', dauer: 9, kamera: nah,
-      text: 'Zweite Lasche 3 cm unter der Sparrenoberkante auflegen. 24 Rillennägel (AP) einschlagen, in jeden Sparren 2 Reihen mit 6 Stück.',
+      text: 'Zweite Lasche 5 mm unter der Sparrenoberkante auflegen. 24 Rillennägel (AP) einschlagen, in jeden Sparren 2 Reihen mit 6 Stück.',
       bewegungen: [
         liegend(a.fl[0], 0.5, 1.1, [-260, 0, 0]),
         ...nagelReihen(a.fln[0], mid)[0].map((i, k) => ({ b: a.fln[0], teil: i, start: 2 + k * 0.36, dauer: 0.32, von: [-80, 0, 0], ...kipp(KA, a.x, auf.start, auf.dauer) })),
         { b: a.fln[0], teil: nagelReihen(a.fln[0], mid)[1], start: 6.6, dauer: s2, von: [-80, 0, 0], ...kipp(KA, a.x, auf.start, auf.dauer) },
       ],
-      masse: [{ a: [lx(first), mid + 6, lz(-64)], b: [lx(first - 30), mid + 6, lz(-64)], text: '3 cm', dx: 30, dy: 26, ab: 1.7 }],
+      masse: [{ a: [lx(first), mid + 6, lz(-64)], b: [lx(first - 5), mid + 6, lz(-64)], text: '5 mm', dx: 30, dy: 26, ab: 1.7 }],
       fahnen: [{ an: [lx(5083), 3578, lz(-64)], text: '2 Reihen × 6 Nägel', chip: 'AP', dx: -110, dy: -110, ab: 3.4 }, { an: [lx(5010), mid + 200, lz(-62)], text: 'obere Lasche', chip: 'AU', dx: 60, dy: 90, ab: 1.7 }],
     },
     {
