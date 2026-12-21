@@ -249,16 +249,17 @@ export function createRoofScene(container, hooks = {}, source) {
     let geo, drive = null, len = 0
     const metall = !!b.teile
     if (metall) {
-      const zyl = b.teile.zyl || []
-      const t = stueck === 'blech' ? { quader: b.teile.quader } : stueck != null ? { zyl: [].concat(stueck).map((i) => zyl[i]) } : b.teile
-      const fam = stueck == null || stueck === 'blech' ? familieImHaus(b, exp) : null
-      const pg = partsGeometry({ ...b, teile: fam ? { zyl: stueck === 'blech' ? [] : zyl } : t }, fein)
+      const zyl = b.teile.zyl || [], reihe = b.familie && b.familie.orte, nur = stueck == null || stueck === 'blech' ? null : [].concat(stueck)
+      // Nummern zählen Einzelteile der Reihe (Steine, Halter), sonst Schrauben/Nägel, sonst Körper (Klammern, Gitter)
+      const t = stueck === 'blech' ? { quader: b.teile.quader } : nur ? (zyl.length ? { zyl: nur.map((i) => zyl[i]) } : { quader: nur.map((i) => b.teile.quader[i]) }) : b.teile
+      const fam = reihe || !nur ? familieImHaus(b, exp, nur) : null
+      const pg = partsGeometry({ ...b, teile: fam ? { zyl: reihe || stueck === 'blech' ? [] : zyl } : t }, fein)
       if (!pg && !fam) return null
       geo = fam && pg ? mergeGeometries([fam, pg.geo], false) : fam || pg.geo
       if (pg) { drive = pg.drive; len = pg.len }
     } else geo = b.profil ? profileGeometry(b, rand) : boxGeometry(b, rand)
     geos.push(geo)
-    const base = (stueck != null && stueck !== 'blech') || (metall && /^NAG/.test(b.material || '')) ? nagelMat : metall ? metallMat(b) : holzMat(b)
+    const base = (stueck != null && stueck !== 'blech' && b.teile.zyl && !(b.familie && b.familie.orte)) || (metall && /^NAG/.test(b.material || '')) ? nagelMat : metall ? metallMat(b) : holzMat(b)
     const m = new THREE.Mesh(geo, base)
     m.castShadow = true; m.receiveShadow = !metall
     m.userData.part = b
@@ -273,6 +274,7 @@ export function createRoofScene(container, hooks = {}, source) {
     geo.computeBoundingBox()
     return { m, base, drive, len, bb: geo.boundingBox.clone(), metall }
   }
+  const weg = [] // temporäre Teile (Montagelatten): ab hier abgebaut
   const mm3 = (v) => new THREE.Vector3(v[0] * MM, v[2] * MM, -v[1] * MM)
 
   /** Schritt mit Drehbuch (dachRegie.js): ein Teilschritt je Kapitel, Kamera steht im Kapitel fest */
@@ -284,6 +286,7 @@ export function createRoofScene(container, hooks = {}, source) {
     buch.kapitel.forEach((k, i) => {
       const ph = { t0: start[i], t1: start[i] + k.dauer, step: st, box: new THREE.Box3(), text: k.text, kap: k }
       phases.push(ph)
+      for (const w of k.weg || []) weg.push({ b: w.b, s: start[i] + w.start })
       for (const w of k.bewegungen || []) {
         const tm = teilMesh(w.b, w.teil)
         if (!tm) continue
@@ -296,6 +299,8 @@ export function createRoofScene(container, hooks = {}, source) {
         tracks.push({
           m: tm.m, base: tm.base, live: null, step: st, from, s: s0, e: s0 + w.dauer, schraube: !w.von && !!tm.drive,
           lager: w.lager ? mm3(w.lager) : null, hub: (w.hub || 0) * MM,
+          // Kippen: liegt flach auf dem Boden (Drehachse in y durch x/z) und wird aufgerichtet
+          kipp: w.kipp ? { s: start[w.kipp.kapitel ?? i] + w.kipp.start, e: start[w.kipp.kapitel ?? i] + w.kipp.start + w.kipp.dauer, p: mm3([w.kipp.x, 0, w.kipp.z]), sgn: w.kipp.sgn || 1 } : null,
           kran: w.kran ? { s: start[w.kran.kapitel] + w.kran.start, e: start[w.kran.kapitel] + w.kran.start + w.kran.dauer, h: w.kran.hoehe * MM } : null,
         })
       }
@@ -406,6 +411,7 @@ export function createRoofScene(container, hooks = {}, source) {
   // Bleistiftrisse, Kranseile und Figuren: Hilfen der Anleitung, keine Bauteile
   const rissMat = new THREE.MeshBasicMaterial({ color: '#1f2a33' })
   const schnurMat = new THREE.MeshBasicMaterial({ color: '#1d5fa8' })
+  const leiterMat = new THREE.MeshStandardMaterial({ color: '#c9ced2', metalness: 0.6, roughness: 0.4 })
   const seilMat = new THREE.MeshBasicMaterial({ color: '#2a2a2a' })
   const seilGeo = new THREE.CylinderGeometry(0.012, 0.012, 1, 6).translate(0, 0.5, 0)
   geos.push(seilGeo)
@@ -424,11 +430,21 @@ export function createRoofScene(container, hooks = {}, source) {
         }
       }
     }
-    if (k.schnur) {
-      const a = R(k.schnur.a), b = R(k.schnur.b), m = new THREE.Mesh(new THREE.BoxGeometry(a.distanceTo(b), 0.0015, 0.004), schnurMat)
+    for (const q of [].concat(k.schnur || [])) {
+      const a = R(q.a), b = R(q.b), m = new THREE.Mesh(new THREE.BoxGeometry(a.distanceTo(b), 0.0015, 0.004), schnurMat)
       geos.push(m.geometry)
-      m.position.copy(a).add(b).multiplyScalar(0.5); m.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x); m.visible = false
-      scene.add(m); risse.push({ m, s: ph.t0 + k.schnur.ab, step: ph.step })
+      m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), b.clone().sub(a).normalize()); m.visible = false
+      scene.add(m); risse.push({ m, s: ph.t0 + (q.ab || 0), step: ph.step, e: q.nur === false ? Infinity : ph.t1 })
+    }
+    for (const l of k.leitern || []) { // Auflegeleiter, Bockleiter: gemietetes Werkzeug, kein Bauteil
+      const a = R(l.a), b = R(l.b), len = a.distanceTo(b), g = new THREE.Group(), halb = (l.breite || 380) * MM / 2
+      const holm = new THREE.BoxGeometry(0.03, len, 0.05).translate(0, len / 2, 0), spr = new THREE.CylinderGeometry(0.014, 0.014, halb * 2, 8).rotateZ(Math.PI / 2)
+      geos.push(holm, spr)
+      for (const q of [-halb, halb]) { const m = new THREE.Mesh(holm, leiterMat); m.position.x = q; m.castShadow = true; g.add(m) }
+      for (let q = 0.2; q < len - 0.1; q += 0.28) { const m = new THREE.Mesh(spr, leiterMat); m.position.y = q; g.add(m) }
+      const y = b.clone().sub(a).normalize(), quer = l.quer ? Rdir(l.quer) : new THREE.Vector3(1, 0, 0)
+      g.matrixAutoUpdate = false; g.matrix.makeBasis(quer, y, quer.clone().cross(y)).setPosition(a); g.visible = false
+      scene.add(g); risse.push({ m: g, s: ph.t0 + (l.ab || 0), step: ph.step, e: ph.t1 })
     }
     for (const q of k.seile || []) {
       const g = new THREE.Group()
@@ -482,6 +498,8 @@ export function createRoofScene(container, hooks = {}, source) {
     camGoal.target.copy(z)
     camGoal.pos.copy(p.sub(z).multiplyScalar(Math.min(2.2, Math.max(1, HOCH / camera.aspect))).add(z))
   }
+  const ACHSE_Y = new THREE.Vector3(0, 0, 1) // Revit y quer zum First (Vorzeichen: Spitze kippt nach +x)
+  for (const tr of tracks) { const w = weg.find((q) => q.b === tr.m.userData.part); tr.weg = w ? w.s : Infinity }
   function apply() {
     const tt = state.t
     const jetzt = currentPhase()
@@ -489,7 +507,7 @@ export function createRoofScene(container, hooks = {}, source) {
     for (const tr of tracks) {
       const x = (tt - tr.s) / (tr.e - tr.s)
       const m = tr.m
-      m.visible = (tt >= tr.s || (!!tr.kran && tt >= tr.kran.s)) && !ohne.includes(m.userData.seite)
+      m.visible = (tt >= tr.s || (!!tr.kran && tt >= tr.kran.s)) && tt < tr.weg && !ohne.includes(m.userData.seite) && !ohne.includes(m.userData.part.rolle)
       // Bewegung: Holz sanft absetzen, Schrauben gleichmäßig eintreiben
       const k = tr.schraube ? clamp((x - 0.25) / 0.75) : ease(x)
       const op = tr.kran ? clamp((tt - tr.kran.s) * 3) : clamp(x * 3.5)
@@ -507,10 +525,15 @@ export function createRoofScene(container, hooks = {}, source) {
         m.position.y += tr.hub * Math.min(1, 4 * Math.min(clamp(x), 1 - clamp(x)))
         if (tr.kran) m.position.y += tr.kran.h * (1 - ease((tt - tr.kran.s) / (tr.kran.e - tr.kran.s)))
       } else m.position.copy(tr.from).multiplyScalar(1 - k)
+      if (tr.kipp) {
+        const w = -tr.kipp.sgn * (Math.PI / 2) * (1 - ease((tt - tr.kipp.s) / (tr.kipp.e - tr.kipp.s)))
+        m.quaternion.setFromAxisAngle(ACHSE_Y, w)
+        m.position.sub(tr.kipp.p).applyQuaternion(m.quaternion).add(tr.kipp.p)
+      }
     }
     const ph = jetzt
     const kap = ph.kap
-    for (const r of risse) r.m.visible = ph.step === r.step && tt >= r.s
+    for (const r of risse) r.m.visible = ph.step === r.step && tt >= r.s && tt < (r.e ?? Infinity)
     for (const q of seile) {
       const x = (tt - q.s) / (q.e - q.s)
       q.g.visible = x >= 0 && x < 1.15

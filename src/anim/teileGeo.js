@@ -39,6 +39,7 @@ const ROLLE_OBERFLAECHE = {
   FMB: 'dichtband', FBD: 'dichtband', DBA: 'dichtband', FSR: 'verzinkt', FKZ: 'kunststoff', TSP: 'kunststoff', FBA: 'alu',
   // Fassade (M3): Stülpschalung Douglasie
   FSB: 'douglasie', FLB: 'douglasie', FAL: 'douglasie', FGA: 'douglasie', FEB: 'douglasie', FLA: 'latte',
+  MLT: 'latte', // Montagelatten
   GRN: 'netz', // Dachfang-Schutzwand
   FLP: 'alu', FLV: 'verzinkt', FEV: 'edelstahl', FSS: 'edelstahl',
 }
@@ -121,6 +122,19 @@ export function partsGeometry(b, fein) {
 }
 
 
+/** Kontur mit weniger Punkten (Abweichung höchstens tol mm), für Teile, die hundertfach im Bild sind */
+function vereinfacht(k, tol) {
+  const lauf = (a, b) => {
+    const [x0, y0] = k[a], [x1, y1] = k[b], l = Math.hypot(x1 - x0, y1 - y0) || 1
+    let weit = tol, bei = -1
+    for (let i = a + 1; i < b; i++) { const d = Math.abs((x1 - x0) * (k[i][1] - y0) - (y1 - y0) * (k[i][0] - x0)) / l; if (d > weit) { weit = d; bei = i } }
+    return bei < 0 ? [k[a]] : [...lauf(a, bei), ...lauf(bei, b)]
+  }
+  const m = k.length >> 1
+  const r = [...lauf(0, m), ...lauf(m, k.length - 1), k[k.length - 1]]
+  return r.length >= 3 ? r : k
+}
+
 /** Kontur [[x, y], …] mit runden Ecken (Radius r) als Shape */
 function rundeKontur(k, r) {
   const s = new THREE.Shape()
@@ -162,11 +176,11 @@ function rohrGeometry({ rohr, d, wand, radius = 0 }) {
  * Bauteilfamilie (biy-revit-tools rules/familien.json, im Export unter `familien`): dieselbe Beschreibung, aus der die
  * Revit-Familie entsteht, mit Löchern, Rippen und Rundungen. Rückgabe in m, Achsen der Familie (x, y, z).
  */
-export function familieGeometry(fam) {
+export function familieGeometry(fam, grob = 0) {
   const gs = []
   for (const k of fam.koerper) {
     if (k.rohr) { gs.push(...rohrGeometry(k)); continue }
-    const shape = rundeKontur(k.kontur, k.radius)
+    const shape = rundeKontur(grob ? vereinfacht(k.kontur, grob) : k.kontur, k.radius)
     for (const [x, y, d] of k.loecher || []) shape.holes.push(new THREE.Path().absarc(x, y, d / 2, 0, Math.PI * 2, true))
     const g = new THREE.ExtrudeGeometry(shape, { depth: k.dicke, bevelEnabled: false, curveSegments: 10 })
     const x = new THREE.Vector3(...k.x), y = new THREE.Vector3(...k.y), z = x.clone().cross(y)
@@ -180,11 +194,26 @@ export function familieGeometry(fam) {
   return g
 }
 
-/** Familie an ihrer Stelle im Haus (`bauteil.familie` = {typ, ursprung, x, y, z}) */
-export function familieImHaus(b, exp) {
-  const f = b.familie, fam = f && exp.familien && exp.familien[f.typ]
-  if (!fam) return null
-  const g = familieGeometry(fam)
-  g.applyMatrix4(new THREE.Matrix4().makeBasis(Rdir(f.x), Rdir(f.y), Rdir(f.z)).setPosition(R(f.ursprung)))
-  return g
+/**
+ * Familie an ihrer Stelle im Haus: `bauteil.familie` = {typ, ursprung, x, y, z} oder für Reihen gleicher Teile (Dachsteine,
+ * Rinnenhalter) {typ, orte: [[typ, ursprung(3), x(3), y(3), z(3)], …]}. `nur` = Nummern der Einzelteile.
+ */
+const vorlagen = new WeakMap()
+export function familieImHaus(b, exp, nur) {
+  const f = b.familie
+  if (!f || !exp.familien) return null
+  const viele = f.orte && f.orte.length > 12
+  const orte = f.orte ? f.orte.filter((_, i) => !nur || nur.includes(i)) : [[f.typ, ...f.ursprung, ...f.x, ...f.y, ...f.z]]
+  const gs = []
+  for (const o of orte) {
+    const fam = exp.familien[o[0]]
+    if (!fam) return null
+    if (!vorlagen.has(fam)) vorlagen.set(fam, {})
+    const v = vorlagen.get(fam), key = viele ? 'grob' : 'fein'
+    if (!v[key]) v[key] = familieGeometry(fam, viele ? 1.2 : 0)
+    const g = v[key].clone()
+    g.applyMatrix4(new THREE.Matrix4().makeBasis(Rdir(o.slice(4, 7)), Rdir(o.slice(7, 10)), Rdir(o.slice(10, 13))).setPosition(R(o.slice(1, 4))))
+    gs.push(g)
+  }
+  return gs.length > 1 ? mergeGeometries(gs, false) : gs[0] || null
 }
