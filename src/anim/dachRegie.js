@@ -6,43 +6,16 @@
  *
  * Reine Daten ohne Three.js (Test: scripts/test-dach-regie.mjs). Alle Punkte in Revit-mm.
  * regie(step, teile, haus) → null (altes Verhalten) oder { kapitel: [...] }, Kapitel:
- *   titel, text, dauer (s), kamera {pos, ziel}, ohne (Gerüstseiten ausblenden), fahnen, masse, risse, schnur, seile, personen,
+ *   titel, text, dauer (s), kamera {pos, ziel}, ohne (Gerüstseiten ausblenden), fahnen, masse, risse, schnur, seile, personen, leitern, weg, stapel, glas (Bauteile durchsichtig, 'wand' = Wände), grau (gerade gesetzte Bauteile schon grau),
  *   bewegungen: [{ b, teil?, start, dauer, von?, lager?, hub? }]
- *     teil   'blech' | Nagelnummer | [Nagelnummern]: nur ein Stück des Bauteils (Nahaufnahme), sonst das ganze Bauteil
+ *     teil   'blech' | Nummer | [Nummern] | 'q3' (Körper Nr. 3, wenn es daneben Nägel gibt): nur ein Stück, sonst das ganze Bauteil
  *     von    Versatz, aus dem das Teil kommt; lager = Versatz, an dem es vorher sichtbar liegt; kran = {start, dauer, hoehe}
  */
 import { cm } from './stepPlan.js'
+import { belag, box, cm2, geruestSeite } from './regieHilfe.js'
+import { DREHBUCH2 } from './dachRegie2.js'
 
-/** Maß in cm mit zwei Stellen, wo es darauf ankommt (31,25 statt 31,3) */
-const cm2 = (mm) => (Math.round(mm * 10) / 100).toLocaleString('de-DE', { maximumFractionDigits: 2 })
-
-const box = (b) => {
-  const { ursprung: o, x, y, z } = b.lage
-  const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]
-  for (const p of [0, b.laenge]) for (const q of [0, b.b]) for (const r of [0, b.h]) {
-    for (let i = 0; i < 3; i++) {
-      const v = o[i] + x[i] * p + y[i] * q + z[i] * r
-      lo[i] = Math.min(lo[i], v); hi[i] = Math.max(hi[i], v)
-    }
-  }
-  return { lo, hi, x: (lo[0] + hi[0]) / 2 }
-}
-
-/** Seite eines Gerüstteils aus seiner Lage */
-export function geruestSeite(b, haus) {
-  const pts = [...(b.teile.zyl || []).flatMap((z) => [z.slice(0, 3), z.slice(3, 6)])]
-  const m = [0, 1].map((i) => (Math.min(...pts.map((p) => p[i])) + Math.max(...pts.map((p) => p[i]))) / 2)
-  if (m[0] < haus.x0) return 'West'
-  if (m[0] > haus.x1) return 'Ost'
-  return m[1] < haus.y0 ? 'Süd' : 'Nord'
-}
-
-/** Standplätze auf dem Gerüst (Füße), aus den Belägen im Modell */
-function belag(teile, seite, haus) {
-  const q = teile.filter((b) => b.rolle === 'GRF' && geruestSeite(b, haus) === seite).flatMap((b) => b.teile.quader || [])
-  const top = Math.min(...q.filter((k) => Math.abs(k[14] - 50) < 1 || Math.abs(k[13] - 50) < 1 || Math.abs(k[12] - 50) < 1).map((k) => k[2] + 50).filter((z) => z > 500))
-  return Number.isFinite(top) ? top : 1750
-}
+export { geruestSeite }
 
 function geruest(step, teile, h) {
   const seite = (s) => teile.filter((b) => geruestSeite(b, h) === s)
@@ -320,7 +293,7 @@ function deckenplatten(step, teile, h, alle) {
   ] }
 }
 
-const DREHBUCH = { 'DE.01': geruest, 'DE.03': deckenbalken, 'DE.04': deckenplatten }
+const DREHBUCH = { 'DE.01': geruest, 'DE.03': deckenbalken, 'DE.04': deckenplatten, ...DREHBUCH2 }
 
 /** @returns {{kapitel: object[]}|null} */
 export function regie(step, teile, haus, alle = teile) {

@@ -24,6 +24,7 @@ export const OBERFLAECHE = {
   kunststoff: { color: '#1d1e20', metalness: 0, roughness: 0.6 },
   dachstein: { color: '#8f3d27', metalness: 0, roughness: 0.82 },
   weiss: { color: '#eceeee', metalness: 0, roughness: 0.45 },
+  gitter: { color: '#d0d4d8', metalness: 0.6, roughness: 0.4, opacity: 0.25 },
   glas: { color: '#a9c4cc', metalness: 0.1, roughness: 0.05, opacity: 0.35 },
   dichtband: { color: '#3c3f42', metalness: 0, roughness: 0.9 },
   douglasie: { color: '#b98260', metalness: 0, roughness: 0.75 },
@@ -33,7 +34,7 @@ export const OBERFLAECHE = {
 const ROLLE_OBERFLAECHE = {
   DST: 'dachstein', OGS: 'dachstein', FST: 'dachstein', FES: 'dachstein',
   RIN: 'anthrazit', RVB: 'anthrazit', REN: 'anthrazit', RST: 'anthrazit', FAR: 'anthrazit', TBL: 'anthrazit', RHT: 'anthrazit', FRS: 'anthrazit',
-  TKM: 'kunststoff', LFR: 'kunststoff', LGT: 'alu', SKL: 'edelstahl', OSS: 'edelstahl', FKL: 'edelstahl', FLH: 'edelstahl',
+  TKM: 'kunststoff', LFR: 'kunststoff', LGT: 'gitter', SKL: 'edelstahl', OSS: 'edelstahl', FKL: 'edelstahl', FLH: 'edelstahl',
   // Fenster/Türen (M3)
   FEN: 'weiss', HST: 'weiss', HSF: 'weiss', FGL: 'glas', HSG: 'glas', HTU: 'anthrazit',
   FMB: 'dichtband', FBD: 'dichtband', DBA: 'dichtband', FSR: 'verzinkt', FKZ: 'kunststoff', TSP: 'kunststoff', FBA: 'alu',

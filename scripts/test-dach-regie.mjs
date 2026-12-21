@@ -37,7 +37,7 @@ for (const step of exp.schritte.filter((s) => /^(DE|DA|DH|GW|GO)\./.test(s.id)))
   for (const b of teile) {
     const s = stuecke.get(b) || []
     const reihe = b.familie && b.familie.orte, zyl = (b.teile && b.teile.zyl) || [], quader = (b.teile && b.teile.quader) || []
-    const soll = s.includes('ganz') ? 1 : reihe ? reihe.length : !zyl.length ? quader.length : zyl.length + (quader.length ? 1 : 0)
+    const soll = s.includes('ganz') ? 1 : reihe ? reihe.length : !zyl.length ? quader.length : s.some((x) => /^q/.test(x)) ? zyl.length + quader.length : zyl.length + (quader.length ? 1 : 0)
     pruefe(s.length === soll && new Set(s).size === s.length, `${step.id}: ${b.id} ${s.length} von ${soll} Stücken gezeigt`)
   }
   const { svg } = dachBlatt(buildRoofPlan(exp, step.id), exp) || {}

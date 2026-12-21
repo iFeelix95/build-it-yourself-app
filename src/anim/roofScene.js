@@ -56,8 +56,9 @@ const TINT = { kvh: [0xffffff, 0xf6ecdc, 0xfbf4ea], latte: [0xe4d5bf, 0xdccbb2],
  * UVs in echtem Maßstab für Profil-Extrusionen (lokal in mm). Das Profil ist die Seitenansicht des Bauteils
  * (Kerve, Firstschnitt, schräge Enden), extrudiert über die Breite. Die Maserung läuft entlang der längsten
  * Profilkante (= Bauteilachse): auf den Seitenflächen (Profilebene) und auf den schmalen Flächen längs dazu.
+ * Bei Latten, Brettern und Platten ist die Extrusion selbst die lange Richtung (tiefe): dann Maserung entlang der Extrusion.
  */
-function axisUV(g, punkte, tile, r) {
+function axisUV(g, punkte, tile, r, tiefe) {
   let gx = 1, gy = 0, best = -1
   for (let i = 0; i < punkte.length; i++) {
     const [x0, y0] = punkte[i], [x1, y1] = punkte[(i + 1) % punkte.length]
@@ -70,6 +71,11 @@ function axisUV(g, punkte, tile, r) {
     const nx = n.getX(i), ny = n.getY(i), nz = n.getZ(i)
     const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i)
     const along = x * gx + y * gy, quer = -x * gy + y * gx
+    if (tiefe > best) {
+      if (Math.abs(nz) > 0.7) uv.setXY(i, x / tu + o[0], y / tu + o[1]) // Hirnholz
+      else uv.setXY(i, (-x * ny + y * nx) / tu + o[0], z / tv + o[1])
+      continue
+    }
     if (Math.abs(nz) > 0.7) uv.setXY(i, quer / tu + o[0], along / tv + o[1]) // Seitenfläche: Maserung längs
     else {
       const ex = -ny, ey = nx // Kantenrichtung der schmalen Fläche
@@ -87,7 +93,7 @@ function profileGeometry(b, r) {
   const shape = new THREE.Shape(p.punkte.map(([y, z]) => new THREE.Vector2(y, z)))
   const depth = Math.max(1, p.bis - p.von)
   const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 1 })
-  if (r) axisUV(g, p.punkte, tileFor(kindOf(b)), r)
+  if (r) axisUV(g, p.punkte, tileFor(kindOf(b)), r, depth)
   // lokal (sx = y, sy = z, sz = x − von) → Three (x, z, −y) in m
   const m = new THREE.Matrix4().set(
     0, 0, MM, p.von * MM,
@@ -111,6 +117,17 @@ function boxGeometry(b, r) {
   g.applyMatrix4(m)
   fixWinding(g, m)
   return g
+}
+
+/** Maschen (12 mm) auf der Fläche flacher Quader */
+function gitterLinien(quader, w = 12) {
+  const pts = []
+  for (const q of quader) {
+    const p = (a, b) => R([0, 1, 2].map((i) => q[i] + q[3 + i] * a + q[6 + i] * b))
+    for (let a = 0; a <= q[12]; a += w) pts.push(p(a, 0), p(a, q[13]))
+    for (let b = 0; b <= q[13]; b += w) pts.push(p(0, b), p(q[12], b))
+  }
+  return new THREE.BufferGeometry().setFromPoints(pts)
 }
 
 function slab(exp, mat) {
@@ -244,6 +261,7 @@ export function createRoofScene(container, hooks = {}, source) {
   let t = 0
   const nagelMat = new THREE.MeshStandardMaterial({ color: '#2f3439', metalness: 0.5, roughness: 0.45 }) // Nägel dunkel, sonst gehen sie im Blech und im OSB unter
   const kantenMat = new THREE.LineBasicMaterial({ color: '#3a2413' })
+  const gitterMat = new THREE.LineBasicMaterial({ color: '#4a5157' })
   /** Mesh für ein Bauteil (oder ein Stück davon: 'blech' bzw. Nagelnummer) in seiner Endlage */
   function teilMesh(b, stueck) {
     let geo, drive = null, len = 0
@@ -251,7 +269,8 @@ export function createRoofScene(container, hooks = {}, source) {
     if (metall) {
       const zyl = b.teile.zyl || [], reihe = b.familie && b.familie.orte, nur = stueck == null || stueck === 'blech' ? null : [].concat(stueck)
       // Nummern zählen Einzelteile der Reihe (Steine, Halter), sonst Schrauben/Nägel, sonst Körper (Klammern, Gitter)
-      const t = stueck === 'blech' ? { quader: b.teile.quader } : nur ? (zyl.length ? { zyl: nur.map((i) => zyl[i]) } : { quader: nur.map((i) => b.teile.quader[i]) }) : b.teile
+      const koerper = nur && typeof nur[0] === 'string' ? nur.filter((i) => typeof i === 'string').map((i) => b.teile.quader[+i.slice(1)]) : null
+      const t = koerper ? { quader: koerper, zyl: nur.filter((i) => typeof i === 'number').map((i) => zyl[i]) } : stueck === 'blech' ? { quader: b.teile.quader } : nur ? (zyl.length ? { zyl: nur.map((i) => zyl[i]) } : { quader: nur.map((i) => b.teile.quader[i]) }) : b.teile
       const fam = reihe || !nur ? familieImHaus(b, exp, nur) : null
       const pg = partsGeometry({ ...b, teile: fam ? { zyl: reihe || stueck === 'blech' ? [] : zyl } : t }, fein)
       if (!pg && !fam) return null
@@ -259,7 +278,7 @@ export function createRoofScene(container, hooks = {}, source) {
       if (pg) { drive = pg.drive; len = pg.len }
     } else geo = b.profil ? profileGeometry(b, rand) : boxGeometry(b, rand)
     geos.push(geo)
-    const base = (stueck != null && stueck !== 'blech' && b.teile.zyl && !(b.familie && b.familie.orte)) || (metall && /^NAG/.test(b.material || '')) ? nagelMat : metall ? metallMat(b) : holzMat(b)
+    const base = (typeof [].concat(stueck)[0] === 'number' && b.teile.zyl && !(b.familie && b.familie.orte)) || (metall && /^NAG/.test(b.material || '')) ? nagelMat : metall ? metallMat(b) : holzMat(b)
     const m = new THREE.Mesh(geo, base)
     m.castShadow = true; m.receiveShadow = !metall
     m.userData.part = b
@@ -269,6 +288,11 @@ export function createRoofScene(container, hooks = {}, source) {
       const eg = new THREE.EdgesGeometry(geo, 30)
       geos.push(eg)
       m.add(new THREE.LineSegments(eg, kantenMat))
+    }
+    if (b.rolle === 'LGT') { // Lüftungsgitter: Drahtnetz statt geschlossenem Blech, sonst sieht es luftdicht aus
+      const g = gitterLinien(typeof [].concat(stueck)[0] === 'number' ? [].concat(stueck).map((i) => b.teile.quader[i]) : b.teile.quader)
+      geos.push(g)
+      m.add(new THREE.LineSegments(g, gitterMat))
     }
     scene.add(m)
     geo.computeBoundingBox()
@@ -286,7 +310,7 @@ export function createRoofScene(container, hooks = {}, source) {
     buch.kapitel.forEach((k, i) => {
       const ph = { t0: start[i], t1: start[i] + k.dauer, step: st, box: new THREE.Box3(), text: k.text, kap: k }
       phases.push(ph)
-      for (const w of k.weg || []) weg.push({ b: w.b, s: start[i] + w.start })
+      for (const w of k.weg || []) weg.push({ b: w.b, teil: w.teil, s: start[i] + w.start })
       for (const w of k.bewegungen || []) {
         const tm = teilMesh(w.b, w.teil)
         if (!tm) continue
@@ -297,7 +321,7 @@ export function createRoofScene(container, hooks = {}, source) {
         const s0 = start[i] + w.start
         const from = w.von ? mm3(w.von) : tm.drive ? tm.drive.clone().multiplyScalar(-Math.max(0.03, tm.len)) : new THREE.Vector3(0, 0.3, 0)
         tracks.push({
-          m: tm.m, base: tm.base, live: null, step: st, from, s: s0, e: s0 + w.dauer, schraube: !w.von && !!tm.drive,
+          m: tm.m, teil: w.teil, base: tm.base, live: null, step: st, from, s: s0, e: s0 + w.dauer, schraube: !w.von && !!tm.drive,
           lager: w.lager ? mm3(w.lager) : null, hub: (w.hub || 0) * MM,
           // Kippen: liegt flach auf dem Boden (Drehachse in y durch x/z) und wird aufgerichtet
           kipp: w.kipp ? { s: start[w.kipp.kapitel ?? i] + w.kipp.start, e: start[w.kipp.kapitel ?? i] + w.kipp.start + w.kipp.dauer, p: mm3([w.kipp.x, 0, w.kipp.z]), sgn: w.kipp.sgn || 1 } : null,
@@ -436,6 +460,15 @@ export function createRoofScene(container, hooks = {}, source) {
       m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), b.clone().sub(a).normalize()); m.visible = false
       scene.add(m); risse.push({ m, s: ph.t0 + (q.ab || 0), step: ph.step, e: q.nur === false ? Infinity : ph.t1 })
     }
+    for (const q of k.stapel || []) { // Dachsteine auf Vorrat: gleiche Form wie das Bauteil, das im nächsten Schritt gedeckt wird
+      const g0 = familieImHaus(q.b, exp, [q.ort])
+      if (!g0) continue
+      geos.push(g0)
+      const g = new THREE.Group()
+      for (let i = 0; i < q.n; i++) { const m = new THREE.Mesh(g0, metallMat(q.b)); m.position.copy(mm3([0, 0, 40 * i])); m.castShadow = m.receiveShadow = true; g.add(m) }
+      g.visible = false
+      scene.add(g); risse.push({ m: g, s: ph.t0 + (q.ab || 0), step: ph.step, e: ph.t1 })
+    }
     for (const l of k.leitern || []) { // Auflegeleiter, Bockleiter: gemietetes Werkzeug, kein Bauteil
       const a = R(l.a), b = R(l.b), len = a.distanceTo(b), g = new THREE.Group(), halb = (l.breite || 380) * MM / 2
       const holm = new THREE.BoxGeometry(0.03, len, 0.05).translate(0, len / 2, 0), spr = new THREE.CylinderGeometry(0.014, 0.014, halb * 2, 8).rotateZ(Math.PI / 2)
@@ -463,6 +496,8 @@ export function createRoofScene(container, hooks = {}, source) {
   // In Schritten mit Drehbuch ist alles, was schon steht, hellgrau: nur die Teile dieses Schritts haben Farbe
   const grauMat = new THREE.MeshStandardMaterial({ color: '#cfccc5', roughness: 0.95 })
   for (const m of wandKontext) m.userData.farbig = m.material
+  // Durchsichtiges Holz, damit man sieht, wie weit und in welchem Winkel eine Schraube darin steckt
+  const glasMat = new THREE.MeshStandardMaterial({ color: '#d9b27c', roughness: 0.6, transparent: true, opacity: 0.32, depthWrite: false })
   const personen = [1, 2].map((nr) => { const g = createPerson(nr); g.visible = false; scene.add(g); return g })
 
   if (look) {
@@ -499,10 +534,11 @@ export function createRoofScene(container, hooks = {}, source) {
     camGoal.pos.copy(p.sub(z).multiplyScalar(Math.min(2.2, Math.max(1, HOCH / camera.aspect))).add(z))
   }
   const ACHSE_Y = new THREE.Vector3(0, 0, 1) // Revit y quer zum First (Vorzeichen: Spitze kippt nach +x)
-  for (const tr of tracks) { const w = weg.find((q) => q.b === tr.m.userData.part); tr.weg = w ? w.s : Infinity }
+  for (const tr of tracks) { const w = weg.find((q) => q.b === tr.m.userData.part && (!q.teil || q.teil.includes(tr.teil))); tr.weg = w ? w.s : Infinity }
   function apply() {
     const tt = state.t
     const jetzt = currentPhase()
+    const glas = (jetzt.kap && jetzt.kap.glas) || []
     const ohne = (!state.free && jetzt.kap && jetzt.kap.ohne) || []
     for (const tr of tracks) {
       const x = (tt - tr.s) / (tr.e - tr.s)
@@ -530,6 +566,8 @@ export function createRoofScene(container, hooks = {}, source) {
         m.quaternion.setFromAxisAngle(ACHSE_Y, w)
         m.position.sub(tr.kipp.p).applyQuaternion(m.quaternion).add(tr.kipp.p)
       }
+      if (glas.includes(m.userData.part) && tt >= tr.e) m.material = glasMat
+      if (jetzt.kap && (jetzt.kap.grau || []).includes(m.userData.part)) m.material = grauMat
     }
     const ph = jetzt
     const kap = ph.kap
@@ -552,7 +590,7 @@ export function createRoofScene(container, hooks = {}, source) {
       overlay.set(`${phases.indexOf(ph)}|${masse.length}|${fahnen.length}`, { masse, fahnen })
     } else overlay.set('', null)
     const jetztLfd = ph.step && ph.step.lfd != null ? ph.step.lfd : Infinity
-    for (const m of wandKontext) { m.visible = m.userData.lfd < jetztLfd; m.material = kap ? grauMat : m.userData.farbig }
+    for (const m of wandKontext) { m.visible = m.userData.lfd < jetztLfd; m.material = glas.includes('wand') ? glasMat : kap ? grauMat : m.userData.farbig }
     zone.material.opacity = ph.leer ? 0.07 : 0
     zoneEdges.material.opacity = ph.leer ? 0.9 : 0
     zone.visible = !!ph.leer
@@ -659,7 +697,7 @@ export function createRoofScene(container, hooks = {}, source) {
       for (const m of mats.values()) m.dispose()
       betonMat.dispose(); ground.geometry.dispose(); ground.material.dispose()
       zoneGeo.dispose(); zone.material.dispose(); zoneEdges.geometry.dispose(); zoneEdges.material.dispose()
-      rissMat.dispose(); kantenMat.dispose(); nagelMat.dispose(); schnurMat.dispose(); grauMat.dispose(); seilMat.dispose()
+      rissMat.dispose(); kantenMat.dispose(); nagelMat.dispose(); schnurMat.dispose(); grauMat.dispose(); gitterMat.dispose(); glasMat.dispose(); seilMat.dispose()
       for (const g of personen) { g.traverse((o) => o.geometry && o.geometry.dispose()); g.userData.mats.forEach((m) => m.dispose()) }
       overlay.dispose()
       if (look) look.dispose()
