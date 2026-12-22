@@ -10158,7 +10158,7 @@
       "montage": {
         "personen": 1,
         "stand": "Stehleiter innen",
-        "hinweis": "Das Lochblech verbindet die Rähme benachbarter Elemente zu einem durchgehenden Randglied für die Deckenscheibe (Felix 21.12.2026 statt Kopfband, vorläufig).",
+        "hinweis": "Das Lochblech verbindet die Rähme benachbarter Elemente zu einem durchgehenden Randglied für die Deckenscheibe (vorläufig, Prüfung durch den Tragwerksplaner folgt).",
         "handgriffe": [
           "Lochblech mittig über den Stoß innen an die Rähmseiten halten, 1 cm unter der Oberkante.",
           "Je Seite 8 Kammnägel 4×40 in zwei Reihen setzen.",
@@ -449030,7 +449030,7 @@
       "buchstabe": "DF",
       "material": "LB-60x2",
       "bauteilart": "Band",
-      "name": "Lochblech 60x2,0 S250GD, 40 cm, mit 16 Kammnägeln 4x40 über den Elementstoß (Felix 21.12.2026, vorläufig)",
+      "name": "Lochblech 60x2,0 S250GD, 40 cm, mit 16 Kammnägeln 4x40 über den Elementstoß (vorläufig)",
       "stueck": 9,
       "lfm": 3.6000000000000001,
       "m2": null,

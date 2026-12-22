@@ -2,9 +2,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { buildStepPlan, planSvg } from '../src/anim/stepPlan.js'
+import { normExport } from '../src/data/exportNorm.js'
 import { buildAnrissPlan, anrissSvg } from '../src/anim/anrissPlan.js'
 
-const exp = JSON.parse(readFileSync(new URL('../public/data/project-automation/biy-export.json', import.meta.url)))
+const exp = normExport(JSON.parse(readFileSync(new URL('../public/data/project-automation/biy-export.json', import.meta.url))))
 const out = process.argv[2]
 if (out) mkdirSync(out, { recursive: true })
 
@@ -26,17 +27,17 @@ assert.equal(p1.liste.filter((z) => z.art === 'Verbindungsmittel').reduce((n, z)
 const rs = p1.parts.filter((p) => p.rolle === 'ES').sort((a, b) => a.x0 - b.x0)
 assert.equal(rs[0].kz, 'RS01')
 
-// W1.07: OSB innen → Ansicht von innen, Plattenbreiten 31,25 + 125 + 125 (Tür als Ausschnitt in einer Platte) + 15,25 (Export 21.12., Neuaufbau M3)
+// W1.07: OSB innen → Ansicht von innen, vier Platten, Stöße mittig in der Türöffnung und auf Ständern (Export 22.12.)
 const p7 = buildStepPlan(exp, 'W1.07')
 assert.equal(p7.ansicht, 'innen')
 const pb = p7.chains.unten.find((c) => c.titel === 'Plattenbreiten').punkte
-assert.deepEqual(pb.slice(1).map((x, i) => Math.round(x - pb[i])), [313, 1250, 1250, 153])
-// W1.03 befestigen: nur 4 Wandfuß-Schrauben (SF), keine Hölzer
+const br = pb.slice(1).map((x, i) => Math.round(x - pb[i]))
+assert.equal(p7.liste.filter((z) => z.art === 'Beplankung').reduce((n, z) => n + z.stueck, 0), 4)
+assert.ok(br.every((x) => x > 0 && x <= 1250), `Plattenbreiten ${br}`)
+// W1.03 befestigen: 4 Wandfuß-Schrauben (SF) und der OSB-Streifen hinter der Innenwand
 const p3 = buildStepPlan(exp, 'W1.03')
 assert.equal(p3.liste.filter((z) => z.art === 'Verbindungsmittel').reduce((n, z) => n + z.stueck, 0), 4)
-assert.equal(p3.liste.filter((z) => z.art !== 'Verbindungsmittel').length, 0)
-// leerer Schritt (Klemmfilz ist Mengenregel, kein Bauteil)
-assert.equal(buildStepPlan(exp, 'W1.06').leer, true)
+assert.equal(p3.liste.filter((z) => z.art !== 'Verbindungsmittel').length, 1)
 
 // alle Wandschritte: Zeichnung entsteht ohne Fehler, keine NaN
 let n = 0

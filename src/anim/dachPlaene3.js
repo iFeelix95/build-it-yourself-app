@@ -41,7 +41,7 @@ function traufstreifen(plan, exp) {
     ['Feld', (y, nr) => {
       const x0 = d.xs[1] - 60, x1 = d.xs[3] + 60, k = bild(o, exp, { nr, t: 'Ein Feld zwischen zwei Sparren', sub: 'Von außen gesehen. Schrauben sitzen genau vor den Balkenköpfen.', y, ansicht: ANSICHT.sued, f: [x0, zu - 40, x1, zu + 460], w: 1050, h: 480, x: 140 })
       k.zeichne(db, { art: 'leise', vm: false }).zeichne(sp).zeichne([g], { art: 'jetzt', deck: 0.55 }).zeichne([a[0].b], { art: 'jetzt', deck: 0.85 }).zeichne([s[0].b], { art: 'jetzt' })
-      k.mass([q[1][0], 0, zo + 100], [q[1][0] + q[1][13], 0, zo + 100], `Gitterbreite ${cm(q[1][13])}`, { ab: 0 }).mass([q[2][0] + q[2][13], 0, zo], [q[2][0] + q[2][13], 0, zo + q[2][12]], cm(q[2][12]), { ab: -80 }).mass([x1 - 60, 0, zu], [x1 - 60, 0, zo], cm(zo - zu), { ab: -80 })
+      k.mass([q[1][0], 0, zo + 100], [q[1][0] + q[1][12], 0, zo + 100], `Gitterbreite ${cm(q[1][12])}`, { ab: 0 }).mass([q[2][0] + q[2][12], 0, zo], [q[2][0] + q[2][12], 0, zo + q[2][14]], cm(q[2][14]), { ab: -80 }).mass([x1 - 60, 0, zu], [x1 - 60, 0, zo], cm(zo - zu), { ab: -80 })
       k.mass(z[2], z[3], cm2(z[3][0] - z[2][0]), { ab: -76, seite: -1 }).mass([x0 + 60, 0, zu], [x0 + 60, 0, z[1][2]], cm(z[1][2] - zu), { ab: 90 })
       liste(o, k.x1 + 140, k.y0 + 20, 'Merken', [['1 Schraube je Balkenkopf:', 'Tellerkopf 6 × 120 (BI)'], ['Streifen stumpf und', 'dicht stoßen'], ['Gitter unten am Streifen,', 'seitlich an den Sparren', 'anklammern']])
       return k.y1 + 50
@@ -209,7 +209,7 @@ function rinne(plan, exp) {
 function traufblech(plan, exp) {
   const L = lageplan(plan, exp), { h, d, r, v } = L, S = d.sued, o = [], a = S.von(r('TBL'))[0], RST = S.von(v('RST'))[0]
   if (!a || !RST) return null
-  const n = a.teile.quader.length, q = a.teile.quader.map((c, i) => ({ i, m: quaderMitte(c)[0], l: c[13] })).map((c) => ({ i: c.i, x0: c.m - c.l / 2, x1: c.m + c.l / 2 })), abl = RST.familie.orte[0][1], f = [...q].sort((p, c) => Math.abs(p.x0 - abl) - Math.abs(c.x0 - abl)), lapp = q[0].x1 - q[1].x0, x = d.xs[5]
+  const n = a.teile.quader.length, q = a.teile.quader.map((c, i) => ({ i, m: quaderMitte(c)[0], l: c[12] })).map((c) => ({ i: c.i, x0: c.m - c.l / 2, x1: c.m + c.l / 2 })), abl = RST.familie.orte[0][1], f = [...q].sort((p, c) => Math.abs(p.x0 - abl) - Math.abs(c.x0 - abl)), lapp = q[0].x1 - q[1].x0, x = d.xs[5]
   const teil = (i) => ({ ...a, familie: { ...a.familie, orte: [a.familie.orte[i]] } })
   return blattAus(o, plan, [
     ['Plan', (y, nr) => {

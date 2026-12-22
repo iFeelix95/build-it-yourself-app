@@ -5,6 +5,7 @@
  * Mengen, Buchstaben, Schritte und Reihenfolge kommen ausschließlich aus dem Export.
  * Aus der App kommen nur: Katalog je Buchstabe (Bild, Preis) und Schrittvorlagen (Texte, Hinweise).
  */
+import { normExport } from './exportNorm.js'
 import { toolsForStep, toolsFromText, toolList } from './tools'
 import { useEffect, useState } from 'react'
 import { asset } from '../utils/asset'
@@ -34,7 +35,7 @@ export function loadExport(path) {
       })
       .then((exp) => {
         validateExport(exp)
-        return exp
+        return normExport(exp)
       })
     p.catch(() => cache.delete(url))
     cache.set(url, p)
@@ -461,7 +462,7 @@ export function useGuideModule(meta) {
     let alive = true
     // Export direkt im Speicher (vom Nutzer gewählte Datei) oder per URL laden
     const src = meta.export.inline
-      ? Promise.resolve(meta.export.inline).then((exp) => { validateExport(exp); return exp })
+      ? Promise.resolve(meta.export.inline).then((exp) => { validateExport(exp); return normExport(exp) })
       : loadExport(meta.export.datei)
     src
       .then((exp) => { if (alive) setState({ key, module: buildGuideModule(meta, exp), error: null }) })

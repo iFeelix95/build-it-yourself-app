@@ -4,6 +4,7 @@
  * Aufruf: node scripts/test-dach-regie.mjs [pfad/zum/export.json]
  */
 import fs from 'node:fs'
+import { normExport } from '../src/data/exportNorm.js'
 import { regie } from '../src/anim/dachRegie.js'
 import { buildRoofPlan, bbox } from '../src/anim/roofPlan.js'
 import { dachBlatt } from '../src/anim/dachPlaene.js'
@@ -11,7 +12,7 @@ import { alsStab, hatWandRegie, wandRegie } from '../src/anim/wandRegie.js'
 import { wandBlatt } from '../src/anim/wandPlaene.js'
 
 const datei = process.argv[2] || new URL('../public/data/project-automation/biy-export.json', import.meta.url)
-const exp = JSON.parse(fs.readFileSync(datei, 'utf8'))
+const exp = normExport(JSON.parse(fs.readFileSync(datei, 'utf8')))
 let fehler = 0
 const pruefe = (ok, t) => { if (!ok) { fehler++; console.error('FEHLER', t) } }
 

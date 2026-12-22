@@ -188,9 +188,9 @@ function rinne(step, teile, h, alle) {
 function traufblech(step, teile, h, alle) {
   const d = dach(h, alle), S = d.sued, a = S.von(teile)[0], b = d.nord.von(teile)[0], rst = (Q) => Q.von(alle.filter((x) => x.rolle === 'RST'))[0]
   if (!a || !b || !rst(S)) return null
-  const ordn = (x, Q) => { const e = rst(Q).familie.orte[0][1]; return x.familie.orte.map((o, i) => ({ i, m: quaderMitte(x.teile.quader[i]), l: x.teile.quader[i][13] })).sort((p, q) => Math.abs(p.m[0] - e) - Math.abs(q.m[0] - e)) }
+  const ordn = (x, Q) => { const e = rst(Q).familie.orte[0][1]; return x.familie.orte.map((o, i) => ({ i, m: quaderMitte(x.teile.quader[i]), l: x.teile.quader[i][12] })).sort((p, q) => Math.abs(p.m[0] - e) - Math.abs(q.m[0] - e)) }
   const oa = ordn(a, S), ob = ordn(b, d.nord), p1 = oa[0], p2 = oa[1], q = a.teile.quader[p1.i], v = p1.m[0] > p2.m[0] ? 1 : -1
-  const xE = p1.m[0] + v * p1.l / 2, xS = p1.m[0] - v * p1.l / 2, lapp = Math.abs(xS - (p2.m[0] + v * p2.l / 2)), stb = Math.min(...alle.filter((x) => x.rolle === 'STB').flatMap((x) => x.profil.punkte.map((k) => k[0]))), tropf = stb - Math.round((stb - (p1.m[1] - q[12] / 2)) / 5) * 5
+  const xE = p1.m[0] + v * p1.l / 2, xS = p1.m[0] - v * p1.l / 2, lapp = Math.abs(xS - (p2.m[0] + v * p2.l / 2)), stb = Math.min(...alle.filter((x) => x.rolle === 'STB').flatMap((x) => x.profil.punkte.map((k) => k[0]))), tropf = stb - Math.round((stb - (p1.m[1] - q[13] / 2)) / 5) * 5
   const von = S.hoch(300)
   return { kapitel: [
     { titel: 'Überblick', dauer: 4.5, kamera: S.weit, text: 'Ein Blech (BT) leitet das Wasser vom Rand der Holzfaserplatte in die Rinne. Ihr beginnt am tiefen Ende der Rinne, beim Ablauf.',
@@ -330,7 +330,7 @@ function traufstreifen(step, teile, h, alle) {
   const K = { pos: [h.x0 - 700, h.y0 - 3000, 3250], ziel: [h.x0 + 1300, h.y0 - 40, 2900] }, nah = (x, zz) => ({ pos: [x - 330, h.y0 - 1050, zz - 60], ziel: [x + 60, h.y0 - 40, zz] })
   const db = alle.filter((b) => (b.rolle === 'DB' || b.rolle === 'RB') && mitte(b)[0] < z[2][0] + 60), von = [0, -400, -200]
   const lang = { pos: [h.x0 - 1500, h.y0 - 4600, 3500], ziel: [h.x0 + 3000, h.y0 - 200, 2850] }, langN = { pos: [h.x0 - 1500, h.y1 + 4600, 3500], ziel: [h.x0 + 3000, h.y1 + 200, 2850] }
-  const m0 = quaderMitte(gq[1]), gz = gq[1][2] + gq[1][12]
+  const m0 = quaderMitte(gq[1]), gz = gq[1][2] + gq[1][14]
   return { kapitel: [
     { titel: 'Überblick', dauer: 5, ohne: S.ohne, kamera: K, text: 'Zwischen den Sparren sind die Enden der Deckenbalken noch offen. Davor kommt ein Holzfaserstreifen (K), darüber in jedes Feld ein Lüftungsgitter (BR).',
       fahnen: [{ an: [d.xs[2], h.y0, 2880], text: 'Balkenkopf', dx: -60, dy: 110 }, { an: [d.xs[1] + 312, h.y0, 3080], text: 'hier strömt Luft in den Dachraum', dx: 70, dy: -60 }] },
@@ -342,7 +342,7 @@ function traufstreifen(step, teile, h, alle) {
     { titel: 'Traufe Süd: alle Streifen', dauer: 6.5, ohne: S.ohne, kamera: lang, text: 'Streifen stumpf und dicht aneinander stoßen, damit kein Wind durch die Fuge zieht.',
       bewegungen: a.slice(1).flatMap((q, i) => [satz(q.b, null, 0.4 + i * 1.3, 0.8, von), satz(s[i + 1].b, null, 1.3 + i * 1.3, 0.4)]) },
     { titel: 'Lüftungsgitter in jedes Feld', dauer: 7, ohne: S.ohne, kamera: nah(m0[0], 3020), text: 'Gitter (BR) mit der Blechschere auf die Feldbreite schneiden, unten am Streifen und seitlich an den Sparren anklammern. Es lässt Luft durch und hält Insekten und Mäuse draußen.',
-      bewegungen: [satz(g, 1, 0.8, 1.8, von)], masse: [{ a: [gq[1][0], ya - 3, gq[1][2] + 60], b: [gq[1][0] + gq[1][13], ya - 3, gq[1][2] + 60], text: `${cm(gq[1][13])} cm`, dy: 24, ab: 3 }], fahnen: [{ an: [m0[0], m0[1], gz - 30], text: 'Luft muss frei durchströmen: nie zustopfen', chip: 'BR', dx: 60, dy: -80, ab: 3 }] },
+      bewegungen: [satz(g, 1, 0.8, 1.8, von)], masse: [{ a: [gq[1][0], ya - 3, gq[1][2] + 60], b: [gq[1][0] + gq[1][12], ya - 3, gq[1][2] + 60], text: `${cm(gq[1][12])} cm`, dy: 24, ab: 3 }], fahnen: [{ an: [m0[0], m0[1], gz - 30], text: 'Luft muss frei durchströmen: nie zustopfen', chip: 'BR', dx: 60, dy: -80, ab: 3 }] },
     { titel: 'Alle Felder Süd', dauer: 5, ohne: S.ohne, kamera: lang, text: `${gq.length} Felder je Dachseite, die beiden Randfelder an den Giebeln sind schmaler.`, bewegungen: [0, ...reihe(gq.length, 2)].map((i, k) => satz(g, i, 0.3 + k * 0.2, 0.4, von)) },
     { titel: 'Traufe Nord genauso', dauer: 7, ohne: d.nord.ohne, kamera: langN, text: 'Erst alle Streifen, dann alle Gitter.',
       bewegungen: [...n.flatMap((q, i) => [satz(q.b, null, 0.3 + i * 0.7, 0.5, [0, 400, -200]), satz(ns[i].b, null, 0.9 + i * 0.7, 0.3)]), ...gn.teile.quader.map((_, i) => satz(gn, i, 4.2 + i * 0.1, 0.4, [0, 400, -200]))] },
