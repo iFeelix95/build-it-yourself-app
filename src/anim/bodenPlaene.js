@@ -94,7 +94,7 @@ function anrissBlatt(plan, exp) {
 
 function bahnBlatt(plan, exp) {
   const D = daten(plan, exp), { h, sw, teile } = D, o = [], TX = M + 1010
-  const spb = teile.filter((b) => b.rolle === 'SPB').map((b) => { const q = b.teile.quader[0], m = quaderMitte(q); return { b, q, m, laengsX: Math.abs(q[3]) > 0.5, wand: [...new Set(sw.filter((s) => { const l = Math.abs(q[3]) > 0.5; return s.laengsX === l && Math.abs((l ? s.y0 + s.y1 : s.x0 + s.x1) / 2 - m[l ? 1 : 0]) < 40 && Math.abs((l ? s.x0 + s.x1 : s.y0 + s.y1) / 2 - m[l ? 0 : 1]) < b.laenge / 2 }).map((s) => s.modul))] } })
+  const spb = teile.filter((b) => b.rolle === 'SPB').map((b) => { const q = b.teile.quader[0], m = quaderMitte(q); return { b, q, m, laengsX: q[12] > q[13], wand: [...new Set(sw.filter((s) => { const l = Math.abs(q[3]) > 0.5; return s.laengsX === l && Math.abs((l ? s.y0 + s.y1 : s.x0 + s.x1) / 2 - m[l ? 1 : 0]) < 40 && Math.abs((l ? s.x0 + s.x1 : s.y0 + s.y1) / 2 - m[l ? 0 : 1]) < b.laenge / 2 }).map((s) => s.modul))] } })
   const breit = Math.max(...spb.map((s) => s.b.h)), aw = spb.filter((s) => s.b.h > breit - 1), iw = spb.filter((s) => s.b.h <= breit - 1).sort((a, b) => a.m[0] - b.m[0])
   const west = aw.filter((s) => !s.laengsX && s.m[0] < (h.x0 + h.x1) / 2).sort((a, b) => b.b.laenge - a.b.laenge)[0] || aw[0]
   const alle = [west, ...rundum(aw, h, (s) => s.m, west), ...iw]
@@ -150,7 +150,7 @@ function ankerBlatt(plan, exp) {
   const alle = spreizen([west, ...rundum(z, h, (q) => q.m, west)]), b = west.b, nag = b.teile.zyl.filter((q) => q !== west.f).sort((a, c) => c[2] - a[2])
   const nah = D.holz.filter((q) => { const g = box(q); return g.lo[0] < h.x0 + 250 && g.lo[1] < west.m[1] + 400 && g.hi[1] > west.m[1] - 400 })
   const innen = { p: (q) => [q[1], q[2], q[0]], achse: 0 } // Westwand von innen: Süd links
-  const top = Math.max(...b.teile.quader.map((q) => q[2] + (Math.abs(q[11]) > 0.5 ? q[14] : 0)))
+  const top = Math.max(...b.teile.quader.map((q) => q[2] + q[14]))
   const seiten = stapel(o, [
     ['Lageplan', (y, nr) => lage(o, exp, D, y, nr, { t: `Lage der ${z.length} Zuganker`, sub: 'Alle sitzen innen am Endständer. Nummern in Arbeitsrichtung.', teile: alle, kopf: 'Mitte des Winkels, in cm ab Plattenkante', spalten: [['Nr.', 50], ['Seite', 80], ['Wand', 80], ['Maß', 180]], zeile: (q, i) => { const k = kanteText(h, q.m); return [String(i + 1), k.seite, wandBei(sw, q.m).modul, k.mass] }, unten: ['Merken', ['In jeder Hausecke sitzt nur ein Anker', 'An den schmalen Stücken neben Türen sitzt keiner']] })],
     ['Nagelbild', (y, nr) => {

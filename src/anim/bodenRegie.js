@@ -79,7 +79,7 @@ function anreissen(step, teile, h, alle, exp) {
 }
 
 function sperrbahn(step, teile, h, alle, exp) {
-  const spb = teile.filter((b) => b.rolle === 'SPB').map((b) => { const q = b.teile.quader[0], o = quaderMitte(q); return { b, q, m: o, laengsX: Math.abs(q[3]) > 0.5 } })
+  const spb = teile.filter((b) => b.rolle === 'SPB').map((b) => { const q = b.teile.quader[0], o = quaderMitte(q); return { b, q, m: o, laengsX: q[12] > q[13] } })
   if (!spb.length || !exp.bauteile.some((b) => b.rolle === 'AUK')) return null
   const sw = schwellen(exp), breit = Math.max(...spb.map((s) => s.b.h)), aw = spb.filter((s) => s.b.h > breit - 1), iw = spb.filter((s) => s.b.h <= breit - 1)
   const e = [...aw].filter((s) => !s.laengsX && s.m[0] < (h.x0 + h.x1) / 2).sort((a, b) => b.b.laenge - a.b.laenge)[0] || aw[0]
@@ -117,7 +117,7 @@ function zuganker(step, teile, h, alle, exp) {
   const P = (a, s, zz) => [e.m[0] + n[0] * a + q[0] * s, e.m[1] + n[1] * a + q[1] * s, zz] // a = ins Haus, s = seitlich
   const bsNr = e.b.teile.zyl.indexOf(e.f), nag = e.b.teile.zyl.map((_, i) => i).filter((i) => i !== bsNr).sort((a, b) => e.b.teile.zyl[b][2] - e.b.teile.zyl[a][2])
   const rest = rundum(z, h, (k) => k.m, e).map((k) => k.b), nah = { pos: P(900, 520, 620), ziel: P(20, 0, 170) }
-  const rand = Math.min(e.f[0] - h.x0, h.x1 - e.f[0], e.f[1] - h.y0, h.y1 - e.f[1]), top = Math.max(...e.b.teile.quader.map((k) => k[2] + (Math.abs(k[11]) > 0.5 ? k[14] : 0)))
+  const rand = Math.min(e.f[0] - h.x0, h.x1 - e.f[0], e.f[1] - h.y0, h.y1 - e.f[1]), top = Math.max(...e.b.teile.quader.map((k) => k[2] + k[14]))
   const weit = { pos: [mx - 1500, h.y0 - 7600, 7600], ziel: [mx, my - 200, 500] }
   const folgeZ = [e, ...rundum(z, h, (k) => k.m, e)], paar = (k) => folgeZ.findIndex((q) => q !== k && Math.hypot(q.m[0] - k.m[0], q.m[1] - k.m[1]) < 300)
   // zwei Anker nebeneinander am Elementstoß: ein Schild mit beiden Nummern, sonst verdeckt eins das andere
