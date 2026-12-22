@@ -46,7 +46,7 @@ const ROLLE_OBERFLAECHE = {
   FSB: 'douglasie', FLB: 'douglasie', FAL: 'douglasie', FGA: 'douglasie', FEB: 'douglasie', FLA: 'latte',
   MLT: 'latte', // Montagelatten
   // Rohbauwände (22.12.2026)
-  ULH: 'latte', ALL: 'latte', ANB: 'latte', TRL: 'latte', MDG: 'latte', MLF: 'miete', DGF: 'wolle', KLF: 'klebeband', KLR: 'klebeband', AUK: 'kunststoff', QMB: 'moertel', SPB: 'dichtband',
+  ULH: 'latte', ALL: 'latte', ANB: 'latte', TRL: 'latte', MDG: 'latte', DGF: 'wolle', KLF: 'klebeband', KLR: 'klebeband', AUK: 'kunststoff', QMB: 'moertel', SPB: 'dichtband',
   GRN: 'netz', // Dachfang-Schutzwand
   FLP: 'alu', FLV: 'verzinkt', FEV: 'edelstahl', FSS: 'edelstahl',
 }

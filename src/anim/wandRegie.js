@@ -173,16 +173,14 @@ function vormontage(w, im) {
 /* ── 02 Aufrichten ── */
 function aufrichten(w, im, step) {
   const { P, L, H, lang, tief, richt } = w, k = `kipp-${w.modul}`
-  const bp = im('BP'), sb = im('SB'), anb = im('ANB')[0], stw = im('STW'), mdg = im('MDG')[0], mlf = im('MLF')[0]
+  const bp = im('BP'), sb = im('SB'), anb = im('ANB')[0], stw = im('STW'), mdg = im('MDG')[0]
   const alt = rahmen(w).map((q) => q.b), ulh = w.rolle('ULH').map((q) => q.b)
   const kg = step.montage && step.montage.gewicht_kg
-  const r = H - 80, zug = (hoch) => ({ id: k, r, hoch })
+  const r = H - 80
   const innen = { pos: P(lang * 0.2 - 1500, 7300, 3000), ziel: P(lang * 0.5, 1300, 900) }
   const seite = { pos: P(-5200, 3900, 2200), ziel: P(lang * 0.4, 1300, 1000) }
   const b1 = sb[0], z1 = b1.b.teile.zyl[0], q1 = w.Q(z1), kapS = bp[0].u0 + 0
   const a0 = anb.b.teile.quader.map((_, i) => i)
-  // Lift: Fahrgestell und Mast fahren am Boden mit, Innenmast und Kranarm steigen mit dem Rähm
-  const liftUnten = mlf && ['q0', 'q1', 'q2', 'q4', 'q5', 'q6', 'q7', ...zyl(mlf)], liftOben = ['q3', 'q8']
   const kap = [{
     titel: 'Überblick', dauer: 5, kamera: seite, farbig: alt,
     text: `Der Rahmen liegt fertig neben seinem Platz${kg ? ` und wiegt rund ${Math.round(kg / 10) * 10} kg` : ''}. Jetzt kommt die untere Schwelle auf den Boden, dann wird er auf ihr hochgekippt.`,
@@ -209,20 +207,21 @@ function aufrichten(w, im, step) {
     bewegungen: a0.flatMap((i) => [{ b: anb.b, teil: `q${i}`, start: 0.4 + i * 1.3, dauer: 0.8, von: richt(0, -250, 0) }, { b: anb.b, teil: [0, 1, 2, 3].map((j) => i * 4 + j), start: 1.3 + i * 1.3, dauer: 0.6 }]),
     masse: [{ a: P(anb.u0 - 25, -26, 80), b: P(anb.u0 - 25, -26, 300), text: '22 cm', dx: -44, ab: 2 }],
   }]
-  if (mlf) kap.push({
-    titel: 'Materiallift einhängen', dauer: 6, kamera: { pos: P(-3300, 6700, 2700), ziel: P(lang * 0.5, 2300, 500) }, farbig: alt,
-    text: `Am Rähm hängen beim Anheben rund ${Math.round((kg || 0) / 20) * 10} kg. Das ist zu zweit zu viel. Ein gemieteter Materiallift (${mlf.b.buchstabe}) hebt es an einem Hebegurt um das Rähm.`,
-    bewegungen: [{ b: mlf.b, teil: liftUnten, start: 0.4, dauer: 1.8, von: richt(0, 1400, 0), mit: zug(false) }, { b: mlf.b, teil: liftOben, start: 0.4, dauer: 1.8, von: richt(0, 1400, 0), mit: zug(true) }],
-    fahnen: [{ an: P(mlf.u, tief + r - 60, 330), text: 'Gurt in der Mitte um das Rähm', dx: -120, dy: -90, ab: 2.4 }],
-    personen: [mann(w, 1, mlf.u + 200, tief + r + 1700, OK, mlf.u, 0)],
+  const hand = Math.round((kg || 0) / 20) * 5, griff = [lang * 0.3, lang * 0.7]
+  kap.push({
+    titel: 'Zu zweit am Rähm anfassen', dauer: 5.5, kamera: { pos: P(-2600, 6400, 2300), ziel: P(lang * 0.5, 2300, 300) }, farbig: alt,
+    text: `Richtstützen und Schrauber griffbereit legen. Dann stellt ihr euch an das Rähm, jeder etwa ein Drittel vom Ende entfernt.${hand ? ` Zu Beginn hebt jeder rund ${hand} kg, danach wird es leichter.` : ''} Aus den Knien heben, nicht aus dem Rücken.`,
+    masse: [{ a: L(0, 0, H + 40), b: L(griff[0], 0, H + 40), text: `${cm(griff[0])} cm`, dy: 22, ab: 0.8 }, { a: L(griff[1], 0, H + 40), b: L(lang, 0, H + 40), text: `${cm(lang - griff[1])} cm`, dy: 22, ab: 0.8 }],
+    fahnen: griff.map((u, i) => ({ an: L(u, 0, H), text: `Person ${i + 1} fasst hier an`, dx: i ? 110 : -110, dy: -110, ab: 1.6 })),
+    personen: griff.map((u, i) => mann(w, i + 1, u, tief + r + 330, OK, u, 0)),
   })
   kap.push({
     titel: 'Aufrichten', dauer: 10, kamera: seite, farbig: [...alt, ...bp.map((q) => q.b)],
-    text: `Langsam hochkippen. Der Rahmen dreht sich über die Innenkante der unteren Schwelle. ${mlf ? 'Eine Person kurbelt und schiebt den Lift nach, die andere führt den Rahmen von der Seite.' : 'Beide heben am Rähm und gehen mit.'} Niemand steht darunter.`,
+    text: `Langsam hochkippen. Der Rahmen dreht sich über die Innenkante der unteren Schwelle. Beide gehen auf die Wand zu und drücken erst am Rähm, dann an den Ständern weiter hoch. Sonst ist niemand im Kippbereich.`,
     kippen: [{ id: k, start: 1, dauer: 7, p: P(0, tief, 80), achse: w.achse, rein: w.rein }],
     weg: ulh.map((b) => ({ b, start: 8.4 })),
     fahnen: [{ an: P(lang, tief, 80), text: 'dreht sich um diese Kante', dx: 90, dy: 90, ab: 0.6 }, { an: P(anb.u0 + 100, 0, 290), text: 'Anschlagbrett stoppt', dx: -100, dy: -70, ab: 6.6 }],
-    personen: [mann(w, 1, lang + 800, 2100, OK, lang * 0.5, 1000), mann(w, 2, -750, 2100, OK, lang * 0.5, 1000)],
+    personen: griff.map((u, i) => ({ ...mann(w, i + 1, u, tief + r + 330, OK, u, 0), mitKippen: { id: k, r } })),
   }, {
     titel: 'Ausrichten und abstützen', dauer: 8, kamera: { pos: P(-3000, 5600, 2300), ziel: P(lang * 0.45, 700, 1000) }, farbig: alt, grau: [],
     text: `Rahmen seitlich auf das Ende der unteren Schwelle schieben. Dann ${stw.length} Richtstützen (${stw[0].b.buchstabe}) innen anschrauben und so lange drehen, bis die 2-m-Wasserwaage an beiden Enden Lot zeigt.`,
@@ -235,21 +234,21 @@ function aufrichten(w, im, step) {
     const n = mdg.b.teile.zyl.map((q, i) => ({ i, p: w.Q(q) })), unten = n.filter((q) => q.p[2] < 200), oben = n.filter((q) => q.p[2] > H - 100), mitte = n.filter((q) => !unten.includes(q) && !oben.includes(q))
     const fu = unten.reduce((a, q) => a + q.p[0], 0) / unten.length
     kap.push({
-      titel: 'Montagediagonale anhalten', dauer: 5, kamera: { pos: P(mdg.u - 700, 5000, 1900), ziel: P(mdg.u + 250, 200, 1200) }, ohne: ['MLF'], farbig: alt,
+      titel: 'Montagediagonale anhalten', dauer: 5, kamera: { pos: P(mdg.u - 700, 5000, 1900), ziel: P(mdg.u + 250, 200, 1200) }, farbig: alt,
       text: `Eine lange Dachlatte (${mdg.b.buchstabe}) innen schräg über die Ständer legen: oben am Rähm, unten auf beiden Schwellen. Sie verhindert, dass sich der Rahmen zum schiefen Viereck verschiebt.`,
       bewegungen: [{ b: mdg.b, teil: 'blech', start: 0.6, dauer: 1.4, von: richt(0, 350, 0) }],
       fahnen: [{ an: P(oben[0].p[0], tief + 30, H - 50), text: 'oben am Rähm', dx: -70, dy: -50, ab: 2 }, { an: P(fu, tief + 30, 90), text: 'unten auf beiden Schwellen', dx: 110, dy: 40, ab: 2 }],
     }, {
-      titel: 'Je Ende 8 Nägel', dauer: 7.5, kamera: { pos: P(fu - 420, 1050, 560), ziel: P(fu, tief, 95) }, ohne: ['MLF', 'STW'], farbig: alt,
+      titel: 'Je Ende 8 Nägel', dauer: 7.5, kamera: { pos: P(fu - 420, 1050, 560), ziel: P(fu, tief, 95) }, ohne: ['STW'], farbig: alt,
       text: 'Unten 4 Nägel 3,1 × 90 in die untere Schwelle und 4 in die obere. Oben 8 Nägel in das Rähm. Dazwischen auf jedem Ständer einer.',
       bewegungen: [...unten.sort((a, b) => a.p[2] - b.p[2]).map((q, i) => ({ b: mdg.b, teil: q.i, start: 0.5 + i * 0.45, dauer: 0.4 })), { b: mdg.b, teil: [...oben, ...mitte].map((q) => q.i), start: 5, dauer: 0.6 }],
       fahnen: [{ an: P(fu + 200, tief, 120), text: 'obere Schwelle', dx: 120, dy: -50 }, { an: P(fu + 200, tief, 40), text: 'untere Schwelle', dx: 120, dy: 40 }],
     })
   }
   kap.push({
-    titel: 'Lift und Anschlagbretter weg', dauer: 6.5, kamera: innen, farbig: alt,
-    text: 'Erst wenn beide Stützen und die Diagonale fest sind, den Gurt lösen. Lift und Anschlagbretter nehmt ihr mit zur nächsten Wand. Die Stützen bleiben stehen.',
-    weg: [...(mlf ? [{ b: mlf.b, start: 0.8 }] : []), { b: anb.b, start: 1.6 }],
+    titel: 'Anschlagbretter weg', dauer: 6.5, kamera: innen, farbig: alt,
+    text: 'Erst wenn beide Stützen und die Diagonale fest sind, die Anschlagbretter abschrauben und zur nächsten Wand mitnehmen. Die Stützen bleiben stehen.',
+    weg: [{ b: anb.b, start: 1.2 }],
     masse: [{ a: P(-70, tief, 0), b: P(-70, tief, H), text: `${cm(H)} cm`, dx: -44, ab: 2 }],
     fahnen: [{ an: P(stw[0].u, 900, 900), text: 'Stützen bleiben, bis die Querwände stehen', dx: -60, dy: 120, ab: 2 }],
   })

@@ -364,7 +364,7 @@ export function createRoofScene(container, hooks = {}, source) {
           m: tm.m, teil: w.teil, base: tm.base, live: null, step: st, from, s: s0, e: s0 + w.dauer, schraube: !w.von && !!tm.drive,
           lager: w.lager ? mm3(w.lager) : null, hub: (w.hub || 0) * MM,
           // Kippen: liegt flach auf dem Boden (Drehachse in y durch x/z) und wird aufgerichtet
-          kippId: w.kippId, mit: w.mit,
+          kippId: w.kippId,
           kipp: w.kipp ? { s: start[w.kipp.kapitel ?? i] + w.kipp.start, e: start[w.kipp.kapitel ?? i] + w.kipp.start + w.kipp.dauer, p: mm3([w.kipp.x, 0, w.kipp.z]), sgn: w.kipp.sgn || 1 } : null,
           kran: w.kran ? { s: start[w.kran.kapitel] + w.kran.start, e: start[w.kran.kapitel] + w.kran.start + w.kran.dauer, h: w.kran.hoehe * MM } : null,
         })
@@ -435,7 +435,6 @@ export function createRoofScene(container, hooks = {}, source) {
     STEPS.push(st)
   }
   for (const tr of tracks) if (tr.kippId && kippen.has(tr.kippId)) { const q = kippen.get(tr.kippId); tr.dreh = { s: q.s, e: q.e, p: mm3(q.p), achse: Rdir(q.achse) } }
-  for (const tr of tracks) if (tr.mit && kippen.has(tr.mit.id)) { const q = kippen.get(tr.mit.id); tr.zug = { s: q.s, e: q.e, r: tr.mit.r * MM, rein: Rdir(q.rein), hoch: tr.mit.hoch } }
   const TOTAL = Math.max(t, 0.001)
   if (all.isEmpty()) all.setFromCenterAndSize(new THREE.Vector3(), new THREE.Vector3(10, 5, 8))
   const houseC = all.getCenter(new THREE.Vector3())
@@ -615,11 +614,6 @@ export function createRoofScene(container, hooks = {}, source) {
         m.quaternion.setFromAxisAngle(tr.dreh.achse, (Math.PI / 2) * (1 - drehung(tt, tr.dreh)))
         m.position.sub(tr.dreh.p).applyQuaternion(m.quaternion).add(tr.dreh.p)
       }
-      if (tr.zug) { // Materiallift: fährt mit dem Rähm mit, der Kranarm steigt mit ihm
-        const w = (Math.PI / 2) * (1 - drehung(tt, tr.zug))
-        m.position.addScaledVector(tr.zug.rein, tr.zug.r * Math.sin(w))
-        if (tr.zug.hoch) m.position.y -= tr.zug.r * (1 - Math.cos(w))
-      }
       if (glas.includes(m.userData.part) && tt >= tr.e) m.material = glasMat
       if (jetzt.kap && (jetzt.kap.grau || []).includes(m.userData.part)) m.material = grauMat
     }
@@ -636,7 +630,13 @@ export function createRoofScene(container, hooks = {}, source) {
       const p = leute.find((q) => q.nr === i + 1)
       g.visible = !!p
       if (!p) return
-      g.position.copy(R(p.pos)); g.rotation.y = Math.atan2(p.blick[0] - p.pos[0], -(p.blick[1] - p.pos[1]))
+      g.position.copy(R(p.pos))
+      const q = p.mitKippen && kippen.get(p.mitKippen.id)
+      if (q) { // geht mit dem Rahmen auf die Wand zu: erst am Rähm, ab 1,75 m Höhe an den Ständern
+        const a = (Math.PI / 2) * drehung(tt, q), r = p.mitKippen.r, weit = r * Math.sin(a) > 1750 ? 1750 / Math.tan(a) : r * Math.cos(a)
+        g.position.addScaledVector(Rdir(q.rein), (weit - r) * MM)
+      }
+      g.rotation.y = Math.atan2(p.blick[0] - p.pos[0], -(p.blick[1] - p.pos[1]))
     })
     if (kap) {
       const da = (x) => tt - ph.t0 >= (x.ab || 0)

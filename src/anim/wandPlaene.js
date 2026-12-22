@@ -107,7 +107,7 @@ function vormontage(w, step, exp) {
 
 /* ── 02 Aufrichten ── */
 function aufrichten(w, step, exp) {
-  const { P, V, im, b, lang, tief, H } = w, o = [], bp = im('BP'), sb = im('SB'), anb = im('ANB')[0], stw = im('STW'), mdg = im('MDG')[0], mlf = im('MLF')[0], spb = w.umfeld('SPB'), auk = w.umfeld('AUK')
+  const { P, V, im, b, lang, tief, H } = w, o = [], bp = im('BP'), sb = im('SB'), anb = im('ANB')[0], stw = im('STW'), mdg = im('MDG')[0], spb = w.umfeld('SPB'), auk = w.umfeld('AUK')
   const alt = w.bis(...HOLZ).filter((q) => q.b.schritt !== step.id), kopf = sb.map((q) => w.Q(q.b.teile.zyl[0].slice(0, 3))), us = kopf.map((q) => q[0])
   const beton = (k, u, s0, s1) => flaeche(o, k, [P(u, s0, -15), P(u, s1, -15), P(u, s1, -190), P(u, s0, -190)], BETON, '#8f8a83', 1.6)
   return fertig(step, o, [
@@ -149,7 +149,7 @@ function aufrichten(w, step, exp) {
       k.mass(P(0, tief, -15), P(0, tief + r, -15), `${cm(r)}  so viel Platz braucht ihr innen`, { ab: -34, seite: -1 })
       if (anb) k.hin(P(0, -12, 280), -30, -70, 'Anschlag')
       const kg = step.montage && step.montage.gewicht_kg
-      liste(o, k.x1 + 60, k.y0 + 60, 'Sicher aufrichten', [...(kg ? [`Rahmen wiegt rund ${Math.round(kg / 10) * 10} kg`, ['am Rähm hängt davon die', `Hälfte, rund ${Math.round(kg / 20) * 10} kg`]] : []), ...(mlf ? [['Materiallift in der Mitte', 'des Rähms einhängen']] : []), ['niemand steht unter', 'dem Rahmen'], ['bei starkem Wind', 'nicht aufrichten']])
+      liste(o, k.x1 + 60, k.y0 + 60, 'Sicher aufrichten', [...(kg ? [`Rahmen wiegt rund ${Math.round(kg / 10) * 10} kg`, ['am Rähm hängt davon die', `Hälfte, rund ${Math.round(kg / 20) * 10} kg`]] : []), ...(kg ? [['zu zweit am Rähm, zu Beginn', `rund ${Math.round(kg / 20) * 5} kg je Person`]] : []), ['Stützen und Schrauber', 'vorher bereitlegen'], ['sonst niemand im', 'Kippbereich'], ['bei starkem Wind', 'nicht aufrichten']])
       return k.y1 + 70
     }],
     ['Stützen', (y, nr) => {

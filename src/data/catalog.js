@@ -141,7 +141,6 @@ export const catalog = {
   DL: { name: 'Richtstütze bis 2,60 m (Miete)', preis: null },
   DM: { name: 'Dachlatte 30/50, Montagehilfe (mehrfach nutzen)', preis: null },
   DN: { name: 'Anschlagbrett 24×200, 30 cm (Verschnitt)', preis: null },
-  DO: { name: 'Materiallift mit Kranarm (Miete)', preis: null },
   DP: { name: 'Unterleghölzer 8 cm (Verschnitt)', preis: null },
   DQ: { name: 'Luftdicht-Klebeband 60 mm', preis: 0.9, einheit: 'lfm', richtpreis: true },
   DR: { name: 'Luftdicht-Anschlussband 150 mm', preis: 2.6, einheit: 'lfm', richtpreis: true },
@@ -177,7 +176,6 @@ export function formatMaterial(code) {
     case 'RST': return 'Stahl, ausziehbar'
     case 'MDG': return 'Dachlatte S10 30 × 50 mm'
     case 'ANB': return `Brett ${code.slice(4).replace(/x/g, ' × ')} mm`
-    case 'MLF': return 'Tragkraft mindestens 300 kg'
     case 'UNTERLAGE': return 'KVH-Reste 80 × 160 mm, 30 cm lang'
     case 'KLB': return `Klebeband ${typ} mm`
     case 'UDB': return 'Unterdeckbahn diffusionsoffen'
