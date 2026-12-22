@@ -29,7 +29,7 @@ const VM_ROT = new Set([...VM_ARTEN, 'Band', 'Halter'])
 const istVm = (b) => VM_ROT.has(b.bauteilart) || (!!b.teile && !b.bauteilart)
 
 /** Bauabschnitte der Haus-Szene (Dach-Szene): Bodenplatte, Rohbau-Module (Aussteifung), Decke/Dach, Hülle */
-export const SZENE_HAUS = ['vorleistung', 'rohbau_waende', 'aussen', 'dach', 'huelle']
+export const SZENE_HAUS = ['vorleistung', 'rohbau_waende', 'aussen', 'decke', 'dachstuhl', 'unterdach', 'eindeckung', 'dach', 'huelle']
 /**
  * Schritte der Haus-Szene in Bau-Reihenfolge: alle Modulschritte dieser Bauabschnitte, ohne die Wandschritte
  * (W1.01 …, die haben ihre eigene Wand-Szene). Seit 21.12.2026 auch Bodenplatte (BO) und Aussteifung (WR).
@@ -161,10 +161,12 @@ export function buildRoofPlan(exp, stepId) {
   if (!teile.length) return null
   const jetzt = teile.filter((t) => t.jetzt)
 
-  // Hausumriss aus den Wänden (Außenkanten), Bezug für die Achsmaße
+  // Hausumriss aus den Wänden (Außenkanten), Bezug für die Achsmaße. Decke und Dach: Außenkante Wandrahmen, dort legt man
+  // das Maßband an; die Holzfaser außen kommt erst mit der Hülle
+  const nurRahmen = !/^HU/.test(stepId)
   let haus = null
   for (const b of exp.bauteile) {
-    if (!/^W\d+$/.test(b.modul) || !b.lage || VM_ARTEN.has(b.bauteilart)) continue
+    if (!/^W\d+$/.test(b.modul) || !b.lage || VM_ARTEN.has(b.bauteilart) || (nurRahmen && b.bauteilart !== 'Schwelle/Rähm')) continue
     const r = bbox(boxCorners(b))
     haus = haus ? { x0: Math.min(haus.x0, r.x0), x1: Math.max(haus.x1, r.x1), y0: Math.min(haus.y0, r.y0), y1: Math.max(haus.y1, r.y1), z1: Math.max(haus.z1, r.z1) } : r
   }

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { buildStepPlan, cm, planSvg } from '../anim/stepPlan'
 import { buildVorwandPlan, vorwandSvg } from '../anim/vorwandPlan'
 import { buildRoofPlan, roofSvg } from '../anim/roofPlan'
+import { blattBild, dachBlatt } from '../anim/dachPlaene'
+import { wandBlatt } from '../anim/wandPlaene'
 import { buildFacadePlan, facadeSvg } from '../anim/facadePlan'
 import { buildAnrissPlan, anrissSvg } from '../anim/anrissPlan'
 import { wallGeometry } from '../data/biyExport'
@@ -24,9 +26,21 @@ export default function StepPlan({ source, stepId, Zoom, label, typ = 'wand' }) 
       return null
     }
   }, [source, stepId, typ])
-  const svg = useMemo(() => (plan ? (plan.typ === 'vorwand' ? vorwandSvg(plan) : plan.typ === 'dach' ? roofSvg(plan) : plan.typ === 'fassade' ? facadeSvg(plan) : plan.typ === 'anriss' ? anrissSvg(plan) : planSvg(plan)) : null), [plan])
+  // Schritte mit eigenem Zeichenblatt: mehrere Bilder (Plan, Details), eins davon groß
+  const blatt = useMemo(() => {
+    try {
+      return plan && plan.typ === 'dach' ? dachBlatt(plan, source.exp) : plan && typ === 'wand' ? wandBlatt(plan.step, source.exp, source.modul) : null
+    } catch (e) { // älterer Export ohne die neuen Bauteile: einfache Maßzeichnung statt leerer Seite
+      console.error(e)
+      return null
+    }
+  }, [plan, source, typ])
+  const [bild, setBild] = useState(0)
+  useEffect(() => { setBild(0) }, [stepId])
+  const nr = blatt ? Math.min(bild, blatt.bilder.length - 1) : 0
+  const svg = useMemo(() => (blatt ? blattBild(blatt, nr) : plan ? (plan.typ === 'vorwand' ? vorwandSvg(plan) : plan.typ === 'dach' ? roofSvg(plan) : plan.typ === 'fassade' ? facadeSvg(plan) : plan.typ === 'anriss' ? anrissSvg(plan) : planSvg(plan)) : null), [plan, blatt, nr])
   const src = svg ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) : null
-  const vb = svg ? svg.match(/viewBox="0 0 (\d+) (\d+)"/) : null
+  const vb = svg ? svg.match(/viewBox="[\d.]+ [\d.]+ ([\d.]+) ([\d.]+)"/) : null
   // Vollbild wie bei der Animation (ohne Fullscreen-API, z. B. iPhone: als Overlay)
   const rootRef = useRef(null)
   const infoRef = useRef(null)
@@ -52,6 +66,13 @@ export default function StepPlan({ source, stepId, Zoom, label, typ = 'wand' }) 
 
   return (
     <div className={`sp${full ? ' sp--full' : ''}`} ref={rootRef}>
+      {blatt && (
+        <div className="sp-bilder" role="tablist" aria-label="Zeichnungen dieses Schritts">
+          {blatt.bilder.map(([t], i) => (
+            <button key={t} type="button" role="tab" aria-selected={i === nr} className={i === nr ? 'is-on' : ''} onClick={() => setBild(i)}>{i + 1} · {t}</button>
+          ))}
+        </div>
+      )}
       <div className="sp-draw" style={vb ? { aspectRatio: `${vb[1]} / ${vb[2]}` } : undefined}>
         <Zoom src={src} alt={label || `Maßzeichnung ${plan.step.id}`} />
         <button type="button" className="sa-fs" onClick={toggleFull} aria-label={full ? 'Vollbild beenden' : 'Vollbild'} title={full ? 'Vollbild beenden' : 'Vollbild'}>

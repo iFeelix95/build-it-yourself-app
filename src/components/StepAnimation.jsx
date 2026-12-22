@@ -150,6 +150,7 @@ export default function StepAnimation({ scene = 'wand', steps, source, label }) 
             <span className="sa-cap-k">
               Teilschritt {cur + 1} von {phases.length} · {frame.phase.lage}
             </span>
+            {frame.phase.titel && <span className="sa-cap-h">{frame.phase.titel}</span>}
             <span className="sa-cap-t">{withChips(frame.phase.text)}</span>
           </div>
         )}

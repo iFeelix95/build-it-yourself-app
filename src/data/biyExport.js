@@ -5,15 +5,20 @@
  * Mengen, Buchstaben, Schritte und Reihenfolge kommen ausschließlich aus dem Export.
  * Aus der App kommen nur: Katalog je Buchstabe (Bild, Preis) und Schrittvorlagen (Texte, Hinweise).
  */
+import { normExport } from './exportNorm.js'
 import { toolsForStep, toolsFromText, toolList } from './tools'
 import { useEffect, useState } from 'react'
 import { asset } from '../utils/asset'
 import { catalog, fallbackIcon, formatEuro, formatMaterial } from './catalog'
 import { fallbackTemplate, templateFor } from './stepTemplates'
 import { dachSchritte } from '../anim/roofPlan'
+import { hatWandRegie } from '../anim/wandRegie'
 
-/** Bauabschnitte, die die gemeinsame Dach-/Hüllen-Szene (roofScene) zeigen */
-export const SZENE_DACH = ['dach', 'huelle']
+/**
+ * Bauabschnitte, die die gemeinsame Dach-/Hüllen-Szene (roofScene) zeigen. Seit steps.json 4.15 ist „Decke und Dach“
+ * geteilt: Decke, Dachstuhl, Unterdach, Eindeckung. 'dach' = ältere Exporte mit einem gemeinsamen Abschnitt.
+ */
+export const SZENE_DACH = ['decke', 'dachstuhl', 'unterdach', 'eindeckung', 'dach', 'huelle']
 
 export const SCHEMA = 'biy-export/1'
 
@@ -30,7 +35,7 @@ export function loadExport(path) {
       })
       .then((exp) => {
         validateExport(exp)
-        return exp
+        return normExport(exp)
       })
     p.catch(() => cache.delete(url))
     cache.set(url, p)
@@ -278,6 +283,8 @@ function materialEntry(exp, p) {
       return b ? {
         bauteilart: b.bauteilart, material: b.material, laenge: b.laenge, b: b.b, h: b.h,
         mesh: b.mesh, d: b.rohr ? b.rohr.d : b.formteil ? b.formteil.d : undefined, winkel: b.formteil ? b.formteil.winkel : undefined,
+        // Haus-Bauteile: echte Form (Einzelteile, Profil, Bauteilfamilie), damit das Bild das Teil aus der Animation zeigt
+        teile: b.teile, profil: b.profil, rolle: b.rolle, familie: b.familie && exp.familien ? { typ: b.familie.typ, ...exp.familien[b.familie.typ] } : undefined,
       } : null
     })(),
   }
@@ -386,7 +393,8 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
       time: s.montage && s.montage.zeit_min ? `${s.montage.zeit_min} min ${s.montage.personen === 1 ? 'für 1 Person' : `bei ${s.montage.personen || 2} Personen`}` : tpl.time,
       focus: tpl.focus,
       image: meta.photos?.[s.id] ? asset(meta.photos[s.id]) : undefined,
-      animation: istWand || istVorwand ? { scene: istVorwand ? 'vorwand' : 'wand', steps: [s.nr], source: sourceOf(s.modul) }
+      // Wände mit Drehbuch laufen in derselben Szene wie das Dach, alle anderen Wandschritte in der Wand-Szene
+      animation: istWand && hatWandRegie(exp, s) ? { scene: 'dach', steps: [s.id], source: sourceOf(s.modul) } : istWand || istVorwand ? { scene: istVorwand ? 'vorwand' : 'wand', steps: [s.nr], source: sourceOf(s.modul) }
         : istDach ? { scene: 'dach', steps: [s.id], source: sourceOf('DACH') } : undefined,
       // Maßzeichnung (Reiter „Maße“, src/components/StepPlan.jsx) aus derselben Wand-Geometrie
       plan: (istWand && MASSE_WAENDE.test(s.modul)) || istVorwand ? { source: sourceOf(s.modul), typ: istVorwand ? 'vorwand' : 'wand' }
@@ -454,7 +462,7 @@ export function useGuideModule(meta) {
     let alive = true
     // Export direkt im Speicher (vom Nutzer gewählte Datei) oder per URL laden
     const src = meta.export.inline
-      ? Promise.resolve(meta.export.inline).then((exp) => { validateExport(exp); return exp })
+      ? Promise.resolve(meta.export.inline).then((exp) => { validateExport(exp); return normExport(exp) })
       : loadExport(meta.export.datei)
     src
       .then((exp) => { if (alive) setState({ key, module: buildGuideModule(meta, exp), error: null }) })

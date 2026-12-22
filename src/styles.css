@@ -4887,6 +4887,36 @@ th {
   background: #fbf7f1;
 }
 
+.sp-bilder {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px;
+  background: #fbf7f1;
+  border-bottom: 1px solid rgba(44, 26, 14, 0.12);
+  overflow-x: auto;
+}
+
+.sp-bilder button {
+  flex: none;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid rgba(44, 26, 14, 0.25);
+  border-radius: 20px;
+  background: #fff;
+  color: #2c1a0e;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sp-bilder button.is-on {
+  background: #2c1a0e;
+  border-color: #2c1a0e;
+  color: #fff;
+}
+
 .sp--full {
   position: fixed;
   inset: 0;
@@ -6154,3 +6184,85 @@ th {
 .gd-handgriffe li + li { margin-top: 4px; }
 .gd-handgriffe-tools { margin: 8px 0 0; font-size: 0.85rem; color: #5a3a1a; }
 .gd-richtpreis { display: block; font-weight: 400; font-size: 0.72rem; opacity: 0.75; }
+
+/* Beschriftung in der 3D-Ansicht: Maße und Hinweisfahnen (src/anim/overlay.js) */
+.sa-over {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sa-over svg {
+  position: absolute;
+  inset: 0;
+}
+
+.sa-mline line {
+  stroke: #fff;
+  stroke-width: 2.5;
+}
+
+.sa-mline line.bg {
+  stroke: rgba(26, 14, 6, 0.55);
+  stroke-width: 6;
+}
+
+.sa-fline line {
+  stroke: #fff;
+  stroke-width: 1.8;
+}
+
+.sa-fline circle {
+  fill: #C4832A;
+  stroke: #fff;
+  stroke-width: 1.8;
+}
+
+.sa-fahne,
+.sa-mass {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.sa-fahne {
+  background: rgba(26, 14, 6, 0.86);
+  color: #F5EFE6;
+}
+
+.sa-fahne .sa-chip {
+  margin: 0 6px 0 0;
+}
+
+.sa-mass {
+  background: #fff;
+  color: #2C1A0E;
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-caption {
+  z-index: 2;
+}
+
+.sa-cap-h {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #F5EFE6;
+}
+
+@media (max-width: 720px) {
+  .sa-fahne,
+  .sa-mass {
+    padding: 3px 6px;
+    font-size: 11px;
+  }
+}

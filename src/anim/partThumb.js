@@ -4,6 +4,7 @@
  */
 import * as THREE from 'three'
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { familieGeometry, oberflaeche, partsGeometry } from './teileGeo.js'
 
 const SIZE = 320
 const cache = new Map()
@@ -34,6 +35,25 @@ function strandTex(base, seed) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
 }
 
+/**
+ * Schraube oder Nagel in der Form seiner Bauart: Vollgewinde mit Zylinderkopf (VG), Tellerkopf, Senkkopf mit Teilgewinde,
+ * Rillennagel. Kleine Teile werden in der Länge gestaucht gezeigt, sonst sieht man Kopf und Gewinde nicht.
+ */
+function stift(add, mat, d, L, m) {
+  const len = Math.min(L, d * 14), r = d / 2, nagel = /^NAG|KNG/.test(mat)
+  const p = [] // Profil [Radius, Tiefe], von oben
+  if (/VG/.test(mat)) p.push([0, 0], [r * 1.3, 0], [r * 1.3, d * 0.9])
+  else if (/TK/.test(mat)) p.push([0, -d * 0.35], [r * 1.2, -d * 0.35], [r * 2.6, 0], [r * 2.6, d * 0.12], [r * 0.9, d * 0.3])
+  else if (nagel) p.push([0, -d * 0.35], [r * 2.1, -d * 0.35], [r * 2.1, 0])
+  else p.push([0, 0], [r * 1.9, 0], [r * 0.9, d * 0.7])
+  const ab = nagel ? len * 0.3 : /VG/.test(mat) ? d * 1.1 : len * 0.42, steig = d * (nagel ? 0.35 : 0.6)
+  p.push([r * (nagel ? 0.95 : 0.72), p[p.length - 1][1] + 0.0001], [r * (nagel ? 0.95 : 0.72), ab])
+  for (let t = ab; t < len - d * 1.2; t += steig) p.push([r * (nagel ? 1.08 : 1), t + steig * 0.5], [r * (nagel ? 0.92 : 0.66), t + steig])
+  p.push([0, len])
+  const g = new THREE.LatheGeometry(p.map(([x, y]) => new THREE.Vector2(Math.max(x, 0), -y)), 28)
+  return add(g, m)
+}
+
 /** Kurzform des Bauteils für die Kachel: lange Hölzer gekürzt, Platten in Proportion verkleinert */
 function buildObject(b) {
   const art = b.bauteilart || '', mat = b.material || ''
@@ -41,6 +61,39 @@ function buildObject(b) {
   const grp = new THREE.Group(), disp = []
   const add = (geo, m) => { const mesh = new THREE.Mesh(geo, m); grp.add(mesh); disp.push(geo, m); return mesh }
 
+  const stahl = () => new THREE.MeshStandardMaterial({ color: 0xc3c9ce, metalness: 0.35, roughness: 0.38, side: THREE.DoubleSide })
+  if (b.familie && b.familie.koerper) { // Bauteilfamilie: echtes Lochbild
+    add(familieGeometry(b.familie), art === 'Winkelverbinder' ? stahl() : new THREE.MeshStandardMaterial({ ...oberflaeche(b), side: THREE.DoubleSide }))
+    grp.children[0].rotation.x = -Math.PI / 2 // z der Familie nach oben
+    grp.rotation.set(0.5, -0.75, 0)
+    return { grp, disp }
+  }
+  if (b.teile && b.teile.zyl && b.teile.zyl.length && !(b.teile.quader || []).length && /^(SCH|NAG)/.test(mat)) {
+    const z = b.teile.zyl[0]
+    stift(add, mat, (z[6] || 5) / 1000, Math.hypot(z[3] - z[0], z[4] - z[1], z[5] - z[2]) / 1000, stahl())
+    grp.rotation.set(0.35, 0, -0.8)
+    return { grp, disp }
+  }
+  if (b.teile) { // Rinne, Dachstein, Gerüst …: Einzelteile aus Revit
+    const pg = partsGeometry(b, true)
+    if (pg) pg.geo.computeBoundingBox()
+    const sz = pg ? pg.geo.boundingBox.getSize(new THREE.Vector3()).toArray().sort((x, y) => y - x) : [1, 0]
+    if (pg && (sz[1] > sz[0] * 0.1 || art === 'Gerüst')) { // ganze Reihen (Halter, Klammern) wären nur Punkte
+      pg.geo.center()
+      add(pg.geo, new THREE.MeshStandardMaterial({ ...oberflaeche(b), side: THREE.DoubleSide }))
+      grp.rotation.set(0.45, -0.6, 0)
+      return { grp, disp }
+    }
+  }
+  if (b.profil && /-NF$/.test(mat)) { // Platte mit Nut und Feder: Randstück, damit man das Profil erkennt
+    const y0 = b.profil.punkte[0][0], z0 = b.profil.punkte[0][1], k = 0.5 / 675
+    const shape = new THREE.Shape(b.profil.punkte.map(([y, z]) => new THREE.Vector2((y - y0) * k, (z - z0) * k * 2)))
+    const m = new THREE.MeshStandardMaterial({ map: strandTex('#c9a15e', 7), roughness: 0.85 })
+    m.map.wrapS = m.map.wrapT = THREE.RepeatWrapping; m.map.repeat.set(3, 3); disp.push(m.map)
+    add(new THREE.ExtrudeGeometry(shape, { depth: 0.62, bevelEnabled: false }), m)
+    grp.rotation.set(0.5, -0.5, 0)
+    return { grp, disp }
+  }
   if (art === 'Verbindungsmittel') {
     const d = B, len = L, steel = new THREE.MeshStandardMaterial({ color: 0xb4bac0, metalness: 0.8, roughness: 0.32 })
     const shaft = add(new THREE.CylinderGeometry(d / 2, d / 2 * 0.55, len, 20), steel); shaft.position.y = -len / 2
@@ -141,7 +194,7 @@ function renderer() {
 
 /** data-URL für ein Bauteil (Schlüssel: Art, Material, Maße) */
 export function partThumb(b) {
-  const key = [b.bauteilart, b.material, Math.round(b.laenge), Math.round(b.b), Math.round(b.h), b.mesh ? b.mesh.v.length : ''].join('|')
+  const key = [b.bauteilart, b.material, Math.round(b.laenge), Math.round(b.b), Math.round(b.h), b.mesh ? b.mesh.v.length : '', b.familie ? b.familie.typ : ''].join('|')
   if (cache.has(key)) return cache.get(key)
   let url = null
   try {

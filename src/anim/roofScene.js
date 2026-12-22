@@ -10,6 +10,8 @@
  * Bauteile in `reihenfolge`. Schritte ohne Bauteile zeigen einen markierten Bereich mit „noch nicht im Revit-Modell“.
  * Die Bildunterschrift nennt die Standfläche aus `schritte[].montage` (2 Personen, Felix 20.12.2026).
  *
+ * Schritte mit Drehbuch (dachRegie.js) laufen in Kapiteln mit fester Kamera, Maßen und Hinweisfahnen (overlay.js).
+ *
  * Look (21.12.2026, wie W1): HDRI-Himmel, Sonne mit Schatten, PBR-Texturen im echten Maßstab (KVH, OSB, Holzfaser,
  * Beton), Metall mit Spiegelungen, Gelände. Holzteile werden von oben eingesetzt, Schrauben und Nägel entlang ihrer
  * Achse eingetrieben (Richtung aus Revit), statt nur eingeblendet zu werden. ?look=alt zeigt den alten Look.
@@ -20,14 +22,15 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { catalog, formatMaterial } from '../data/catalog'
 import { createLook, lookFor, tileFor, boxUV, rnd } from './look'
 import { dachSchritte } from './roofPlan'
+import { familieImHaus, fixWinding, MM, oberflaeche, partsGeometry, R, Rdir } from './teileGeo'
+import { geruestSeite, regie } from './dachRegie'
+import { alsStab, wandRegie, wandSchritte } from './wandRegie'
+import { plattenUmriss } from './regieHilfe'
+import { createOverlay } from './overlay'
+import { createPerson } from './person'
 
-const MM = 0.001
 const clamp = (x) => (x < 0 ? 0 : x > 1 ? 1 : x)
 const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x) }
-
-/** Revit (x, y, z) mm → Three (x, z, −y) m */
-const R = (p) => new THREE.Vector3(p[0] * MM, p[2] * MM, -p[1] * MM)
-const Rdir = (v) => new THREE.Vector3(v[0], v[2], -v[1])
 
 const FARBE = {
   Balken: '#c08a52', Sparren: '#c49155', Kehlbalken: '#be8b50', Sprosse: '#c79659', 'Schwelle/Rähm': '#c49155',
@@ -49,50 +52,15 @@ export function roofSteps(exp) {
 const kindOf = (b) => { const m = b.material || ''; return /^HFU/.test(m) ? 'hfu' : /^OSB/.test(m) ? 'osb' : 'kvh' }
 /** Leichte Farbunterschiede je Bauteil (echtes KVH ist nie ganz gleich), Latten/Bretter sägerau etwas dunkler */
 const TINT = { kvh: [0xffffff, 0xf6ecdc, 0xfbf4ea], latte: [0xe4d5bf, 0xdccbb2], osb: [0xffffff], hfu: [0xffffff] }
-/**
- * Metall und Dachhaut je Rolle (M3-Rollen schon vorbereitet, Abstimmung mit Thread „Hülle dicht machen“ 21.12.):
- * Dachsteine ziegelrot, Bleche/Rinne Stahl beschichtet anthrazit, Kunststoff schwarz, Alu blank, Edelstahl/verzinkt.
- */
-const OBERFLAECHE = {
-  verzinkt: { color: '#b9bfc4', metalness: 0.85, roughness: 0.38 },
-  edelstahl: { color: '#c8ccd0', metalness: 0.9, roughness: 0.26 },
-  alu: { color: '#d3d6d9', metalness: 0.9, roughness: 0.3 },
-  anthrazit: { color: '#3a3e42', metalness: 0.3, roughness: 0.5 },
-  kunststoff: { color: '#1d1e20', metalness: 0, roughness: 0.6 },
-  dachstein: { color: '#8f3d27', metalness: 0, roughness: 0.82 },
-  weiss: { color: '#eceeee', metalness: 0, roughness: 0.45 },
-  glas: { color: '#a9c4cc', metalness: 0.1, roughness: 0.05, opacity: 0.35 },
-  dichtband: { color: '#3c3f42', metalness: 0, roughness: 0.9 },
-  douglasie: { color: '#b98260', metalness: 0, roughness: 0.75 },
-  latte: { color: '#cfb38c', metalness: 0, roughness: 0.85 },
-}
-const ROLLE_OBERFLAECHE = {
-  DST: 'dachstein', OGS: 'dachstein', FST: 'dachstein', FES: 'dachstein',
-  RIN: 'anthrazit', RVB: 'anthrazit', REN: 'anthrazit', RST: 'anthrazit', FAR: 'anthrazit', TBL: 'anthrazit', RHT: 'anthrazit', FRS: 'anthrazit',
-  TKM: 'kunststoff', LFR: 'kunststoff', LGT: 'alu', SKL: 'edelstahl', OSS: 'edelstahl', FKL: 'edelstahl', FLH: 'edelstahl',
-  // Fenster/Türen (M3)
-  FEN: 'weiss', HST: 'weiss', HSF: 'weiss', FGL: 'glas', HSG: 'glas', HTU: 'anthrazit',
-  FMB: 'dichtband', FBD: 'dichtband', DBA: 'dichtband', FSR: 'verzinkt', FKZ: 'kunststoff', TSP: 'kunststoff', FBA: 'alu',
-  // Fassade (M3): Stülpschalung Douglasie
-  FSB: 'douglasie', FLB: 'douglasie', FAL: 'douglasie', FGA: 'douglasie', FEB: 'douglasie', FLA: 'latte',
-  FLP: 'alu', FLV: 'verzinkt', FEV: 'edelstahl', FSS: 'edelstahl',
-}
-const oberflaeche = (b) => OBERFLAECHE[ROLLE_OBERFLAECHE[b.rolle] || 'verzinkt']
 
 /* ── Geometrie ── */
-/** Dreiecke umdrehen, falls eine Lage-Basis gespiegelt ist (sonst wären die Flächen innen) */
-function fixWinding(g, m) {
-  if (m.determinant() >= 0) return
-  const idx = g.index
-  if (idx) for (let i = 0; i < idx.count; i += 3) { const a = idx.getX(i + 1); idx.setX(i + 1, idx.getX(i + 2)); idx.setX(i + 2, a) }
-}
-
 /**
  * UVs in echtem Maßstab für Profil-Extrusionen (lokal in mm). Das Profil ist die Seitenansicht des Bauteils
  * (Kerve, Firstschnitt, schräge Enden), extrudiert über die Breite. Die Maserung läuft entlang der längsten
  * Profilkante (= Bauteilachse): auf den Seitenflächen (Profilebene) und auf den schmalen Flächen längs dazu.
+ * Bei Latten, Brettern und Platten ist die Extrusion selbst die lange Richtung (tiefe): dann Maserung entlang der Extrusion.
  */
-function axisUV(g, punkte, tile, r) {
+function axisUV(g, punkte, tile, r, tiefe) {
   let gx = 1, gy = 0, best = -1
   for (let i = 0; i < punkte.length; i++) {
     const [x0, y0] = punkte[i], [x1, y1] = punkte[(i + 1) % punkte.length]
@@ -105,6 +73,11 @@ function axisUV(g, punkte, tile, r) {
     const nx = n.getX(i), ny = n.getY(i), nz = n.getZ(i)
     const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i)
     const along = x * gx + y * gy, quer = -x * gy + y * gx
+    if (tiefe > best) {
+      if (Math.abs(nz) > 0.7) uv.setXY(i, x / tu + o[0], y / tu + o[1]) // Hirnholz
+      else uv.setXY(i, (-x * ny + y * nx) / tu + o[0], z / tv + o[1])
+      continue
+    }
     if (Math.abs(nz) > 0.7) uv.setXY(i, quer / tu + o[0], along / tv + o[1]) // Seitenfläche: Maserung längs
     else {
       const ex = -ny, ey = nx // Kantenrichtung der schmalen Fläche
@@ -122,7 +95,7 @@ function profileGeometry(b, r) {
   const shape = new THREE.Shape(p.punkte.map(([y, z]) => new THREE.Vector2(y, z)))
   const depth = Math.max(1, p.bis - p.von)
   const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 1 })
-  if (r) axisUV(g, p.punkte, tileFor(kindOf(b)), r)
+  if (r) axisUV(g, p.punkte, tileFor(kindOf(b)), r, depth)
   // lokal (sx = y, sy = z, sz = x − von) → Three (x, z, −y) in m
   const m = new THREE.Matrix4().set(
     0, 0, MM, p.von * MM,
@@ -138,7 +111,16 @@ function profileGeometry(b, r) {
 /** Quader aus `lage` (eigene Geometrie je Bauteil, damit die Textur im Maßstab sitzt) */
 function boxGeometry(b, r) {
   const l = b.laenge * MM, w = b.b * MM, h = b.h * MM
-  const g = new THREE.BoxGeometry(l, w, h)
+  let g
+  if (b.aussparungen && b.aussparungen.length) {
+    const [rand, ...loecher] = plattenUmriss(b.laenge, b.b, b.aussparungen).map((q) => q.map(([x, y]) => new THREE.Vector2(x * MM, y * MM)))
+    const s = new THREE.Shape(rand)
+    s.holes = loecher.map((q) => new THREE.Path(q))
+    g = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false }).translate(-l / 2, -w / 2, -h / 2)
+    const n = g.attributes.position.count
+    g.clearGroups(); g.setIndex([...Array(n).keys()])
+    g.parameters = { width: l, height: w, depth: h }
+  } else g = new THREE.BoxGeometry(l, w, h)
   if (r) { boxUV(g, tileFor(kindOf(b)), r); g.userData.uvMeter = true }
   g.translate(l / 2, w / 2, h / 2)
   const { ursprung, x, y, z } = b.lage
@@ -148,66 +130,15 @@ function boxGeometry(b, r) {
   return g
 }
 
-/**
- * Kopfform je Verbindungsmittel (Ø als Vielfaches von d, Höhe in mm, Lage zur Oberfläche):
- * TK Tellerkopf liegt auf, VG Zylinderkopf versenkt bündig, HB Senkkopf bündig, Nägel Flachkopf liegt auf.
- */
-function kopf(material, d) {
-  if (/^SCH-TK/.test(material)) return { r: 1.25 * d, h: 2.2, auf: true }
-  if (/^SCH-VG/.test(material)) return { r: 0.65 * d, h: 5, auf: false }
-  if (/^SCH-HB/.test(material)) return { r: 1.0 * d, h: 3, auf: false }
-  if (/^NAG/.test(material)) return { r: 1.1 * d, h: 1.2, auf: true }
-  return { r: 1.05 * d, h: Math.max(1.5, 0.5 * d), auf: true }
-}
-
-/**
- * Verbindungsmittel und Metallteile (R17): Bauteil mit `teile` = Einzelteile aus Revit (Welt-mm).
- * zyl [x0,y0,z0,x1,y1,z1,d] (Schraube/Nagel, Spitze bei p1), quader [o(3),ex(3),ey(3),ez(3),lx,ly,lz] (Winkel, Band, Klammer).
- * Schrauben und Nägel bekommen den Kopf ihrer Bauart, damit man Einschraubpunkt und Richtung erkennt.
- * Rückgabe: Geometrie + mittlere Eintreibrichtung und -länge (für die Animation).
- */
-const UP = new THREE.Vector3(0, 1, 0)
-function partsGeometry(b, fein) {
-  const gs = []
-  const drive = new THREE.Vector3()
-  let lenSum = 0, nZyl = 0
-  const seg = fein ? 10 : 6
-  for (const z of b.teile.zyl || []) {
-    const a = R(z.slice(0, 3)), e = R(z.slice(3, 6))
-    const len = a.distanceTo(e)
-    if (len < 1e-4) continue
-    const d = (z[6] || 4) * MM
-    const r = Math.max(0.0014, d * 0.5)
-    const dir = e.clone().sub(a).normalize()
-    drive.add(dir); lenSum += len; nZyl++
-    const q = new THREE.Quaternion().setFromUnitVectors(UP, dir)
-    const k = kopf(b.material || '', d)
-    const kh = k.h * MM
-    const shaft = new THREE.CylinderGeometry(r, r * 0.55, len, seg).translate(0, len / 2, 0)
-    // Kopf: aufliegend außerhalb des Holzes (−kh … 0) oder versenkt (Oberseite 0,5 mm über der Fläche)
-    const head = new THREE.CylinderGeometry(Math.max(k.r, r * 1.4), Math.max(k.r, r * 1.4) * (k.auf ? 1 : 0.6), kh, seg + 2)
-      .translate(0, k.auf ? -kh / 2 : kh / 2 - 0.0005, 0)
-    for (const g of [shaft, head]) {
-      g.applyQuaternion(q); g.translate(a.x, a.y, a.z)
-      gs.push(g.index ? g.toNonIndexed() : g)
-    }
+/** Maschen (12 mm) auf der Fläche flacher Quader */
+function gitterLinien(quader, w = 12) {
+  const pts = []
+  for (const q of quader) {
+    const p = (a, b) => R([0, 1, 2].map((i) => q[i] + q[3 + i] * a + q[6 + i] * b))
+    for (let a = 0; a <= q[12]; a += w) pts.push(p(a, 0), p(a, q[13]))
+    for (let b = 0; b <= q[13]; b += w) pts.push(p(0, b), p(q[12], b))
   }
-  for (const k of b.teile.quader || []) {
-    const o = R(k.slice(0, 3))
-    const ex = Rdir(k.slice(3, 6)).multiplyScalar(Math.max(k[12], 1) * MM)
-    const ey = Rdir(k.slice(6, 9)).multiplyScalar(Math.max(k[13], 1) * MM)
-    const ez = Rdir(k.slice(9, 12)).multiplyScalar(Math.max(k[14], 1.5) * MM)
-    const g = new THREE.BoxGeometry(1, 1, 1).translate(0.5, 0.5, 0.5)
-    const m = new THREE.Matrix4().makeBasis(ex, ey, ez).setPosition(o)
-    g.applyMatrix4(m)
-    fixWinding(g, m)
-    gs.push(g.toNonIndexed())
-  }
-  if (!gs.length) return null
-  for (const g of gs) { g.deleteAttribute('uv') }
-  const m = mergeGeometries(gs, false)
-  m.computeVertexNormals()
-  return { geo: m, drive: nZyl ? drive.normalize() : null, len: nZyl ? lenSum / nZyl : 0 }
+  return new THREE.BufferGeometry().setFromPoints(pts)
 }
 
 function slab(exp, mat) {
@@ -231,7 +162,9 @@ function slab(exp, mat) {
  */
 export function createRoofScene(container, hooks = {}, source) {
   const exp = source.exp
-  const steps = roofSteps(exp)
+  // Wand mit Drehbuch (wandRegie.js): nur ihre Schritte, alles andere ist Umgebung
+  const wandId = /^W\d+$/.test(source.modul || '') ? source.modul : null
+  const steps = wandId ? wandSchritte(exp, wandId) : roofSteps(exp)
   const W = container.clientWidth || 640, H = container.clientHeight || 400
 
   const renderer = new THREE.WebGLRenderer({ antialias: true })
@@ -292,32 +225,72 @@ export function createRoofScene(container, hooks = {}, source) {
   const betonMat = new THREE.MeshStandardMaterial({ color: '#a3aaae', roughness: 0.95 })
   if (look) betonMat.userData.kind = 'beton'
   const slabs = slab(exp, betonMat)
+  // nur die Bodenplatte des Hauses (daneben liegt im Modell noch die Platte des Showcase-Bads)
+  for (const m of slabs.splice(1)) m.geometry.dispose()
   for (const m of slabs) { scene.add(m); geos.push(m.geometry) }
 
   // Wände als fertiger Kontext (ohne Schrauben), je Material und Wand-Schritt zusammengefasst. Sichtbar erst, wenn ihr
   // Schritt vor dem aktuellen liegt (lfd): bei der Bodenplatte noch keine Wände, beim Dach noch keine OSB innen
   const wandKontext = []
   {
+    const eigen = new Set(steps.map((s) => s.id))
     const lfdOf = new Map(exp.schritte.map((s) => [s.id, s.lfd ?? 0]))
     const byKey = new Map()
     for (const b of exp.bauteile) {
-      if (!/^W\d+$/.test(b.modul) || !b.lage || b.bauteilart === 'Verbindungsmittel' || b.bauteilart === 'Zugverankerung') continue
+      if (!/^W\d+$/.test(b.modul) || !b.lage || b.bauteilart === 'Verbindungsmittel' || b.bauteilart === 'Zugverankerung' || eigen.has(b.schritt)) continue
       const mat = holzMat(b)
       const lfd = lfdOf.get(b.schritt) ?? 0
-      const key = `${mat.uuid}|${lfd}`
-      if (!byKey.has(key)) byKey.set(key, { mat, lfd, list: [] })
+      const key = `${mat.uuid}|${lfd}|${b.modul}`
+      if (!byKey.has(key)) byKey.set(key, { mat, lfd, modul: b.modul, list: [] })
       byKey.get(key).list.push(boxGeometry(b, rand))
     }
-    for (const { mat, lfd, list } of byKey.values()) {
+    // zu welcher Wand gehört ein Teil der Umgebung? Die, an deren unterer Schwelle seine Mitte am nächsten liegt
+    const fuss = exp.bauteile.filter((b) => b.rolle === 'BP' && b.lage && b.lage.ursprung[2] < 10).map((b) => {
+      const { ursprung: o, x } = b.lage
+      return { modul: b.modul, a: o, x, l: b.laenge }
+    })
+    const wandVon = (b) => {
+      const z = (b.teile.zyl || []).map((q) => q.slice(0, 2)), pts = z.length ? z : (b.teile.quader || []).map((q) => [q[0] + (q[3] * q[12] + q[6] * q[13]) / 2, q[1] + (q[4] * q[12] + q[7] * q[13]) / 2])
+      const p = [0, 1].map((i) => pts.reduce((a, q) => a + q[i], 0) / (pts.length || 1))
+      let best = null, min = Infinity
+      for (const f of fuss) {
+        const t = Math.max(0, Math.min(f.l, (p[0] - f.a[0]) * f.x[0] + (p[1] - f.a[1]) * f.x[1]))
+        const e = Math.hypot(p[0] - f.a[0] - f.x[0] * t, p[1] - f.a[1] - f.x[1] * t)
+        if (e < min) { min = e; best = f.modul }
+      }
+      return best
+    }
+    // Wand-Szene: Sperrbahn, Klötze, Zuganker und Windrispen gehören zur Umgebung (in der Haus-Szene sind es eigene Schritte)
+    if (wandId) for (const b of exp.bauteile) {
+      if (!/^(BO|WR)$/.test(b.modul) || !b.teile) continue
+      const mat = metallMat(b), lfd = lfdOf.get(b.schritt) ?? 0, an = wandVon(b), key = `${mat.uuid}|${lfd}|${b.modul}|${an}`
+      const pg = partsGeometry(b, false)
+      if (!pg) continue
+      if (!byKey.has(key)) byKey.set(key, { mat, lfd, modul: b.modul, an, echt: true, list: [] })
+      byKey.get(key).list.push(pg.geo)
+    }
+    for (const { mat, lfd, modul, echt, an, list } of byKey.values()) {
       const g = mergeGeometries(list, false)
       list.forEach((x) => x.dispose())
       g.userData.uvMeter = true
       const m = new THREE.Mesh(g, mat)
       m.castShadow = m.receiveShadow = true
-      m.userData.lfd = lfd
+      m.userData.lfd = lfd; m.userData.modul = modul; m.userData.echt = echt; m.userData.an = an
       scene.add(m); geos.push(g); wandKontext.push(m)
     }
   }
+
+  // Außenkanten der Wandrahmen (Bezug für alle Maße im Drehbuch)
+  const haus = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity, z1: -Infinity }
+  for (const b of exp.bauteile) {
+    if (!/^W\d+$/.test(b.modul) || !b.lage || b.bauteilart !== 'Schwelle/Rähm') continue
+    const { ursprung: o, x, y, z } = b.lage
+    for (const p of [0, b.laenge]) for (const q of [0, b.b]) for (const r of [0, b.h]) {
+      const v = [0, 1, 2].map((i) => o[i] + x[i] * p + y[i] * q + z[i] * r)
+      haus.x0 = Math.min(haus.x0, v[0]); haus.x1 = Math.max(haus.x1, v[0]); haus.y0 = Math.min(haus.y0, v[1]); haus.y1 = Math.max(haus.y1, v[1]); haus.z1 = Math.max(haus.z1, v[2])
+    }
+  }
+  const overlay = createOverlay(container, camera)
 
   // Dachteile + Drehbuch
   const all = new THREE.Box3()
@@ -325,11 +298,96 @@ export function createRoofScene(container, hooks = {}, source) {
   const phases = []
   const STEPS = []
   let t = 0
+  const nagelMat = new THREE.MeshStandardMaterial({ color: '#2f3439', metalness: 0.5, roughness: 0.45 }) // Nägel dunkel, sonst gehen sie im Blech und im OSB unter
+  const kantenMat = new THREE.LineBasicMaterial({ color: '#3a2413' })
+  const gitterMat = new THREE.LineBasicMaterial({ color: '#4a5157' })
+  /** Mesh für ein Bauteil (oder ein Stück davon: 'blech' bzw. Nagelnummer) in seiner Endlage */
+  function teilMesh(b, stueck) {
+    let geo, drive = null, len = 0
+    const metall = !!b.teile
+    if (metall) {
+      const zyl = b.teile.zyl || [], reihe = b.familie && b.familie.orte, nur = stueck == null || stueck === 'blech' ? null : [].concat(stueck)
+      // Nummern zählen Einzelteile der Reihe (Steine, Halter), sonst Schrauben/Nägel, sonst Körper (Klammern, Gitter)
+      const koerper = nur && typeof nur[0] === 'string' ? nur.filter((i) => typeof i === 'string').map((i) => b.teile.quader[+i.slice(1)]) : null
+      const t = koerper ? { quader: koerper, zyl: nur.filter((i) => typeof i === 'number').map((i) => zyl[i]) } : stueck === 'blech' ? { quader: b.teile.quader } : nur ? (zyl.length ? { zyl: nur.map((i) => zyl[i]) } : { quader: nur.map((i) => b.teile.quader[i]) }) : b.teile
+      const fam = reihe || !nur ? familieImHaus(b, exp, nur) : null
+      const pg = partsGeometry({ ...b, teile: fam ? { zyl: reihe || stueck === 'blech' ? [] : zyl } : t }, fein)
+      if (!pg && !fam) return null
+      geo = fam && pg ? mergeGeometries([fam, pg.geo], false) : fam || pg.geo
+      if (pg) { drive = pg.drive; len = pg.len }
+    } else geo = b.profil ? profileGeometry(b, rand) : boxGeometry(b, rand)
+    geos.push(geo)
+    const base = (typeof [].concat(stueck)[0] === 'number' && b.teile.zyl && !(b.familie && b.familie.orte)) || (metall && /^NAG/.test(b.material || '')) ? nagelMat : metall ? metallMat(b) : holzMat(b)
+    const m = new THREE.Mesh(geo, base)
+    m.castShadow = true; m.receiveShadow = !metall
+    m.userData.part = b
+    if (b.bauteilart === 'Gerüst') { m.userData.seite = geruestSeite(b, haus); m.receiveShadow = true; m.castShadow = b.rolle !== 'GRN' }
+    m.visible = false
+    if (b.bauteilart === 'Beplankung' && b.profil) { // Plattenkanten nachziehen, sonst verschwimmen die Fugen
+      const eg = new THREE.EdgesGeometry(geo, 30)
+      geos.push(eg)
+      m.add(new THREE.LineSegments(eg, kantenMat))
+    }
+    if (b.rolle === 'LGT') { // Lüftungsgitter: Drahtnetz statt geschlossenem Blech, sonst sieht es luftdicht aus
+      const g = gitterLinien(typeof [].concat(stueck)[0] === 'number' ? [].concat(stueck).map((i) => b.teile.quader[i]) : b.teile.quader)
+      geos.push(g)
+      m.add(new THREE.LineSegments(g, gitterMat))
+    }
+    scene.add(m)
+    geo.computeBoundingBox()
+    return { m, base, drive, len, bb: geo.boundingBox.clone(), metall }
+  }
+  const kippen = new Map() // Wandrahmen: liegt, bis ein späteres Kapitel ihn aufrichtet
+  const weg = [] // temporäre Teile (Montagelatten): ab hier abgebaut
+  const mm3 = (v) => new THREE.Vector3(v[0] * MM, v[2] * MM, -v[1] * MM)
+
+  /** Schritt mit Drehbuch (dachRegie.js): ein Teilschritt je Kapitel, Kamera steht im Kapitel fest */
+  function kapitelBauen(buch, st, teile, t0) {
+    const start = []
+    let tt = t0
+    for (const k of buch.kapitel) { for (const q of k.kippen || []) kippen.set(q.id, { ...q, s: tt + q.start, e: tt + q.start + q.dauer }); start.push(tt); tt += k.dauer }
+    const fertig = new Map() // Bauteil → gezeigte Stücke
+    buch.kapitel.forEach((k, i) => {
+      const ph = { t0: start[i], t1: start[i] + k.dauer, step: st, box: new THREE.Box3(), text: k.text, kap: k }
+      phases.push(ph)
+      for (const w of k.weg || []) weg.push({ b: w.b, teil: w.teil, s: start[i] + w.start })
+      for (const w of k.bewegungen || []) {
+        const tm = teilMesh(w.b, w.teil)
+        if (!tm) continue
+        if (!fertig.has(w.b)) fertig.set(w.b, [])
+        fertig.get(w.b).push(w.teil)
+        if (w.b.bauteilart !== 'Gerüst') all.union(tm.bb)
+        st.box.union(tm.bb); ph.box.union(tm.bb)
+        const s0 = start[i] + w.start
+        const from = w.von ? mm3(w.von) : tm.drive ? tm.drive.clone().multiplyScalar(-Math.max(0.03, tm.len)) : new THREE.Vector3(0, 0.3, 0)
+        tracks.push({
+          m: tm.m, teil: w.teil, base: tm.base, live: null, step: st, from, s: s0, e: s0 + w.dauer, schraube: !w.von && !!tm.drive,
+          lager: w.lager ? mm3(w.lager) : null, hub: (w.hub || 0) * MM,
+          // Kippen: liegt flach auf dem Boden (Drehachse in y durch x/z) und wird aufgerichtet
+          kippId: w.kippId,
+          kipp: w.kipp ? { s: start[w.kipp.kapitel ?? i] + w.kipp.start, e: start[w.kipp.kapitel ?? i] + w.kipp.start + w.kipp.dauer, p: mm3([w.kipp.x, 0, w.kipp.z]), sgn: w.kipp.sgn || 1 } : null,
+          kran: w.kran ? { s: start[w.kran.kapitel] + w.kran.start, e: start[w.kran.kapitel] + w.kran.start + w.kran.dauer, h: w.kran.hoehe * MM } : null,
+        })
+      }
+    })
+    // Sicherheitsnetz: was das Drehbuch vergisst, erscheint am Schluss statt zu fehlen (Test meldet es)
+    for (const b of teile) {
+      if (fertig.has(b)) continue
+      const tm = teilMesh(b)
+      if (tm) tracks.push({ m: tm.m, base: tm.base, live: null, step: st, from: new THREE.Vector3(), s: tt - 0.5, e: tt - 0.1 })
+    }
+    return tt
+  }
+
+  const staebe = new Map(), stab = (b) => { if (!staebe.has(b)) staebe.set(b, alsStab(b)); return staebe.get(b) }
   const T_TEIL = 0.55, T_MIN = 1.6, T_MAX = 6, T_LEER = 2.6
   for (const s of steps) {
-    const teile = exp.bauteile.filter((b) => b.schritt === s.id && (b.profil || b.lage || b.teile)).sort((a, b) => a.reihenfolge - b.reihenfolge)
+    const teile = exp.bauteile.filter((b) => b.schritt === s.id && (b.profil || b.lage || b.teile)).sort((a, b) => a.reihenfolge - b.reihenfolge).map(wandId ? stab : (b) => b)
     const st = { id: s.id, nr: s.nr, title: s.titel, t0: t, lfd: s.lfd, box: new THREE.Box3(), lage: s.montage && s.montage.stand ? `Stand: ${s.montage.stand}` : s.id }
-    if (!teile.length) {
+    const buch = wandId ? wandRegie(s, exp, wandId, stab) : regie(s, teile, haus, exp.bauteile)
+    if (buch) {
+      t = kapitelBauen(buch, st, teile, t)
+    } else if (!teile.length) {
       phases.push({ t0: t, t1: t + T_LEER, step: st, text: `${s.titel} – noch nicht im Revit-Modell`, leer: true })
       t += T_LEER
     } else {
@@ -358,33 +416,17 @@ export function createRoofScene(container, hooks = {}, source) {
         const ph = { t0: t, t1: t + dur, step: st, box: new THREE.Box3(), text: [...cnt.entries()].map(([key, c]) => `${key} × ${c}`).join(', ') }
         phases.push(ph)
         list.forEach((b, i) => {
-          const metall = !!b.teile
-          let geo, from
-          if (metall) {
-            const pg = partsGeometry(b, fein)
-            if (!pg) return
-            geo = pg.geo
-            // Schrauben/Nägel/Klammern entlang ihrer Achse eintreiben (Spitze setzt an der Oberfläche an),
-            // Winkel/Bänder ohne Achse kurz von oben anlegen
-            from = pg.drive ? pg.drive.clone().multiplyScalar(-Math.max(0.03, pg.len)) : new THREE.Vector3(0, 0.15, 0)
-          } else {
-            geo = b.profil ? profileGeometry(b, rand) : boxGeometry(b, rand)
-            // Holz von oben einsetzen; Balken kommen über die Seilrolle (höher), Platten und Latten werden aufgelegt
-            const hub = b.bauteilart === 'Balken' ? 0.9 : b.bauteilart === 'Beplankung' || b.bauteilart === 'Lattung' ? 0.35 : 0.6
-            from = new THREE.Vector3(0, hub, 0)
-          }
-          geos.push(geo)
-          const base = metall ? metallMat(b) : holzMat(b)
-          const m = new THREE.Mesh(geo, base)
-          m.castShadow = true; m.receiveShadow = !metall
-          m.userData.part = b
-          m.visible = false
-          scene.add(m)
-          geo.computeBoundingBox()
-          const bb = geo.boundingBox.clone()
+          const tm = teilMesh(b)
+          if (!tm) return
+          const { m, base, metall, bb } = tm
+          // Schrauben/Nägel/Klammern entlang ihrer Achse eintreiben (Spitze setzt an der Oberfläche an), Winkel/Bänder
+          // ohne Achse kurz von oben anlegen; Holz von oben einsetzen
+          const hub = b.bauteilart === 'Balken' ? 0.9 : b.bauteilart === 'Beplankung' || b.bauteilart === 'Lattung' ? 0.35 : 0.6
+          const from = !metall ? new THREE.Vector3(0, hub, 0)
+            : tm.drive ? tm.drive.clone().multiplyScalar(-Math.max(0.03, tm.len)) : new THREE.Vector3(0, 0.15, 0)
           st.box.union(bb); all.union(bb); ph.box.union(bb)
           const s0 = t + (n > 1 ? (i / (n - 1)) * (dur - T_TEIL) : 0)
-          tracks.push({ m, base, live: null, from, s: s0, e: s0 + T_TEIL, schraube: metall && !!b.teile.zyl && b.teile.zyl.length > 0 })
+          tracks.push({ m, base, live: null, step: st, from, s: s0, e: s0 + T_TEIL, schraube: metall && !!b.teile.zyl && b.teile.zyl.length > 0 })
         })
         t += dur
       }
@@ -392,6 +434,7 @@ export function createRoofScene(container, hooks = {}, source) {
     st.t1 = t
     STEPS.push(st)
   }
+  for (const tr of tracks) if (tr.kippId && kippen.has(tr.kippId)) { const q = kippen.get(tr.kippId); tr.dreh = { s: q.s, e: q.e, p: mm3(q.p), achse: Rdir(q.achse) } }
   const TOTAL = Math.max(t, 0.001)
   if (all.isEmpty()) all.setFromCenterAndSize(new THREE.Vector3(), new THREE.Vector3(10, 5, 8))
   const houseC = all.getCenter(new THREE.Vector3())
@@ -432,6 +475,74 @@ export function createRoofScene(container, hooks = {}, source) {
   zone.position.copy(zoneC)
   scene.add(zone)
 
+  // Bleistiftrisse, Kranseile und Figuren: Hilfen der Anleitung, keine Bauteile
+  const rissMat = new THREE.MeshBasicMaterial({ color: '#1f2a33' })
+  const schnurMat = new THREE.MeshBasicMaterial({ color: '#1d5fa8' })
+  const leiterMat = new THREE.MeshStandardMaterial({ color: '#c9ced2', metalness: 0.6, roughness: 0.4 })
+  const seilMat = new THREE.MeshBasicMaterial({ color: '#2a2a2a' })
+  const seilGeo = new THREE.CylinderGeometry(0.012, 0.012, 1, 6).translate(0, 0.5, 0)
+  geos.push(seilGeo)
+  const risse = [], seile = []
+  for (const ph of phases) {
+    const k = ph.kap
+    if (!k) continue
+    if (Array.isArray(k.risse)) {
+      for (const r of k.risse) {
+        for (const y of [haus.y0 + 82, haus.y1 - 82]) {
+          const g = new THREE.BoxGeometry(0.005, 0.0015, 0.165)
+          geos.push(g)
+          const m = new THREE.Mesh(g, rissMat)
+          m.position.copy(R([r.x, y, haus.z1 + 1])); m.visible = false
+          scene.add(m); risse.push({ m, s: ph.t0 + r.ab, step: ph.step })
+        }
+      }
+    }
+    for (const q of [].concat(k.schnur || [])) {
+      const a = R(q.a), b = R(q.b), m = new THREE.Mesh(new THREE.BoxGeometry(a.distanceTo(b), 0.0015, (q.breit || 4) * MM), schnurMat)
+      geos.push(m.geometry)
+      m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), b.clone().sub(a).normalize()); m.visible = false
+      scene.add(m); risse.push({ m, s: ph.t0 + (q.ab || 0), step: ph.step, e: q.nur === false ? Infinity : ph.t1 })
+    }
+    for (const q of k.stapel || []) { // Dachsteine auf Vorrat: gleiche Form wie das Bauteil, das im nächsten Schritt gedeckt wird
+      const g0 = familieImHaus(q.b, exp, [q.ort])
+      if (!g0) continue
+      geos.push(g0)
+      const g = new THREE.Group()
+      for (let i = 0; i < q.n; i++) { const m = new THREE.Mesh(g0, metallMat(q.b)); m.position.copy(mm3([0, 0, 40 * i])); m.castShadow = m.receiveShadow = true; g.add(m) }
+      g.visible = false
+      scene.add(g); risse.push({ m: g, s: ph.t0 + (q.ab || 0), step: ph.step, e: ph.t1 })
+    }
+    for (const l of k.leitern || []) { // Auflegeleiter, Bockleiter: gemietetes Werkzeug, kein Bauteil
+      const a = R(l.a), b = R(l.b), len = a.distanceTo(b), g = new THREE.Group(), halb = (l.breite || 380) * MM / 2
+      const holm = new THREE.BoxGeometry(0.03, len, 0.05).translate(0, len / 2, 0), spr = new THREE.CylinderGeometry(0.014, 0.014, halb * 2, 8).rotateZ(Math.PI / 2)
+      geos.push(holm, spr)
+      for (const q of [-halb, halb]) { const m = new THREE.Mesh(holm, leiterMat); m.position.x = q; m.castShadow = true; g.add(m) }
+      for (let q = 0.2; q < len - 0.1; q += 0.28) { const m = new THREE.Mesh(spr, leiterMat); m.position.y = q; g.add(m) }
+      const y = b.clone().sub(a).normalize(), quer = l.quer ? Rdir(l.quer) : new THREE.Vector3(1, 0, 0)
+      g.matrixAutoUpdate = false; g.matrix.makeBasis(quer, y, quer.clone().cross(y)).setPosition(a); g.visible = false
+      scene.add(g); risse.push({ m: g, s: ph.t0 + (l.ab || 0), step: ph.step, e: ph.t1 })
+    }
+    for (const q of k.seile || []) {
+      const g = new THREE.Group()
+      for (const [dx, dy] of [[0, -1500], [0, 1500]]) {
+        const v = new THREE.Vector3(-dx * MM, 2.4, dy * MM), m = new THREE.Mesh(seilGeo, seilMat)
+        m.position.copy(R([dx, dy, 0])); m.scale.y = v.length()
+        m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize())
+        g.add(m)
+      }
+      const auf = new THREE.Mesh(seilGeo, seilMat); auf.position.y = 2.4; auf.scale.set(1.4, 12, 1.4); g.add(auf)
+      g.visible = false
+      scene.add(g)
+      seile.push({ g, p: R([q.x, q.y, q.z]), s: ph.t0 + q.start, e: ph.t0 + q.start + q.dauer, h: q.hoehe * MM })
+    }
+  }
+  // In Schritten mit Drehbuch ist alles, was schon steht, hellgrau: nur die Teile dieses Schritts haben Farbe
+  const grauMat = new THREE.MeshStandardMaterial({ color: '#cfccc5', roughness: 0.95 })
+  for (const m of wandKontext) m.userData.farbig = m.material
+  // Durchsichtiges Holz, damit man sieht, wie weit und in welchem Winkel eine Schraube darin steckt
+  const glasMat = new THREE.MeshStandardMaterial({ color: '#d9b27c', roughness: 0.6, transparent: true, opacity: 0.32, depthWrite: false })
+  const personen = [1, 2].map((nr) => { const g = createPerson(nr); g.visible = false; scene.add(g); return g })
+
   if (look) {
     look.upgrade(scene)
     for (const m of mats.values()) if (m.userData.tint != null) m.color.setHex(m.userData.tint)
@@ -458,15 +569,28 @@ export function createRoofScene(container, hooks = {}, source) {
     camGoal.pos.copy(c).addScaledVector(out, r * 1.05)
     camGoal.pos.y = Math.max(groundY + 1.6, c.y + r * 0.32) // flacher Blick: Horizont und Himmel bleiben im Bild
   }
+  const HOCH = 16 / 10
+  /** feste Kamera eines Kapitels; auf schmalen Bildschirmen weiter weg, damit derselbe Ausschnitt zu sehen ist */
+  function kapitelKamera(k) {
+    const z = R(k.kamera.ziel), p = R(k.kamera.pos)
+    camGoal.target.copy(z)
+    camGoal.pos.copy(p.sub(z).multiplyScalar(Math.min(2.2, Math.max(1, HOCH / camera.aspect))).add(z))
+  }
+  const ACHSE_Y = new THREE.Vector3(0, 0, 1) // Revit y quer zum First (Vorzeichen: Spitze kippt nach +x)
+  for (const tr of tracks) { const w = weg.find((q) => q.b === tr.m.userData.part && (!q.teil || q.teil.includes(tr.teil))); tr.weg = w ? w.s : Infinity }
+  const drehung = (tt, q) => { const x = clamp((tt - q.s) / (q.e - q.s)); return x * x * (3 - 2 * x) }
   function apply() {
     const tt = state.t
+    const jetzt = currentPhase()
+    const glas = (jetzt.kap && jetzt.kap.glas) || []
+    const ohne = (!state.free && jetzt.kap && jetzt.kap.ohne) || []
     for (const tr of tracks) {
       const x = (tt - tr.s) / (tr.e - tr.s)
       const m = tr.m
-      m.visible = tt >= tr.s
+      m.visible = (tt >= tr.s || (!!tr.kran && tt >= tr.kran.s)) && tt < tr.weg && !ohne.includes(m.userData.seite) && !ohne.includes(m.userData.part.rolle)
       // Bewegung: Holz sanft absetzen, Schrauben gleichmäßig eintreiben
       const k = tr.schraube ? clamp((x - 0.25) / 0.75) : ease(x)
-      const op = clamp(x * 3.5)
+      const op = tr.kran ? clamp((tt - tr.kran.s) * 3) : clamp(x * 3.5)
       const glow = tt < tr.s ? 0 : tt < tr.e ? 1 : clamp(1 - (tt - tr.e) / 1.2)
       if (op < 1 || glow > 0) {
         if (!tr.live) { tr.live = tr.base.clone(); tr.live.emissive = new THREE.Color() }
@@ -474,17 +598,63 @@ export function createRoofScene(container, hooks = {}, source) {
         tr.live.transparent = op < 1 || glas != null; tr.live.opacity = op * (glas != null ? glas : 1); tr.live.depthWrite = op >= 1 && glas == null
         tr.live.emissive.copy(BLACK).lerp(GLOW, glow * 0.6)
         m.material = tr.live
-      } else m.material = tr.base
-      m.position.copy(tr.from).multiplyScalar(1 - k)
+      } else m.material = jetzt.kap && tr.step !== jetzt.step && m.userData.part.bauteilart !== 'Gerüst' && !(jetzt.kap.farbig || []).includes(m.userData.part) ? grauMat : tr.base
+      if (tr.lager) { // liegt im Paket, wird angehoben, verschoben und abgesetzt
+        const q = ease(x)
+        m.position.copy(tr.lager).multiplyScalar(1 - q)
+        m.position.y += tr.hub * Math.min(1, 4 * Math.min(clamp(x), 1 - clamp(x)))
+        if (tr.kran) m.position.y += tr.kran.h * (1 - ease((tt - tr.kran.s) / (tr.kran.e - tr.kran.s)))
+      } else m.position.copy(tr.from).multiplyScalar(1 - k)
+      if (tr.kipp) {
+        const w = -tr.kipp.sgn * (Math.PI / 2) * (1 - ease((tt - tr.kipp.s) / (tr.kipp.e - tr.kipp.s)))
+        m.quaternion.setFromAxisAngle(ACHSE_Y, w)
+        m.position.sub(tr.kipp.p).applyQuaternion(m.quaternion).add(tr.kipp.p)
+      }
+      if (tr.dreh) { // Wandrahmen: Endlage ist stehend, davor liegt er mit dem Rähm zur Hausmitte
+        m.quaternion.setFromAxisAngle(tr.dreh.achse, (Math.PI / 2) * (1 - drehung(tt, tr.dreh)))
+        m.position.sub(tr.dreh.p).applyQuaternion(m.quaternion).add(tr.dreh.p)
+      }
+      if (glas.includes(m.userData.part) && tt >= tr.e) m.material = glasMat
+      if (jetzt.kap && (jetzt.kap.grau || []).includes(m.userData.part)) m.material = grauMat
     }
-    const ph = currentPhase()
+    const ph = jetzt
+    const kap = ph.kap
+    for (const r of risse) r.m.visible = ph.step === r.step && tt >= r.s && tt < (r.e ?? Infinity)
+    for (const q of seile) {
+      const x = (tt - q.s) / (q.e - q.s)
+      q.g.visible = x >= 0 && x < 1.15
+      q.g.position.copy(q.p); q.g.position.y += q.h * (1 - ease(x))
+    }
+    const leute = (kap && kap.personen) || []
+    personen.forEach((g, i) => {
+      const p = leute.find((q) => q.nr === i + 1)
+      g.visible = !!p
+      if (!p) return
+      g.position.copy(R(p.pos))
+      const q = p.mitKippen && kippen.get(p.mitKippen.id)
+      if (q) { // geht mit dem Rahmen auf die Wand zu: erst am Rähm, ab 1,75 m Höhe an den Ständern
+        const a = (Math.PI / 2) * drehung(tt, q), r = p.mitKippen.r, weit = r * Math.sin(a) > 1750 ? 1750 / Math.tan(a) : r * Math.cos(a)
+        g.position.addScaledVector(Rdir(q.rein), (weit - r) * MM)
+      }
+      g.rotation.y = Math.atan2(p.blick[0] - p.pos[0], -(p.blick[1] - p.pos[1]))
+    })
+    if (kap) {
+      const da = (x) => tt - ph.t0 >= (x.ab || 0)
+      const masse = (kap.masse || []).filter(da), fahnen = (kap.fahnen || []).filter(da)
+      overlay.set(`${phases.indexOf(ph)}|${masse.length}|${fahnen.length}`, { masse, fahnen })
+    } else overlay.set('', null)
     const jetztLfd = ph.step && ph.step.lfd != null ? ph.step.lfd : Infinity
-    for (const m of wandKontext) m.visible = m.userData.lfd < jetztLfd
+    const da = (!state.free && kap && kap.waende) || null // nur diese Nachbarwände zeigen (Innenwände stünden sonst im Bild)
+    for (const m of wandKontext) {
+      const u = m.userData
+      m.visible = u.lfd < jetztLfd && !(u.echt && ohne.includes(u.modul)) && !(da && !da.includes(u.echt ? u.an : u.modul))
+      m.material = glas.includes('wand') || glas.includes(u.modul) ? glasMat : kap ? (u.echt ? u.farbig : grauMat) : u.farbig
+    }
     zone.material.opacity = ph.leer ? 0.07 : 0
     zoneEdges.material.opacity = ph.leer ? 0.9 : 0
     zone.visible = !!ph.leer
-    // Kamera folgt dem Teilschritt (z. B. ein Sparrenpaar mit seinen Schrauben), damit Verbinder erkennbar sind
-    if (!state.free) aimAt(ph.leer || ph.step.box.isEmpty() ? all : ph.box && !ph.box.isEmpty() ? ph.box : ph.step.box)
+    // Kapitel haben ihre feste Kamera; Schritte ohne Drehbuch zeigen den ganzen Schritt, ohne je Teilschritt zu springen
+    if (!state.free) { if (kap) kapitelKamera(kap); else aimAt(ph.leer || ph.step.box.isEmpty() ? all : ph.step.box) }
     emit()
   }
   function emit() {
@@ -492,7 +662,7 @@ export function createRoofScene(container, hooks = {}, source) {
     const ph = currentPhase()
     hooks.onFrame({
       t: state.t, playing: state.playing, free: state.free,
-      phase: { text: ph.text, step: ph.step.nr, stepTitle: ph.step.title, lage: ph.step.lage, index: phases.indexOf(ph) },
+      phase: { text: ph.text, titel: ph.kap ? ph.kap.titel : null, step: ph.step.nr, stepTitle: ph.step.title, lage: ph.step.lage, index: phases.indexOf(ph) },
       tag: null,
       selected: state.selected,
     })
@@ -549,6 +719,7 @@ export function createRoofScene(container, hooks = {}, source) {
     }
     controls.update()
     if (look) look.render(); else renderer.render(scene, camera)
+    overlay.render()
     raf = requestAnimationFrame(loop)
   }
   raf = requestAnimationFrame(loop)
@@ -585,6 +756,9 @@ export function createRoofScene(container, hooks = {}, source) {
       for (const m of mats.values()) m.dispose()
       betonMat.dispose(); ground.geometry.dispose(); ground.material.dispose()
       zoneGeo.dispose(); zone.material.dispose(); zoneEdges.geometry.dispose(); zoneEdges.material.dispose()
+      rissMat.dispose(); kantenMat.dispose(); nagelMat.dispose(); schnurMat.dispose(); grauMat.dispose(); gitterMat.dispose(); glasMat.dispose(); seilMat.dispose()
+      for (const g of personen) { g.traverse((o) => o.geometry && o.geometry.dispose()); g.userData.mats.forEach((m) => m.dispose()) }
+      overlay.dispose()
       if (look) look.dispose()
       renderer.dispose()
       if (renderer.domElement.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement)

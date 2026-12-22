@@ -205,7 +205,7 @@ export const stepTemplatesV4 = {
     focus: 'Rahmen',
     time: '30 min bei 2 Personen',
     text:
-      'Schwelle, {n:Ständer} Ständer und Rähm werden liegend auf der Bodenplatte ausgelegt und verschraubt. Halte das Achsmaß von {raster} ein und prüfe die Diagonalen: Sind beide gleich lang, ist der Rahmen rechtwinklig. Der Rahmen bleibt nackt, beplankt wird erst, wenn alle Wände stehen.',
+      'Schwelle, Ständer und Rähm werden liegend auf der Bodenplatte ausgelegt und verschraubt. Danach die Diagonalen messen: Sind beide gleich lang, ist der Rahmen rechtwinklig. Der Rahmen bleibt nackt, beplankt wird erst, wenn alle Wände stehen.',
     notes: [
       'Diagonalen messen, bevor die letzte Schraube sitzt.',
       'Nackte Rahmen sind leicht, aber nicht steif: nicht an einer Ecke anheben.',
@@ -215,10 +215,9 @@ export const stepTemplatesV4 = {
     focus: 'Aufrichten',
     time: '15 min bei 2–3 Personen',
     text:
-      'Zuerst wird die untere Schwelle auf der Abdichtung gesetzt. Dann wird der Rahmen über ihre Außenkante aufgerichtet, lotrecht ausgerichtet und mit zwei Schrägstützen gesichert. Zum Schluss kommt innen eine Latte schräg über den Rahmen (Montagediagonale): Sie hält ihn rechtwinklig, bis die OSB-Platten drauf sind.',
+      'Zuerst wird die untere Schwelle auf der Abdichtung gesetzt. Dann wird der Rahmen über ihre Innenkante aufgerichtet, lotrecht ausgerichtet und mit zwei Richtstützen gesichert. Zum Schluss kommt innen eine Latte schräg über den Rahmen (Montagediagonale): Sie hält ihn rechtwinklig, bis die OSB-Platten drauf sind.',
     notes: [
       'Querwände halten die Wand nur gegen Umkippen, nicht gegen Verschieben in ihrer Ebene. Darum braucht jede Wand ihre Diagonale.',
-      'Innenwand an Außenwand: vorher einen OSB-Streifen an den Anschluss auf den Außenwandrahmen schrauben. Daran wird später die OSB innen luftdicht angeschlossen.',
       'Die Diagonale kommt auf die Seite, die zuletzt beplankt wird (Außenwand innen).',
     ],
   },
@@ -226,7 +225,7 @@ export const stepTemplatesV4 = {
     focus: 'Sicherung',
     time: '15 min bei 2 Personen',
     text:
-      'Die Wand wird mit der unteren Schwelle, den Nachbarwänden und an den Elementstößen verschraubt. [[Danach wird die Zugverankerung am Endständer befestigt.{?Zugverankerung}]] Die Stützen bleiben stehen, bis die Querwände stehen und das Kopfband liegt. Die Montagediagonale bleibt bis zur OSB.',
+      'Die Wand wird mit der unteren Schwelle, den Nachbarwänden und an den Elementstößen verschraubt. [[Danach wird die Zugverankerung am Endständer befestigt.{?Zugverankerung}]] Die Stützen bleiben stehen, bis die Querwände stehen und die Stöße oben mit Lochblechen verbunden sind. Die Montagediagonale bleibt bis zur OSB.',
     notes: ['Lot nach dem Verschrauben erneut prüfen.'],
   },
   'wand.wetterschutz': {
@@ -234,7 +233,7 @@ export const stepTemplatesV4 = {
     time: '30 min bei 2 Personen',
     text:
       'Wenn alle Wände stehen, wird jede Außenwand außen mit {n:Beplankung} Holzfaserplatten beplankt. Sie schützen das Gefach vor Regen. Aussteifend sind sie nicht, darum bleibt die Montagediagonale innen dran.',
-    notes: ['Nut und Feder oben, damit Wasser abläuft.', 'Vor dem Dach fertig sein, damit Decke und Dach auf eine geschlossene Hülle kommen.'],
+    notes: ['Vor dem Dach fertig sein, damit Decke und Dach auf eine geschlossene Hülle kommen.'],
   },
   'wand.leitungen': {
     focus: 'Leitungen',
@@ -254,7 +253,7 @@ export const stepTemplatesV4 = {
     focus: 'Aussteifung + Luftdichtung',
     time: '30 min bei 2 Personen',
     text:
-      'Innen kommen {n:Beplankung} OSB-Platten auf den Rahmen. Sie steifen die Wand dauerhaft aus und sind die luftdichte Ebene: alle Stöße und Anschlüsse (Boden, Decke, OSB-Streifen an den Innenwänden) werden verklebt. Erst wenn die ersten Platten verschraubt sind, wird die Montagediagonale abgenommen.',
+      'Innen kommen {n:Beplankung} OSB-Platten auf den Rahmen. Sie steifen die Wand dauerhaft aus und sind die luftdichte Ebene: alle Stöße und Anschlüsse (Boden, Decke, OSB-Streifen an den Innenwänden) werden verklebt. Erst wenn die ersten Platten genagelt sind, wird die Montagediagonale abgenommen.',
     notes: ['Die OSB wird danach nicht mehr durchbohrt, Leitungen laufen in der Installationsebene davor.', 'Klebeband für OSB-Stöße (luftdicht) verwenden.'],
   },
   'wand.installationsebene': {

@@ -76,7 +76,7 @@ export const catalog = {
   V: { name: 'Schraube VG 8×160', preis: 0.75, richtpreis: true },
   W: { name: 'Schraube VG 8×140', preis: 0.65, richtpreis: true },
   BF: { name: 'Schraube VG 8×300 (Sparrenfuß)', preis: 1.6, richtpreis: true },
-  BG: { name: 'Winkelverbinder 90×90×65', preis: 1.4, richtpreis: true },
+  BG: { name: 'Winkelverbinder 105×105×90', preis: 1.4, richtpreis: true },
   BH: { name: 'Breitrückenklammer 50', preis: 0.01, richtpreis: true },
   BI: { name: 'Tellerkopfschraube 6×120', preis: 0.28, richtpreis: true },
   BJ: { name: 'Rillennagel 3,1×90', preis: 0.03, richtpreis: true },
@@ -128,9 +128,22 @@ export const catalog = {
   DA: { name: 'Holzbauschraube 6×140', preis: 0.18, richtpreis: true },
   DB: { name: 'Edelstahl-Fassadenschraube 4,5×70', preis: 0.11, richtpreis: true },
   DC: { name: 'Edelstahl-Fassadenschraube 4,5×50', preis: 0.08, richtpreis: true },
+  // Gerüst (codes.json 2.5): Miete samt Auf- und Abbau, kein Kaufteil
+  DG: { name: 'Fassadengerüst 73 cm (Miete)', preis: null },
+  DH: { name: 'Dachfang mit Schutzwand 2 m (Miete)', preis: null },
+  DI: { name: 'Gerüstleiter (Miete)', preis: null },
   // 21.12.2026: Bodenplatte (Sperrbahn) und Aussteifung der Wände (Lochblech über den Elementstoß)
   DD: { name: 'Mauersperrbahn R 500, 19 cm (Außenwand)', preis: 3.2, einheit: 'm2', richtpreis: true },
   DE: { name: 'Mauersperrbahn R 500, 14 cm (Innenwand)', preis: 3.2, einheit: 'm2', richtpreis: true },
+  // 22.12.2026 (codes.json 2.6): Wände im Detailgrad der Dachschritte. Hilfsmittel: Miete bzw. Verschnitt, kein Kaufteil
+  DJ: { name: 'Ausgleichsklötze Kunststoff 70×70', preis: 0.35, richtpreis: true },
+  DK: { name: 'Quellmörtel zum Unterstopfen', preis: null },
+  DL: { name: 'Richtstütze bis 2,60 m (Miete)', preis: null },
+  DM: { name: 'Dachlatte 30/50, Montagehilfe (mehrfach nutzen)', preis: null },
+  DN: { name: 'Anschlagbrett 24×200, 30 cm (Verschnitt)', preis: null },
+  DP: { name: 'Unterleghölzer 8 cm (Verschnitt)', preis: null },
+  DQ: { name: 'Luftdicht-Klebeband 60 mm', preis: 0.9, einheit: 'lfm', richtpreis: true },
+  DR: { name: 'Luftdicht-Anschlussband 150 mm', preis: 2.6, einheit: 'lfm', richtpreis: true },
   DF: { name: 'Lochblech 60×2, 40 cm, mit 16 Kammnägeln', preis: 4.5, richtpreis: true },
 }
 
@@ -156,7 +169,15 @@ export function formatMaterial(code) {
     case 'RSP': return `Rauspund Fichte ${typ} mm`
     case 'LAT': return `Dachlatte ${typ} ${m} mm`
     case 'DOU': return code.split('-').length > 2 ? `Douglasie ${m} mm${typ === 'STP' ? ' (Stülpschalung)' : ''}` : `Douglasie ${typ.replace(/x/g, ' × ')} mm gehobelt`
+    case 'GER': return 'Miete, stellt der Gerüstbauer'
     case 'BRE': return `Brett ${typ} ${m} mm`
+    case 'AGK': return 'Ausgleichsklötze, Stärken 1 bis 10 mm'
+    case 'QM': return 'Quellmörtel, Sackware'
+    case 'RST': return 'Stahl, ausziehbar'
+    case 'MDG': return 'Dachlatte S10 30 × 50 mm'
+    case 'ANB': return `Brett ${code.slice(4).replace(/x/g, ' × ')} mm`
+    case 'UNTERLAGE': return 'KVH-Reste 80 × 160 mm, 30 cm lang'
+    case 'KLB': return `Klebeband ${typ} mm`
     case 'UDB': return 'Unterdeckbahn diffusionsoffen'
     case 'WRB': return `Windrispenband ${m} mm`
     case 'GKB': return `Gipskarton GKB ${typ.replace('.', ',')} mm`
