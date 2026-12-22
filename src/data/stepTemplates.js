@@ -215,7 +215,7 @@ export const stepTemplatesV4 = {
     focus: 'Aufrichten',
     time: '15 min bei 2–3 Personen',
     text:
-      'Zuerst wird die untere Schwelle auf der Abdichtung gesetzt. Dann wird der Rahmen über ihre Innenkante aufgerichtet, lotrecht ausgerichtet und mit zwei Richtstützen gesichert. Zum Schluss kommt innen eine Latte schräg über den Rahmen (Montagediagonale): Sie hält ihn rechtwinklig, bis die OSB-Platten drauf sind.',
+      'Zuerst wird die untere Schwelle auf der Abdichtung gesetzt. Dann wird der Rahmen über ihre Kante aufgerichtet, lotrecht ausgerichtet und mit zwei Richtstützen gesichert. Zum Schluss kommt eine Latte schräg über den Rahmen (Montagediagonale): Sie hält ihn rechtwinklig, bis die OSB-Platten drauf sind.',
     notes: [
       'Querwände halten die Wand nur gegen Umkippen, nicht gegen Verschieben in ihrer Ebene. Darum braucht jede Wand ihre Diagonale.',
       'Die Diagonale kommt auf die Seite, die zuletzt beplankt wird (Außenwand innen).',
