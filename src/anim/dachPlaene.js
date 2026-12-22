@@ -10,6 +10,7 @@ import { C, bbox, esc, f1, quaderCorners } from './roofPlan.js'
 
 import { AKZENT, M, TEXT, VW, blatt, cm2, grundriss, himmel, hinweis, kreis, legende, linie, mass, mx, nord, nummer, pfeil, poly, rahmen, rect, rolle, text, titel } from './zeichnen.js'
 import { BLATT2 } from './dachPlaene2.js'
+import { BLATT_BODEN } from './bodenPlaene.js'
 
 /* ── DE.01 Gerüst ── */
 function geruestBlatt(plan, exp) {
@@ -240,7 +241,7 @@ function plattenBlatt(plan, exp) {
   return blatt(o, Math.max(ym + 110, B5 + d * S5 + 110), plan.step, [['Verlegeplan', 0, 0, VW, Y2 - 36], ['Nägel', 0, Y2 - 36, 936, ym + 130 - Y2], ['Fugen', 936, Y2 - 36, VW - 936, B5 + d * S5 + 110 - Y2]])
 }
 
-const BLATT = { 'DE.01': geruestBlatt, 'DE.03': balkenBlatt, 'DE.04': plattenBlatt, ...BLATT2 }
+const BLATT = { 'DE.01': geruestBlatt, 'DE.03': balkenBlatt, 'DE.04': plattenBlatt, ...BLATT2, ...BLATT_BODEN }
 
 /** Ein Bild des Blatts als eigenes SVG */
 export function blattBild(b, i) {
@@ -249,6 +250,6 @@ export function blattBild(b, i) {
 }
 /** Eigenes Blatt des Schritts oder null (dann zeichnet roofSvg) */
 export function dachBlatt(plan, exp) {
-  const f = BLATT[plan.stepId]
+  const f = BLATT[plan.stepId || plan.step.id]
   return f ? f(plan, exp) : null
 }

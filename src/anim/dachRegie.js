@@ -14,6 +14,7 @@
 import { cm } from './stepPlan.js'
 import { belag, box, cm2, geruestSeite } from './regieHilfe.js'
 import { DREHBUCH2 } from './dachRegie2.js'
+import { DREHBUCH_BODEN } from './bodenRegie.js'
 
 export { geruestSeite }
 
@@ -293,10 +294,10 @@ function deckenplatten(step, teile, h, alle) {
   ] }
 }
 
-const DREHBUCH = { 'DE.01': geruest, 'DE.03': deckenbalken, 'DE.04': deckenplatten, ...DREHBUCH2 }
+const DREHBUCH = { 'DE.01': geruest, 'DE.03': deckenbalken, 'DE.04': deckenplatten, ...DREHBUCH2, ...DREHBUCH_BODEN }
 
 /** @returns {{kapitel: object[]}|null} */
-export function regie(step, teile, haus, alle = teile) {
+export function regie(step, teile, haus, alle = teile, exp = null) {
   const f = DREHBUCH[step.id]
-  return f && teile.length ? f(step, teile, haus, alle) : null
+  return f && teile.length ? f(step, teile, haus, alle, exp) : null
 }

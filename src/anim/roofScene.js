@@ -384,7 +384,7 @@ export function createRoofScene(container, hooks = {}, source) {
   for (const s of steps) {
     const teile = exp.bauteile.filter((b) => b.schritt === s.id && (b.profil || b.lage || b.teile)).sort((a, b) => a.reihenfolge - b.reihenfolge).map(wandId ? stab : (b) => b)
     const st = { id: s.id, nr: s.nr, title: s.titel, t0: t, lfd: s.lfd, box: new THREE.Box3(), lage: s.montage && s.montage.stand ? `Stand: ${s.montage.stand}` : s.id }
-    const buch = wandId ? wandRegie(s, exp, wandId, stab) : regie(s, teile, haus, exp.bauteile)
+    const buch = wandId ? wandRegie(s, exp, wandId, stab) : regie(s, teile, haus, exp.bauteile, exp)
     if (buch) {
       t = kapitelBauen(buch, st, teile, t)
     } else if (!teile.length) {
