@@ -27,7 +27,38 @@ export function wandRegie(step, exp, modul, stab = alsStab) {
   const teile = w0.teile.map(stab)
   const w = { ...w0, teile, rolle: (...r) => teile.filter((b) => r.includes(b.rolle)).map(w0.ort).sort((a, b) => a.u0 - b.u0 || a.z0 - b.z0) }
   const im = teile.filter((b) => b.schritt === step.id)
-  return f(w, (...r) => w.rolle(...r).filter((q) => im.includes(q.b)), step, exp)
+  return ohneSichtsperre(f(w, (...r) => w.rolle(...r).filter((q) => im.includes(q.b)), step, exp), w, step, exp)
+}
+
+/** Stehende Wände, die zwischen Kamera und Geschehen liegen, im jeweiligen Kapitel ausblenden (Innenräume sind sonst zugestellt) */
+function ohneSichtsperre(buch, w, step, exp) {
+  const waende = exp.module.filter((m) => /^W\d/.test(m.id)).map((m) => m.id)
+  const stehen = waende.filter((id) => id !== w.modul && exp.schritte.some((s) => s.modul === id && s.vorlage === 'wand.aufrichten' && s.lfd < step.lfd)).map((id) => {
+    const o = exp.bauteile.filter((b) => b.modul === id && b.lage && /^(BP|TP)$/.test(b.rolle)).map(w.ort)
+    return { id, a: [Math.min(...o.map((q) => q.u0)), Math.min(...o.map((q) => q.s0))], b: [Math.max(...o.map((q) => q.u1)), Math.max(...o.map((q) => q.s1))] }
+  })
+  const liegt = step.vorlage === 'wand.vormontage' || step.vorlage === 'wand.aufrichten'
+  const sperrt = (q, von, zu) => { // Strahl trifft den Quader der Wand, bevor er am Ziel ist
+    let t0 = 0, t1 = 1
+    for (let i = 0; i < 3; i++) {
+      const lo = i < 2 ? q.a[i] : 0, hi = i < 2 ? q.b[i] : w.H, d = zu[i] - von[i]
+      if (Math.abs(d) < 1e-6) { if (von[i] < lo || von[i] > hi) return false; continue }
+      const a = (lo - von[i]) / d, b = (hi - von[i]) / d
+      t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b))
+    }
+    return t0 < t1 && (1 - t0) * Math.hypot(...zu.map((v, i) => v - von[i])) > 260
+  }
+  let gesagt = false
+  for (const k of buch.kapitel) {
+    const von = w.Q(k.kamera.pos), ziel = w.Q(k.kamera.ziel), weit = Math.hypot(...von.map((v, i) => v - ziel[i])) > 3000
+    const punkte = [k.kamera.ziel, ...(k.fahnen || []).map((q) => q.an), ...(k.masse || []).flatMap((q) => [q.a, q.b]), ...(k.personen || []).map((p) => [p.pos[0], p.pos[1], p.pos[2] + 1000])].map(w.Q)
+    if (weit) for (const u of [0, w.lang / 2, w.lang]) punkte.push(...(liegt ? [[u, w.tief, 100], [u, w.tief + 1300, 100], [u, w.tief + 2600, 100]] : [[u, w.tief, 100], [u, w.tief, 1300], [u, w.tief, 2600]]))
+    const weg = stehen.filter((q) => punkte.some((p) => sperrt(q, von, p))).map((q) => q.id)
+    if (!weg.length) continue
+    k.waende = (k.waende || waende).filter((id) => !weg.includes(id))
+    if (!gesagt) { k.text += ' (Wände im Vordergrund sind ausgeblendet.)'; gesagt = true }
+  }
+  return buch
 }
 
 /** Achse des Holzes einer Latte in Wandrichtung (die Nägel stehen über und verschieben sonst die Mitte) */
@@ -46,7 +77,7 @@ const rahmen = (w) => w.rolle(...RAHMEN).concat(w.rolle('BP').filter((q) => q.z0
 function vormontage(w, im) {
   const { P, L, H, lang, tief, richt } = w, k = `kipp-${w.modul}`
   const auf = richt(0, -420, 0), leg = (q, start, dauer = 0.7, mehr = {}) => ({ b: q.b, start, dauer, von: auf, kippId: k, ...mehr })
-  const bp = im('BP'), tp = im('TP')[0], ulh = im('ULH')[0], all = im('ALL'), soe = im('SOE'), steht = (q) => Math.abs(q.b.teile.zyl[0][5] - q.b.teile.zyl[0][2]) > 60, slb = im('SLA').filter(steht), sla = im('SLA').filter((q) => !steht(q)), trl = im('TRL')
+  const bp = im('BP'), tp = im('TP')[0], ulh = im('ULH')[0], bok = im('BOK')[0], all = im('ALL'), soe = im('SOE'), steht = (q) => Math.abs(q.b.teile.zyl[0][5] - q.b.teile.zyl[0][2]) > 60, slb = im('SLA').filter(steht), sla = im('SLA').filter((q) => !steht(q)), trl = im('TRL')
   const stehend = im('ES', 'ST', 'AS', 'KS')
   // je Öffnung: Laibungen, die Ständer, in die der Sturz geschraubt wird (am Wandende der Randständer), Riegel, Füllhölzer
   const oeffnungen = im('HD').map((h) => {
@@ -62,18 +93,24 @@ function vormontage(w, im) {
   const oben = { pos: P(lang * 0.42, 6400, 4300), ziel: P(lang * 0.5, 1550, 0) }
   const weit = { pos: P(-2600, 8200, 5200), ziel: P(lang * 0.55, 1300, 0) }
   const eck = su.filter((q) => Math.abs(q.u - erst.u) < 5)
-  const li = eck[0], uS = erst.u
+  const li = eck[0], uS = erst.u, kante = Math.min(...eck.map((q) => (q.s0 + q.s1) / 2))
+  const gemischt = su.some((q) => q.b.b < 8) && su.some((q) => q.b.b >= 8)
   const dia = Math.hypot(lang, H - 80)
   const zahl = (n, wort, mehr = 'n') => `${n} ${wort}${n === 1 ? '' : mehr}`
   const kap = [
     {
       titel: 'Überblick', dauer: 5, kamera: weit,
-      text: `Ihr baut den Rahmen von ${w.modul} liegend auf der Bodenplatte, direkt neben seinem Platz. Das Rähm zeigt zur Hausmitte. So müsst ihr ihn später nur hochkippen.`,
+      text: `Ihr baut den Rahmen von ${w.modul} liegend auf der Bodenplatte, direkt neben seinem Platz. ${w.aw ? 'Das Rähm zeigt zur Hausmitte.' : bok ? 'Der Raum ist hier schmaler als die Wand hoch, darum liegt er schräg auf zwei Böcken.' : 'Er liegt auf der Seite, auf der noch keine Wand im Weg steht.'} So müsst ihr ihn später nur hochkippen.`,
       schnur: [[P(0, 0, OK + 2), P(lang, 0, OK + 2)], [P(0, tief, OK + 2), P(lang, tief, OK + 2)], [P(0, 0, OK + 2), P(0, tief, OK + 2)], [P(lang, 0, OK + 2), P(lang, tief, OK + 2)]].map(([a, b]) => ({ a, b, breit: 30 })),
-      fahnen: [{ an: P(lang * 0.5, tief / 2, OK), text: `Hier steht ${w.modul} später`, dx: 60, dy: -110 }, { an: P(lang * 0.5, 1700, OK), text: 'Hier liegt der Rahmen beim Bauen', dx: -40, dy: 100 }],
+      fahnen: [{ an: P(lang * 0.5, tief / 2, OK), text: `Hier steht ${w.modul} später`, dx: 60, dy: -110 }, { an: L(lang * 0.5, tief, 1600), text: 'Hier liegt der Rahmen beim Bauen', dx: -40, dy: 100 }],
       personen: [mann(w, 1, -500, 1200, OK, lang, 1200), mann(w, 2, lang * 0.7, 3600, OK, lang * 0.6, 0)],
     },
-    {
+    bok ? {
+      titel: 'Unterleghölzer und Böcke aufstellen', dauer: 6, kamera: { pos: P(-1500, 4600, 2900), ziel: P(lang * 0.5, 900, 300) },
+      text: `${ulh.b.menge} Holzklötze (${ulh.b.buchstabe}) an die Schwellenseite. Dazu zwei Klappböcke (${bok.b.buchstabe}), auf ${cm(bok.z1 - OK)} cm eingestellt, ${Math.round(((bok.s0 + bok.s1) / 2 - tief) / 10)} cm vor der Wand. Beide müssen gleich hoch sein, sonst verzieht sich der Rahmen.`,
+      bewegungen: [...ulh.b.teile.quader.map((_, i) => ({ b: ulh.b, teil: i, start: 0.4 + i * 0.45, dauer: 0.5, von: [0, 0, 250] })), { b: bok.b, start: 2.2, dauer: 0.9, von: [0, 0, 400] }],
+      masse: [{ a: P(-60, tief, OK + 5), b: P(-60, (bok.s0 + bok.s1) / 2, OK + 5), text: `${Math.round(((bok.s0 + bok.s1) / 2 - tief) / 10)} cm`, dx: -46, ab: 3.4 }, { a: P(bok.u0 - 60, (bok.s0 + bok.s1) / 2, OK), b: P(bok.u0 - 60, (bok.s0 + bok.s1) / 2, bok.z1), text: `${cm(bok.z1 - OK)} cm`, dx: -46, ab: 3.8 }],
+    } : {
       titel: 'Unterleghölzer auslegen', dauer: 5, kamera: oben,
       text: `${ulh.b.menge} kurze Holzklötze (${ulh.b.buchstabe}), 8 cm hoch, in zwei Reihen legen: eine für die Schwelle, eine für das Rähm. So bekommt ihr die Finger unter den Rahmen.`,
       bewegungen: ulh.b.teile.quader.map((_, i) => ({ b: ulh.b, teil: i, start: 0.4 + i * 0.45, dauer: 0.5, von: [0, 0, 250] })),
@@ -173,17 +210,17 @@ function vormontage(w, im) {
   })
   kap.push({
     titel: 'Erste Verbindung: zwei Schrauben je Ständer', dauer: 7.5, kamera: { pos: P(uS + 400, -260, 480), ziel: P(uS + 30, 230, 165) },
-    text: `Von außen durch die Schwelle in das Ende des Ständers: 2 Schrauben 8 × 160 (${li.b.buchstabe}), je 4 cm von der Kante. Der Ständer muss dabei fest an der Schwelle anliegen.`,
+    text: `Durch die Schwelle in das Ende des Ständers: 2 Schrauben ${cm(li.b.b * 10)} × ${Math.round(li.b.laenge)} (${li.b.buchstabe}), je ${cm(kante)} cm von der Kante. Der Ständer muss dabei fest an der Schwelle anliegen.`,
     bewegungen: eck.map((q, i) => ({ b: q.b, start: 0.8 + i * 1.8, dauer: 1.6, kippId: k })),
     glas: [bp[0].b, erst.b],
     masse: [
-      { a: L(uS, 0, 78), b: L(uS, eck[0].s0 < eck[1].s0 ? eck[0].s0 : eck[1].s0, 78), text: '4 cm', dx: 40, ab: 3 },
-      { a: L(uS, Math.max(eck[0].s0, eck[1].s0), 78), b: L(uS, tief, 78), text: '4 cm', dx: 40, ab: 4.4 },
+      { a: L(uS, 0, 78), b: L(uS, eck[0].s0 < eck[1].s0 ? eck[0].s0 : eck[1].s0, 78), text: `${cm(kante)} cm`, dx: 40, ab: 3 },
+      { a: L(uS, Math.max(eck[0].s0, eck[1].s0), 78), b: L(uS, tief, 78), text: `${cm(kante)} cm`, dx: 40, ab: 4.4 },
     ],
-    fahnen: [{ an: L(uS, 40, 150), text: 'geht 8 cm in den Ständer', dx: 150, dy: -90, ab: 4.6 }],
+    fahnen: [{ an: L(uS, 40, 150), text: `geht ${cm(li.b.laenge - 80)} cm in den Ständer`, dx: 150, dy: -90, ab: 4.6 }],
   }, {
     titel: 'Alle Ständer verschrauben', dauer: 0.6 + (su.length + so.length) * 0.16 + 1.6, kamera: { pos: P(-1500, 5200, 3300), ziel: P(lang * 0.55, 1350, 80) },
-    text: `Unten und oben an jedem Ständer 2 Schrauben. Achtung: Die schmalen Laibungsständer bekommen unten die dünneren 6 × 140${su.find((q) => q.b.b < 8) ? ` (${su.find((q) => q.b.b < 8).b.buchstabe})` : ''}, dickere würden sie spalten.`,
+    text: `Unten und oben an jedem Ständer 2 Schrauben.${gemischt ? ` Achtung: Die schmalen Laibungsständer bekommen unten die dünneren 6 × 140 (${su.find((q) => q.b.b < 8).b.buchstabe}), dickere würden sie spalten.` : ` Alle sind gleich: ${cm(li.b.b * 10)} × ${Math.round(li.b.laenge)} (${li.b.buchstabe}).`}`,
     bewegungen: [...su.filter((q) => !eck.includes(q)), ...so].map((q, i) => ({ b: q.b, start: 0.4 + i * 0.16, dauer: 0.5, kippId: k })),
     fahnen: [{ an: L(lang * 0.4, 0, 80), text: `Schwelle: ${su.length} Schrauben`, dx: 60, dy: -90, ab: 0.4 + su.length * 0.16 }, { an: L(lang * 0.4, 0, H), text: `Rähm: ${so.length} Schrauben`, dx: 40, dy: 90, ab: 0.4 + (su.length + so.length) * 0.16 }],
   }, {
@@ -210,23 +247,24 @@ function vormontage(w, im) {
 /* ── 02 Aufrichten ── */
 function aufrichten(w, im, step) {
   const { P, L, H, lang, tief, richt } = w, k = `kipp-${w.modul}`
-  const bp = im('BP'), sb = im('SB'), anb = im('ANB')[0], stw = im('STW'), mdg = im('MDG')[0]
-  const alt = rahmen(w).map((q) => q.b), ulh = w.rolle('ULH').map((q) => q.b)
+  const bp = im('BP'), sb = im('SB'), anb = im('ANB')[0], stw = im('STW'), ern = im('ERN'), mdg = im('MDG')[0]
+  const alt = rahmen(w).map((q) => q.b), ulh = w.rolle('ULH', 'BOK').map((q) => q.b)
   const kg = step.montage && step.montage.gewicht_kg
   const r = H - 80
   const innen = { pos: P(lang * 0.2 - 1500, 7300, 3000), ziel: P(lang * 0.5, 1300, 900) }
   const seite = { pos: P(-5200, 3900, 2200), ziel: P(lang * 0.4, 1300, 1000) }
   const b1 = sb[0], z1 = b1.b.teile.zyl[0], q1 = w.Q(z1), kapS = bp[0].u0 + 0
+  const hinten = stw[0].s0 < -300, boden = w.aw ? GEL : OK, fuss = (q) => (hinten ? q.s0 + 100 : q.s1 - 80)
   const a0 = anb.b.teile.quader.map((_, i) => i)
   const kap = [{
     titel: 'Überblick', dauer: 5, kamera: seite, farbig: alt,
     text: `Der Rahmen liegt fertig neben seinem Platz${kg ? ` und wiegt rund ${Math.round(kg / 10) * 10} kg` : ''}. Jetzt kommt die untere Schwelle auf den Boden, dann wird er auf ihr hochgekippt.`,
-    fahnen: [{ an: P(lang * 0.3, tief / 2, 0), text: 'Platz der unteren Schwelle', dx: -90, dy: 100 }, { an: L(lang * 0.5, 0, H), text: 'Hier wird angehoben', dx: 60, dy: -90 }],
+    fahnen: [{ an: P(Math.min(lang * 0.3, bp[0].u1 - 40), tief / 2, 0), text: 'Platz der unteren Schwelle', dx: -90, dy: 100 }, { an: L(lang * 0.5, 0, H), text: 'Hier wird angehoben', dx: 60, dy: -90 }],
   }, {
     titel: 'Untere Schwelle legen', dauer: 6, kamera: { pos: P(-1200, -1500, 950), ziel: P(420, 90, 20) }, farbig: alt,
     text: `Die untere Schwelle (${bp[0].b.buchstabe}) auf Sperrbahn und Ausgleichsklötze an die Risslinie legen. Sie liegt auf jedem Klotz satt auf.`,
     bewegungen: bp.map((q, i) => ({ b: q.b, start: 0.5 + i * 1.1, dauer: 1.1, von: richt(0, -500, 250) })),
-    fahnen: [{ an: P(420, tief + 15, -2), text: 'Sperrbahn', dx: 150, dy: -40, ab: 1.8 }, { an: P(40, 45, -9), text: 'Ausgleichsklotz unter jedem Ständer', dx: -70, dy: 100, ab: 1.8 }],
+    fahnen: [{ an: P(Math.min(420, bp[0].u1 - 20), tief + 15, -2), text: 'Sperrbahn', dx: 150, dy: -40, ab: 1.8 }, { an: P(40, 45, -9), text: 'Ausgleichsklotz unter jedem Ständer', dx: -70, dy: 100, ab: 1.8 }],
   }, {
     titel: 'Betonschraube versenken', dauer: 8, kamera: { pos: P(q1[0] + 420, -520, 360), ziel: P(q1[0] + 20, tief / 2, 0) }, farbig: alt,
     text: `Mit dem 30er Forstnerbohrer 1,2 cm tief ansenken, durch die Schwelle in den Beton bohren, Loch ausblasen, Betonschraube (${b1.b.buchstabe}) eindrehen. Ihr Kopf darf nicht herausstehen, sonst liegt der Rahmen darauf.`,
@@ -239,40 +277,45 @@ function aufrichten(w, im, step) {
     bewegungen: sb.slice(1).map((q, i) => ({ b: q.b, start: 0.4 + i * 0.7, dauer: 0.7 })),
     masse: sb.map((q, i) => ({ a: P(i ? sb[i - 1].u : kapS, tief / 2, 84), b: P(q.u, tief / 2, 84), text: cm(q.u - (i ? sb[i - 1].u : kapS)), dy: i % 2 ? 22 : -20, ab: i * 0.7 })).filter((m, i) => !(i && sb[i - 1].u < bp[0].u1 && sb[i].u > bp[0].u1)),
   }, {
-    titel: 'Anschlagbretter außen anschrauben', dauer: 5.5, kamera: { pos: P(anb.u0 - 900, -1900, 900), ziel: P(anb.u0 + 350, 60, 120) }, farbig: alt,
-    text: `${anb.b.menge} kurze Bretter (${anb.b.buchstabe}) außen an die untere Schwelle schrauben. Sie stehen 22 cm über und stoppen den Rahmen, sobald er senkrecht steht.`,
+    titel: `Anschlagbretter ${w.aw ? 'außen' : 'auf der Rückseite'} anschrauben`, dauer: 5.5, kamera: { pos: P(anb.u0 - 900, -1900, 900), ziel: P(anb.u0 + 350, 60, 120) }, farbig: alt,
+    text: `${anb.b.menge} kurze Bretter (${anb.b.buchstabe}) ${w.aw ? 'außen' : 'auf der Seite, zu der der Rahmen hochkippt,'} an die untere Schwelle schrauben. Sie stehen 22 cm über und stoppen den Rahmen, sobald er senkrecht steht.`,
     bewegungen: a0.flatMap((i) => [{ b: anb.b, teil: `q${i}`, start: 0.4 + i * 1.3, dauer: 0.8, von: richt(0, -250, 0) }, { b: anb.b, teil: [0, 1, 2, 3].map((j) => i * 4 + j), start: 1.3 + i * 1.3, dauer: 0.6 }]),
     masse: [{ a: P(anb.u0 - 25, -26, 80), b: P(anb.u0 - 25, -26, 300), text: '22 cm', dx: -44, ab: 2 }],
   }]
   const hand = Math.round((kg || 0) / 20) * 5, griff = [lang * 0.3, lang * 0.7]
   kap.push({
     titel: 'Zu zweit am Rähm anfassen', dauer: 5.5, kamera: { pos: P(-2600, 6400, 2300), ziel: P(lang * 0.5, 2300, 300) }, farbig: alt,
-    text: `Richtstützen und Schrauber griffbereit legen. Dann stellt ihr euch an das Rähm, jeder etwa ein Drittel vom Ende entfernt.${hand ? ` Zu Beginn hebt jeder rund ${hand} kg, danach wird es leichter.` : ''} Aus den Knien heben, nicht aus dem Rücken.`,
+    text: `Richtstützen${ern.length ? ', Erdnägel' : ''} und Schrauber griffbereit legen. Dann stellt ihr euch an das Rähm, jeder etwa ein Drittel vom Ende entfernt.${hand ? ` Zu Beginn hebt jeder rund ${hand} kg, danach wird es leichter.` : ''} Aus den Knien heben, nicht aus dem Rücken.`,
     masse: [{ a: L(0, 0, H + 40), b: L(griff[0], 0, H + 40), text: `${cm(griff[0])} cm`, dy: 22, ab: 0.8 }, { a: L(griff[1], 0, H + 40), b: L(lang, 0, H + 40), text: `${cm(lang - griff[1])} cm`, dy: 22, ab: 0.8 }],
     fahnen: griff.map((u, i) => ({ an: L(u, 0, H), text: `Person ${i + 1} fasst hier an`, dx: i ? 110 : -110, dy: -110, ab: 1.6 })),
     personen: griff.map((u, i) => mann(w, i + 1, u, tief + r + 330, OK, u, 0)),
   })
   kap.push({
     titel: 'Aufrichten', dauer: 10, kamera: seite, farbig: [...alt, ...bp.map((q) => q.b)],
-    text: `Langsam hochkippen. Der Rahmen dreht sich über die Innenkante der unteren Schwelle. Beide gehen auf die Wand zu und drücken erst am Rähm, dann an den Ständern weiter hoch. Sonst ist niemand im Kippbereich.`,
-    kippen: [{ id: k, start: 1, dauer: 7, p: P(0, tief, 80), achse: w.achse, rein: w.rein }],
+    text: `Langsam hochkippen. Der Rahmen dreht sich über die ${w.aw ? 'Innenkante' : 'Vorderkante'} der unteren Schwelle. Beide gehen auf die Wand zu und drücken erst am Rähm, dann an den Ständern weiter hoch. Sonst ist niemand im Kippbereich.`,
+    kippen: [{ id: k, start: 1, dauer: 7, p: P(0, tief, 80), achse: w.achse, rein: w.rein, neigung: w.neigung }],
     weg: ulh.map((b) => ({ b, start: 8.4 })),
     fahnen: [{ an: P(lang, tief, 80), text: 'dreht sich um diese Kante', dx: 90, dy: 90, ab: 0.6 }, { an: P(anb.u0 + 100, 0, 290), text: 'Anschlagbrett stoppt', dx: -100, dy: -70, ab: 6.6 }],
     personen: griff.map((u, i) => ({ ...mann(w, i + 1, u, tief + r + 330, OK, u, 0), mitKippen: { id: k, r } })),
   }, {
-    titel: 'Ausrichten und abstützen', dauer: 8, kamera: { pos: P(-3000, 5600, 2300), ziel: P(lang * 0.45, 700, 1000) }, farbig: alt, grau: [],
-    text: `Rahmen seitlich auf das Ende der unteren Schwelle schieben. Dann ${stw.length} Richtstützen (${stw[0].b.buchstabe}) innen anschrauben und so lange drehen, bis die 2-m-Wasserwaage an beiden Enden Lot zeigt.`,
-    bewegungen: stw.map((q, i) => ({ b: q.b, start: 0.5 + i * 1.5, dauer: 1.1, von: richt(0, 500, 200) })),
-    masse: [{ a: P(stw[0].u, tief, OK + 6), b: P(stw[0].u, stw[0].s1 - 80, OK + 6), text: `${cm(stw[0].s1 - 80 - tief)} cm`, dx: -50, dy: 12, ab: 3.4 }, { a: P(stw[0].u - 90, tief + 4, OK), b: P(stw[0].u - 90, tief + 4, 1950), text: `${cm(1950)} cm`, dx: -50, ab: 3.8 }],
-    fahnen: [{ an: P(lang - 40, tief, 1500), text: 'Lot prüfen: an beiden Enden', dx: 90, dy: -40, ab: 4.6 }, { an: P(stw[0].u, stw[0].s1 - 50, 0), text: 'Fuß mit Betonschraube fest', dx: -110, dy: 50, ab: 3 }],
-    personen: [mann(w, 1, lang - 250, 1300, OK, lang - 250, 0)],
+    titel: 'Ausrichten und abstützen', dauer: 8, kamera: hinten ? { pos: P(-3000, -4700, 2300), ziel: P(lang * 0.45, -500, 950) } : { pos: P(-3000, 5600, 2300), ziel: P(lang * 0.45, 700, 1000) }, farbig: alt, grau: [],
+    text: `Rahmen seitlich auf das Ende der unteren Schwelle schieben. Eine Person hält, die andere schraubt ${stw.length} Richtstützen (${stw[0].b.buchstabe}) ${w.aw ? 'außen' : hinten ? 'auf der Rückseite' : 'innen'} an. ${w.aw ? 'Innen wären sie dem nächsten Rahmen im Weg. ' : ''}So lange drehen, bis die 2-m-Wasserwaage an beiden Enden Lot zeigt.`,
+    bewegungen: [...stw.map((q, i) => ({ b: q.b, start: 0.5 + i * 1.5, dauer: 1.1, von: richt(0, hinten ? -500 : 500, 200) })), ...ern.map((q, i) => ({ b: q.b, start: 3.6 + i * 0.5, dauer: 0.6 }))],
+    masse: [{ a: P(stw[0].u, hinten ? 0 : tief, boden + 6), b: P(stw[0].u, fuss(stw[0]), boden + 6), text: `${cm(Math.abs(fuss(stw[0]) - (hinten ? 0 : tief)))} cm`, dx: -50, dy: 12, ab: 3.4 }, { a: P(stw[0].u - 90, hinten ? -4 : tief + 4, OK), b: P(stw[0].u - 90, hinten ? -4 : tief + 4, 1950), text: `${cm(1950)} cm`, dx: -50, ab: 3.8 }],
+    fahnen: [{ an: P(lang - 40, hinten ? 0 : tief, 1500), text: 'Lot prüfen: an beiden Enden', dx: 90, dy: -40, ab: 4.6 }, ...(ern.length ? [] : [{ an: P(stw[0].u, fuss(stw[0]), 0), text: 'Fuß mit Betonschraube fest', dx: -110, dy: 50, ab: 3 }])],
+    personen: [mann(w, 1, lang * 0.5, tief + 500, OK, lang * 0.5, 0)],
+  })
+  if (ern.length) kap.push({
+    titel: 'Fuß mit Erdnägeln sichern', dauer: 6.5, kamera: { pos: P(stw[0].u - 800, fuss(stw[0]) - 900, boden + 700), ziel: P(stw[0].u, fuss(stw[0]) + 60, boden) }, farbig: [...alt, ...stw.map((q) => q.b)],
+    text: `Je Fußplatte 2 Erdnägel (${ern[0].b.buchstabe}), 80 cm lang, bis auf 10 cm einschlagen. Der Boden muss gewachsen und fest sein. Neben der Platte ist er oft frisch verfüllt, dort hält kein Nagel. Wackelt er, die Stütze weiter weg stellen.`,
+    fahnen: [{ an: P(ern[0].u, (ern[0].s0 + ern[0].s1) / 2, boden + 90), text: '2 Erdnägel', chip: ern[0].b.buchstabe, dx: 110, dy: -60, ab: 0.8 }],
   })
   if (mdg) {
     const n = mdg.b.teile.zyl.map((q, i) => ({ i, p: w.Q(q) })), unten = n.filter((q) => q.p[2] < 200), oben = n.filter((q) => q.p[2] > H - 100), mitte = n.filter((q) => !unten.includes(q) && !oben.includes(q))
     const fu = unten.reduce((a, q) => a + q.p[0], 0) / unten.length
     kap.push({
       titel: 'Montagediagonale anhalten', dauer: 5, kamera: { pos: P(mdg.u - 700, 5000, 1900), ziel: P(mdg.u + 250, 200, 1200) }, farbig: alt,
-      text: `Eine lange Dachlatte (${mdg.b.buchstabe}) innen schräg über die Ständer legen: oben am Rähm, unten auf beiden Schwellen. Sie verhindert, dass sich der Rahmen zum schiefen Viereck verschiebt.`,
+      text: `Eine lange Dachlatte (${mdg.b.buchstabe}) ${w.aw ? "innen" : "vorn"} schräg über die Ständer legen: oben am Rähm, unten auf beiden Schwellen. Sie verhindert, dass sich der Rahmen zum schiefen Viereck verschiebt.`,
       bewegungen: [{ b: mdg.b, teil: 'blech', start: 0.6, dauer: 1.4, von: richt(0, 350, 0) }],
       fahnen: [{ an: P(oben[0].p[0], tief + 30, H - 50), text: 'oben am Rähm', dx: -70, dy: -50, ab: 2 }, { an: P(fu, tief + 30, 90), text: 'unten auf beiden Schwellen', dx: 110, dy: 40, ab: 2 }],
     }, {
@@ -287,7 +330,7 @@ function aufrichten(w, im, step) {
     text: 'Erst wenn beide Stützen und die Diagonale fest sind, die Anschlagbretter abschrauben und zur nächsten Wand mitnehmen. Die Stützen bleiben stehen.',
     weg: [{ b: anb.b, start: 1.2 }],
     masse: [{ a: P(-70, tief, 0), b: P(-70, tief, H), text: `${cm(H)} cm`, dx: -44, ab: 2 }],
-    fahnen: [{ an: P(stw[0].u, 900, 900), text: 'Stützen bleiben, bis die Querwände stehen', dx: -60, dy: 120, ab: 2 }],
+    fahnen: [{ an: P(stw[0].u, hinten ? -60 : 900, hinten ? 1950 : 900), text: 'Stützen bleiben noch dran', dx: -60, dy: hinten ? -60 : 120, ab: 2 }],
   })
   return { kapitel: kap }
 }
@@ -296,9 +339,10 @@ function aufrichten(w, im, step) {
 function befestigen(w, im) {
   const { P, H, lang, tief, richt } = w
   const sf = im('SF'), sfk = im('SFK'), sv = im('SV'), pi = im('PI'), osn = im('OSN'), klf = im('KLF'), trl = w.rolle('TRL')
-  const alt = [...rahmen(w), ...w.rolle('BP', 'STW', 'MDG')].map((q) => q.b), bp = w.rolle('BP'), schwelle = bp.map((q) => q.b)
+  const alt = [...rahmen(w), ...w.rolle('BP', 'STW', 'ERN', 'MDG')].map((q) => q.b), bp = w.rolle('BP'), schwelle = bp.map((q) => q.b)
   const kap = [], weit = { pos: P(lang * 0.3 - 1300, 5600, 2700), ziel: P(lang * 0.48, 200, 1000) }
-  const stue = { ohne: ['STW', 'MDG'] }
+  const stue = { ohne: ['STW', 'ERN', 'MDG'] }
+  const stw = w.rolle('STW'), fest = (q) => sv.some((v) => Math.abs(v.u - (q.u < lang / 2 ? 0 : lang)) < 300), ab = w.aw ? [] : stw.filter(fest)
   if (sf.length) {
     const a = sf[0]
     kap.push({
@@ -353,8 +397,8 @@ function befestigen(w, im) {
   }
   kap.push({
     titel: 'Kontrolle', dauer: 5.5, kamera: weit, farbig: alt,
-    text: `Lot an beiden Enden noch einmal prüfen.${trl.length ? ' Die Latte unten in der Türöffnung kann jetzt ab.' : ''} Stützen und Diagonale bleiben dran.`,
-    weg: trl.map((q) => ({ b: q.b, start: 1.4 })),
+    text: `Lot an beiden Enden noch einmal prüfen.${trl.length ? ' Die Latte unten in der Türöffnung kann jetzt ab.' : ''} ${w.aw ? 'Stützen und Diagonale bleiben dran, bis alle Wände stehen und verbunden sind.' : `${ab.length === stw.length ? 'Beide Enden hängen jetzt an stehenden Wänden, die Stützen dürfen weg.' : ab.length ? 'Die Stütze am verschraubten Ende darf weg, die andere bleibt, bis auch dort eine Wand anschließt.' : 'Die Stützen bleiben, bis die nächste Wand anschließt.'} Die Diagonale bleibt.`}`,
+    weg: [...trl, ...ab].map((q) => ({ b: q.b, start: 1.4 })),
     fahnen: [{ an: P(lang - 40, tief, 1600), text: 'Lot', dx: 70, dy: -30 }, { an: P(40, tief, 1600), text: 'Lot', dx: -70, dy: -30 }],
     personen: [mann(w, 1, lang - 250, 1500, OK, lang - 250, 0)],
   })
@@ -373,7 +417,7 @@ function holzfaser(w, im) {
   const weit2 = { pos: P(u1 + 1300, -2900, 1500), ziel: P(u1 - 60, 0, 1250) }
   const nr = folge.map((q, i) => ({ an: P(q.u, -62, H - 210), text: String(i + 1), dx: 0, dy: 0 }))
   const ueber = erst.u1 - lang
-  const wegAlles = w.rolle('STW').map((q) => ({ b: q.b, start: 0 }))
+  const wegAlles = w.rolle('STW', 'ERN').map((q) => ({ b: q.b, start: 0 }))
   const cut = pa.filter((q) => q.b.aussparungen)
   return { kapitel: [{
     titel: 'Überblick', dauer: 5, kamera: aussen, farbig: alt, weg: wegAlles,

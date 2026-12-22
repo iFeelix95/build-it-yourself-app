@@ -434,7 +434,7 @@ export function createRoofScene(container, hooks = {}, source) {
     st.t1 = t
     STEPS.push(st)
   }
-  for (const tr of tracks) if (tr.kippId && kippen.has(tr.kippId)) { const q = kippen.get(tr.kippId); tr.dreh = { s: q.s, e: q.e, p: mm3(q.p), achse: Rdir(q.achse) } }
+  for (const tr of tracks) if (tr.kippId && kippen.has(tr.kippId)) { const q = kippen.get(tr.kippId); tr.dreh = { winkel: Math.PI / 2 - (q.neigung || 0), s: q.s, e: q.e, p: mm3(q.p), achse: Rdir(q.achse) } }
   const TOTAL = Math.max(t, 0.001)
   if (all.isEmpty()) all.setFromCenterAndSize(new THREE.Vector3(), new THREE.Vector3(10, 5, 8))
   const houseC = all.getCenter(new THREE.Vector3())
@@ -611,7 +611,7 @@ export function createRoofScene(container, hooks = {}, source) {
         m.position.sub(tr.kipp.p).applyQuaternion(m.quaternion).add(tr.kipp.p)
       }
       if (tr.dreh) { // Wandrahmen: Endlage ist stehend, davor liegt er mit dem Rähm zur Hausmitte
-        m.quaternion.setFromAxisAngle(tr.dreh.achse, (Math.PI / 2) * (1 - drehung(tt, tr.dreh)))
+        m.quaternion.setFromAxisAngle(tr.dreh.achse, tr.dreh.winkel * (1 - drehung(tt, tr.dreh)))
         m.position.sub(tr.dreh.p).applyQuaternion(m.quaternion).add(tr.dreh.p)
       }
       if (glas.includes(m.userData.part) && tt >= tr.e) m.material = glasMat
@@ -633,7 +633,7 @@ export function createRoofScene(container, hooks = {}, source) {
       g.position.copy(R(p.pos))
       const q = p.mitKippen && kippen.get(p.mitKippen.id)
       if (q) { // geht mit dem Rahmen auf die Wand zu: erst am Rähm, ab 1,75 m Höhe an den Ständern
-        const a = (Math.PI / 2) * drehung(tt, q), r = p.mitKippen.r, weit = r * Math.sin(a) > 1750 ? 1750 / Math.tan(a) : r * Math.cos(a)
+        const a = (q.neigung || 0) + (Math.PI / 2 - (q.neigung || 0)) * drehung(tt, q), r = p.mitKippen.r, weit = r * Math.sin(a) > 1750 ? 1750 / Math.tan(a) : r * Math.cos(a)
         g.position.addScaledVector(Rdir(q.rein), (weit - r) * MM)
       }
       g.rotation.y = Math.atan2(p.blick[0] - p.pos[0], -(p.blick[1] - p.pos[1]))
