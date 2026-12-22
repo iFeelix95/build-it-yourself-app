@@ -11,7 +11,7 @@ import { alsStab, hatWandRegie } from './wandRegie.js'
 
 const WOLLE = ['#ecdf8e', '#a8973c'], HFU = ['#a9764a', '#5b3a1f'], OSBF = ['#e3bf85', C.jetztRand], BAND = ['#4a86c5', '#1d3f63'], STAHL = ['#8d9ba7', '#36424d'], BETON = '#dcd8d2'
 const STAENDER = ['ES', 'AS', 'ST', 'KS'], HOLZ = [...STAENDER, 'BP', 'TP', 'TR', 'HD', 'SL', 'CT', 'CB', 'QR']
-const NAME = { ES: 'Randständer', AS: 'Anschlussständer', ST: 'Ständer', KS: 'Öffnungsständer', TR: 'Laibungsständer', HD: 'Sturz', SL: 'Brüstungsriegel', CT: 'Füllholz über dem Sturz', CB: 'Füllholz unter der Brüstung', QR: 'Querriegel', BP: 'Schwelle', TP: 'Rähm' }
+const NAME = { ES: 'Randständer', AS: 'Anschlussständer', ST: 'Ständer', KS: 'Öffnungsständer', TR: 'Laibungsständer', HD: 'Sturz', SL: 'Brüstungsriegel', CT: 'Füllholz über dem Sturz', CB: 'Füllholz unter der Brüstung', FUT: 'Futterstreifen', QR: 'Querriegel', BP: 'Schwelle', TP: 'Rähm' }
 
 /** Wand in eigenen Ansichten + Bauteile dieses Schritts und alles, was an dieser Wand schon sitzt */
 function lage(step, exp, modul) {
@@ -51,7 +51,7 @@ function vormontage(w, step, exp) {
   const su = im('SU'), so = im('SO'), holz = im(...HOLZ), us = st.map((q) => q.u)
   const gruppen = []
   for (const q of holz) { const g = gruppen.find((e) => e.b.rolle === q.b.rolle && e.b.buchstabe === q.b.buchstabe && Math.abs(e.b.laenge - q.b.laenge) < 1); if (g) g.n++; else gruppen.push({ b: q.b, n: 1 }) }
-  const latten = [...all.slice(0, 1).map((q) => [q.b.buchstabe, 'Auflagerlatte', '3 × 5', String(all.length), `${cm(q.b.laenge)} cm`]), ...im('TRL').map((q) => [q.b.buchstabe, 'Latte über der Türöffnung', '3 × 5', '1', `${cm(q.b.laenge)} cm`]), ...im('ULH').map((q) => [q.b.buchstabe, 'Unterleghölzer (Verschnitt)', '8 × 16', String(q.b.menge), `${cm(q.b.laenge)} cm`])]
+  const latten = [...all.slice(0, 1).map((q) => [q.b.buchstabe, 'Auflagerlatte', '3 × 5', String(all.length), `${cm(q.b.laenge)} cm`]), ...im('FUT').map((q) => [q.b.buchstabe, 'Futterstreifen OSB', `1,2 × ${cm(q.b.b)}`, String(q.b.menge), `${cm(q.b.laenge)} cm`]), ...im('TRL').map((q) => [q.b.buchstabe, 'Latte über der Türöffnung', '3 × 5', '1', `${cm(q.b.laenge)} cm`]), ...im('ULH').map((q) => [q.b.buchstabe, 'Unterleghölzer (Verschnitt)', '8 × 16', String(q.b.menge), `${cm(q.b.laenge)} cm`])]
   gruppen.sort((p, q) => HOLZ.indexOf(p.b.rolle) - HOLZ.indexOf(q.b.rolle))
   return fertig(step, o, [
     ['Plan', (y, nr) => {
@@ -60,7 +60,13 @@ function vormontage(w, step, exp) {
       st.forEach((q, i) => k.nr(P(q.u, 0, 1750), i + 1, { r: 15 }))
       kette(k, w, [0, ...us, lang], H); laufend(k, P, us, H); k.label(P(0, 0, H), 'ab links:', { dy: 78, dx: -52, g: 16, farbe: '#6b5a48' })
       k.mass(P(0, 0, H), P(lang, 0, H), `${cm2(lang)}  Gesamtlänge`, { ab: -132, seite: -1 }).mass(P(0, 0, 80), P(0, 0, H), cm(H - 80), { ab: 44 })
-      if (bp.length > 1) k.mass(P(bp[0].u1, 0, 80), P(bp[1].u0, 0, 80), `${cm(bp[1].u0 - bp[0].u1)}  Öffnung`, { ab: 28 })
+      for (const h of im('HD')) {
+        const t = tr.filter((q) => q.u1 > h.u0 && q.u0 < h.u1), l = t[0].u1, r = t[t.length - 1].u0, f = im('SL').find((q) => q.u > l && q.u < r)
+        if (!f) { k.mass(P(l, 0, 80), P(r, 0, 80), `${cm(r - l)}  Öffnung`, { ab: 28 }); continue }
+        const m = l + (r - l) * (im('CB').length > 1 ? 0.5 : 0.28)
+        k.mass(P(l, 0, f.z1 + 140), P(r, 0, f.z1 + 140), cm(r - l), { ab: 0 }).mass(P(m, 0, 80), P(m, 0, f.z1), cm(f.z1 - 80), { ab: 0 }).mass(P(m, 0, f.z1), P(m, 0, h.z0), cm(h.z0 - f.z1), { ab: 0 })
+        k.hin(P(f.u1 - 80, 0, (f.z0 + f.z1) / 2), 230 + (lang - f.u1) * k.s, 60, 'Brüstungsriegel', { chip: f.b.buchstabe })
+      }
       const x = k.x1 + 60
       k.hin(P(lang - 60, 0, 120), 120, -40, 'obere Schwelle', { chip: bp[0].b.buchstabe }).hin(P(lang - 60, 0, H - 40), 120, 30, 'Rähm', { chip: tp.b.buchstabe })
       if (hd) k.hin(P(hd.u1 - 80, 0, (hd.z0 + hd.z1) / 2), P(lang, 0, 0) && 230 + (lang - hd.u1) * k.s, -40, 'Sturz', { chip: hd.b.buchstabe })
@@ -73,7 +79,7 @@ function vormontage(w, step, exp) {
       const e = tabelle(o, 90, y + 120, 'Schnittliste', [['Teil', 60], ['Bauteil', 330], ['Querschnitt', 170, 'end'], ['Stück', 110, 'end'], ['Länge', 160, 'end']], gruppen.map((g) => [g.b.buchstabe, NAME[g.b.rolle] || g.b.rolle_name, `${cm(Math.min(g.b.b, g.b.h))} × ${cm(Math.max(g.b.b, g.b.h))}`, String(g.n), `${cm(g.b.laenge)} cm`]).concat(latten), { g: 19, zh: 32 })
       const vm = [...su, ...so], vg = [...new Set(vm.map((q) => q.b.name))].map((t) => { const l = vm.filter((q) => q.b.name === t); return [l[0].b.buchstabe, `${cm(l[0].b.b * 10)} × ${Math.round(l[0].b.laenge)}`, 'Schwelle und Rähm', String(l.length)] })
       const zaehl = (l) => String(l.reduce((a, q) => a + q.b.teile.zyl.length, 0)), rest = [
-        ...(soe ? [[soe.b.buchstabe, '8 × 160', 'Sturzenden', zaehl([soe])]] : []), ...(sla ? [[sla.b.buchstabe, '6 × 120', 'Laibungsständer', zaehl(im('SLA'))]] : []),
+        ...(soe ? [[soe.b.buchstabe, '8 × 160', 'Sturzenden', zaehl(im('SOE'))]] : []), ...(sla ? [[sla.b.buchstabe, '6 × 120', im('SL').length ? 'Laibung und Brüstung' : 'Laibungsständer', zaehl(im('SLA'))]] : []),
         ...(all.length || im('TRL').length ? [['BJ', '3,1 × 90', 'Latten (Nägel)', zaehl([...all, ...im('TRL')])]] : [])]
       tabelle(o, 1000, y + 120, 'Schrauben und Nägel', [['Teil', 60], ['Maß', 130], ['wofür', 220], ['Stück', 90, 'end']], [...vg, ...rest], { g: 19, zh: 32 })
       return e + 10
@@ -85,12 +91,12 @@ function vormontage(w, step, exp) {
       k.mass(P(q0.u, 0, 80), P(q0.u, s[0], 80), cm(s[0]), { ab: -30, seite: -1 }).mass(P(q0.u, s[1], 80), P(q0.u, tief, 80), cm(tief - s[1]), { ab: -30, seite: -1 }).mass(P(q0.u, tief, 160), P(q0.u, tief, a[0].z1), cm(a[0].z1 - 160), { ab: -34 })
       k.hin(P(q0.u, s[0], 200), -110, -60, [`${cm(a[0].b.b * 10)} × ${a[0].b.laenge}`], { chip: a[0].b.buchstabe }).label(P(q0.u, 80, 300), 'Ständer').label(P(q0.u, 80, 118), 'Schwelle')
       if (!hd || !soe) return k.y1 + 50
-      const z = soe.b.teile.zyl.map(w.Q).filter((v) => v[0] < hd.u), ks = im('KS')[0], zs = (hd.z0 + hd.z1) / 2, X = 900
-      const d = neben(o, exp, { t: 'Sturz an den Öffnungsständer', sub: 'Blick von oben auf den stehenden Rahmen', tx: X, y, ansicht: V.oben, f: [ks.u0 - 60, -tief - 40, ks.u1 + 200, 40], w: 520, h: 420, x: X + 60, oben: 100 })
+      const z = soe.b.teile.zyl.map(w.Q).filter((v) => v[0] < hd.u), ks = st.filter((q) => q.u1 < hd.u0 + 5).pop(), zs = (hd.z0 + hd.z1) / 2, X = 900, fut = im('FUT'), rand = ks.b.rolle === 'ES'
+      const d = neben(o, exp, { t: rand ? 'Sturz an den Randständer' : 'Sturz an den Öffnungsständer', sub: 'Blick von oben auf den stehenden Rahmen', tx: X, y, ansicht: V.oben, f: [ks.u0 - 60, -tief - 40, ks.u1 + 200, 40], w: 520, h: 420, x: X + 60, oben: 100 })
       d.zeichne([ks.b], { art: 'jetzt', schnitt: zs }).zeichne([hd.b], { farbe: ['#ecd0a0', C.jetztRand], schnitt: zs }).zeichne([{ ...soe.b, teile: { zyl: soe.b.teile.zyl.filter((v) => w.Q(v)[0] < hd.u) } }], { art: 'jetzt' })
       const ss = z.map((v) => v[1]).sort((p, q) => p - q)
-      d.mass(P(ks.u0, 0, zs), P(ks.u0, ss[0], zs), cm(ss[0]), { ab: 30 }).mass(P(ks.u0, ss[0], zs), P(ks.u0, ss[1], zs), cm(ss[1] - ss[0]), { ab: 30 }).mass(P(ks.u1, tief, zs), P(ks.u0 + 160, tief, zs), '8', { ab: -28, seite: -1 })
-      d.hin(P(ks.u + 15, 20, zs), 60, -70, 'Öffnungsständer', { chip: ks.b.buchstabe }).label(P(ks.u1 + 110, tief / 2, zs), 'Sturz').hin(P(ks.u0 + 20, ss[1], zs), 20, 110, '2 Schrauben 8 × 160 je Ende', { chip: soe.b.buchstabe })
+      d.mass(P(ks.u0, 0, zs), P(ks.u0, ss[0], zs), cm(ss[0]), { ab: 30 }).mass(P(ks.u0, ss[0], zs), P(ks.u0, ss[1], zs), cm(ss[1] - ss[0]), { ab: 30 }).mass(P(hd.u0, tief, zs), P(ks.u0 + 160, tief, zs), cm(ks.u0 + 160 - hd.u0), { ab: -28, seite: -1 })
+      d.hin(P(ks.u + 15, 20, zs), 60, -70, rand ? 'Randständer' : 'Öffnungsständer', { chip: ks.b.buchstabe }).label(P(ks.u1 + 110, tief / 2, zs), 'Sturz').hin(P(ks.u0 + 20, ss[1], zs), 20, 110, '2 Schrauben 8 × 160 je Ende', { chip: soe.b.buchstabe })
       return Math.max(k.y1 + 60, d.y1 + 90)
     }],
     ['Prüfen', (y, nr) => {

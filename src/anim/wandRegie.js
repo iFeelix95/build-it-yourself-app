@@ -7,8 +7,9 @@
 import { cm } from './stepPlan.js'
 import { cm2, wandLokal } from './regieHilfe.js'
 
-/** Wände, deren Drehbuch abgenommen bzw. zur Abnahme bereit ist; alle anderen behalten die alte Wand-Szene */
-export const WAND_REGIE = /^W1$/
+/** Wände, deren Drehbuch abgenommen ist; alle anderen behalten live die alte Wand-Szene. Vorschau: VITE_ALLE_WAENDE=1, Tests: alle */
+const ALLE_WAENDE = import.meta.env ? !!import.meta.env.VITE_ALLE_WAENDE : true
+export const WAND_REGIE = ALLE_WAENDE ? /^W\d+$/ : /^W1$/
 
 /** Schraube mit Lage (Revit-Familie) → Stab [Kopf, Spitze, d] wie bei den Dach-Verbindern; Köpfe zeigen nach außen */
 export function alsStab(b) {
@@ -29,6 +30,8 @@ export function wandRegie(step, exp, modul, stab = alsStab) {
   return f(w, (...r) => w.rolle(...r).filter((q) => im.includes(q.b)), step, exp)
 }
 
+/** Achse des Holzes einer Latte in Wandrichtung (die Nägel stehen über und verschieben sonst die Mitte) */
+const mitteU = (w, b) => { const [x, y, z, ...q] = b.teile.quader[0], e = [0, 1, 2].map((i) => [x, y, z][i] + (q[i] * q[9] + q[3 + i] * q[10] + q[6 + i] * q[11]) / 2); return w.Q(e)[0] }
 const summe = (l) => l.reduce((a, q) => a + (q.b.menge || 1), 0)
 const zyl = (q) => q.b.teile.zyl.map((_, i) => i)
 /** Personen mit Blick auf einen Punkt der Wand */
@@ -36,23 +39,30 @@ const mann = (w, nr, u, s, z, bu, bs) => ({ nr, pos: w.P(u, s, z), blick: w.P(bu
 const OK = -15, GEL = -265 // Oberkante Bodenplatte, Gelände
 
 /** Alle Teile des Rahmens, die beim Aufrichten mitgehen */
-const RAHMEN = ['ES', 'AS', 'ST', 'KS', 'TR', 'HD', 'SL', 'CT', 'CB', 'QR', 'TP', 'SU', 'SO', 'SOE', 'SLA', 'ALL', 'TRL']
+const RAHMEN = ['ES', 'AS', 'ST', 'KS', 'TR', 'HD', 'SL', 'CT', 'CB', 'QR', 'FUT', 'TP', 'SU', 'SO', 'SOE', 'SLA', 'ALL', 'TRL']
 const rahmen = (w) => w.rolle(...RAHMEN).concat(w.rolle('BP').filter((q) => q.z0 > 40))
 
 /* ── 01 Rahmen liegend vormontieren ── */
 function vormontage(w, im) {
   const { P, L, H, lang, tief, richt } = w, k = `kipp-${w.modul}`
   const auf = richt(0, -420, 0), leg = (q, start, dauer = 0.7, mehr = {}) => ({ b: q.b, start, dauer, von: auf, kippId: k, ...mehr })
-  const bp = im('BP'), tp = im('TP')[0], ulh = im('ULH')[0], all = im('ALL'), soe = im('SOE'), sla = im('SLA'), trl = im('TRL')
-  const tuer = im('KS', 'TR', 'HD', 'SL', 'CT', 'CB', 'QR'), hatTuer = im('HD').length > 0
-  const as = im('AS').filter((q) => all.some((a) => Math.abs(a.u - q.u) < 120)), rest = im('ES', 'ST', 'AS').filter((q) => !as.some((a) => a.b === q.b))
+  const bp = im('BP'), tp = im('TP')[0], ulh = im('ULH')[0], all = im('ALL'), soe = im('SOE'), steht = (q) => Math.abs(q.b.teile.zyl[0][5] - q.b.teile.zyl[0][2]) > 60, slb = im('SLA').filter(steht), sla = im('SLA').filter((q) => !steht(q)), trl = im('TRL')
+  const stehend = im('ES', 'ST', 'AS', 'KS')
+  // je Öffnung: Laibungen, die Ständer, in die der Sturz geschraubt wird (am Wandende der Randständer), Riegel, Füllhölzer
+  const oeffnungen = im('HD').map((h) => {
+    const nah = (q, r = 30) => q.u1 > h.u0 - r && q.u0 < h.u1 + r, tr = im('TR').filter((q) => nah(q, 0)), st = stehend.filter((q) => nah(q) && (q.u1 < h.u0 + 5 || q.u0 > h.u1 - 5))
+    return { hd: h, tr, st, fut: im('FUT'), sl: im('SL').find((q) => nah(q, 0)), cb: im('CB').filter((q) => nah(q, 0)), ct: im('CT').filter((q) => nah(q, 0)), soe: soe.find((q) => nah(q, 0)), sla: sla.filter((q) => nah(q, 0)), slb: slb.filter((q) => nah(q, 0)) }
+  }), hatTuer = oeffnungen.length > 0, vorab = oeffnungen.flatMap((o) => o.st.map((q) => q.b))
+  // Ständer mit Auflagerlatten (dahinter kommt eine Innenwand); er kann zugleich Öffnungsständer sein und liegt dann schon
+  const as = stehend.map((q) => ({ q, latten: all.filter((a) => Math.abs(mitteU(w, a.b) - q.u) < (q.u1 - q.u0) / 2 + 20) })).filter((x) => x.latten.length)
+  const rest = stehend.filter((q) => !vorab.includes(q.b) && !as.some((a) => a.q.b === q.b)), erst = rest[0] || stehend[0]
   const su = im('SU'), so = im('SO')
-  const achsen = im('ES', 'ST', 'AS', 'KS').map((q) => q.u)
+  const achsen = stehend.map((q) => q.u)
   const ruhe = 2510 // so weit liegt das Rähm beim Anreißen näher an der Schwelle
   const oben = { pos: P(lang * 0.42, 6400, 4300), ziel: P(lang * 0.5, 1550, 0) }
   const weit = { pos: P(-2600, 8200, 5200), ziel: P(lang * 0.55, 1300, 0) }
-  const hd = im('HD')[0], eck = su.filter((q) => Math.abs(q.u - rest[0].u) < 5)
-  const li = eck[0], uS = rest[0].u
+  const eck = su.filter((q) => Math.abs(q.u - erst.u) < 5)
+  const li = eck[0], uS = erst.u
   const dia = Math.hypot(lang, H - 80)
   const zahl = (n, wort, mehr = 'n') => `${n} ${wort}${n === 1 ? '' : mehr}`
   const kap = [
@@ -85,60 +95,87 @@ function vormontage(w, im) {
   ]
   const liegt = { kapitel: 2, start: 1.0, dauer: 0.7, hoehe: 300 } // Rähm erscheint beim Anreißen
   const raehm = { b: tp.b, start: 0.3, dauer: 1.5, lager: richt(0, 0, -ruhe), kran: liegt, kippId: k }
-  if (hatTuer) {
-    const naheO = { pos: P(hd.u - 300, 5300, 2600), ziel: P(hd.u, 1500, 100) }
-    const f = tuer.filter((q) => q.b.rolle !== 'CT')
-    kap.push({
-      titel: 'Zuerst die Öffnung', dauer: 2 + f.length * 0.75 + 1.8, kamera: naheO,
-      text: 'Rähm auf Wandhöhe zurückschieben. Dann die Öffnung legen: außen die langen Öffnungsständer, innen die Laibungsständer, auf ihnen der Sturz.',
-      bewegungen: [raehm, ...[...f].sort((a, b) => ['KS', 'TR', 'HD', 'SL', 'CB'].indexOf(a.b.rolle) - ['KS', 'TR', 'HD', 'SL', 'CB'].indexOf(b.b.rolle)).map((q, i) => leg(q, 2 + i * 0.75)), ...im('CT').map((q) => leg(q, 2 + f.length * 0.75))],
-      fahnen: [
-        ...im('KS').slice(0, 1).map((q) => ({ an: L(q.u, 0, 1100), text: 'Öffnungsständer', chip: q.b.buchstabe, dx: -120, dy: 20, ab: 3 })),
-        ...im('TR').slice(0, 1).map((q) => ({ an: L(q.u, 0, 700), text: 'Laibungsständer', chip: q.b.buchstabe, dx: 150, dy: 10, ab: 4.4 })),
-        { an: L(hd.u, 0, (hd.z0 + hd.z1) / 2), text: 'Sturz', chip: hd.b.buchstabe, dx: 170, dy: 40, ab: 5.3 },
-      ],
-      masse: [{ a: L(im('TR')[0].u1, 0, 420), b: L(im('TR')[im('TR').length - 1].u0, 0, 420), text: `${cm(im('TR')[im('TR').length - 1].u0 - im('TR')[0].u1)} cm`, dy: -18, ab: 5.4 }],
-    })
-    const s1 = soe[0], ende = s1.b.teile.zyl.map((q, i) => ({ i, p: w.Q(q), li: w.Q(q)[0] < hd.u })), links = ende.filter((q) => q.li), zs = (hd.z0 + hd.z1) / 2
-    kap.push({
-      titel: 'Sturz festschrauben', dauer: 6.5, kamera: { pos: P(links[0].p[0] - 420, zs + tief + 330, 640), ziel: P(links[0].p[0] + 90, zs + tief - 80, 165) },
-      text: `An jedem Ende 2 Schrauben 8 × 160 (${s1.b.buchstabe}) von außen durch den Öffnungsständer in den Sturz. Jetzt kommt ihr noch heran, der Nachbarständer fehlt noch.`,
-      bewegungen: ende.map((q, i) => ({ b: s1.b, teil: q.i, start: 0.8 + (q.li ? 0 : 2.6) + (i % 2) * 1.1, dauer: 0.9, kippId: k })),
-      glas: [hd.b, ...im('KS').filter((q) => q.z0 < zs && q.z1 > zs).map((q) => q.b)],
-      masse: [{ a: L(links[0].p[0] - 2, links[0].p[1], zs), b: L(links[0].p[0] - 2, links[1].p[1], zs), text: `${cm(Math.abs(links[0].p[1] - links[1].p[1]))} cm`, dx: -44, ab: 2.8 }],
-      fahnen: [{ an: L(links[0].p[0] + 120, links[1].p[1], zs), text: 'steckt 8 cm im Sturz', dx: 130, dy: -70, ab: 2.8 }],
-    })
-    if (sla.length) {
-      const q = sla[0], z = q.b.teile.zyl.map((p) => w.Q(p)).sort((a, b) => a[2] - b[2])
+  for (const [nr, o] of oeffnungen.entries()) {
+    const { hd, sl } = o, u1 = o.tr[0].u1, u2 = o.tr[o.tr.length - 1].u0, rand = o.st.some((q) => q.b.rolle === 'ES'), zs = (hd.z0 + hd.z1) / 2, erste = nr === 0
+    const folge = [...o.st, ...o.tr, hd, ...(sl ? [sl] : []), ...o.cb], n = folge.length + (o.fut.length ? 1 : 0), t0 = erste ? 2 : 0.4, breit = u2 - u1
+    const naheO = { pos: P(hd.u - 300, 5300 + Math.max(0, breit - 1100) * 0.8, 2600), ziel: P(hd.u, 1500, 100) }
+    const wann = (q) => t0 + folge.indexOf(q) * 0.75
+    const s1 = o.soe, ende = s1 ? s1.b.teile.zyl.map((q, i) => ({ i, p: w.Q(q), li: w.Q(q)[0] < hd.u })) : [], links = ende.filter((q) => q.li)
+    const legen = [...(erste ? [raehm] : []), ...folge.map((q) => leg(q, wann(q))), ...o.fut.flatMap((q) => [0, 1].map((i) => ({ b: q.b, teil: `q${i}`, start: t0 + folge.length * 0.75, dauer: 0.7, von: auf, kippId: k }))), ...o.ct.map((q) => leg(q, t0 + n * 0.75))]
+    const schrauben = (start) => [...ende.map((q, i) => ({ b: s1.b, teil: q.i, start: start + i * 0.3, dauer: 0.4, kippId: k })), ...[...o.sla, ...o.slb].flatMap((t, j) => zyl(t).map((i) => ({ b: t.b, teil: i, start: start + 1.2 + j * 0.5 + i * 0.12, dauer: 0.3, kippId: k })))]
+    if (!erste) {
       kap.push({
-        titel: 'Laibungsständer anschrauben', dauer: 6, kamera: { pos: P(z[0][0] + 1250, 2500, 1500), ziel: P(z[0][0], 1250, 150) },
-        text: `Von der Öffnung aus alle ${cm(z[1][2] - z[0][2])} cm eine Schraube 6 × 120 (${q.b.buchstabe}) in den Öffnungsständer. Kopf bündig, sonst stört er später den Tür- oder Fensterrahmen.`,
-        bewegungen: sla.flatMap((t, j) => zyl(t).map((i) => ({ b: t.b, teil: i, start: 0.5 + j * 2.2 + i * 0.36, dauer: 0.5, kippId: k }))),
+        titel: `${nr + 1}. Öffnung genauso`, dauer: t0 + n * 0.75 + 5, kamera: naheO,
+        text: 'Gleiche Reihenfolge: Öffnungsständer, Laibungsständer, Sturz auflegen. Sturz an jedem Ende mit 2 Schrauben fest, dann die Laibungsständer anschrauben.',
+        bewegungen: [...legen, ...schrauben(t0 + n * 0.75 + 0.8)],
+        masse: [{ a: L(u1, 0, 420), b: L(u2, 0, 420), text: `${cm(breit)} cm`, dy: -18, ab: t0 + 3.4 }],
+      })
+      continue
+    }
+    kap.push({
+      titel: 'Zuerst die Öffnung', dauer: t0 + (n + 1) * 0.75 + 1.6, kamera: naheO,
+      text: `Rähm auf Wandhöhe zurückschieben. Dann die Öffnung legen: außen die langen Ständer${rand ? ' (hier ist es der Randständer)' : ''}, innen die Laibungsständer, auf ihnen der Sturz.${sl ? ` Zuletzt der Brüstungsriegel${o.cb.length ? ` auf ${o.cb.length === 1 ? 'sein kurzes Füllholz' : 'seine kurzen Füllhölzer'}` : ''}: Er wird die Unterkante des Fensters.` : ''}`,
+      bewegungen: legen,
+      fahnen: [
+        ...o.st.slice(0, 1).map((q) => ({ an: L(q.u, 0, 1100), text: q.b.rolle === 'ES' ? 'Randständer' : 'Öffnungsständer', chip: q.b.buchstabe, dx: -120, dy: 20, ab: wann(q) + 0.8 })),
+        { an: L(o.tr[0].u, 0, 700), text: 'Laibungsständer', chip: o.tr[0].b.buchstabe, dx: 150, dy: 10, ab: wann(o.tr[0]) + 0.8 },
+        { an: L(hd.u, 0, zs), text: 'Sturz', chip: hd.b.buchstabe, dx: 170, dy: 40, ab: wann(hd) + 0.8 },
+        ...(sl ? [{ an: L(sl.u + 80, 0, (sl.z0 + sl.z1) / 2), text: 'Brüstungsriegel', chip: sl.b.buchstabe, dx: 190, dy: -70, ab: wann(sl) + 0.8 }] : []),
+        ...(o.fut.length ? [{ an: L(o.fut[0].u0 + 6, 0, 1500), text: 'Streifen OSB 12 mm in den Spalt', chip: o.fut[0].b.buchstabe, dx: -130, dy: 90, ab: t0 + folge.length * 0.75 + 0.8 }] : []),
+      ],
+      masse: [{ a: L(u1, 0, 420), b: L(u2, 0, 420), text: `${cm(breit)} cm`, dy: -18, ab: wann(hd) + 0.9 },
+        ...(sl ? [{ a: L(u1 + breit * 0.25, 0, sl.z1), b: L(u1 + breit * 0.25, 0, hd.z0), text: `${cm(hd.z0 - sl.z1)} cm`, dx: 48, ab: wann(sl) + 0.9 }] : [])],
+    })
+    if (s1) kap.push({
+      titel: 'Sturz festschrauben', dauer: 6.5, kamera: { pos: P(links[0].p[0] - 420, zs + tief + 330, 640), ziel: P(links[0].p[0] + 90, zs + tief - 80, 165) },
+      text: `An jedem Ende 2 Schrauben 8 × 160 (${s1.b.buchstabe}) von außen durch den ${rand ? 'Ständer' : 'Öffnungsständer'} in den Sturz. Jetzt kommt ihr noch heran, der Nachbarständer fehlt noch.`,
+      bewegungen: ende.map((q, i) => ({ b: s1.b, teil: q.i, start: 0.8 + (q.li ? 0 : 2.6) + (i % 2) * 1.1, dauer: 0.9, kippId: k })),
+      glas: [hd.b, ...o.st.map((q) => q.b), ...o.fut.map((q) => q.b)],
+      masse: [{ a: L(links[0].p[0] - 2, links[0].p[1], zs), b: L(links[0].p[0] - 2, links[1].p[1], zs), text: `${cm(Math.abs(links[0].p[1] - links[1].p[1]))} cm`, dx: -44, ab: 2.8 }],
+      fahnen: [{ an: L(links[0].p[0] + 120, links[1].p[1], zs), text: `steckt ${cm(160 - (hd.u0 - links[0].p[0]))} cm im Sturz`, dx: 130, dy: -70, ab: 2.8 }],
+    })
+    if (o.sla.length) {
+      const q = o.sla[0], z = q.b.teile.zyl.map((p) => w.Q(p)).sort((a, b) => a[2] - b[2]), schraeg = Math.abs(q.b.teile.zyl[0][5] - q.b.teile.zyl[0][2]) > 20
+      kap.push({
+        titel: 'Laibungsständer anschrauben', dauer: 6.6, kamera: { pos: P(z[0][0] + 1250, 2500, 1500), ziel: P(z[0][0], 1250, 150) },
+        text: `Von der Öffnung aus alle ${cm(z[1][2] - z[0][2])} cm eine Schraube 6 × 120 (${q.b.buchstabe}) in den Ständer dahinter. ${schraeg ? 'Leicht schräg eindrehen, sonst kommt die Spitze auf der anderen Seite heraus. ' : ''}Kopf bündig, sonst stört er später den ${sl ? 'Fensterrahmen' : 'Türrahmen'}.`,
+        bewegungen: o.sla.flatMap((t, j) => zyl(t).map((i) => ({ b: t.b, teil: i, start: 0.5 + j * 2.6 + i * 0.45, dauer: 0.45, kippId: k }))),
         masse: [1, 2].map((i) => ({ a: L(z[0][0] + 2, tief / 2, z[i - 1][2]), b: L(z[0][0] + 2, tief / 2, z[i][2]), text: `${cm(z[i][2] - z[i - 1][2])} cm`, dx: 44, ab: 1.4 + i * 0.3 })),
       })
     }
+    if (o.slb.length) {
+      const q = o.slb[0], p = q.b.teile.zyl.map((v) => w.Q(v)), a = p[0], zwei = p.filter((v) => Math.abs(v[0] - a[0]) < 5)
+      kap.push({
+        titel: 'Brüstungsriegel auf die Füllhölzer', dauer: 5.5, kamera: { pos: P(a[0] + 620, a[2] + 1250, 760), ziel: P(a[0] + 20, a[2] - 40, 150) },
+        text: `Von der Fensterseite aus je Füllholz 2 Schrauben 6 × 120 (${q.b.buchstabe}) durch den Riegel. Köpfe bündig. Der Riegel muss genau waagerecht liegen, auf ihm steht später das Fenster.`,
+        bewegungen: zyl(q).map((i) => ({ b: q.b, teil: i, start: 0.6 + i * 0.8, dauer: 0.7, kippId: k })), glas: [sl.b],
+        masse: [{ a: L(a[0], zwei[0][1], a[2] + 3), b: L(a[0], zwei[1][1], a[2] + 3), text: `${cm(Math.abs(zwei[0][1] - zwei[1][1]))} cm`, dx: 44, ab: 2.6 }],
+      })
+    }
   }
-  if (as.length) {
-    const a = as[0], t = all.filter((q) => Math.abs(q.u - a.u) < 120)
+  for (const [nr, { q: a, latten: t }] of as.entries()) {
+    const da = vorab.includes(a.b), l = t[0], links = mitteU(w, l.b) < a.u, nahe = nr === 0
     kap.push({
-      titel: 'Auflagerlatten für die Innenwand', dauer: 6, kamera: { pos: P(a.u - 700, 2250, 1150), ziel: P(a.u + 20, 1350, 110) },
-      text: `An den breiten Anschlussständer (${a.b.buchstabe}) links und rechts je eine Dachlatte (${t[0].b.buchstabe}) nageln, unten bündig. Hier stößt später eine Innenwand an, die Latten tragen dann die Kante der OSB.`,
-      bewegungen: [leg(a, 0.3), ...t.flatMap((q, i) => [{ b: q.b, teil: 'blech', start: 1.4 + i * 0.6, dauer: 0.6, von: richt(q.u > a.u ? 160 : -160, 0, 0), kippId: k },
+      titel: nahe ? 'Auflagerlatten für die Innenwand' : `${nr + 1}. Innenwand: noch ein Lattenpaar`, dauer: nahe ? 6 : 5.4, kamera: { pos: P(a.u + (links ? -700 : 700), 2250, 1150), ziel: P(a.u + (links ? 20 : -20), 1350, 110) },
+      text: nahe ? `An den ${da ? 'Öffnungsständer' : 'Anschlussständer'} (${a.b.buchstabe}) ${t.length > 1 ? 'links und rechts je' : links ? 'links' : 'rechts'} eine Dachlatte (${l.b.buchstabe}) nageln, unten bündig. Hier stößt später eine Innenwand an, die Latte trägt dann die Kante der OSB.${t.length > 1 ? '' : ' Auf der anderen Seite trägt sie der Laibungsständer.'}`
+        : `Auch hier stößt später eine Innenwand an: Ständer (${a.b.buchstabe}) einlegen, Latten genauso annageln.`,
+      bewegungen: [...(da ? [] : [leg(a, 0.3)]), ...t.flatMap((q, i) => [{ b: q.b, teil: 'blech', start: 1.4 + i * 0.6, dauer: 0.6, von: richt(mitteU(w, q.b) > a.u ? 160 : -160, 0, 0), kippId: k },
         ...zyl(q).map((n) => ({ b: q.b, teil: n, start: 2.8 + n * 0.3, dauer: 0.4, kippId: k }))])],
-      fahnen: [{ an: L(t[0].u0 + 15, tief - 50, 900), text: 'Latte bündig mit der Unterseite', chip: t[0].b.buchstabe, dx: -120, dy: 70, ab: 2.6 }, { an: L(a.u, 0, 1100), text: `Anschlussständer ${cm(a.u1 - a.u0)} cm breit`, chip: a.b.buchstabe, dx: 140, dy: -60, ab: 1.2 }],
+      fahnen: [{ an: L(mitteU(w, l.b), tief - 50, 900), text: 'Latte bündig mit der Unterseite', chip: l.b.buchstabe, dx: links ? -120 : 120, dy: 70, ab: 2.6 }, { an: L(a.u, 0, 1100), text: `Ständer ${cm(a.u1 - a.u0)} cm breit`, chip: a.b.buchstabe, dx: links ? 140 : -140, dy: -60, ab: 1.2 }],
     })
   }
-  kap.push({
+  if (rest.length) kap.push({
     titel: 'Übrige Ständer einlegen', dauer: 1.2 + rest.length * 0.7 + 1.2, kamera: oben,
-    text: `Die restlichen ${rest.length} Ständer (${rest[0].b.buchstabe}) zwischen Schwelle und Rähm legen, jeden genau auf seinen Strich schieben. Alle sind ${cm(rest[0].z1 - rest[0].z0)} cm lang.`,
+    text: `${rest.length === 1 ? 'Den letzten' : `Die restlichen ${rest.length}`} Ständer (${rest[0] ? rest[0].b.buchstabe : ''}) zwischen Schwelle und Rähm legen, jeden genau auf seinen Strich schieben. Länge ${cm(rest[0].z1 - rest[0].z0)} cm.`,
     bewegungen: [...(hatTuer ? [] : [raehm]), ...rest.map((q, i) => leg(q, (hatTuer ? 0.4 : 1.6) + i * 0.7))],
-    fahnen: im('ES', 'ST', 'AS', 'KS').map((q, i) => ({ an: L(q.u, 0, 1350), text: String(i + 1), dx: 0, dy: -4 })),
+    fahnen: stehend.map((q, i) => ({ an: L(q.u, 0, 1350), text: String(i + 1), dx: 0, dy: -4 })),
     personen: [mann(w, 1, -650, 1700, OK, lang, 1700), mann(w, 2, lang * 0.8, 3700, OK, lang * 0.6, 0)],
-  }, {
+  })
+  kap.push({
     titel: 'Erste Verbindung: zwei Schrauben je Ständer', dauer: 7.5, kamera: { pos: P(uS + 400, -260, 480), ziel: P(uS + 30, 230, 165) },
     text: `Von außen durch die Schwelle in das Ende des Ständers: 2 Schrauben 8 × 160 (${li.b.buchstabe}), je 4 cm von der Kante. Der Ständer muss dabei fest an der Schwelle anliegen.`,
     bewegungen: eck.map((q, i) => ({ b: q.b, start: 0.8 + i * 1.8, dauer: 1.6, kippId: k })),
-    glas: [bp[0].b, rest[0].b],
+    glas: [bp[0].b, erst.b],
     masse: [
       { a: L(uS, 0, 78), b: L(uS, eck[0].s0 < eck[1].s0 ? eck[0].s0 : eck[1].s0, 78), text: '4 cm', dx: 40, ab: 3 },
       { a: L(uS, Math.max(eck[0].s0, eck[1].s0), 78), b: L(uS, tief, 78), text: '4 cm', dx: 40, ab: 4.4 },
@@ -165,7 +202,7 @@ function vormontage(w, im) {
     titel: 'Kontrolle', dauer: 5.5, kamera: oben,
     text: 'Sitzt jeder Ständer auf seinem Strich? Stimmen beide Diagonalen? Sind Schwelle und Rähm an den Enden bündig? Dann ist der Rahmen fertig zum Aufrichten.',
     masse: [{ a: L(0, 0, H + 40), b: L(lang, 0, H + 40), text: `${cm2(lang)} cm`, dy: 22 }, { a: L(-60, 0, 80), b: L(-60, 0, H), text: `${cm(H - 80)} cm`, dx: -44 }],
-    fahnen: [{ an: L(lang * 0.3, 0, H - 40), text: `${zahl(im('ES', 'ST', 'AS', 'KS').length, 'lange Ständer', '')}`, dx: -30, dy: 90 }],
+    fahnen: [{ an: L(lang * 0.3, 0, H - 40), text: `${zahl(stehend.length, 'lange Ständer', '')}`, dx: -30, dy: 90 }],
   })
   return { kapitel: kap }
 }
@@ -197,7 +234,7 @@ function aufrichten(w, im, step) {
     masse: [{ a: P(q1[0] + 60, tief / 2, q1[2]), b: P(q1[0] + 60, tief / 2, 80), text: '1,2 cm', dx: 48, ab: 3.8 }, { a: P(q1[0] - 60, 0, 82), b: P(q1[0] - 60, tief / 2, 82), text: `${cm(tief / 2)} cm`, dx: -44, ab: 4.6 }],
     fahnen: [{ an: P(q1[0], tief / 2, -60), text: 'steckt fest im Beton', dx: 140, dy: 60, ab: 3.8 }],
   }, {
-    titel: `Alle ${sb.length} Betonschrauben setzen`, dauer: 5, kamera: { pos: P(lang * 0.4, -3300, 2100), ziel: P(lang * 0.5, 100, 0) }, farbig: alt,
+    titel: `Alle ${sb.length} Betonschrauben setzen`, dauer: Math.max(5, 1.2 + (sb.length - 1) * 0.7), kamera: { pos: P(lang * 0.4, -3300, 2100), ziel: P(lang * 0.5, 100, 0) }, farbig: alt,
     text: 'Die übrigen Schrauben genauso. Kein Abstand ist größer als 1 m, und auf jedem Schwellenstück sitzen mindestens zwei.',
     bewegungen: sb.slice(1).map((q, i) => ({ b: q.b, start: 0.4 + i * 0.7, dauer: 0.7 })),
     masse: sb.map((q, i) => ({ a: P(i ? sb[i - 1].u : kapS, tief / 2, 84), b: P(q.u, tief / 2, 84), text: cm(q.u - (i ? sb[i - 1].u : kapS)), dy: i % 2 ? 22 : -20, ab: i * 0.7 })).filter((m, i) => !(i && sb[i - 1].u < bp[0].u1 && sb[i].u > bp[0].u1)),
@@ -271,7 +308,7 @@ function befestigen(w, im) {
       masse: [{ a: P(a.u - 45, tief / 2, 80), b: P(a.u - 45, tief / 2, a.z0), text: `${cm(80 - a.z0)} cm`, dx: -46, ab: 3.8 }],
       fahnen: [{ an: P(a.u + 90, tief, 120), text: 'obere Schwelle', dx: 130, dy: -40 }, { an: P(a.u + 90, tief, 40), text: 'untere Schwelle', dx: 130, dy: 40 }],
     }, {
-      titel: `Alle ${sf.length} Felder`, dauer: 5.5, kamera: { pos: P(lang * 0.3, 3500, 2200), ziel: P(lang * 0.4, 100, 200) }, ...stue,
+      titel: `Alle ${sf.length} Felder`, dauer: Math.max(5.5, 1.4 + (sf.length - 1) * 0.8), kamera: { pos: P(lang * 0.3, 3500, 2200), ziel: P(lang * 0.4, 100, 200) }, ...stue,
       text: 'So geht ihr Feld für Feld weiter. Nicht dort bohren, wo darunter eine Betonschraube sitzt: Haltet euch an den Plan.',
       bewegungen: sf.slice(1).map((q, i) => ({ b: q.b, start: 0.4 + i * 0.8, dauer: 0.8 })), glas: schwelle,
       fahnen: sf.map((q, i) => ({ an: P(q.u, tief / 2, 160), text: String(i + 1), dx: 0, dy: -46, ab: i ? 0.4 + i * 0.8 : 0 })),
@@ -416,12 +453,12 @@ function osbInnen(w, im) {
   const alt = [...rahmen(w), ...w.rolle('BP', 'MDG'), ...w.rolle('PI', 'KLF', 'OSN').filter((q) => /\.03$/.test(q.b.schritt))].map((q) => q.b), dgf = w.rolle('DGF').map((q) => q.b), zu = (q) => osn.find((o) => o.u > q.u0 && o.u < q.u1)
   const unter = (q) => mdg && q.u1 > mdg.u0 && q.u0 < mdg.u1
   // Montagediagonale im Weg: erst die Platten daneben, dann ist die Wand steif und die Latte darf ab
-  const erst = [...pi].sort((a, b) => unter(a) - unter(b) || (b.u1 - b.u0) - (a.u1 - a.u0)), vorher = erst.filter((q) => !unter(q)), danach = erst.filter(unter)
-  const e = vorher[0] || erst[0], ne = zu(e), pts = ne.b.teile.zyl.map((q, i) => ({ i, p: w.Q(q) }))
+  const erst = [...pi].sort((a, b) => unter(a) - unter(b) || (b.u1 - b.u0) - (a.u1 - a.u0)), vorher = erst.filter((q) => !unter(q)), danach = erst.filter((q) => unter(q) && q !== erst[0])
+  const e = erst[0], ne = zu(e), pts = ne.b.teile.zyl.map((q, i) => ({ i, p: w.Q(q) }))
   const innen = { pos: P(lang * 0.4, 5200, 1800), ziel: P(lang * 0.5, 0, 1250) }
   const streifen = w.rolle('PI').filter((q) => !pi.some((p) => p.b === q.b))
   // Randreihe an der Kante ohne Öffnung, für die Nahaufnahme
-  const rand = [e.u0 + 20, e.u1 - 20].map((u) => pts.filter((q) => Math.abs(q.p[0] - u) < 3).sort((a, b) => a.p[2] - b.p[2])).sort((a, b) => b.length - a.length)[0]
+  const rand = [e.u0 + 20, e.u1 - 20].map((u) => pts.filter((q) => Math.abs(q.p[0] - u) < 7).sort((a, b) => a.p[2] - b.p[2])).sort((a, b) => b.length - a.length)[0]
   const reihe = rand.filter((q) => q.p[2] > 700).slice(0, 5), u = reihe[0].p[0], rechts = u > e.u
   // Zwischenständer zum Zeigen: volle Nagelreihe mit 15 cm Abstand, zuerst auf Platte 1, sonst auf der nächsten
   const reihen = (q) => {
@@ -458,10 +495,10 @@ function osbInnen(w, im) {
     fahnen: [{ an: P(e.u0 + 130, tief + 15, 5), text: '1 cm Luft zum Beton', dx: -150, dy: -20, ab: 2.4 }],
   }, {
     titel: 'Am Rand alle 7,5 cm ein Nagel', dauer: 7.5, kamera: { pos: P(u + (rechts ? -430 : 430), 950, reihe[2].p[2] + 160), ziel: P(u + (rechts ? -40 : 40), tief, reihe[2].p[2]) }, waende, farbig: [...alt, ...dgf],
-    text: `Rillennägel 2,8 × 60 (${ne.b.buchstabe}), 2 cm von der Plattenkante, rundum an allen Rändern. Der Kopf sitzt bündig. Zu tief eingeschossen hält er nicht mehr.`,
+    text: `Rillennägel 2,8 × 60 (${ne.b.buchstabe}), 2 cm von der Plattenkante, rundum an allen Rändern.${im('ALL').length || w.rolle('ALL').length ? ' Auf den schmalen Auflagerlatten nur 1,5 cm.' : ''} Der Kopf sitzt bündig. Zu tief eingeschossen hält er nicht mehr.`,
     bewegungen: reihe.map((q, i) => ({ b: ne.b, teil: q.i, start: 0.6 + i * 0.75, dauer: 0.6 })),
     masse: [1, 2].map((i) => ({ a: P(u, tief + 18, reihe[i].p[2]), b: P(u, tief + 18, reihe[i + 1].p[2]), text: `${cm(reihe[i + 1].p[2] - reihe[i].p[2])} cm`, dx: rechts ? -52 : 52, ab: 1.8 + i * 0.75 }))
-      .concat({ a: P(u, tief + 18, reihe[0].p[2] - 25), b: P(rechts ? e.u1 : e.u0, tief + 18, reihe[0].p[2] - 25), text: '2 cm', dy: 22, ab: 2.4 }),
+      .concat({ a: P(u, tief + 18, reihe[0].p[2] - 25), b: P(rechts ? e.u1 : e.u0, tief + 18, reihe[0].p[2] - 25), text: `${cm(Math.abs((rechts ? e.u1 : e.u0) - u))} cm`, dy: 22, ab: 2.4 }),
   })
   kap[kap.length - 1].bewegungen.push({ b: ne.b, teil: uebrig, start: 5.6, dauer: 0.6 })
   const folge = vorher.slice(1)
