@@ -48,6 +48,10 @@ function ohneSichtsperre(buch, w, step, exp) {
     }
     return t0 < t1 && (1 - t0) * Math.hypot(...zu.map((v, i) => v - von[i])) > 260
   }
+  if (w.lang > 5400) for (const c of new Set(buch.kapitel.map((k) => k.kamera))) { // lange Wand: Kamera zurück, sonst fehlen die Enden
+    const z = w.Q(c.ziel), d = c.pos.map((v, i) => v - c.ziel[i])
+    if (!c.fest && Math.abs(z[0] - w.lang / 2) < w.lang * 0.08 && Math.hypot(...d) > 3000) c.pos = c.ziel.map((v, i) => v + d[i] * w.lang / 4900)
+  }
   let gesagt = false
   for (const k of buch.kapitel) {
     const von = w.Q(k.kamera.pos), ziel = w.Q(k.kamera.ziel), weit = Math.hypot(...von.map((v, i) => v - ziel[i])) > 3000
@@ -119,7 +123,7 @@ function vormontage(w, im) {
     },
     {
       titel: 'Schwelle und Rähm zusammen anreißen', dauer: 10,
-      kamera: { pos: P(lang * 0.5, 2700, 2300), ziel: P(lang * 0.5, 230, 200) },
+      kamera: { pos: P(lang * 0.5, 230 + 2470 * Math.max(1, lang / 3300), 200 + 2100 * Math.max(1, lang / 3300)), ziel: P(lang * 0.5, 230, 200), fest: true },
       text: 'Obere Schwelle und Rähm dicht nebeneinander legen, linke Enden bündig. Die Ständermitten in einem Strich über beide Hölzer anzeichnen. Dann passen oben und unten genau zusammen.',
       bewegungen: bp.map((q, i) => leg(q, 0.3 + i * 0.4)),
       schnur: achsen.map((u, i) => ({ a: L(u, -1, 80), b: L(u, -1, 240), ab: 3 + i * 0.5 })),
