@@ -188,9 +188,9 @@ function rinne(step, teile, h, alle) {
 function traufblech(step, teile, h, alle) {
   const d = dach(h, alle), S = d.sued, a = S.von(teile)[0], b = d.nord.von(teile)[0], rst = (Q) => Q.von(alle.filter((x) => x.rolle === 'RST'))[0]
   if (!a || !b || !rst(S)) return null
-  const ordn = (x, Q) => { const e = rst(Q).familie.orte[0][1]; return x.familie.orte.map((o, i) => ({ i, m: quaderMitte(x.teile.quader[2 * i]), l: x.teile.quader[2 * i][12] })).sort((p, q) => Math.abs(p.m[0] - e) - Math.abs(q.m[0] - e)) }
-  const oa = ordn(a, S), ob = ordn(b, d.nord), p1 = oa[0], p2 = oa[1], q = a.teile.quader[2 * p1.i], v = p1.m[0] > p2.m[0] ? 1 : -1
-  const xE = p1.m[0] + v * p1.l / 2, xS = p1.m[0] - v * p1.l / 2, lapp = Math.abs(xS - (p2.m[0] + v * p2.l / 2)), stb = Math.min(...alle.filter((x) => x.rolle === 'STB').flatMap((x) => x.profil.punkte.map((k) => k[0]))), tropf = stb - Math.round((stb - a.teile.quader[2 * p1.i + 1][1]) / 5) * 5
+  const ordn = (x, Q) => { const e = rst(Q).familie.orte[0][1]; return x.familie.orte.map((o, i) => ({ i, m: quaderMitte(x.teile.quader[i]), l: x.teile.quader[i][13] })).sort((p, q) => Math.abs(p.m[0] - e) - Math.abs(q.m[0] - e)) }
+  const oa = ordn(a, S), ob = ordn(b, d.nord), p1 = oa[0], p2 = oa[1], q = a.teile.quader[p1.i], v = p1.m[0] > p2.m[0] ? 1 : -1
+  const xE = p1.m[0] + v * p1.l / 2, xS = p1.m[0] - v * p1.l / 2, lapp = Math.abs(xS - (p2.m[0] + v * p2.l / 2)), stb = Math.min(...alle.filter((x) => x.rolle === 'STB').flatMap((x) => x.profil.punkte.map((k) => k[0]))), tropf = stb - Math.round((stb - (p1.m[1] - q[12] / 2)) / 5) * 5
   const von = S.hoch(300)
   return { kapitel: [
     { titel: 'Überblick', dauer: 4.5, kamera: S.weit, text: 'Ein Blech (BT) leitet das Wasser vom Rand der Holzfaserplatte in die Rinne. Ihr beginnt am tiefen Ende der Rinne, beim Ablauf.',
@@ -198,7 +198,7 @@ function traufblech(step, teile, h, alle) {
     { titel: 'Erstes Blech auflegen', dauer: 7.5, ohne: [...S.ohne, v > 0 ? 'Ost' : 'West'], kamera: { pos: [xE + v * 620, h.y0 - 1150, 3130], ziel: [xE - v * 60, h.y0 - 610, 2850] },
       text: `Oben liegt es auf der Holzfaserplatte, vorn ist es nach unten gekantet. Die Tropfkante steht ${cm(stb - tropf)} cm vor dem Stirnbrett und hängt in der Rinne.`,
       bewegungen: [satz(a, p1.i, 0.8, 2, von)],
-      masse: [{ a: [xE, stb, q[2] + 6], b: [xE, tropf, q[2] + 6], text: `${cm(stb - tropf)} cm`, dy: 30, ab: 3.2 }],
+      masse: [{ a: [xE, stb, a.familie.orte[p1.i][3] - 8], b: [xE, tropf, a.familie.orte[p1.i][3] - 8], text: `${cm(stb - tropf)} cm`, dy: 30, ab: 3.2 }],
       fahnen: [{ an: [xE - v * 40, tropf, 2815], text: 'Tropfkante hängt in der Rinne', chip: 'BT', dx: -120, dy: -90, ab: 3.2 }, { an: S.P(xE - v * 40, 150, 24), text: 'liegt auf der Holzfaserplatte', dx: 90, dy: -90, ab: 3.2 }] },
     { titel: 'Nächstes Blech 10 cm überlappen', dauer: 6.5, ohne: S.ohne, kamera: { pos: [xS - v * 260, h.y0 - 1350, 3420], ziel: [xS + v * 40, h.y0 - 560, 2900] },
       text: `Das neue Blech liegt ${cm(lapp)} cm auf dem vorigen. So läuft das Wasser immer über den Stoß weg. Oben alle 30 cm ein Breitkopfstift.`,

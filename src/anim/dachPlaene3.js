@@ -209,7 +209,7 @@ function rinne(plan, exp) {
 function traufblech(plan, exp) {
   const L = lageplan(plan, exp), { h, d, r, v } = L, S = d.sued, o = [], a = S.von(r('TBL'))[0], RST = S.von(v('RST'))[0]
   if (!a || !RST) return null
-  const n = a.teile.quader.length / 2, q = Array.from({ length: n }, (_, i) => a.teile.quader[2 * i]).map((c, i) => ({ i, x0: c[0], x1: c[0] + c[12] })), abl = RST.familie.orte[0][1], f = [...q].sort((p, c) => Math.abs(p.x0 - abl) - Math.abs(c.x0 - abl)), lapp = q[0].x1 - q[1].x0, x = d.xs[5]
+  const n = a.teile.quader.length, q = a.teile.quader.map((c, i) => ({ i, m: quaderMitte(c)[0], l: c[13] })).map((c) => ({ i: c.i, x0: c.m - c.l / 2, x1: c.m + c.l / 2 })), abl = RST.familie.orte[0][1], f = [...q].sort((p, c) => Math.abs(p.x0 - abl) - Math.abs(c.x0 - abl)), lapp = q[0].x1 - q[1].x0, x = d.xs[5]
   const teil = (i) => ({ ...a, familie: { ...a.familie, orte: [a.familie.orte[i]] } })
   return blattAus(o, plan, [
     ['Plan', (y, nr) => {
