@@ -36,9 +36,9 @@ function fensterEinsetzen(step, teile, h, alle, exp) {
   const waende = exp.module.filter((m) => m.art === 'AW').map((m) => m.id)
   const sr = schrauben(f), fuge = 12, zum = -f.z0 // Boden unter dem Fenster (Oberkante Bodenplatte = 0)
   // Plätze im Raum: das gelieferte Fenster steht rechts, der Flügel später links an der Wand
-  const steht = V(W + 350, 700, zum + 30), park = V(-W - 330, 420, zum + 30)
+  const steht = V(W + 90, 700, zum + 30), park = V(-W - 150, 420, zum + 30)
   const hub = (v, z) => summe(v, [0, 0, z])
-  const auf = Math.PI * 0.5
+  const auf = -Math.PI * 0.5 // von oben gesehen im Uhrzeigersinn: der Flügel öffnet in den Raum
   const raum = { pos: P(W / 2 + 500, 4300, 1750 - f.z0), ziel: P(W / 2 - 150, 150, 1330 - f.z0) }
   const amBoden = { pos: P(W + 250, 4300, 1850 - f.z0), ziel: P(W * 0.85, 450, 820 - f.z0) }
   const ecke = { pos: P(620, 820, 520), ziel: P(90, 30, 90) }
@@ -52,14 +52,15 @@ function fensterEinsetzen(step, teile, h, alle, exp) {
   const fluegel = [f.fluegel, f.glas]
   const angel = P(25, 94, 0)
   // 0 Überblick, 1 ausgepackt, 2 Flügel ab, 3 Band, 4 Rahmen rein, 5 ausrichten, 6 erste Schraube, 7 Rest, 8 Flügel ein, 9 Fuge, 10 übrige, 11 Kontrolle
-  const rahmenWeg = [{ kapitel: 4, start: 0.6, dauer: 1.6, lage: V(0, 380, 40) }, { kapitel: 4, start: 2.4, dauer: 1.4, lage: V(0, 0, 12) }, { kapitel: 4, start: 3.9, dauer: 0.5, lage: [0, 0, 0] }]
+  const rahmenWeg = [{ kapitel: 4, start: 0.6, dauer: 1.6, lage: V(0, 380, 0) }, { kapitel: 4, start: 2.4, dauer: 1.6, lage: [0, 0, 0] }]
   const fluegelWeg = [
     { kapitel: 2, start: 0.6, dauer: 1.6, lage: steht, winkel: auf },
     { kapitel: 2, start: 2.8, dauer: 0.8, lage: hub(steht, 60), winkel: auf },
     { kapitel: 2, start: 3.8, dauer: 2.4, lage: hub(park, 60), winkel: 0 },
     { kapitel: 2, start: 6.3, dauer: 0.4, lage: park, winkel: 0 },
-    { kapitel: 8, start: 0.5, dauer: 2.0, lage: V(0, 40, 60), winkel: auf },
-    { kapitel: 8, start: 2.6, dauer: 0.8, lage: [0, 0, 0], winkel: auf },
+    { kapitel: 8, start: 0.3, dauer: 1.6, lage: V(0, 420, 10), winkel: auf },
+    { kapitel: 8, start: 2.0, dauer: 0.9, lage: V(0, 0, 10), winkel: auf },
+    { kapitel: 8, start: 3.0, dauer: 0.5, lage: [0, 0, 0], winkel: auf },
     { kapitel: 8, start: 4.2, dauer: 1.6, lage: [0, 0, 0], winkel: 0 },
   ]
   const weitere = []
@@ -90,7 +91,7 @@ function fensterEinsetzen(step, teile, h, alle, exp) {
         { an: summe(P(W * 0.5, 100, H - 30), steht), text: 'Blendrahmen und Flügel kommen zusammen', chip: k, dx: 40, dy: -80, ab: 1.3 },
         { an: P(W * 0.3, 0, -30), text: 'Klötze und Anschlussband liegen schon', dx: -60, dy: 110, ab: 0.5 },
       ],
-      personen: [steh(1, W + 350 - 330, 1000, [W * 1.35, 700]), steh(2, W * 2 + 350 + 330, 1000, [W * 2.35, 700])],
+      personen: [steh(1, W * 0.86, 800, [W * 1.5, 700]), steh(2, W * 0.3, 950, [W * 1.5, 700])],
     },
     {
       titel: 'Flügel aushängen', dauer: 8, kamera: amBoden, ...drinnen,
@@ -106,7 +107,7 @@ function fensterEinsetzen(step, teile, h, alle, exp) {
       text: `Multifunktionsband (${f.band.buchstabe}) rundum auf die Außenseite des Rahmens kleben, 5 mm hinter der Außenkante. Stöße stumpf, dicht gepresst.`,
       bewegungen: f.band.teile.quader.map((q, i) => {
         const p = f.Q(q.slice(0, 3).map((v, j) => v + (q[3 + j] * q[12] + q[6 + j] * q[13] + q[9 + j] * q[14]) / 2))
-        const weg = p[2] < 0 ? V(0, 0, -25) : p[2] > H ? V(0, 0, 160) : V(p[0] < 0 ? -160 : 160, 0, 0)
+        const weg = p[2] < 0 ? V(0, 0, -25) : p[2] > H ? V(0, 0, 160) : V(p[0] < 0 ? -160 : 50, 0, 0)
         return { b: f.band, teil: i, start: 0.4 + i * 1.1, dauer: 0.7, von: summe(steht, weg), stationen: [{ start: 0.6 + i * 1.1, dauer: 0.7, lage: steht }, ...rahmenWeg] }
       }),
       fahnen: [

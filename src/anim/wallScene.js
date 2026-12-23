@@ -9,6 +9,7 @@
  * des aktuellen Schritts ab (setRange). Alles davor steht dann bereits fertig da.
  */
 import * as THREE from 'three'
+import { naheGrenze } from './tiefe.js'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { bracingCheck, collisions, liftForRaise, standCheck } from './plausi'
 import { buildingFootprint, rasterOf, wallGeometry } from '../data/biyExport'
@@ -1230,6 +1231,7 @@ export function createWallScene(container, hooks = {}, source) {
       apply()
     } else if (state.free) emit()
     if (state.free) controls.update()
+    naheGrenze(camera, controls.target)
     if (look) look.render(); else renderer.render(scene, camera)
     raf = requestAnimationFrame(loop)
   }
@@ -1237,6 +1239,8 @@ export function createWallScene(container, hooks = {}, source) {
   showContext(schritte.length && schritte[0].lfd != null ? schritte[0].lfd : null)
   resize(); apply()
   raf = requestAnimationFrame(loop)
+
+  if (import.meta.env.DEV) window.__wall = { scene, camera, controls, state, apply }
 
   /* ── Steuerung von außen ── */
   return {
