@@ -52,7 +52,7 @@ function boxCorners(b) {
 export function quaderCorners(k) {
   const o = k.slice(0, 3), ex = k.slice(3, 6), ey = k.slice(6, 9), ez = k.slice(9, 12)
   const out = []
-  for (const a of [0, k[12]]) for (const c of [0, k[13]]) for (const d of [0, k[14]]) {
+  for (const [a, c] of k[15] || [[0, 0], [0, k[13]], [k[12], 0], [k[12], k[13]]]) for (const d of [0, k[14]]) {
     out.push([0, 1, 2].map((i) => o[i] + ex[i] * a + ey[i] * c + ez[i] * d))
   }
   return out

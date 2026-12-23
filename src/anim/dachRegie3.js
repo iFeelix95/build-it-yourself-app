@@ -84,7 +84,7 @@ function unterdeck(step, teile, h, alle) {
   const d = dach(h, alle), S = mitte(teile[0])[1] > d.mid ? d.nord : d.sued, o = 19
   const pl = teile.filter((b) => b.rolle === 'UDP').map((b) => ({ b, m: mitte(b), x0: b.profil.von, x1: b.profil.bis, t: S.T(mitte(b))[0], t0: Math.min(...b.profil.punkte.map((p) => S.T([0, ...p])[0])), t1: Math.max(...b.profil.punkte.map((p) => S.T([0, ...p])[0])) })).sort((a, c) => a.t - c.t || a.x0 - c.x0)
   const kl = teile.filter((b) => b.rolle === 'UDK'), klammer = (p) => kl.find((b) => { const m = mitte(b); const t = S.T(m)[0]; return m[0] > p.x0 && m[0] < p.x1 && t > p.t0 && t < p.t1 - 11 })
-  const R = []
+  const ring = teile.filter((b) => b.rolle === 'DUA'), R = []
   for (const p of pl) { const r = R[R.length - 1]; if (r && Math.abs(r[0].t - p.t) < 60) r.push(p); else R.push([p]) }
   if (R.length < 4 || !pl.every(klammer)) return null
   const p1 = R[0][0], q1 = R[1][0], n = pl.length, letzte = R[R.length - 1], K = klammer(p1), kq = K.teile.quader, kt = S.T(quaderMitte(kq[1]))[0]
@@ -121,6 +121,10 @@ function unterdeck(step, teile, h, alle) {
       bewegungen: rest.flatMap((p, i) => [satz(p.b, null, 0.3 + i * takt, 0.45, S.hoch(350)), satz(klammer(p), null, 0.75 + i * takt, 0.25)]),
       fahnen: R.map((r, k) => ({ an: S.P(r[0].x0, r[0].t, 22), text: `Reihe ${k + 1}`, dx: S.nord ? 50 : -50, dy: 0, ab: k < 2 ? 0 : 0.6 + rest.indexOf(r[0]) * takt })),
       personen: [S.auf(1, h.x0 + 7600, 2300, 60)] },
+    ...ring.map((b) => { const m = mitte(b), p = S.T(m)[0]; return { titel: 'Loch für die Entlüftung', dauer: 7.5, ohne: S.ohne, kamera: { pos: [m[0] - 900, S.P(0, p - 1100, 0)[1], m[2] + 900], ziel: m },
+      text: `Lochmitte ${cm(p)} cm über der Traufkante und ${cm(m[0] - h.x0)} cm ab der Hausecke West. Mit der Schablone aus dem Bausatz anzeichnen, mit der Stichsäge ausschneiden. Anschlussring (${b.buchstabe}) eindrehen und mit Klebeband verschließen, bis die Dachsteine liegen.`,
+      bewegungen: [satz(b, null, 1.6, 1.6, S.hoch(220))],
+fahnen: [{ an: S.P(m[0], p, 34), text: 'Anschlussring', chip: b.buchstabe, dx: 110, dy: 70, ab: 3.4 }] } }),
     { titel: 'Am First bleibt ein Spalt', dauer: 6, kamera: { pos: [h.x0 - 1100, d.mid - S.v * 900, d.first + 520], ziel: [h.x0 + 200, d.mid, d.first - 60] }, ohne: ['West'],
       text: `Die letzte Reihe auf Breite schneiden: ${cm(fk - letzte[0].t0)} cm. Oben bleiben auf jeder Seite ${Math.round(luft / 10)} cm bis zur Firstmitte offen, dort zieht später die warme Luft ab.`,
       masse: [{ a: S.P(p1.x0, fk, 22), b: [p1.x0, d.mid, S.P(0, fk, 22)[2]], text: `${Math.round(luft / 10)} cm`, dy: -24, ab: 0.6 }],
@@ -396,7 +400,8 @@ function decken(step, teile, h, alle) {
   const mz = kopf(2)[3] - kopf(1)[3], lm = Math.hypot(kopf(2)[2] - kopf(1)[2], mz), ueb = 420 - lm
   const ot = S.T(T0.slice(1, 4)), eck = { pos: [x1 + v * 900, S.Y(h.y0 - 2500), 4200], ziel: [x1 - v * 250, S.P(0, 160, 80)[1], 3010] }
   const nah = { pos: [x1 - v * 250, S.P(0, -780, 0)[1], S.P(0, 200, 0)[2] + 700], ziel: S.P(x1 - v * 230, 190, 90) }
-  const rows = reihe(Rn - 1, 2), tk = 0.85
+  const tk = 0.85, pfanne = teile.find((b) => b.rolle === 'DUR'), schlauch = teile.find((b) => b.rolle === 'DUS'), po = pfanne && pfanne.familie.orte[0]
+  const rp = po ? reihe(Rn).reduce((a, r) => (Math.abs(kopf(r)[3] - po[3]) < Math.abs(kopf(a)[3] - po[3]) ? r : a), 0) : -1, mitP = rp > 1 && rp < Rn - 1
   const zeile = (r, s) => [satz(re, ogI(re, r), s, 0.2, auf), satz(oss, ossI(r, true), s + 0.2, 0.1), ...teileR(vr(r), 4).map((g, i) => satz(R[r], g, s + 0.1 + i * 0.12, 0.25, auf)), satz(skl, zeileK(r).map((q) => q.i), s + 0.55, 0.15), satz(li, ogI(li, r), s + 0.55, 0.2, auf), satz(oss, ossI(r, false), s + 0.75, 0.1)]
   const lz = Rn - 1
   return { kapitel: [
@@ -415,8 +420,20 @@ function decken(step, teile, h, alle) {
     { titel: 'Zweite Reihe überdeckt die erste', dauer: 8, ohne: rand, kamera: { pos: [x1 + v * 500, S.P(0, -900, 0)[1], S.P(0, 400, 0)[2] + 1050], ziel: S.P(x1 - v * 350, 430, 80) }, text: `Gleiche Reihenfolge eine Latte höher. Jeder Stein liegt ${cm(ueb)} cm auf dem unteren. In den mittleren Reihen reicht die Klammer neben den Ortgangsteinen.`,
       bewegungen: [satz(re, ogI(re, 1), 0.4, 0.9, auf), satz(oss, ossI(1, true), 1.4, 0.4), satz(R[1], vr(1)[0], 2, 0.9, auf), satz(skl, zeileK(1)[0].i, 3, 0.6, S.hoch(120)), satz(R[1], vr(1)[1], 3.8, 0.8, auf), satz(R[1], vr(1)[2], 4.7, 0.6, auf), satz(R[1], vr(1).slice(3), 5.6, 0.7, auf), satz(skl, zeileK(1).slice(1).map((q) => q.i), 6.4, 0.3), satz(li, ogI(li, 1), 6.5, 0.5, auf), satz(oss, ossI(1, false), 7.1, 0.3)],
       masse: [{ a: S.P(x1 - v * 640, S.T(kopf(1).slice(1, 4))[0] - 420, 118), b: S.P(x1 - v * 640, S.T(kopf(0).slice(1, 4))[0], 118), text: `${cm(ueb)} cm Überdeckung`, dx: -90 * v, dy: 0, ab: 6.4 }] },
-    { titel: `Reihe 3 bis ${Rn - 1}`, dauer: 0.4 + rows.length * tk + 1, kamera: S.weit, text: 'Alle 3 bis 4 Reihen mit der Schnur prüfen, ob die Reihe gerade läuft. Beim Gehen nur dort auftreten, wo unter der Latte ein Sparren liegt.',
-      bewegungen: rows.flatMap((r, i) => zeile(r, 0.3 + i * tk)), fahnen: reihe(Rn - 1).map((r) => ({ an: [h.x0 - 230, ...S.P(0, S.T(kopf(r).slice(1, 4))[0] - 150, 110).slice(1)], text: String(r + 1), dx: S.nord ? 26 : -26, dy: 0, ab: r < 2 ? 0 : 0.6 + (r - 2) * tk })) },
+    ...(mitP ? [reihe(rp, 2), reihe(Rn - 1, rp + 1)] : [reihe(Rn - 1, 2)]).flatMap((rows, k) => [
+      { titel: `Reihe ${rows[0] + 1} bis ${rows[rows.length - 1] + 1}`, dauer: 0.4 + rows.length * tk + 1, kamera: S.weit, text: k ? 'Über der Durchgangspfanne geht es weiter wie vorher: von rechts nach links, Schnur alle 3 bis 4 Reihen.' : 'Alle 3 bis 4 Reihen mit der Schnur prüfen, ob die Reihe gerade läuft. Beim Gehen nur dort auftreten, wo unter der Latte ein Sparren liegt.',
+        bewegungen: rows.flatMap((r, i) => zeile(r, 0.3 + i * tk)), fahnen: reihe(rows[rows.length - 1] + 1).map((r) => ({ an: [h.x0 - 230, ...S.P(0, S.T(kopf(r).slice(1, 4))[0] - 150, 110).slice(1)], text: String(r + 1), dx: S.nord ? 26 : -26, dy: 0, ab: r < rows[0] ? 0 : 0.6 + (r - rows[0]) * tk })) },
+      ...(mitP && !k ? [
+        { titel: `Durchgangspfanne in Reihe ${rp + 1}`, dauer: 8, ohne: S.ohne, kamera: { pos: [po[1] - 900, S.P(0, S.T(po.slice(1, 4))[0] - 1500, 0)[1], po[3] + 900], ziel: [po[1] + 150, po[2], po[3]] },
+          text: `Über dem Anschlussring liegt statt eines Dachsteins die Durchgangspfanne (${pfanne.buchstabe}). Rohr durch den Ring stecken, Oberrohr mit der Wasserwaage lotrecht stellen, Wetterkappe aufsetzen.`,
+          bewegungen: [...zeile(rp, 0.3), satz(pfanne, null, 2.4, 1.8, [0, 0, 420])],
+          fahnen: [{ an: [po[1] + 150, po[2], po[3] + 60], text: 'Durchgangspfanne', chip: pfanne.buchstabe, dx: 110, dy: 70, ab: 4.4 }] },
+        ...(schlauch ? [{ titel: 'Schlauch im Spitzboden anschließen', dauer: 6.5, kamera: { pos: [mitte(schlauch)[0] - 1500, mitte(schlauch)[1] - S.v * -1300, mitte(schlauch)[2] + 250], ziel: mitte(schlauch) },
+          text: `Von innen den Schlauch (${schlauch.buchstabe}) auf das Rohr der Pfanne schieben und mit der Schelle festziehen. Das untere Ende hochbinden, bis später das Abwasserrohr von unten kommt.`,
+          bewegungen: [satz(schlauch, null, 0.8, 1.6, [0, 0, -350])],
+          fahnen: [{ an: mitte(schlauch), text: 'steigt ohne Durchhang', chip: schlauch.buchstabe, dx: 110, dy: 40, ab: 2.6 }] }] : []),
+      ] : []),
+    ]),
     { titel: 'Letzte Reihe am First', dauer: 6.5, kamera: { pos: [h.x0 - 1700, S.Y(d.mid - 2600), d.first + 1300], ziel: [h.x0 + 1400, S.Y(d.mid - 250), d.first - 50] }, text: 'Auch in der obersten Reihe jeden Stein klammern. Der Spalt zur anderen Dachseite bleibt offen, ihn deckt später der Firststein ab.',
       bewegungen: [satz(re, ogI(re, lz), 0.3, 0.5, auf), satz(oss, ossI(lz, true), 0.9, 0.3), ...teileR(vr(lz), 6).map((g, i) => satz(R[lz], g, 0.8 + i * 0.5, 0.45, auf)), satz(skl, zeileK(lz).map((q) => q.i), 4.2, 0.5), satz(li, ogI(li, lz), 4.6, 0.5, auf), satz(oss, ossI(lz, false), 5.2, 0.4)] },
     { titel: 'Kontrolle', dauer: 5, kamera: S.weit, text: `Dachseite ${S.name}: Alle Reihen laufen gerade, kein Stein wackelt, kein Stein ist gerissen. Ein gerissener Stein wird sofort getauscht.` },

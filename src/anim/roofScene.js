@@ -91,11 +91,27 @@ function axisUV(g, punkte, tile, r, tiefe) {
   g.userData.uvMeter = true
 }
 
+const prisma = (punkte, von, tiefe) => new THREE.ExtrudeGeometry(new THREE.Shape(punkte.map(([y, z]) => new THREE.Vector2(y, z))), { depth: tiefe, bevelEnabled: false, curveSegments: 1 }).translate(0, 0, von)
+
+/** Profilplatte mit einer runden Bohrung quer zur Fläche: außen herum Prismen, in der Mitte ein Block mit Loch */
+function gebohrt(p, [x0, y0, z0, , y1, z1, d], depth) {
+  const l = Math.hypot(y1 - y0, z1 - z0), a = [(y1 - y0) / l, (z1 - z0) / l], t = [a[1], -a[0]], u = x0 - p.von, r = d / 2, R0 = r + 8
+  if (!(l > 1) || u - R0 < 1 || u + R0 > depth - 1) return null
+  const T = (q) => (q[0] - y0) * t[0] + (q[1] - z0) * t[1], A = (q) => (q[0] - y0) * a[0] + (q[1] - z0) * a[1]
+  const halb = (l0, f) => l0.flatMap((q, i) => { const n = l0[(i + 1) % l0.length], g0 = f(q), g1 = f(n), s = g0 / (g0 - g1); return [...(g0 <= 0 ? [q] : []), ...(g0 < 0 !== g1 < 0 ? [[q[0] + (n[0] - q[0]) * s, q[1] + (n[1] - q[1]) * s]] : [])] })
+  const unten = halb(p.punkte, (q) => T(q) + R0), oben = halb(p.punkte, (q) => R0 - T(q)), mitte = halb(halb(p.punkte, (q) => T(q) - R0), (q) => -R0 - T(q))
+  if (unten.length < 3 || oben.length < 3 || mitte.length < 3) return null
+  const s = new THREE.Shape([[-R0, -R0], [R0, -R0], [R0, R0], [-R0, R0]].map(([x, y]) => new THREE.Vector2(x, y)))
+  s.holes = [new THREE.Path().absarc(0, 0, r, 0, Math.PI * 2, true)]
+  const a0 = Math.min(...mitte.map(A)), block = new THREE.ExtrudeGeometry(s, { depth: Math.max(...mitte.map(A)) - a0, bevelEnabled: false, curveSegments: 24 })
+  block.applyMatrix4(new THREE.Matrix4().set(0, t[0], a[0], y0 + a[0] * a0, 0, t[1], a[1], z0 + a[1] * a0, 1, 0, 0, u, 0, 0, 0, 1))
+  return mergeGeometries([prisma(p.punkte, 0, u - R0), prisma(p.punkte, u + R0, depth - u - R0), prisma(unten, u - R0, 2 * R0), prisma(oben, u - R0, 2 * R0), block])
+}
+
 function profileGeometry(b, r) {
   const p = b.profil
-  const shape = new THREE.Shape(p.punkte.map(([y, z]) => new THREE.Vector2(y, z)))
   const depth = Math.max(1, p.bis - p.von)
-  const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 1 })
+  const g = (b.bohrungen && b.bohrungen.length && gebohrt(p, b.bohrungen[0], depth)) || prisma(p.punkte, 0, depth)
   if (r) axisUV(g, p.punkte, tileFor(kindOf(b)), r, depth)
   // lokal (sx = y, sy = z, sz = x − von) → Three (x, z, −y) in m
   const m = new THREE.Matrix4().set(
