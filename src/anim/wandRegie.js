@@ -7,9 +7,8 @@
 import { cm } from './stepPlan.js'
 import { cm2, wandLokal } from './regieHilfe.js'
 
-/** Wände, deren Drehbuch abgenommen ist; alle anderen behalten live die alte Wand-Szene. Vorschau: VITE_ALLE_WAENDE=1, Tests: alle */
-const ALLE_WAENDE = import.meta.env ? !!import.meta.env.VITE_ALLE_WAENDE : true
-export const WAND_REGIE = ALLE_WAENDE ? /^W\d+$/ : /^W1$/
+/** Wände mit Drehbuch: alle (Abnahme 23.12.2026). Voraussetzung ist ein Export mit Unterleghölzern (ULH), siehe hatWandRegie */
+export const WAND_REGIE = /^W\d+$/
 
 /** Schraube mit Lage (Revit-Familie) → Stab [Kopf, Spitze, d] wie bei den Dach-Verbindern; Köpfe zeigen nach außen */
 export function alsStab(b) {
