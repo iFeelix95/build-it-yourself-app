@@ -57,6 +57,8 @@ export function createRuhebild({ renderer, scene, camera, sun, mitte, umkreis, f
   let n = 0, b = 2, h = 2, veraltet = true, takt = 0, rest = 0
 
   return {
+    /** Raumlicht an/aus (aus = einfachste Stufe auf langsamen Geräten) */
+    raumlicht(an) { licht.visible = an; if (an) licht.shadow.needsUpdate = true },
     get anzahl() { return n },
     get fertig() { return n >= bilder },
     /** Anteil, mit dem das Ruhebild das Echtzeitbild schon verdeckt */
@@ -65,8 +67,8 @@ export function createRuhebild({ renderer, scene, camera, sun, mitte, umkreis, f
     neustart() { rest = Math.max(rest, this.deckung); n = 0 },
     get blendetAus() { return rest > 0.01 },
     ausblenden() { rest = Math.max(0, rest - 0.12); this.render(rest) },
-    /** vor jedem Echtzeitbild: Schatten des Raumlichts auffrischen */
-    vorEchtzeit() { if (veraltet || genauer || ++takt % 3 === 0) licht.shadow.needsUpdate = true; veraltet = false },
+    /** vor jedem Echtzeitbild: Schatten des Raumlichts auffrischen; true = dieses Mal neu gerechnet */
+    vorEchtzeit() { const neuRechnen = veraltet || genauer || ++takt % 3 === 0; if (neuRechnen) licht.shadow.needsUpdate = true; veraltet = false; return neuRechnen },
     setSize(w, hh) {
       const v = renderer.getPixelRatio(); b = Math.max(2, Math.round(w * v)); h = Math.max(2, Math.round(hh * v))
       for (const z of [einzel, summe, neu]) z.setSize(b, h)
@@ -92,7 +94,8 @@ export function createRuhebild({ renderer, scene, camera, sun, mitte, umkreis, f
       // Sonne: weiche Halbschatten
       const d = sun.position.distanceTo(sun.target.position) * 0.018
       sun.position.add(re.set(folge(n, 2) - 0.5, folge(n, 3) - 0.5, folge(n, 0) - 0.5).multiplyScalar(2 * d))
-      renderer.setRenderTarget(einzel); renderer.render(scene, camera)
+      sun.shadow.needsUpdate = true // auch wenn der Sonnenschatten nicht jedes Bild neu gerechnet wird (look.js, Stufe 2)
+      renderer.setRenderTarget(einzel); renderer.render(scene, camera); sun.shadow.needsUpdate = true
       // zurückstellen
       licht.position.copy(heim); licht.intensity = raumlicht * 1.25; sun.position.copy(sonne)
       camera.clearViewOffset(); camera.position.copy(pos); camera.quaternion.copy(quat); camera.updateMatrixWorld()

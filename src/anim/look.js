@@ -20,6 +20,7 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { asset } from '../utils/asset'
 import { createRuhebild } from './ruhebild'
+import { createBildrate } from './bildrate'
 
 /** Wände mit dem neuen Look: erst W1 (Felix 18.12.2026), seit 21.12.2026 alle Wände W1, W2 … */
 export const LOOK_WAENDE = /^W\d+$/
@@ -32,8 +33,9 @@ const params = () => { try { return new URLSearchParams(window.location.search) 
 /** automatisch: Handy/Tablet oder schwache CPU → 'normal', sonst 'hoch' */
 export function autoQuality() {
   const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
+  const ipad = /Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1 // iPadOS meldet sich als Mac, mit Trackpad auch ohne 'coarse'
   const weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4
-  return coarse || weak ? 'normal' : 'hoch'
+  return coarse || ipad || weak ? 'normal' : 'hoch'
 }
 export function getQuality() {
   const q = params().get('q')
@@ -42,6 +44,12 @@ export function getQuality() {
   return autoQuality()
 }
 export function setQuality(q) { try { localStorage.setItem(KEY, q) } catch { /* privat */ } }
+
+/** gelernte Stufe je Szenengröße: der nächste Schritt fängt nicht wieder ruckelnd von vorn an */
+const gelernt = new Map()
+/** Bildrate anzeigen: URL #fps oder ?fps (private Vorschau setzt window.__BIY_FPS) · Stufe festhalten: ?stufe=0…3 */
+const zeigeRate = () => typeof window !== 'undefined' && (window.__BIY_FPS || window.location.hash === '#fps' || params().has('fps'))
+const festeStufe = () => { const s = params().get('stufe'); return /^[0-3]$/.test(s || '') ? Number(s) : null }
 
 /** Look für ein Modul: null = alter Look */
 export function lookFor(modul) {
@@ -315,6 +323,38 @@ export function createLook({ renderer, scene, camera, sun, hemi, quality, azimut
 
   /* Fotografisches Licht (Felix 23.12.2026): Raumlicht mit echtem Schatten, natürliche Farben, Ruhebild (ruhebild.js) */
   let ruhe = null, fokus = null, abdruck = 0, still = 0
+  /* Bildrate: zu langsam → stufenweise einfacher (bildrate.js) */
+  let rate = null, stufe = 0, takt = 0, umgebung = 1, schild = null, schildZeit = 0
+  const dichte = renderer.getPixelRatio()
+  const groesse = new THREE.Vector2()
+  const mitComposer = () => composer && stufe === 0
+  const echtzeit = () => { if (mitComposer()) composer.render(); else renderer.render(scene, camera) }
+  function passeAn() {
+    renderer.getSize(groesse)
+    if (ruhe) ruhe.setSize(groesse.x, groesse.y)
+    if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(groesse.x, groesse.y) }
+  }
+  function setzeStufe(s) {
+    stufe = s
+    renderer.setPixelRatio(Math.min(dichte, [dichte, 1.25, 1, 1][s]))
+    sun.shadow.autoUpdate = hoch && s === 0; sun.shadow.needsUpdate = true
+    ruhe.raumlicht(s < 3)
+    scene.environmentIntensity = s < 3 ? umgebung : umgebung * ruhe.ersatz
+    passeAn()
+    abdruck = 0; still = 0
+  }
+  function zeigeSchild(jetzt) {
+    if (!schild) {
+      schild = document.createElement('div')
+      schild.style.cssText = 'position:absolute;left:10px;top:10px;z-index:9;padding:6px 9px;border-radius:8px;background:rgba(0,0,0,.72);color:#fff;font:600 13px/1.45 ui-monospace,Menlo,monospace;white-space:pre;pointer-events:none'
+      if (renderer.domElement.parentNode) renderer.domElement.parentNode.appendChild(schild)
+    }
+    if (jetzt - schildZeit < 400) return
+    schildZeit = jetzt
+    const w = rate.werte(), z = (x) => String(Math.round(x)).padStart(3)
+    schild.textContent = (w ? `${z(w.jetzt)} Bilder/s\n${z(w.mittel)} im Mittel\n${z(w.langsam)} langsamste 5 %` : 'Bildrate: abspielen\noder drehen') +
+      `\n${hoch ? 'HD' : 'SD'} · Stufe ${stufe} von 3`
+  }
   const summen = new WeakMap() // je InstancedMesh: [Version, Summe]
   /** Fingerabdruck des Bildes: gleich = nichts bewegt sich, kein Teil blendet, keine Textur kam dazu */
   function stand() {
@@ -350,11 +390,17 @@ export function createLook({ renderer, scene, camera, sun, hemi, quality, azimut
      *           belichtung?: number, draussen?: boolean, abstand?: () => number }} f abstand = Entfernung, auf die scharf gestellt wird
      */
     foto({ mitte, umkreis, fenster, draussen = false, himmel = draussen ? 0.75 : 0.25, raumlicht = draussen ? 1.5 : 3.6, belichtung = draussen ? 1 : 1.45, abstand }) {
+      const vorherUmgebung = scene.environmentIntensity
       if (!draussen) renderer.toneMapping = THREE.AgXToneMapping
       renderer.toneMappingExposure = belichtung
       scene.environmentIntensity *= draussen ? 0.55 : 0.32
+      umgebung = scene.environmentIntensity
       ruhe = createRuhebild({ renderer, scene, camera, sun, mitte, umkreis, fenster, himmel, raumlicht, genauer: hoch, bilder: hoch ? 128 : 72 })
+      ruhe.ersatz = draussen ? vorherUmgebung / umgebung : 0.6 * vorherUmgebung / umgebung // ohne Raumlicht hellt der Himmel stärker auf
       fokus = abstand
+      const fest = festeStufe(), key = `${quality}|${Math.round(umkreis)}`, start = fest ?? gelernt.get(key) ?? 0
+      rate = createBildrate({ start, fest: fest !== null, wechsel: (s) => { gelernt.set(key, s); setzeStufe(s) } })
+      if (start || !hoch) setzeStufe(start)
     },
     /** Hintergrund ohne Landschaft (Innenraum) */
     ohneHimmel(farbe) { sky.visible = false; scene.background = new THREE.Color(farbe) },
@@ -362,6 +408,7 @@ export function createLook({ renderer, scene, camera, sun, hemi, quality, azimut
     upgrade,
     setSize(w, h) {
       if (ruhe) ruhe.setSize(w, h)
+      abdruck = 0 // neue Größe leert das Bild: auf jeden Fall neu zeichnen
       if (!composer) return
       composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h)
     },
@@ -371,8 +418,18 @@ export function createLook({ renderer, scene, camera, sun, hemi, quality, azimut
       camera.updateMatrixWorld()
       const s = stand()
       if (s !== abdruck) { abdruck = s; still = 0; ruhe.neustart() } else still++
+      const jetzt = performance.now()
+      rate.bild(jetzt, still === 0)
+      if (zeigeRate()) zeigeSchild(jetzt)
+      const sonne = still === 1 || stufe < 2 || ++takt % 2 === 0 // ab Stufe 2 Sonnenschatten nur jedes zweite Bild
+      if (stufe === 3) { if (sonne) sun.shadow.needsUpdate = true; if (still <= 1) echtzeit(); return } // einfachste Stufe: ohne Ruhebild, bei Stillstand nichts zeichnen
       if (ruhe.fertig) return // Bild steht und ist fertig: nichts mehr zeichnen
-      if (ruhe.deckung < 1) { ruhe.vorEchtzeit(); if (composer) composer.render(); else renderer.render(scene, camera) }
+      if (ruhe.deckung < 1) {
+        // nie beide Schatten im selben bewegten Bild rechnen: so kostet das Raumlicht auf dem Tablet kaum zusätzliche Zeichenaufrufe
+        const raum = ruhe.vorEchtzeit()
+        if (sonne && (!raum || still > 0)) sun.shadow.needsUpdate = true
+        echtzeit()
+      }
       if (ruhe.blendetAus) ruhe.ausblenden()
       else if (still > 1) { ruhe.schritt(fokus ? fokus() : 3); ruhe.render() }
     },
@@ -380,6 +437,7 @@ export function createLook({ renderer, scene, camera, sun, hemi, quality, azimut
       disposed = true
       disposables.forEach((t) => t.dispose())
       if (ruhe) ruhe.dispose()
+      if (schild) schild.remove()
       sky.geometry.dispose(); sky.material.dispose()
       if (composer) { composer.passes.forEach((p) => p.dispose && p.dispose()); composer.dispose() }
     },

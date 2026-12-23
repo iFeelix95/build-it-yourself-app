@@ -47,3 +47,16 @@ danach wird nichts mehr gezeichnet. Ob sich etwas bewegt, erkennt `look.render()
 
 - innen (Vorwand, Detail): AgX-Farben, Licht von der Fensterseite
 - `draussen: true` (Wände, Decke, Dach, Hülle): Sonne und Himmel führen, Farben wie bisher
+
+### Bildrate und einfachere Stufen (`src/anim/bildrate.js`)
+
+Handy und Tablet (auch iPad mit Trackpad) starten in SD: 1k-Texturen, höchstens 1,5-fache Pixeldichte, keine Kontaktschatten. Bewegt sich
+etwas, werden Sonnen- und Raumlichtschatten dort nie im selben Bild neu gerechnet, die Zahl der Zeichenaufrufe bleibt so wie vor dem neuen Licht.
+Liegt die Bildrate in Bewegung unter etwa 42 Bildern je Sekunde, vereinfacht die App von selbst, auch in HD:
+
+1. Pixeldichte höchstens 1,25, keine Kontaktschatten
+2. Pixeldichte 1, Sonnenschatten nur jedes zweite Bild
+3. ohne Raumlicht und Ruhebild
+
+Ist das Gerät selbst auf 30 Bilder begrenzt (Stromsparmodus), kehrt sie zur schöneren Stufe zurück. Die gelernte Stufe gilt bis zum Neuladen.
+Anzeige: `#fps` oder `?fps` · Stufe festhalten: `?stufe=0` bis `?stufe=3` · Test: `node scripts/test-bildrate.mjs`
