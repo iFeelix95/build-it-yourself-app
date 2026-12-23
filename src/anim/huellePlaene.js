@@ -5,7 +5,7 @@ import { C } from './roofPlan.js'
 import { ANSICHT, bild, liste, stapel, tabelle } from './bauBild.js'
 import { mitte } from './regieHilfe.js'
 import { lageplan } from './dachPlaene2.js'
-import { fallrohre, fenster, lattung, schalung, schrauben } from './huelleRegie.js'
+import { fallrohre, fenster, giebelplatten, lattung, schalung, schrauben } from './huelleRegie.js'
 
 const FARBE = { FEN: ['#ffffff', '#4a5157'], FFL: ['#e3edf5', '#2f5f86'], FGL: ['#a9d3e4', '#2f7f9e'], FMB: ['#4b5055', '#15181a'], FKZ: ['#c4632a', '#6d2f10'], FBD: ['#6b5a8a', '#3d3158'] }
 
@@ -175,14 +175,24 @@ const anSeite = (S, exp, rollen, breite = 150) => exp.bauteile.filter((b) => rol
 function lattungBlatt(plan, exp) {
   const { h } = lageplan(plan, exp), teile = exp.bauteile.filter((b) => b.schritt === plan.step.id), D = lattung(teile, h)
   if (D.length < 4) return null
-  const o = [], d0 = D[0], ka = d0.latten[0].b.buchstabe, ks = d0.flv.buchstabe, kp = d0.flp.buchstabe, rahmen = ['BP', 'TP', 'ES', 'AS', 'ST', 'KS', 'TR', 'HD', 'SL', 'CT', 'CB', 'GST', 'GOR', 'RB', 'DBL']
+  const o = [], d0 = D[0], ka = d0.latten[0].b.buchstabe, ks = d0.flv.buchstabe, kp = d0.flp.buchstabe, rahmen = ['BP', 'TP', 'ES', 'AS', 'ST', 'KS', 'TR', 'HD', 'SL', 'CT', 'CB', 'GST', 'GOR', 'RB', 'DBL', 'HFG']
   const hoch = (d) => Math.max(...d.latten.map((l) => l.z1)), listen = (d) => { const m = new Map(); for (const l of d.latten) { const k = Math.round(l.z1 - l.z0); m.set(k, (m.get(k) || 0) + 1) } return [...m].sort((a, b) => b[0] - a[0]) }
+  const G = giebelplatten(teile, h)
   const B = stapel(o, [
+    ...G.slice(0, 1).map((g) => ['Giebel', (y, nr) => {
+      const { S, platten } = g, p0 = platten[0], top = Math.max(...platten.map((p) => p.z0 + Math.max(p.li, p.re))), kg = p0.b.buchstabe, kt = p0.hgs.buchstabe
+      const k = bild(o, exp, { nr, t: `Giebeldreieck ${S.name}: ${platten.length} Holzfaserplatten`, sub: 'Von außen gesehen. Höhen = linke und rechte Plattenkante in cm. Der andere Giebel hat dieselben Zuschnitte.', y, ansicht: vonAussen(S), f: [-200, p0.z0 - 260, S.breite + 200, top + 120], w: 1240, h: 500, x: 90, oben: 40 })
+      k.zeichne(anSeite(S, exp, rahmen, 10), { art: 'leise', vm: false }).zeichne(platten.map((p) => p.b), { art: 'jetzt' }).zeichne(platten.map((p) => p.hgs))
+      platten.forEach((p, i) => { k.nr(S.P((p.x0 + p.x1) / 2, 60, p.z0 + Math.min(p.li, p.re) / 2), i + 1); k.mass(S.P(p.x0, 60, p.z0), S.P(p.x1, 60, p.z0), '125', { ab: 26, seite: -1 }) })
+      const a = tabelle(o, 90, k.y1 + 60, `Zuschnitt Holzfaser 6 cm (${kg}), je Giebel`, [['Platte', 110], ['links', 130, 'end'], ['rechts', 130, 'end'], ['breit', 130, 'end']], platten.map((p, i) => [String(i + 1), cm(p.li), cm(p.re), '125']))
+      const b = liste(o, 820, k.y1 + 60, `Schrauben 6 × 120 (${kt})`, [[`${platten.reduce((n, p) => n + p.hgs.teile.zyl.length, 0)} Stück je Giebel`], ['auf jedem Ständer unter der Platte'], ['unten in den Randbalken, 8 cm hoch'], ['oben in den Giebelsparren'], ['Stoß immer mitten auf dem Ständer']])
+      return Math.max(a, b) + 20
+    }]),
     ...D.map((d) => [d.S.name, (y, nr) => {
-      const { S } = d, H = hoch(d), k = bild(o, exp, { nr, t: `Seite ${S.name} von außen: ${d.latten.length} Latten`, sub: 'Maße oben = Lattenmitte ab linker Rahmenecke. Hinter jeder langen Latte steht ein Ständer.', y, ansicht: vonAussen(S), f: [-250, -120, S.breite + 250, H + 120], w: 1240, h: 620, x: 90, oben: 70 })
+      const { S } = d, H = hoch(d), k = bild(o, exp, { nr, t: `Seite ${S.name} von außen: ${d.latten.length} Latten`, sub: 'Maße unten = Lattenmitte ab linker Rahmenecke. Hinter jeder langen Latte steht ein Ständer.', y, ansicht: vonAussen(S), f: [-250, -120, S.breite + 250, H + 120], w: 1240, h: 620, x: 90, oben: 70 })
       k.zeichne(anSeite(S, exp, rahmen, 10), { art: 'leise', vm: false }).zeichne([d.flp], { farbe: ['#5d6b77', '#26303a'] }).zeichne(d.latten.map((l) => l.b), { art: 'jetzt' })
       let zuletzt = -999
-      for (const l of d.latten.filter((q) => q.z0 < 5)) { const m = (l.x0 + l.x1) / 2, q = k.p(S.P(m, 60, 0)); if (q[0] - zuletzt < 46) continue; zuletzt = q[0]; k.halo(q[0], k.y1 + 20, cm(m), { g: 16, farbe: C.mass, an: 'middle', fett: true }) }
+      for (const l of d.latten.filter((q) => q.z0 < 5)) { const m = (l.x0 + l.x1) / 2, q = k.p(S.P(m, 60, 0)); const tief = q[0] - zuletzt < 46; if (!tief) zuletzt = q[0]; k.halo(q[0], k.y1 + (tief ? 42 : 20), cm(m), { g: 16, farbe: C.mass, an: 'middle', fett: true }) }
       const l = listen(d), sp = Math.ceil(l.length / 3); let ym = 0
       for (let i = 0; i < 3; i++) { const t = l.slice(i * sp, (i + 1) * sp); if (t.length) ym = Math.max(ym, tabelle(o, 90 + i * 400, k.y1 + 70, i ? ' ' : `Zuschnitt Latten (${ka})`, [['Länge cm', 170, 'end'], ['Stück', 110, 'end']], t.map(([a, n]) => [cm(a), String(n)]))) }
       return ym + 20

@@ -536,6 +536,19 @@ const huelleQ = (S, qs) => { const p = qs.flatMap(quaderCorners).map(S.Q), g = (
 const aufSeite = (S, l) => l.map((b) => ({ b, m: S.Q(mitteVon(b)) })).filter((q) => q.m[1] > 0 && q.m[1] < 200 && q.m[0] > -150 && q.m[0] < S.breite + 150)
 const mitteVon = (b) => { const p = b.teile.quader ? b.teile.quader.flatMap(quaderCorners) : b.teile.zyl.flatMap((q) => [q.slice(0, 3), q.slice(3, 6)]); return [0, 1, 2].map((i) => (Math.min(...p.map((q) => q[i])) + Math.max(...p.map((q) => q[i]))) / 2) }
 
+/** Holzfaserplatten im Giebeldreieck je Giebelseite, von links nach rechts mit ihren Schrauben (li/re = Höhe der Kanten) */
+export function giebelplatten(teile, h) {
+  return seiten(h).filter((S) => S.L).map((S) => {
+    const platten = teile.filter((b) => b.rolle === 'HFG').map((b) => {
+      const x = Math.abs(b.profil.von - h.x0) < 200 ? b.profil.von : b.profil.bis, p = b.profil.punkte.map(([y, z]) => S.Q([x, y, z])), xs = p.map((q) => q[0]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...p.map((q) => q[2]))
+      const hoehe = (u) => Math.max(...p.filter((q) => Math.abs(q[0] - u) < 1).map((q) => q[2])) - z0
+      return { b, r: p[0][1], x0, x1, z0, li: hoehe(x0), re: hoehe(x1) }
+    }).filter((q) => q.r > 0 && q.r < 100).sort((a, b) => a.x0 - b.x0)
+    for (const b of teile.filter((q) => q.rolle === 'HGS')) { const m = S.Q(b.teile.zyl[0]); if (m[1] < 0 || m[1] > 100) continue; const p = platten.find((q) => m[0] > q.x0 && m[0] < q.x1); if (p) p.hgs = b }
+    return { S, platten }
+  }).filter((q) => q.platten.length && q.platten.every((p) => p.hgs))
+}
+
 /** Lattung je Seite: Latten von links nach rechts mit ihren Schrauben, Lüftungswinkel nach Lage */
 export function lattung(teile, h) {
   return seiten(h).map((S) => {
@@ -553,12 +566,15 @@ function lattungSetzen(step, teile, h) {
   const D = lattung(teile, h)
   if (D.length < 4) return null
   const d = D[0], { S, latten, winkel, unten, flp, flv } = d, { P, V } = S, ka = latten[0].b.buchstabe, ks = flv.buchstabe, kp = flp.buchstabe, ohne = aussenAlle
-  const ecke = latten[0], zwei = latten.find((l) => l.x0 > ecke.x1 + 100), weit = { pos: P(-2500, 7600, 2900), ziel: P(4600, 0, 1150) }, links = { pos: P(-900, 3600, 1700), ziel: P(1500, 60, 1250) }, nah = { pos: P(-330, 760, 380), ziel: P(170, 70, 40) }
+  const ecke = latten[0], zwei = latten.find((l) => l.x0 > ecke.x1 + 50), weit = { pos: P(-2500, 7600, 2900), ziel: P(4600, 0, 1150) }, links = { pos: P(-900, 3600, 1700), ziel: P(1500, 60, 1250) }, nah = { pos: P(-330, 760, 380), ziel: P(170, 70, 40) }
   const oben = winkel.filter((w) => w.z0 > 2700), mitte = winkel.filter((w) => w.z0 > 5 && w.z0 < 2700)
   // erste Fensteröffnung der Seite: Winkel oben und unten, Latten links und rechts
   const o = mitte.find((w) => mitte.some((q) => q !== w && Math.abs(q.x0 - w.x0) < 5 && q.z0 < w.z0 - 300)) || mitte[0], mo = mitte.filter((w) => Math.abs((w.x0 + w.x1) / 2 - (o.x0 + o.x1) / 2) < 5)
   const lo = latten.filter((l) => Math.abs(l.x1 - o.x0) < 3 || Math.abs(l.x0 - o.x1) < 3), uw = Math.min(...mo.map((w) => w.z0)), ow = Math.max(...mo.map((w) => w.z1)), um = (o.x0 + o.x1) / 2
   const fertig = new Set([ecke, ...lo]), rest = latten.filter((l) => !fertig.has(l))
+  const G = giebelplatten(teile, h), g = G[0], gm = g && g.platten[Math.ceil(g.platten.length / 2) - 1], kg = gm && gm.b.buchstabe, kt = gm && gm.hgs.buchstabe
+  const platte = (p, S, t, dauer) => [{ b: p.b, start: t, dauer, von: S.V(0, 420, 0) }, { b: p.hgs, start: t + dauer + 0.1, dauer: 0.5, von: S.V(0, 160, 0) }]
+  const giebelBlick = (S) => ({ pos: S.P(S.breite * 0.32, 7200, 4300), ziel: S.P(S.breite * 0.5, 0, 3650) })
   const latte = (l, t, dauer, b = flv) => [{ b: l.b, start: t, dauer, von: V(0, 260, 0) }, ...(l.schrauben.length ? [{ b, teil: l.schrauben.map((q) => q.i), start: t + dauer, dauer: Math.min(0.4, dauer) }] : [])]
   const sz = ecke.schrauben, je = 7 / rest.length, je2 = D.slice(1).map((q) => 2.6 / q.latten.length)
   return { kapitel: [
@@ -567,9 +583,32 @@ function lattungSetzen(step, teile, h) {
       text: `Senkrechte Latten 3 × 5 cm (${ka}) halten die Schalung und schaffen dahinter 3 cm Luft. Unten, oben und an jeder Öffnung sperrt ein gelochter Winkel (${kp}) Insekten aus.`,
       fahnen: [{ an: P(ecke.x0 + 25, 60, 1500), text: 'hier anfangen', dx: -60, dy: -80 }],
     },
+    ...(!g ? [] : [
+      {
+        titel: 'Giebeldreieck: erste Platte', dauer: 9, kamera: { pos: g.S.P(g.S.breite * 0.3, 4200, 4100), ziel: g.S.P((gm.x0 + gm.x1) / 2, 0, 3850) }, ohne,
+        text: `Über der Giebelwand fehlt noch die Holzfaser (${kg}, 6 cm). Erste Platte: 125 cm breit, links ${cm(gm.li)} cm, rechts ${cm(gm.re)} cm hoch, oben 30° schräg gesägt. Auf die Wandplatte stellen, rechte Kante auf die Mitte des Firstständers.`,
+        bewegungen: [{ b: gm.b, start: 0.6, dauer: 1.8, von: g.S.V(0, 700, 0) }],
+        masse: [{ a: g.S.P(gm.x0, 66, gm.z0), b: g.S.P(gm.x0, 66, gm.z0 + gm.li), text: `${cm(gm.li)} cm`, dx: -44, ab: 2.8 }, { a: g.S.P(gm.x1, 66, gm.z0), b: g.S.P(gm.x1, 66, gm.z0 + gm.re), text: `${cm(gm.re)} cm`, dx: 44, ab: 2.8 }, { a: g.S.P(gm.x0, 66, gm.z0), b: g.S.P(gm.x1, 66, gm.z0), text: '125 cm', dy: 34, ab: 2.8 }],
+        fahnen: [{ an: g.S.P(gm.x1, 62, gm.z0 + 900), text: 'Mitte Firstständer', dx: 90, dy: -30, ab: 4.4 }],
+      },
+      {
+        titel: 'Platte festschrauben', dauer: 8, kamera: { pos: g.S.P(g.S.breite * 0.3, 4200, 4100), ziel: g.S.P((gm.x0 + gm.x1) / 2, 0, 3850) }, ohne,
+        text: `${gm.hgs.teile.zyl.length} Tellerkopfschrauben 6 × 120 (${kt}): auf jedem Ständer ${gm.hgs.teile.zyl.length / 3} Stück, höchstens 85 cm auseinander. Die unterste greift in den Randbalken, die oberste in den Giebelsparren. Teller bündig, nicht tiefer.`,
+        bewegungen: gm.hgs.teile.zyl.map((q, i) => ({ b: gm.hgs, teil: i, start: 0.6 + i * 0.45, dauer: 0.4, von: g.S.V(0, 200, 0) })),
+        fahnen: [{ an: g.S.P(gm.x0 + 20, 62, gm.z0 + 80), text: '8 cm über der Wandplatte', chip: kt, dx: -120, dy: 60, ab: 1.6 }],
+      },
+      ...G.map((q, n) => {
+        const rest = q.platten.filter((p) => p !== gm), je = (n ? 5 : 6) / rest.length
+        return {
+          titel: `Giebeldreieck ${q.S.name} fertig`, dauer: n ? 7 : 8, kamera: giebelBlick(q.S), ohne,
+          text: n ? 'Gegenüber genauso, dieselben Zuschnitte.' : 'Weiter von der Mitte nach außen. Jeder Stoß liegt mitten auf einem Ständer, die Platten sitzen dicht aneinander. So bläst kein Wind in die Dämmung über der Decke, und die Latten liegen bis oben auf.',
+          bewegungen: rest.slice().sort((a, b) => Math.abs((a.x0 + a.x1) / 2 - q.S.breite / 2) - Math.abs((b.x0 + b.x1) / 2 - q.S.breite / 2)).flatMap((p, i) => platte(p, q.S, 0.4 + i * je, je * 0.6)),
+        }
+      }),
+    ]),
     {
       titel: 'Ständer anzeichnen', dauer: 7, kamera: links, ohne,
-      text: `Die Schrauben müssen die Ständer hinter der Holzfaser treffen. Achsen mit der Schlagschnur von der Bodenplatte bis zur Traufe übertragen, sonst alle 62,5 cm.`,
+      text: `Die Schrauben müssen die Ständer hinter der Holzfaser treffen. Achsen mit der Schlagschnur von der Bodenplatte bis zur Traufe übertragen: der erste ${cm((zwei.x0 + zwei.x1) / 2)} cm neben der Ecke, dann im 62,5er Raster.`,
       schnur: { a: P((zwei.x0 + zwei.x1) / 2, 62, 0), b: P((zwei.x0 + zwei.x1) / 2, 62, 2850), ab: 0.6 },
       masse: [{ a: P(0, 64, 500), b: P((zwei.x0 + zwei.x1) / 2, 64, 500), text: `${cm((zwei.x0 + zwei.x1) / 2)} cm`, dy: 34, ab: 1.6 }],
       fahnen: [{ an: P(0, 62, 500), text: 'Ecke des Rahmens', dx: -40, dy: -90, ab: 1.6 }],
@@ -583,7 +622,7 @@ function lattungSetzen(step, teile, h) {
     },
     {
       titel: 'Erste Latte an der Ecke', dauer: 8, kamera: { pos: P(-1000, 3000, 1500), ziel: P(420, 60, 1330) }, ohne,
-      text: `Latte ${cm(ecke.z1 - ecke.z0)} cm auf den Winkel stellen, lotrecht ausrichten. ${sz.length} Schrauben 6 × 140 (${ks}) durch Latte und Holzfaser in den Ständer: eine hält, eine schraubt.`,
+      text: `Latte ${cm(ecke.z1 - ecke.z0)} cm lang auf den Winkel stellen, lotrecht ausrichten. ${sz.length} Schrauben 6 × 140 (${ks}) durch Latte und Holzfaser in den Ständer: eine hält, eine schraubt.`,
       bewegungen: [{ b: ecke.b, start: 0.5, dauer: 1.4, von: V(0, 420, 0) }, ...sz.map((q, i) => ({ b: flv, teil: q.i, start: 2.4 + i * 0.55, dauer: 0.5, von: V(0, 160, 0) }))],
       masse: [{ a: P(ecke.x1 + 20, 92, sz[1].z), b: P(ecke.x1 + 20, 92, sz[2].z), text: `${cm(sz[2].z - sz[1].z)} cm`, dx: 54, ab: 4.4 }, { a: P(0, 92, 700), b: P(ecke.x0, 92, 700), text: `${cm(ecke.x0)} cm`, dy: 30, ab: 2 }],
       personen: [{ nr: 1, pos: P(-500, 900, -250), blick: P(60, 0, 0).slice(0, 2) }, { nr: 2, pos: P(1100, 1000, -250), blick: P(60, 0, 0).slice(0, 2) }],
@@ -601,7 +640,7 @@ function lattungSetzen(step, teile, h) {
     },
     ...D.slice(1).map((q, n) => ({
       titel: `Seite ${q.S.name}`, dauer: 5, kamera: { pos: q.S.P(-2500, 7600, 2900), ziel: q.S.P(q.S.breite * 0.45, 0, 1300) }, ohne,
-      text: q.S.L ? 'Gleiche Reihenfolge. An der Dachschräge enden die Latten 2 cm unter der Traglattung, jede hat eine andere Länge.' : 'Gleiche Reihenfolge wie Seite Süd, an der Haustür läuft der untere Winkel nicht durch.',
+      text: q.S.L ? 'Gleiche Reihenfolge. Lange Latten auf Höhe der Wandoberkante stoßen, oben enden sie 2 cm unter der Traglattung.' : 'Gleiche Reihenfolge wie Seite Süd, an der Haustür läuft der untere Winkel nicht durch.',
       bewegungen: [...q.winkel.map((w, i) => ({ b: q.flp, teil: w.i, start: 0.2 + i * 0.08, dauer: 0.4, von: q.S.V(0, 260, 0) })), ...q.latten.flatMap((l, i) => latte(l, 1 + i * je2[n], Math.min(0.4, je2[n] * 3), q.flv).map((m) => (m.b === l.b ? { ...m, von: q.S.V(0, 260, 0) } : m)))],
     })),
     {
