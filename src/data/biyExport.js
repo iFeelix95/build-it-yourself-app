@@ -267,14 +267,16 @@ function materialEntry(exp, p) {
   const kat = catalog[p.buchstabe] || {}
   // Marktpreis (preise.js) vor Platzhalter (catalog.js)
   const markt = preise[p.material] || null
-  const preis = markt ? markt.preis / markt.inhalt : kat.preis ?? null
+  const preis = markt ? (markt.preis == null ? null : markt.preis / markt.inhalt) : kat.preis ?? null
   const einheit = markt ? markt.einheit : kat.einheit
   const m2 = daemmFlaeche(exp, p) ?? p.m2
   const basis = einheit === 'lfm' ? p.lfm : einheit === 'm2' ? m2 : p.stueck
   const total = preis == null || basis == null ? null : Math.round(preis * basis * 100) / 100
   const je = einheit === 'lfm' ? ' / lfm' : einheit === 'm2' ? ' / m²' : ''
-  const preisStufe = markt ? (markt.preis === 0 ? 'enthalten' : markt.stufe) : preis ? 'platzhalter' : preis === 0 ? 'enthalten' : null
-  const ungefaehr = preisStufe === 'vergleich' || preisStufe === 'platzhalter'
+  const preisStufe = markt ? markt.stufe : preis ? 'platzhalter' : preis === 0 ? 'enthalten' : 'offen'
+  const ungefaehr = !['passend', 'enthalten', 'vorhanden', 'offen'].includes(preisStufe)
+  // Statt eines leeren Strichs immer sagen, warum kein Betrag dasteht
+  const ohneBetrag = { enthalten: 'enthalten', vorhanden: 'kein Kauf', offen: 'offen' }[preisStufe] || (preis == null ? 'auf Anfrage' : null)
   return {
     key: p.buchstabe,
     name: kat.name || p.name || p.bauteilart || 'Bauteil',
@@ -285,9 +287,9 @@ function materialEntry(exp, p) {
     qty: p.stueck,
     lfm: p.lfm,
     m2,
-    price: (ungefaehr && preis != null ? '≈ ' : '') + formatEuro(preis) + (preis != null ? je : ''),
-    total: (ungefaehr && total != null ? '≈ ' : '') + formatEuro(total),
-    // Herkunft des Preises: 'passend' | 'vergleich' | 'platzhalter' | 'enthalten' | null (kein Preis)
+    price: ohneBetrag || (ungefaehr && preis != null ? '≈ ' : '') + formatEuro(preis) + (preis != null ? je : ''),
+    total: ohneBetrag ? '–' : (ungefaehr && total != null ? '≈ ' : '') + formatEuro(total),
+    // Herkunft des Preises, Stufen siehe data/preise.js, dazu 'platzhalter' (catalog.js) und 'offen'
     preisStufe,
     angebot: markt,
     totalValue: total || 0,

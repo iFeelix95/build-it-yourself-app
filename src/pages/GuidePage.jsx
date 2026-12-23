@@ -59,7 +59,13 @@ const productModals = {
 const PREIS_STUFEN = {
   passend: 'Marktpreis',
   vergleich: 'Nur vergleichbar',
+  richtwert: 'Richtwert',
+  angebot: 'Angebot nötig',
+  miete: 'Miete, Angebot nötig',
+  enthalten: 'Im Preis enthalten',
+  vorhanden: 'Kein Kauf nötig',
   platzhalter: 'Platzhalter',
+  offen: 'Preis offen',
 }
 
 const euroText = (v) => v.toFixed(2).replace('.', ',') + ' EUR'
@@ -67,20 +73,22 @@ const euroText = (v) => v.toFixed(2).replace('.', ',') + ' EUR'
 /** Kauffenster-Daten zu einem Material mit Marktpreis (data/preise.js) */
 function angebotProdukt(item) {
   const a = item.angebot
-  if (!a || !a.url || item.preisStufe === 'enthalten') return null
+  if (!a || !a.url || a.preis == null || item.preisStufe === 'enthalten') return null
+  const nurQuelle = ['richtwert', 'angebot', 'miete'].includes(a.stufe)
   const einheit = { stk: 'Stück', lfm: 'm', m2: 'm²' }[a.einheit]
   const inhalt = a.inhalt === 1 ? '' : ` für ${String(a.inhalt).replace('.', ',')} ${einheit}`
   return {
     name: item.name,
     description: a.produkt,
     link: a.url,
+    linkText: nurQuelle ? 'Quelle ansehen' : 'Beim Anbieter ansehen',
     zeilen: [
-      ['Händler', a.haendler],
-      ['Preis', euroText(a.preis) + (a.inhalt === 1 ? ` je ${einheit}` : inhalt)],
+      [nurQuelle ? 'Quelle' : 'Händler', a.haendler],
+      [nurQuelle ? 'Richtwert' : 'Preis', euroText(a.preis) + (a.inhalt === 1 ? ` je ${einheit}` : inhalt)],
       ['Treffer', PREIS_STUFEN[a.stufe]],
       ['Preis gesehen', a.stand],
     ],
-    warnung: a.keinErsatz ? 'Kein freigegebener Ersatz. Das verlinkte Produkt dient nur dem Preisvergleich. Verbaue die Schraube aus der Materialliste, solange der Tragwerksplaner nichts anderes freigibt.' : null,
+    warnung: a.keinErsatz ? 'Kein freigegebener Ersatz. Das verlinkte Produkt dient nur dem Preisvergleich. Verbaue das Bauteil aus der Materialliste, solange der Tragwerksplaner nichts anderes freigibt.' : null,
     hinweis: a.hinweis,
   }
 }
@@ -396,7 +404,7 @@ function ProductModal({ product, onClose }) {
 
           <div className="product-actions-new">
             <a href={product.link} target="_blank" rel="noopener noreferrer" className="btn-rent-now">
-              Beim Anbieter ansehen <ArrowRightIcon />
+              {product.linkText || 'Beim Anbieter ansehen'} <ArrowRightIcon />
             </a>
           </div>
 
@@ -598,6 +606,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
 
   const totalCost = useMemo(() => {
     if (module.beispiel) return 'folgt (Beispiel)'
+    if (!module.materials.length) return 'noch offen'
     const sum = module.materials.reduce((acc, item) => acc + (item.totalValue || 0), 0)
     return sum.toFixed(2).replace('.', ',') + ' EUR'
   }, [module.materials, module.beispiel])
@@ -605,13 +614,15 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
   // Wie belastbar ist die Summe? Anteil der Positionen, die noch Platzhalter oder nur vergleichbar sind
   const preisHinweis = useMemo(() => {
     const summe = (stufe) => module.materials.reduce((n, m) => (m.preisStufe === stufe ? n + m.totalValue : n), 0)
-    const ohne = module.materials.filter((m) => m.preisStufe === null).length
+    const ohne = module.materials.filter((m) => m.preisStufe === 'offen' || m.price === 'auf Anfrage').length
+    if (!module.materials.length) return null
+    const richtwerte = summe('richtwert') + summe('angebot') + summe('miete')
     const teile = [
       summe('vergleich') > 0 && `${euroText(summe('vergleich'))} mit nur vergleichbaren Produkten`,
+      richtwerte > 0 && `${euroText(richtwerte)} Richtwerte`,
       summe('platzhalter') > 0 && `${euroText(summe('platzhalter'))} Platzhalter`,
     ].filter(Boolean)
-    if (!module.materials.some((m) => m.preisStufe)) return null
-    return [teile.length && `Davon ${teile.join(' und ')}.`, ohne > 0 && `${ohne} ${ohne === 1 ? 'Position' : 'Positionen'} ohne Preis.`, 'Brutto, ohne Fracht und Verschnitt.'].filter(Boolean).join(' ')
+    return [teile.length && `Davon ${teile.join(', ')}.`, ohne > 0 && `${ohne} ${ohne === 1 ? 'Position' : 'Positionen'} ohne Preis.`, 'Brutto, ohne Fracht und Verschnitt.'].filter(Boolean).join(' ')
   }, [module.materials])
 
   // Gesamtdauer aus den Schrittzeiten („20 min bei 2 Personen“), sonst die Angabe des Moduls
@@ -927,6 +938,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
                       {PREIS_STUFEN[item.preisStufe] && (
                         <span className={`gd-preis-stufe gd-preis-stufe--${item.preisStufe}`}>{PREIS_STUFEN[item.preisStufe]}</span>
                       )}
+                      {item.angebot?.hinweis && !shop && <span className="gd-preis-hinweis">{item.angebot.hinweis}</span>}
                       {item.angebot?.keinErsatz && <span className="gd-kein-ersatz">Kauflink ist kein freigegebener Ersatz</span>}
                     </div>
                   </div>
@@ -955,6 +967,9 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
                 </div>
               )
             })}
+            {!module.materials.length && (
+              <p className="gd-mat-leer">Für diesen Abschnitt sind im Revit-Modell noch keine Bauteile geplant. Sobald sie im Modell sind, stehen hier Mengen, Preise und Kauflinks.</p>
+            )}
             <div className="gd-mat-row gd-mat-row--sum" role="row">
               <span role="cell">Summe Material{preisHinweis && <small className="gd-richtpreis">{preisHinweis}</small>}</span>
               <span role="cell" />
