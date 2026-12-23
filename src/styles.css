@@ -6621,3 +6621,28 @@ th {
 .sc-available-hint { color: #E0A458; }
 .sc-hint,
 .sc-day-letter { color: rgba(245, 239, 230, 0.8); }
+
+/* ── Herkunft der Preise (data/preise.js) ─────────────── */
+.gd-mat-text .gd-preis-stufe {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.gd-mat-text .gd-preis-stufe--passend { background: #E3EFDF; color: #2F5A27; }
+.gd-mat-text .gd-preis-stufe--vergleich { background: #FBEBCB; color: #6E4508; }
+.gd-mat-text .gd-preis-stufe--platzhalter { background: #ECE7E1; color: #5A4A3A; }
+.gd-mat-text .gd-kein-ersatz { margin-top: 2px; color: #9A2B1A; font-weight: 600; }
+.product-warnung {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #FBE3DD;
+  color: #7A1F10;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.product-hinweis { margin: 0 0 14px; font-size: 14px; line-height: 1.45; color: #F5EFE6; }

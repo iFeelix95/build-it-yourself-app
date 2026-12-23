@@ -54,14 +54,35 @@ const productModals = {
       { label: 'Tagespreis ab 5 Miettagen', value: '37,13 EUR' },
     ],
   },
-  materialC: {
-    name: 'Konstruktionsvollholz für Rähm / Schwelle',
-    description:
-      'Für die waagerechten Hölzer unten (Schwelle) und oben (Rähm) in der Wand.',
-    price: 'ca. 23,17 EUR pro Stück',
-    vendor: 'HolzLand',
-    link: 'https://www.holzland.de/p/konstruktionsvollholz-fichte-nsi-nicht-sichtbarer-einbau-c24/HL1634565/?itemId=7000537361&pmzr=10133',
-  },
+}
+
+const PREIS_STUFEN = {
+  passend: 'Marktpreis',
+  vergleich: 'Nur vergleichbar',
+  platzhalter: 'Platzhalter',
+}
+
+const euroText = (v) => v.toFixed(2).replace('.', ',') + ' EUR'
+
+/** Kauffenster-Daten zu einem Material mit Marktpreis (data/preise.js) */
+function angebotProdukt(item) {
+  const a = item.angebot
+  if (!a || !a.url || item.preisStufe === 'enthalten') return null
+  const einheit = { stk: 'Stück', lfm: 'm', m2: 'm²' }[a.einheit]
+  const inhalt = a.inhalt === 1 ? '' : ` für ${String(a.inhalt).replace('.', ',')} ${einheit}`
+  return {
+    name: item.name,
+    description: a.produkt,
+    link: a.url,
+    zeilen: [
+      ['Händler', a.haendler],
+      ['Preis', euroText(a.preis) + (a.inhalt === 1 ? ` je ${einheit}` : inhalt)],
+      ['Treffer', PREIS_STUFEN[a.stufe]],
+      ['Preis gesehen', a.stand],
+    ],
+    warnung: a.keinErsatz ? 'Kein freigegebener Ersatz. Das verlinkte Produkt dient nur dem Preisvergleich. Verbaue die Schraube aus der Materialliste, solange der Tragwerksplaner nichts anderes freigibt.' : null,
+    hinweis: a.hinweis,
+  }
 }
 
 const materialTooltipMeta = {
@@ -359,16 +380,19 @@ function ProductModal({ product, onClose }) {
 
         <div className="product-body-section">
           <div className="vendor-info-box">
-            {[
+            {(product.zeilen || [
               ['Beispielanbieter', product.vendor],
               ...(product.rentalPrices ? product.rentalPrices.map((p) => [p.label, p.value]) : [['Preis', product.price]]),
-            ].map(([label, value]) => (
+            ]).map(([label, value]) => (
               <div key={label} className="vendor-detail-row">
                 <span className="vendor-label-new">{label}</span>
                 <span className="vendor-value-new">{value}</span>
               </div>
             ))}
           </div>
+
+          {product.warnung && <p className="product-warnung" role="note">{product.warnung}</p>}
+          {product.hinweis && <p className="product-hinweis">{product.hinweis}</p>}
 
           <div className="product-actions-new">
             <a href={product.link} target="_blank" rel="noopener noreferrer" className="btn-rent-now">
@@ -577,6 +601,18 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
     const sum = module.materials.reduce((acc, item) => acc + (item.totalValue || 0), 0)
     return sum.toFixed(2).replace('.', ',') + ' EUR'
   }, [module.materials, module.beispiel])
+
+  // Wie belastbar ist die Summe? Anteil der Positionen, die noch Platzhalter oder nur vergleichbar sind
+  const preisHinweis = useMemo(() => {
+    const summe = (stufe) => module.materials.reduce((n, m) => (m.preisStufe === stufe ? n + m.totalValue : n), 0)
+    const ohne = module.materials.filter((m) => m.preisStufe === null).length
+    const teile = [
+      summe('vergleich') > 0 && `${euroText(summe('vergleich'))} mit nur vergleichbaren Produkten`,
+      summe('platzhalter') > 0 && `${euroText(summe('platzhalter'))} Platzhalter`,
+    ].filter(Boolean)
+    if (!module.materials.some((m) => m.preisStufe)) return null
+    return [teile.length && `Davon ${teile.join(' und ')}.`, ohne > 0 && `${ohne} ${ohne === 1 ? 'Position' : 'Positionen'} ohne Preis.`, 'Brutto, ohne Fracht und Verschnitt.'].filter(Boolean).join(' ')
+  }, [module.materials])
 
   // Gesamtdauer aus den Schrittzeiten („20 min bei 2 Personen“), sonst die Angabe des Moduls
   const totalDuration = useMemo(() => {
@@ -874,7 +910,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
             </div>
             {module.materials.map((item) => {
               const inSteps = stepsByMaterial[item.key] || []
-              const shop = item.key === 'C' ? productModals.materialC : null
+              const shop = angebotProdukt(item)
               return (
                 <div key={item.key} className="gd-mat-row" role="row">
                   <div className="gd-mat-part" role="cell">
@@ -888,6 +924,10 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
                       {item.detail && item.detail !== item.dimension && (
                         <small title={item.detail}>{item.detail}</small>
                       )}
+                      {PREIS_STUFEN[item.preisStufe] && (
+                        <span className={`gd-preis-stufe gd-preis-stufe--${item.preisStufe}`}>{PREIS_STUFEN[item.preisStufe]}</span>
+                      )}
+                      {item.angebot?.keinErsatz && <span className="gd-kein-ersatz">Kauflink ist kein freigegebener Ersatz</span>}
                     </div>
                   </div>
                   <div className="gd-step-refs" role="cell" aria-label="Gebraucht in Schritt">
@@ -905,7 +945,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
                       <button
                         type="button"
                         className="gd-row-cart"
-                        aria-label={`${item.name} kaufen`}
+                        aria-label={`${item.name}: Angebot ansehen`}
                         onClick={() => setActiveProduct(shop)}
                       >
                         <CartIcon />
@@ -916,7 +956,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
               )
             })}
             <div className="gd-mat-row gd-mat-row--sum" role="row">
-              <span role="cell">Summe Material{module.materials.some((m) => m.richtpreis) && <small className="gd-richtpreis"> ≈ = Richtpreis, noch nicht mit Händler abgeglichen</small>}</span>
+              <span role="cell">Summe Material{preisHinweis && <small className="gd-richtpreis">{preisHinweis}</small>}</span>
               <span role="cell" />
               <span role="cell" />
               <span role="cell" />
@@ -978,13 +1018,14 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
                     {module.materials
                       .filter((mat) => currentStep.materials.includes(mat.key))
                       .map((mat) => {
-                        const isShopLink = mat.key === 'C'
+                        const shop = angebotProdukt(mat)
+                        const isShopLink = !!shop
                         return (
                           <button
                             key={mat.key}
                             type="button"
                             className={`gd-mat-chip${isShopLink ? ' gd-mat-chip--clickable' : ''}`}
-                            onClick={() => isShopLink && setActiveProduct(productModals.materialC)}
+                            onClick={() => isShopLink && setActiveProduct(shop)}
                             aria-label={`Material ${mat.key}: ${mat.name}, ${mat.qty} Stk, ${mat.price}`}
                             disabled={!isShopLink}
                           >
@@ -1011,13 +1052,13 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
                                 <span>Menge</span><strong>{mat.qty} Stk</strong>
                               </div>
                               <div className="gd-mat-tooltip-row">
-                                <span>Preis</span><strong>{mat.price}</strong>
+                                <span>{PREIS_STUFEN[mat.preisStufe] || 'Preis'}</span><strong>{mat.price}</strong>
                               </div>
                               <div className="gd-mat-tooltip-row gd-mat-tooltip-row--total">
                                 <span>Gesamt</span><strong>{mat.total}</strong>
                               </div>
                               {isShopLink && (
-                                <span className="gd-mat-tooltip-cta">Zum Shop →</span>
+                                <span className="gd-mat-tooltip-cta">{mat.angebot.keinErsatz ? 'Vergleichspreis ansehen →' : 'Angebot ansehen →'}</span>
                               )}
                             </div>
                           </button>
