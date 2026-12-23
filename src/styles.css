@@ -5,7 +5,7 @@
   --muted: #7A6550;
   --line: #DDD0BE;
   --accent: #C4832A;
-  --accent-dark: #9A6118;
+  --accent-dark: #8A5512;
   --warm: #C4832A;
   --sand: #EDE3D5;
   --shadow: 0 20px 44px rgba(44, 26, 14, 0.08);
@@ -119,7 +119,7 @@ img {
 
 .top-accent {
   height: 4px;
-  background: linear-gradient(90deg, #9A6118 0%, #C4832A 100%);
+  background: linear-gradient(90deg, #8A5512 0%, #C4832A 100%);
 }
 
 .topbar-positioner {
@@ -367,7 +367,7 @@ h4 {
 }
 
 .primary-btn:hover {
-  background: #A86E22;
+  background: #D69540;
   transform: translateY(-1px);
   box-shadow: 0 12px 24px rgba(154, 97, 24, 0.34);
 }
@@ -1725,7 +1725,7 @@ th {
   border-radius: 999px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #9A6118, #C4832A);
+  background: linear-gradient(135deg, #8A5512, #C4832A);
   color: #ffffff;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -2154,7 +2154,7 @@ th {
 }
 
 .wizard-btn-next:hover {
-  background: #A86E22;
+  background: #D69540;
   transform: translateY(-1px);
 }
 
@@ -2480,7 +2480,7 @@ th {
 
 .mn-module-tag {
   background: rgba(196, 131, 42, 0.1);
-  color: #9A6118;
+  color: #8A5512;
   border-radius: 6px;
   padding: 2px 8px;
   font-size: 12px;
@@ -2568,7 +2568,7 @@ th {
 }
 
 .mn-btn--active:hover {
-  background: #A86E22;
+  background: #D69540;
   transform: translateY(-1px);
 }
 
@@ -2820,7 +2820,7 @@ th {
 }
 
 .btn-rent-now:hover {
-  background: #A86E22;
+  background: #D69540;
 }
 
 .btn-add-cart {
@@ -2947,7 +2947,7 @@ th {
 }
 
 .lp-cta-primary:hover {
-  background: #A86E22;
+  background: #D69540;
   transform: translateY(-1px);
 }
 
@@ -3710,7 +3710,7 @@ th {
   flex: 1;
   justify-content: center;
   background: rgba(196, 131, 42, 0.1);
-  color: #9A6118;
+  color: #8A5512;
   border: 1px solid rgba(196, 131, 42, 0.25);
 }
 
@@ -3724,7 +3724,7 @@ th {
 }
 
 .gd-btn-next:hover {
-  background: #A86E22;
+  background: #D69540;
   transform: translateY(-1px);
 }
 
@@ -4288,7 +4288,7 @@ th {
 }
 .pm-btn-purchase:hover:not(:disabled) { background: #B5741F; }
 .pm-btn-purchase--processing,
-.pm-btn-purchase:disabled { background: #A86E22; cursor: not-allowed; }
+.pm-btn-purchase:disabled { background: #D69540; cursor: not-allowed; }
 
 .pm-spinner {
   width: 16px;
@@ -5596,7 +5596,7 @@ th {
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #9A6118;
+  color: #8A5512;
 }
 
 .gd-view-head h2 {
@@ -5633,7 +5633,7 @@ th {
 }
 
 .gd-view-cta:hover {
-  background: #A86E22;
+  background: #D69540;
   transform: translateY(-1px);
 }
 
@@ -5686,7 +5686,7 @@ th {
   border: 1px solid rgba(196, 131, 42, 0.35);
   border-radius: 6px;
   background: rgba(196, 131, 42, 0.08);
-  color: #9A6118;
+  color: #8A5512;
   font: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -5846,7 +5846,7 @@ th {
   border: 1px solid #E6DACA;
   border-radius: 9px;
   background: #fff;
-  color: #9A6118;
+  color: #8A5512;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
@@ -6493,3 +6493,131 @@ th {
     display: none;
   }
 }
+
+/* ── Durchgang mit Design-Prüfung (23.12.): Antippflächen, volle Namen, mehr Platz auf dem Handy ── */
+
+.nur-vorlesen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+[role='dialog']:focus { outline: none; }
+
+.mx-crumb button { min-height: 44px; color: #7D4E10; }
+.gd-side-step-focus { color: #E0A458; }
+
+.gd-step-refs button {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.gd-row-cart,
+.product-modal-close-new,
+.sa-fs {
+  width: 44px;
+  height: 44px;
+}
+
+.product-modal-close-new { top: 8px; right: 8px; font-size: 20px; background: rgba(44, 26, 14, 0.14); color: #2C1A0E; }
+.product-hero-section { padding-right: 60px; }
+.btn-rent-now { min-height: 48px; gap: 8px; }
+
+.sa-q { top: 104px; width: 44px; height: 44px; font-size: 13px; }
+.sa-play { width: 48px; height: 44px; }
+
+/* Teilschritte: gleicher schmaler Balken, aber 44 px hohe Antippfläche */
+.sa-subs { margin: -11px 0; }
+.sa-sub {
+  height: 44px;
+  background: transparent;
+  overflow: visible;
+}
+.sa-sub::before {
+  content: '';
+  position: absolute;
+  inset: 15px 0;
+  border-radius: 3px;
+  background: rgba(245, 239, 230, 0.22);
+}
+.sa-sub i { inset: 15px auto 15px 0; border-radius: 3px; }
+.sa-sub.active { outline: none; }
+.sa-sub.active::before { box-shadow: 0 0 0 1px #C4832A; }
+.sa-sub:focus-visible,
+.gd-container button:focus-visible { outline: 3px solid #E0A458; outline-offset: 2px; }
+.gd-main button:focus-visible { outline-color: #7D4E10; }
+.gd-visual button:focus-visible { outline-color: #E0A458; }
+
+.gd-mat-chip { min-height: 36px; font-size: 14px; }
+.gd-mat-chip--clickable { min-height: 44px; }
+.gd-mat-name { max-width: none; font-size: 14px; white-space: normal; text-align: left; }
+.gd-tool-chip { font-size: 14px; }
+
+.gd-phone-title { display: none; }
+
+@media (min-width: 701px) and (max-width: 1366px) and (orientation: landscape) {
+  .gd-side-step { min-width: 44px; min-height: 44px; }
+  .gd-vtab,
+  .sp-bilder button,
+  .sp-more,
+  .app-shell--guide .nav-actions .text-btn { min-height: 44px; }
+  .app-shell--guide .topbar { padding-top: 2px; padding-bottom: 2px; }
+}
+
+@media (max-width: 700px) {
+  .gd-mat-chips { flex-wrap: wrap; overflow: visible; }
+
+  /* „Übersicht“ steht schon im Kopf der Anleitung, die Hauptleiste wäre doppelt */
+  .app-shell--guide .topbar-positioner { display: none; }
+
+  .gd-header { padding: 4px 14px 8px; gap: 4px; }
+  .gd-header-row { flex-wrap: nowrap; gap: 10px; }
+  .gd-module-badge { font-size: 14px; }
+
+  .gd-phone-title {
+    margin: 0;
+    padding: 12px 16px 4px;
+    display: grid;
+    gap: 2px;
+    background: #2C1A0E;
+    color: #F5EFE6;
+    font-size: 17px;
+    line-height: 1.3;
+  }
+  .gd-phone-title span { font-size: 14px; color: #E0A458; }
+  .gd-visual-footer { display: none; }
+
+  /* Animation samt Bedienleiste passt zwischen Kopf und Knopfleiste */
+  .gd-visual-content--anim {
+    height: calc(100svh - 415px);
+    min-height: 340px;
+  }
+  .sa-start { white-space: nowrap; }
+
+  /* Materialzeile: Einkaufswagen neben die Menge statt in eine eigene Zeile */
+  .gd-mat-row { position: relative; }
+  .gd-mat-part { padding-right: 56px; }
+  .gd-mat-row .gd-row-cart { position: absolute; top: 12px; right: 12px; }
+}
+
+/* Untertitel der Animation: dunkler Grund, damit Text auch über Maßfahnen im Bild lesbar bleibt */
+.sa-caption { background: linear-gradient(to bottom, transparent, rgba(26, 14, 6, 0.9) 24px); }
+
+/* Servicefenster: Kalender scrollt in sich, das Fenster bleibt so breit wie der Bildschirm */
+.video-modal-overlay { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.service-modal-card { max-height: calc(100dvh - 48px); overflow-y: auto; }
+.service-modal-card > *,
+.sc-month-row,
+.sc-days-track { min-width: 0; max-width: 100%; }
+.video-modal-close { width: 44px; height: 44px; }
+.service-chip { min-height: 44px; }
+.service-modal-actions .primary-btn:disabled { opacity: 1; background: #E6DACA; color: #5C4630; box-shadow: none; cursor: not-allowed; }
+.service-modal-head { padding-right: 52px; }
+.sc-root { background: #2C1A0E; }
+.sc-available-hint { color: #E0A458; }
+.sc-hint,
+.sc-day-letter { color: rgba(245, 239, 230, 0.8); }

@@ -375,7 +375,7 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
     const letters = [...new Set(teile.map((b) => b.buchstabe).filter(Boolean))].sort()
     const tools = toolsForStep(s.vorlage, teile)
     if (v4 && s.vorlage === 'wand.aufrichten' && !tools.includes('diagonale')) tools.push('diagonale')
-    for (const id of toolsFromText(s.montage && s.montage.werkzeug)) if (!tools.includes(id)) tools.push(id)
+    for (const id of toolsFromText(s.montage && s.montage.werkzeug)) if (!tools.includes(id) && !(id === 'txt:Bleistift' && tools.includes('winkel'))) tools.push(id)
     const ph = phasen.get(s.id)
     const w = wand(s.modul)
     const istWand = w && w.typ === 'wand'

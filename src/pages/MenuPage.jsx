@@ -6,6 +6,7 @@ import WallPlan from '../components/WallPlan'
 import { useFortschritt, zaehle } from '../utils/fortschritt'
 import { ladeAlles, useOffline } from '../utils/offline'
 import { findModule } from '../data/useModules'
+import { useDialog } from '../utils/useDialog'
 
 // ── SVG Icons ─────────────────────────────────────────────────────────────────
 
@@ -40,6 +41,7 @@ function CheckCircleIcon() {
 function PurchaseModal({ isOpen, onClose, module, onPurchaseComplete }) {
   const [selectedPayment, setSelectedPayment] = useState('paypal')
   const [isProcessing, setIsProcessing] = useState(false)
+  const dialogRef = useDialog(isOpen && !!module, onClose)
 
   function handlePurchase() {
     setIsProcessing(true)
@@ -68,11 +70,13 @@ function PurchaseModal({ isOpen, onClose, module, onPurchaseComplete }) {
   return (
     <div className="pm-overlay" onClick={onClose} role="presentation">
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className="pm-modal"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-label={`Modul ${module.id.toUpperCase()} freischalten`}
+        aria-label={`Abschnitt ${module.id.toUpperCase()} freischalten`}
       >
         <button
           type="button"
@@ -182,7 +186,7 @@ function SuccessToast({ moduleId, onDismiss }) {
     <div className="pm-toast" role="status" aria-live="polite">
       <span className="pm-toast-icon"><CheckCircleIcon /></span>
       <span>
-        <strong>Modul {moduleId.toUpperCase()} freigeschaltet!</strong>
+        <strong>Abschnitt {moduleId.toUpperCase()} freigeschaltet!</strong>
         <br />
         Du kannst jetzt mit dem Bau beginnen.
       </span>
@@ -284,7 +288,7 @@ export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfa
       kicker: g.nr,
       subtitle: g.subtitle,
       title: g.title,
-      meta: [plural(g.module.length, 'Modul', 'Module'), schritte ? plural(schritte, 'Schritt', 'Schritte') : null].filter(Boolean).join(' · '),
+      meta: [plural(g.module.length, 'Abschnitt', 'Abschnitte'), schritte ? plural(schritte, 'Schritt', 'Schritte') : null].filter(Boolean).join(' · '),
       badge: offen ? 'folgt' : null,
       imageUrl: g.bild,
       imagePosition: g.bildPos,
@@ -360,11 +364,11 @@ export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfa
         <p className="mn-subtitle">
           Gewerk für Gewerk durchs ganze Haus. Wähle eine Etappe, dann den Bauabschnitt und die Wand.
         </p>
-        <div className="mn-progress-row" aria-label={`${completedCount} von ${totalCount} Modulen abgeschlossen`}>
-          <div className="mn-progress-bar" role="progressbar" aria-valuenow={completedCount} aria-valuemin={0} aria-valuemax={totalCount}>
+        <div className="mn-progress-row" >
+          <div className="mn-progress-bar" role="progressbar" aria-label="Fertige Abschnitte" aria-valuenow={completedCount} aria-valuemin={0} aria-valuemax={totalCount}>
             <div className="mn-progress-fill" style={{ width: `${(completedCount / totalCount) * 100}%` }} />
           </div>
-          <span className="mn-progress-label">{completedCount}/{totalCount} Module</span>
+          <span className="mn-progress-label">{completedCount} von {totalCount} Abschnitten fertig</span>
         </div>
         {weiter && (isDemoMode || !weiter.module.locked) && (
           <button type="button" className="mx-weiter" onClick={() => onOpenModule(weiter.module)}>
@@ -398,7 +402,7 @@ export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfa
       <header className="mn-header" aria-labelledby="mn-heading" key={`${pfad.gruppe}-${pfad.modul}`}>
         {kopf}
         {isDemoMode && (
-          <span className="pm-demo-badge" role="note">Demo-Modus — alle Module freigeschaltet</span>
+          <span className="pm-demo-badge" role="note">Demo-Modus: alles freigeschaltet</span>
         )}
       </header>
 
@@ -415,7 +419,7 @@ export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfa
         {gruppe && !modul && (
           <HoverRevealCards
             size={modulKarten.length <= 3 ? 'lg' : 'md'}
-            label={`Module: ${gruppe.title}`}
+            label={`Abschnitte: ${gruppe.title}`}
             items={modulKarten}
             onSelect={(it) => selectModule(gruppe.module.find((m) => m.id === it.id))}
           />
