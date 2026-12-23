@@ -565,7 +565,7 @@ export function lattung(teile, h) {
 function lattungSetzen(step, teile, h) {
   const D = lattung(teile, h)
   if (D.length < 4) return null
-  const d = D[0], { S, latten, winkel, unten, flp, flv } = d, { P, V } = S, ka = latten[0].b.buchstabe, ks = flv.buchstabe, kp = flp.buchstabe, ohne = aussenAlle
+  const d = D[0], { S, latten, winkel, unten, flp, flv } = d, { P, V } = S, ke = latten[0].b.buchstabe, ka = latten[2].b.buchstabe, ks = flv.buchstabe, kp = flp.buchstabe, ohne = aussenAlle
   const ecke = latten[0], zwei = latten.find((l) => l.x0 > ecke.x1 + 50), weit = { pos: P(-2500, 7600, 2900), ziel: P(4600, 0, 1150) }, links = { pos: P(-900, 3600, 1700), ziel: P(1500, 60, 1250) }, nah = { pos: P(-330, 760, 380), ziel: P(170, 70, 40) }
   const oben = winkel.filter((w) => w.z0 > 2700), mitte = winkel.filter((w) => w.z0 > 5 && w.z0 < 2700)
   // erste Fensteröffnung der Seite: Winkel oben und unten, Latten links und rechts
@@ -621,10 +621,10 @@ function lattungSetzen(step, teile, h) {
       fahnen: [{ an: P(120, 76, 1), text: 'Löcher: hier strömt die Luft ein', chip: kp, dx: 110, dy: 90, ab: 2.4 }, { an: P(260, 61, 14), text: 'glatter Schenkel, festgetackert', dx: 60, dy: -110, ab: 3.4 }],
     },
     {
-      titel: 'Erste Latte an der Ecke', dauer: 8, kamera: { pos: P(-1000, 3000, 1500), ziel: P(420, 60, 1330) }, ohne,
-      text: `Latte ${cm(ecke.z1 - ecke.z0)} cm lang auf den Winkel stellen, lotrecht ausrichten. ${sz.length} Schrauben 6 × 140 (${ks}) durch Latte und Holzfaser in den Ständer: eine hält, eine schraubt.`,
+      titel: 'Brett an der Hausecke', dauer: 8, kamera: { pos: P(-1000, 3000, 1500), ziel: P(420, 60, 1330) }, ohne,
+      text: `An der Ecke steht statt der Latte ein Brett 3 × 10 cm (${ke}), ${cm(ecke.z1 - ecke.z0)} cm lang: Darauf treffen sich später Eckbrett und Schalung. Auf den Winkel stellen, bündig mit dem Rahmen. ${sz.length} Schrauben 6 × 140 (${ks}) durch Brett und Holzfaser in den Ständer.`,
       bewegungen: [{ b: ecke.b, start: 0.5, dauer: 1.4, von: V(0, 420, 0) }, ...sz.map((q, i) => ({ b: flv, teil: q.i, start: 2.4 + i * 0.55, dauer: 0.5, von: V(0, 160, 0) }))],
-      masse: [{ a: P(ecke.x1 + 20, 92, sz[1].z), b: P(ecke.x1 + 20, 92, sz[2].z), text: `${cm(sz[2].z - sz[1].z)} cm`, dx: 54, ab: 4.4 }, { a: P(0, 92, 700), b: P(ecke.x0, 92, 700), text: `${cm(ecke.x0)} cm`, dy: 30, ab: 2 }],
+      masse: [{ a: P(ecke.x1 + 20, 92, sz[1].z), b: P(ecke.x1 + 20, 92, sz[2].z), text: `${cm(sz[2].z - sz[1].z)} cm`, dx: 54, ab: 4.4 }, { a: P(ecke.x0, 92, 700), b: P(ecke.x1, 92, 700), text: `${cm(ecke.x1 - ecke.x0)} cm`, dy: 30, ab: 2 }],
       personen: [{ nr: 1, pos: P(-500, 900, -250), blick: P(60, 0, 0).slice(0, 2) }, { nr: 2, pos: P(1100, 1000, -250), blick: P(60, 0, 0).slice(0, 2) }],
     },
     {
@@ -651,4 +651,104 @@ function lattungSetzen(step, teile, h) {
   ] }
 }
 
-export const DREHBUCH_HUELLE = { 'HU.01': bruestungen, 'HU.05': lattungSetzen, 'HU.02': fensterEinsetzen, 'HU.08': stuelpschalung, 'HU.09': stuelpschalung, 'HU.10': stuelpschalung, 'HU.11': stuelpschalung, 'HU.12': fallrohrMontage }
+/** Laibungskästen (Seiten links/rechts und Kopf) und Eckbretter mit ihren Schrauben, Seite für Seite */
+export function kaesten(teile, h) {
+  const K = [], E = [], fev = teile.filter((b) => b.rolle === 'FEV')
+  for (const S of seiten(h)) {
+    const kasten = aufSeite(S, teile.filter((b) => b.rolle === 'FLB')).map(({ b }) => {
+      const q = b.teile.quader.map((w, i) => ({ i, ...huelleQ(S, [w]) })), kopf = q.reduce((a, c) => (c.x1 - c.x0 > a.x1 - a.x0 ? c : a)), [links, rechts] = q.filter((c) => c !== kopf).sort((a, c) => a.x0 - c.x0)
+      return { S, b, kopf, links, rechts, x0: links.x0, x1: rechts.x1, z0: links.z0, z1: kopf.z1, tief: kopf.r1 - kopf.r0, tuer: links.z0 < 100, sKopf: [], sSeite: [] }
+    }).sort((a, c) => a.x0 - c.x0)
+    const ecken = aufSeite(S, teile.filter((b) => b.rolle === 'FEB')).map(({ b }) => ({ S, b, ...huelleQ(S, b.teile.quader), schrauben: [] })).filter((w) => w.r1 - w.r0 < 60)
+    const [f] = fev.filter((b) => { const m = S.Q(mitteVon(b)); return m[1] > 0 && m[1] < 200 })
+    if (!f) continue
+    f.teile.zyl.forEach((c, i) => {
+      const a = S.Q(c), e = S.Q(c.slice(3)), q = { b: f, i, x: a[0], z: a[2] }
+      if (Math.abs(e[1] - a[1]) > 30) { const l = ecken.find((w) => a[0] > w.x0 && a[0] < w.x1); if (l) l.schrauben.push(q); return }
+      const k = kasten.find((w) => a[0] > w.x0 - 5 && a[0] < w.x1 + 5 && a[2] > w.z0 - 5 && a[2] < w.z1 + 5)
+      if (k) (a[2] > k.kopf.z0 ? k.sKopf : k.sSeite).push(q)
+    })
+    ecken.forEach((w) => w.schrauben.sort((a, c) => a.z - c.z))
+    K.push(...kasten); E.push(...ecken)
+  }
+  // Ecken als Paar: das schmale Brett zuerst, das breite der Nachbarseite deckt seine Kante
+  const paare = E.filter((e) => e.b.h < 170).map((s) => ({ s, v: E.filter((e) => e.b.h > 170).sort((a, c) => Math.hypot(mitteVon(a.b)[0] - mitteVon(s.b)[0], mitteVon(a.b)[1] - mitteVon(s.b)[1]) - Math.hypot(mitteVon(c.b)[0] - mitteVon(s.b)[0], mitteVon(c.b)[1] - mitteVon(s.b)[1]))[0] }))
+  return { K, paare }
+}
+
+function eckenUndKaesten(step, teile, h) {
+  const { K, paare } = kaesten(teile, h), k = K.find((q) => q.S.name === 'Süd' && !q.tuer)
+  if (!k || paare.length !== 4) return null
+  const { S } = k, { P, V } = S, kb = k.b.buchstabe, ks = k.sSeite[0].b.buchstabe, ohne = aussenAlle, um = (k.x0 + k.x1) / 2, zm = (k.z0 + k.z1) / 2
+  // Vorbauen vor der Wand am Boden, dann als Ganzes hochheben und gerade hineinschieben
+  const park = V(0, 1300, -(k.z0 + 235)), davor = V(0, 420, 0), weg = [{ kapitel: 2, start: 0.5, dauer: 2.2, lage: davor }, { kapitel: 2, start: 3.1, dauer: 1.6, lage: [0, 0, 0] }]
+  const Pp = (x, r, z) => summe(P(x, r, z), park), teil = (q, start, von) => ({ b: k.b, teil: q.i, start, dauer: 1.2, von: summe(park, von), stationen: [{ kapitel: 1, start, dauer: 1.2, lage: park }, ...weg] })
+  const boden = { pos: Pp(um - 900, 2500, k.z0 + 1750), ziel: Pp(um, 60, zm - 100) }, vorn = { pos: P(um - 1300, 3300, k.z0 + 1100), ziel: P(um, 60, zm) }
+  const weit = { pos: P(-2500, 7600, 2900), ziel: P(4600, 0, 1150) }, hinten = Math.round(k.links.z1 - k.links.z0), vornH = Math.round(hinten - k.tief * Math.tan(Math.PI / 12))
+  const rest = K.filter((q) => q !== k), je = 8 / rest.length
+  const alle = (q, t, d) => [...['links', 'rechts', 'kopf'].map((n) => ({ b: q.b, teil: q[n].i, start: t, dauer: d, von: q.S.V(0, 420, 0) })), { b: q.sSeite[0].b, teil: [...q.sKopf, ...q.sSeite].map((s) => s.i), start: t + d, dauer: 0.3 }]
+  // Ecke Süd/West zuerst, dort steht man schon
+  const e = [...paare].sort((a, b) => Math.hypot(mitteVon(a.s.b)[0] - h.x0, mitteVon(a.s.b)[1] - h.y0) - Math.hypot(mitteVon(b.s.b)[0] - h.x0, mitteVon(b.s.b)[1] - h.y0))
+  const { s, v } = e[0], m = mitteVon(v.b), raus = [m[0] - (h.x0 + h.x1) / 2, m[1] - (h.y0 + h.y1) / 2].map(Math.sign), eck = [h.x0, h.y0]
+  const eckBlick = { pos: [eck[0] + raus[0] * 2500, eck[1] + raus[1] * 3300, 1500], ziel: [eck[0], eck[1], 1250] }, eckNah = { pos: [eck[0] + raus[0] * 700, eck[1] + raus[1] * 900, 480], ziel: [eck[0] - raus[0] * 40, eck[1] - raus[1] * 40, 90] }
+  const ausS = s.S.V(0, 1, 0), ausV = v.S.V(0, 1, 0), dreh = (q, n) => q.schrauben.map((c, i) => ({ b: c.b, teil: c.i, start: 2.2 + i * (n / q.schrauben.length), dauer: 0.35, von: q.S.V(0, 160, 0) }))
+  const reihen = [...new Set(v.schrauben.map((c) => Math.round(c.x)))].length
+  return { kapitel: [
+    {
+      titel: 'Überblick', dauer: 6, kamera: weit, ohne,
+      text: `Bevor die Schalung kommt, braucht sie an jeder Öffnung und an jeder Hausecke einen Anschlag: ${K.length} Laibungskästen (${kb}) und vier Ecken aus je zwei Brettern (${s.b.buchstabe} und ${v.b.buchstabe}).`,
+      fahnen: [{ an: P(um, 60, k.z1), text: 'Laibungskasten', dx: 40, dy: -90 }, { an: P(0, 60, 900), text: 'Eckbretter', dx: -60, dy: -60, ab: 1 }],
+    },
+    {
+      titel: 'Kasten am Boden vorbauen', dauer: 11, kamera: boden, ohne,
+      text: `Bretter (${kb}) auf ${cm(k.tief)} cm Breite sägen. Zwei Seiten, hinten ${cm(vornH)} und vorn ${cm(hinten)} cm lang, unten 15° schräg. Kopf ${cm(k.kopf.x1 - k.kopf.x0)} cm dazwischen, je Seite zwei Schrauben (${ks}). Vorbohren, sonst reißt das Brett.`,
+      bewegungen: [teil(k.links, 0.4, V(-300, 0, 0)), teil(k.rechts, 1.4, V(300, 0, 0)), teil(k.kopf, 2.6, V(0, 0, 260)), ...k.sKopf.map((q, i) => { const start = 4.4 + i * 0.6, au = V(q.x < um ? -160 : 160, 0, 0); return { b: q.b, teil: q.i, start, dauer: 0.5, von: summe(park, au), stationen: [{ kapitel: 1, start, dauer: 0.5, lage: park }, ...weg] } })],
+      masse: [{ a: Pp(k.x0, k.tief, k.links.z0), b: Pp(k.x0, k.tief, k.z1), text: `${cm(hinten)} cm`, dx: -50, ab: 6.8 }, { a: Pp(k.kopf.x0, k.tief, k.z1), b: Pp(k.kopf.x1, k.tief, k.z1), text: `${cm(k.kopf.x1 - k.kopf.x0)} cm`, dy: -36, ab: 6.8 }],
+      fahnen: [{ an: Pp(k.x1, k.tief, k.links.z0 + 10), text: ['unten 15° schräg,', 'die lange Seite ist vorn'].join(' '), dx: 90, dy: -40, ab: 7.6 }],
+    },
+    {
+      titel: 'Kasten einschieben', dauer: 8, kamera: vorn, ohne,
+      text: 'Zu zweit hochheben und gerade in die Öffnung schieben, bis er hinten am Blendrahmen anliegt. Unten bleibt Platz für die Fensterbank.',
+      fahnen: [{ an: P(k.x1 - 10, k.tief, zm), text: 'sitzt innen an der Latte', chip: kb, dx: 90, dy: -40, ab: 5.2 }],
+    },
+    {
+      titel: 'Ausrichten und anschrauben', dauer: 9, kamera: { pos: P(k.x0 + 1500, 1500, zm + 350), ziel: P(k.x0 + 120, 50, zm) }, ohne,
+      text: `Vorderkante ${cm(k.tief - 90)} cm vor die Latte stellen, so tief wird die Schalung. Diagonalen gleich, dann von innen durch die Seitenbretter in die Latten schrauben, alle 45 cm.`,
+      bewegungen: [...k.sSeite].sort((a, b) => a.x - b.x || a.z - b.z).map((q, i) => ({ b: q.b, teil: q.i, start: 1.4 + i * 0.6, dauer: 0.5, von: V(q.x < um ? 160 : -160, 0, 0) })),
+      masse: [{ a: P(k.x0 - 25, 90, zm + 250), b: P(k.x0 - 25, k.tief, zm + 250), text: `${cm(k.tief - 90)} cm`, dx: -50, ab: 0.6 }],
+    },
+    {
+      titel: 'Übrige Öffnungen', dauer: 10, kamera: { pos: P(S.breite + 2200, 7600, 3000), ziel: P(S.breite * 0.55, 0, 1200) }, ohne,
+      text: 'Alle anderen Fenster genauso. An den Türen stehen die Seiten gerade geschnitten auf der Bodenplatte.',
+      bewegungen: rest.flatMap((q, i) => alle(q, 0.4 + i * je, je * 0.6)),
+    },
+    {
+      titel: 'Seitliches Eckbrett', dauer: 9, kamera: eckBlick, ohne,
+      text: `Brett 4,5 × 14,5 (${s.b.buchstabe}), ${cm(s.z1 - s.z0)} cm lang, auf das Brett der Hausecke setzen. Es endet unten ${cm(-s.z0)} cm unter der Oberkante der Bodenplatte. Mit der Wasserwaage lotrecht stellen, alle 50 cm eine Schraube.`,
+      bewegungen: [{ b: s.b, start: 0.5, dauer: 1.4, von: mal(ausS, 420) }, ...dreh(s, 4.5)],
+      fahnen: [{ an: s.S.P((s.x0 + s.x1) / 2, s.r1, 1500), text: 'schmales Brett zuerst', chip: s.b.buchstabe, dx: -110, dy: -60, ab: 2 }],
+    },
+    {
+      titel: 'Vorderes Eckbrett', dauer: 11, kamera: eckBlick, ohne,
+      text: `Brett 4,5 × 19,5 (${v.b.buchstabe}) davor setzen, seine Kante deckt das schmale Brett. ${reihen} Schraubenreihen: eine in das Brett der Hausecke, eine in die Kante des schmalen Bretts. So geht die Ecke nicht auf.`,
+      bewegungen: [{ b: v.b, start: 0.5, dauer: 1.4, von: mal(ausV, 420) }, ...dreh(v, 6.5)],
+      fahnen: [{ an: v.S.P((v.x0 + v.x1) / 2, v.r1, 1500), text: 'deckt die Kante', chip: v.b.buchstabe, dx: 110, dy: -60, ab: 2 }],
+    },
+    {
+      titel: 'Untere Enden', dauer: 6, kamera: eckNah, ohne,
+      text: 'Beide Bretter enden auf gleicher Höhe und berühren nirgends den Boden. Hirnholz unten vor dem Einbau mit Hirnholzwachs streichen, dort zieht das Holz sonst Wasser.',
+      masse: [{ a: v.S.P(v.x0 > 1000 ? v.x0 : v.x1, v.r1, 0), b: v.S.P(v.x0 > 1000 ? v.x0 : v.x1, v.r1, v.z0), text: `${cm(-v.z0)} cm`, dx: 60, ab: 0.6 }],
+    },
+    {
+      titel: 'Übrige Ecken', dauer: 9, kamera: { pos: P(S.breite + 5200, 7600, 3400), ziel: P(S.breite * 0.75, -2500, 1300) }, ohne,
+      text: 'Immer zuerst das schmale, dann das breite Brett. An den Giebeln reichen die Bretter etwas höher als an den Traufen.',
+      bewegungen: e.slice(1).flatMap((q, i) => [q.s, q.v].flatMap((w, j) => [{ b: w.b, start: 0.4 + i * 2.7 + j * 1.2, dauer: 0.8, von: w.S.V(0, 420, 0) }, { b: w.schrauben[0].b, teil: w.schrauben.map((c) => c.i), start: 1.25 + i * 2.7 + j * 1.2, dauer: 0.3 }])),
+    },
+    {
+      titel: 'Kontrolle', dauer: 7, kamera: weit, ohne,
+      text: 'Schnur von Ecke zu Ecke spannen: Alle Kästen berühren sie gerade eben. Was jetzt vorsteht oder zurückspringt, sieht man später an jedem Brett.',
+      schnur: { a: P(-60, 137, 2000), b: P(S.breite + 60, 137, 2000), ab: 0.6 },
+    },
+  ] }
+}
+export const DREHBUCH_HUELLE = { 'HU.01': bruestungen, 'HU.05': lattungSetzen, 'HU.06': eckenUndKaesten, 'HU.02': fensterEinsetzen, 'HU.08': stuelpschalung, 'HU.09': stuelpschalung, 'HU.10': stuelpschalung, 'HU.11': stuelpschalung, 'HU.12': fallrohrMontage }

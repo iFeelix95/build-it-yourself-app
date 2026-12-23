@@ -5,7 +5,7 @@ import { C } from './roofPlan.js'
 import { ANSICHT, bild, liste, stapel, tabelle } from './bauBild.js'
 import { mitte } from './regieHilfe.js'
 import { lageplan } from './dachPlaene2.js'
-import { fallrohre, fenster, giebelplatten, lattung, schalung, schrauben } from './huelleRegie.js'
+import { fallrohre, fenster, giebelplatten, kaesten, lattung, schalung, schrauben } from './huelleRegie.js'
 
 const FARBE = { FEN: ['#ffffff', '#4a5157'], FFL: ['#e3edf5', '#2f5f86'], FGL: ['#a9d3e4', '#2f7f9e'], FMB: ['#4b5055', '#15181a'], FKZ: ['#c4632a', '#6d2f10'], FBD: ['#6b5a8a', '#3d3158'] }
 
@@ -175,8 +175,8 @@ const anSeite = (S, exp, rollen, breite = 150) => exp.bauteile.filter((b) => rol
 function lattungBlatt(plan, exp) {
   const { h } = lageplan(plan, exp), teile = exp.bauteile.filter((b) => b.schritt === plan.step.id), D = lattung(teile, h)
   if (D.length < 4) return null
-  const o = [], d0 = D[0], ka = d0.latten[0].b.buchstabe, ks = d0.flv.buchstabe, kp = d0.flp.buchstabe, rahmen = ['BP', 'TP', 'ES', 'AS', 'ST', 'KS', 'TR', 'HD', 'SL', 'CT', 'CB', 'GST', 'GOR', 'RB', 'DBL', 'HFG']
-  const hoch = (d) => Math.max(...d.latten.map((l) => l.z1)), listen = (d) => { const m = new Map(); for (const l of d.latten) { const k = Math.round(l.z1 - l.z0); m.set(k, (m.get(k) || 0) + 1) } return [...m].sort((a, b) => b[0] - a[0]) }
+  const o = [], d0 = D[0], ke = d0.latten[0].b.buchstabe, ka = d0.latten[2].b.buchstabe, ks = d0.flv.buchstabe, kp = d0.flp.buchstabe, rahmen = ['BP', 'TP', 'ES', 'AS', 'ST', 'KS', 'TR', 'HD', 'SL', 'CT', 'CB', 'GST', 'GOR', 'RB', 'DBL', 'HFG']
+  const hoch = (d) => Math.max(...d.latten.map((l) => l.z1)), listen = (d) => { const m = new Map(); for (const l of d.latten) { const k = `${l.x1 - l.x0 > 60 ? ke : ka}|${Math.round(l.z1 - l.z0)}`; m.set(k, (m.get(k) || 0) + 1) } return [...m].map(([q, n]) => [...q.split('|'), n]).sort((a, b) => (a[0] === ke ? 0 : 1) - (b[0] === ke ? 0 : 1) || b[1] - a[1]) }
   const G = giebelplatten(teile, h)
   const B = stapel(o, [
     ...G.slice(0, 1).map((g) => ['Giebel', (y, nr) => {
@@ -189,19 +189,19 @@ function lattungBlatt(plan, exp) {
       return Math.max(a, b) + 20
     }]),
     ...D.map((d) => [d.S.name, (y, nr) => {
-      const { S } = d, H = hoch(d), k = bild(o, exp, { nr, t: `Seite ${S.name} von außen: ${d.latten.length} Latten`, sub: 'Maße unten = Lattenmitte ab linker Rahmenecke. Hinter jeder langen Latte steht ein Ständer.', y, ansicht: vonAussen(S), f: [-250, -120, S.breite + 250, H + 120], w: 1240, h: 620, x: 90, oben: 70 })
+      const { S } = d, H = hoch(d), k = bild(o, exp, { nr, t: `Seite ${S.name} von außen`, sub: 'Maße unten = Lattenmitte ab linker Rahmenecke. Hinter jeder langen Latte steht ein Ständer.', y, ansicht: vonAussen(S), f: [-250, -120, S.breite + 250, H + 120], w: 1240, h: 620, x: 90, oben: 70 })
       k.zeichne(anSeite(S, exp, rahmen, 10), { art: 'leise', vm: false }).zeichne([d.flp], { farbe: ['#5d6b77', '#26303a'] }).zeichne(d.latten.map((l) => l.b), { art: 'jetzt' })
       let zuletzt = -999
       for (const l of d.latten.filter((q) => q.z0 < 5)) { const m = (l.x0 + l.x1) / 2, q = k.p(S.P(m, 60, 0)); const tief = q[0] - zuletzt < 46; if (!tief) zuletzt = q[0]; k.halo(q[0], k.y1 + (tief ? 42 : 20), cm(m), { g: 16, farbe: C.mass, an: 'middle', fett: true }) }
       const l = listen(d), sp = Math.ceil(l.length / 3); let ym = 0
-      for (let i = 0; i < 3; i++) { const t = l.slice(i * sp, (i + 1) * sp); if (t.length) ym = Math.max(ym, tabelle(o, 90 + i * 400, k.y1 + 70, i ? ' ' : `Zuschnitt Latten (${ka})`, [['Länge cm', 170, 'end'], ['Stück', 110, 'end']], t.map(([a, n]) => [cm(a), String(n)]))) }
+      for (let i = 0; i < 3; i++) { const t = l.slice(i * sp, (i + 1) * sp); if (t.length) ym = Math.max(ym, tabelle(o, 90 + i * 400, k.y1 + 70, i ? ' ' : `Zuschnitt: ${ke} = Brett 3 × 10, ${ka} = Latte 3 × 5`, [['', 70], ['Länge cm', 130, 'end'], ['Stück', 100, 'end']], t.map(([q, a, n]) => [q, cm(+a), String(n)]))) }
       return ym + 20
     }]),
     ['Schnitt', (y, nr) => {
-      const { S } = d0, l = d0.latten[0], x = (l.x0 + l.x1) / 2, z = l.schrauben[0].z, k = bild(o, exp, { nr, t: 'Schnitt unten an der Ecke', sub: 'Senkrecht geschnitten durch die erste Latte. Außen ist links.', y, ansicht: quer(S), f: [-130, -90, 190, 230], w: 900, h: 760, x: 330, oben: 30 })
+      const { S } = d0, l = d0.latten[0], x = (l.x0 + l.x1) / 2, z = l.schrauben[0].z, k = bild(o, exp, { nr, t: 'Schnitt unten an der Ecke', sub: 'Senkrecht geschnitten durch das Brett an der Hausecke. Außen ist links.', y, ansicht: quer(S), f: [-130, -90, 190, 230], w: 900, h: 760, x: 330, oben: 30 })
       k.zeichne(anSeite(S, exp, [...rahmen, 'PA', 'SPB', 'MB'], 80), { schnitt: x, vm: false }).zeichne([d0.flp], { farbe: ['#26303a', '#26303a'], schnitt: x }).zeichne([l.b], { art: 'jetzt', schnitt: x }).zeichne([d0.flv], { nur: [l.schrauben[0].i], art: 'jetzt' })
       k.mass(S.P(x, 90, 200), S.P(x, 60, 200), '3', { ab: 0 }).mass(S.P(x, 60, 200), S.P(x, 0, 200), '6', { ab: 0 }).mass(S.P(x, 0, z - 28), S.P(x, -50, z - 28), '5 im Holz', { ab: 0 })
-      k.hin(S.P(x, 80, 160), -110, -20, 'Latte 3 × 5', { chip: ka }).hin(S.P(x, 75, 1), -120, 60, ['gelochter Winkel, bündig mit', 'Oberkante Bodenplatte'], { chip: kp }).hin(S.P(x, 30, 180), 60, -150, 'Holzfaser').hin(S.P(x, -40, z), 220, 40, 'Schraube 6 × 140', { chip: ks }).hin(S.P(x, -60, 200), 190, -60, 'Ständer')
+      k.hin(S.P(x, 80, 160), -110, -20, ['Brett 3 × 10,', 'nur an der Ecke'], { chip: ke }).hin(S.P(x, 75, 1), -120, 60, ['gelochter Winkel, bündig mit', 'Oberkante Bodenplatte'], { chip: kp }).hin(S.P(x, 30, 180), 60, -150, 'Holzfaser').hin(S.P(x, -40, z), 220, 40, 'Schraube 6 × 140', { chip: ks }).hin(S.P(x, -60, 200), 190, -60, 'Ständer')
       return k.y1 + 40
     }],
     ['Kontrolle', (y, nr) => {
@@ -302,4 +302,55 @@ function fallrohrBlatt(plan, exp) {
 }
 const summeP = (a, b, f) => a.map((q, i) => q + b[i] * f)
 
-export const BLATT_HUELLE = { 'HU.01': bruestungBlatt, 'HU.05': lattungBlatt, 'HU.02': fensterBlatt, 'HU.08': schalungBlatt, 'HU.09': schalungBlatt, 'HU.10': schalungBlatt, 'HU.11': schalungBlatt, 'HU.12': fallrohrBlatt }
+function kastenBlatt(plan, exp) {
+  const { h } = lageplan(plan, exp), teile = exp.bauteile.filter((b) => b.schritt === plan.step.id), { K, paare } = kaesten(teile, h), k0 = K.find((q) => q.S.name === 'Süd' && !q.tuer)
+  if (!k0 || paare.length !== 4) return null
+  const o = [], kb = k0.b.buchstabe, ks = k0.sSeite[0].b.buchstabe, holz = ['BP', 'TP', 'ES', 'AS', 'ST', 'KS', 'TR', 'HD', 'SL', 'CT', 'CB'], um = (k0.x0 + k0.x1) / 2, S0 = k0.S, zS = (k0.z0 + k0.z1) / 2 + 60
+  const vornL = (q) => q.links.z1 - q.links.z0, hintenL = (q) => (q.tuer ? vornL(q) : vornL(q) - q.tief * Math.tan(Math.PI / 12))
+  const { s, v } = paare.find((p) => Math.hypot(mitte(p.v.b)[0] - h.x0, mitte(p.v.b)[1] - h.y0) < 400), VS = v.S, SE = VS.v * (h.x0 - (VS.L ? h.y0 : h.x0)) < 1 && v.x0 < 1000, zE = v.schrauben[2].z, spiegel = SE ? 1 : -1, xE = SE ? 0 : VS.breite
+  const nahe = (S, x, r = ['PA', ...holz]) => anSeite(S, exp, r, 100).filter((b) => Math.abs(S.Q(mitte(b))[0] - x) < 1400)
+  const B = stapel(o, [
+    ['Kästen', (y, nr) => {
+      const k = bild(o, exp, { nr, t: `${K.length} Laibungskästen`, sub: 'Grundriss mit Nummern. Alle Bretter 1,9 cm dick, unten bei Fenstern 15° schräg gesägt.', y, ansicht: ANSICHT.oben, f: [h.x0 - 700, h.y0 - 700, h.x1 + 700, h.y1 + 700], w: 620, h: 480, x: 60 })
+      k.zeichne(exp.bauteile.filter((b) => /^W\d+$/.test(b.modul) && b.lage && b.bauteilart === 'Schwelle/Rähm'), { art: 'leise' })
+      K.forEach((q, i) => { linie(o, k.p(q.S.P(q.x0, 60, 0)), k.p(q.S.P(q.x1, 60, 0)), { farbe: AKZENT, w: 9 }); k.nr(q.S.P((q.x0 + q.x1) / 2, 420, 0), i + 1, { fill: q === k0 ? AKZENT : TEXT }) })
+      nord(o, k.x1 - 10, k.y0 + 20)
+      const yy = tabelle(o, k.x1 + 40, k.y0 + 10, `Zuschnitt (${kb}), ${cm(k0.tief)} cm breit, Längen in cm`, [['Nr.', 60], ['2 × Seite vorn', 170, 'end'], ['hinten', 120, 'end'], ['1 × Kopf', 130, 'end'], ['', 130]], K.map((q, i) => [String(i + 1), cm(vornL(q)), cm(hintenL(q)), cm(q.kopf.x1 - q.kopf.x0), q.tuer ? 'Tür' : 'Fenster']))
+      return Math.max(k.y1, yy) + 30
+    }],
+    ['Laibung', (y, nr) => {
+      const k = bild(o, exp, { nr, t: 'Waagerechter Schnitt durch die Laibung', sub: 'Von oben gesehen, außen ist oben. Die Vorderkante steht so weit vor der Latte, wie die Schalung dick wird.', y, ansicht: vonOben(S0), f: [k0.x0 - 190, -170, k0.x0 + 260, 170], w: 1000, h: 760, x: 200, oben: 40 }), z = k0.sSeite.reduce((a, q) => (Math.abs(q.z - zS) < Math.abs(a.z - zS) ? q : a)).z, sch = k0.sSeite.filter((q) => q.x < um && Math.abs(q.z - z) < 1)
+      k.zeichne(nahe(S0, k0.x0), { schnitt: z, vm: false }).zeichne(anSeite(S0, exp, ['FLA'], 100), { schnitt: z, farbe: ['#efe3cf', '#8a7350'] }).zeichne(exp.bauteile.filter((b) => b.rolle === 'FEN' && Math.abs(S0.Q(mitte(b))[0] - um) < 300 && Math.abs(S0.Q(mitte(b))[1]) < 300), { schnitt: z, farbe: FARBE.FEN }).zeichne([k0.b], { art: 'jetzt', schnitt: z }).zeichne([sch[0].b], { nur: sch.map((q) => q.i), art: 'jetzt' })
+      const P = S0.P, x = k0.x0
+      k.mass(P(x, 0, z), P(x, k0.tief, z), cm(k0.tief), { ab: -150 }).mass(P(x - 50, 90, z), P(x - 50, k0.tief, z), cm(k0.tief - 90), { ab: 60 })
+      k.hin(P(x + 10, k0.tief - 12, z), 150, -40, 'Laibungsbrett', { chip: kb }).hin(P(x + 14, 75, z), 190, 10, ['Schraube 4,5 × 70, alle 45 cm', 'von innen in die Latte'], { chip: ks }).hin(P(x - 30, 70, z), -150, -60, 'Latte 3 × 5').hin(P(x - 100, 30, z), -130, 40, 'Holzfaser').hin(P(x + 60, -40, z), 200, 60, 'Fensterrahmen')
+      return k.y1 + 40
+    }],
+    ['Hausecke', (y, nr) => {
+      const P = VS.P, z = zE, k = bild(o, exp, { nr, t: 'Waagerechter Schnitt durch die Hausecke', sub: 'Von oben gesehen. Das breite Brett deckt die Kante des schmalen.', y, ansicht: vonOben(VS), f: SE ? [-190, -200, 260, 190] : [xE - 260, -200, xE + 190, 190], w: 1000, h: 820, x: 220, oben: 40 })
+      const latten = teileLatten(exp), zeile = v.schrauben.filter((q) => Math.abs(q.z - z) < 1)
+      k.zeichne([...nahe(VS, xE), ...exp.bauteile.filter((b) => b.rolle === 'PA' && Math.hypot(mitte(b)[0] - h.x0, mitte(b)[1] - h.y0) < 2600)], { schnitt: z, vm: false }).zeichne(latten, { schnitt: z, farbe: ['#efe3cf', '#8a7350'] }).zeichne([s.b], { farbe: ['#e3b98f', C.jetztRand], schnitt: z }).zeichne([v.b], { art: 'jetzt', schnitt: z }).zeichne([zeile[0].b], { nur: zeile.map((q) => q.i), art: 'jetzt' })
+      const a = SE ? v.x0 : v.x1, e = SE ? v.x1 : v.x0
+      k.mass(P(a, v.r1, z), P(e, v.r1, z), '19,5', { ab: 40 })
+      k.hin(P(a + spiegel * 150, v.r1 - 20, z), spiegel * 170, -50, ['breites Brett 4,5 × 19,5,', 'kommt zuletzt'], { chip: v.b.buchstabe }).hin(P(a + spiegel * 22, 20, z), -spiegel * 130, 60, ['schmales Brett', '4,5 × 14,5'], { chip: s.b.buchstabe }).hin(P(a + spiegel * 22, v.r1 - 60, z), -spiegel * 130, -60, ['Schraube in die Kante', 'des schmalen Bretts'], { chip: ks }).hin(P(a + spiegel * 300, 75, z), spiegel * 30, -90, 'Luft 3 cm')
+      return k.y1 + 40
+    }],
+    ['Eckbretter', (y, nr) => {
+      titel(o, String(nr), M, y + 40, 'Zuschnitt Eckbretter')
+      const g = new Map(); for (const p of paare) for (const w of [p.s, p.v]) { const l = Math.round(w.z1 - w.z0), key = `${w.b.buchstabe}|${w.b.h}|${l}`; g.set(key, (g.get(key) || 0) + 1) }
+      const a = tabelle(o, 90, y + 90, 'Douglasie 4,5 cm dick', [['', 70], ['Breite cm', 150, 'end'], ['Länge cm', 150, 'end'], ['Stück', 110, 'end']], [...g].map(([q, n]) => { const [c, b, l] = q.split('|'); return [c, cm(+b), cm(+l), String(n)] }))
+      const b = liste(o, 820, y + 90, 'Merken', [[`unten ${cm(-v.z0)} cm unter Oberkante Bodenplatte`], ['Hirnholz unten mit Hirnholzwachs streichen'], ['alle Schrauben vorbohren, Köpfe bündig'], ['lange Bretter gehören an den Giebel']])
+      return Math.max(a, b) + 20
+    }],
+    ['Kontrolle', (y, nr) => {
+      titel(o, String(nr), M, y + 40, 'Fertig, wenn alles stimmt')
+      const a = liste(o, 90, y + 90, 'Kästen', [['Diagonalen gleich lang, höchstens 3 mm Unterschied'], ['Vorderkanten in einer Flucht (Schnur)'], [`${cm(k0.tief - 90)} cm vor der Latte`]], { haken: true })
+      liste(o, 820, y + 90, 'Ecken', [['lotrecht in beide Richtungen'], ['breites Brett deckt das schmale bündig'], ['unteres Ende frei, kein Kontakt zum Boden']], { haken: true })
+      return a + 10
+    }],
+  ])
+  return blatt(o, B.h, plan.step, B.tabs)
+}
+const teileLatten = (exp) => exp.bauteile.filter((b) => b.rolle === 'FLA')
+
+export const BLATT_HUELLE = { 'HU.01': bruestungBlatt, 'HU.05': lattungBlatt, 'HU.06': kastenBlatt, 'HU.02': fensterBlatt, 'HU.08': schalungBlatt, 'HU.09': schalungBlatt, 'HU.10': schalungBlatt, 'HU.11': schalungBlatt, 'HU.12': fallrohrBlatt }

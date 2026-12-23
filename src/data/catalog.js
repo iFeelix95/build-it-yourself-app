@@ -147,6 +147,7 @@ export const catalog = {
   DV: { name: 'Fensterflügel mit Glas (im Fenster 103×136)', preis: 0, richtpreis: true },
   DW: { name: 'Fensterflügel mit Glas (im Fenster 40×74)', preis: 0, richtpreis: true },
   DX: { name: 'Fensterflügel mit Glas (im Fenster 103×99)', preis: 0, richtpreis: true },
+  EO: { name: 'Brett 30/100 für die Hausecke', preis: 2, einheit: 'lfm', richtpreis: true },
   DF: { name: 'Lochblech 60×2, 40 cm, mit 16 Kammnägeln', preis: 4.5, richtpreis: true },
 }
 

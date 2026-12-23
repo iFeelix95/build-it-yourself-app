@@ -19,8 +19,8 @@ const dreh = (q, r) => { // Kanten in der Folge `r`; negative Hauptkomponente = 
   return [...o, ...achsen, ...mass]
 }
 export function normQuader(q) {
-  if (q[15]) { // schräg gesägte Platte: Umriss in der Ebene der ersten beiden Kanten mitdrehen
-    const n = normQuader(q.slice(0, 15)), welt = q[15].map(([a, b]) => [0, 1, 2].map((i) => q[i] + q[3 + i] * a + q[6 + i] * b))
+  if (q[15]) { // schräg gesägte Platte: die Dicke bleibt die dritte Kante, der Umriss dreht mit
+    const n = dreh(q.slice(0, 15), q[13] > q[12] + 0.05 ? [1, 0, 2] : [0, 1, 2]), welt = q[15].map(([a, b]) => [0, 1, 2].map((i) => q[i] + q[3 + i] * a + q[6 + i] * b))
     const in2D = (p, k) => Math.round([0, 1, 2].reduce((s, i) => s + (p[i] - n[i]) * n[k + i], 0) * 10) / 10
     return [...n, welt.map((p) => [in2D(p, 3), in2D(p, 6)])]
   }
