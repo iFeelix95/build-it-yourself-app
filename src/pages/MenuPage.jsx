@@ -3,6 +3,10 @@ import { moduleForWall, moduleForZusatz, useModules } from '../data/useModules'
 import { GRUPPEN, modulBild } from '../data/menuBilder'
 import HoverRevealCards from '../components/ui/HoverRevealCards'
 import WallPlan from '../components/WallPlan'
+import { useFortschritt, zaehle } from '../utils/fortschritt'
+import { ladeAlles, useOffline } from '../utils/offline'
+import { findModule } from '../data/useModules'
+import { useDialog } from '../utils/useDialog'
 
 // ── SVG Icons ─────────────────────────────────────────────────────────────────
 
@@ -32,19 +36,12 @@ function CheckCircleIcon() {
   )
 }
 
-function ShieldIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
-      <path d="M8 1.5L2.5 4v4c0 3 2.5 5.5 5.5 6 3-0.5 5.5-3 5.5-6V4L8 1.5z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
 // ── Purchase Modal ────────────────────────────────────────────────────────────
 
 function PurchaseModal({ isOpen, onClose, module, onPurchaseComplete }) {
   const [selectedPayment, setSelectedPayment] = useState('paypal')
   const [isProcessing, setIsProcessing] = useState(false)
+  const dialogRef = useDialog(isOpen && !!module, onClose)
 
   function handlePurchase() {
     setIsProcessing(true)
@@ -58,7 +55,7 @@ function PurchaseModal({ isOpen, onClose, module, onPurchaseComplete }) {
   if (!isOpen || !module) return null
 
   const paymentOptions = [
-    { value: 'paypal', label: 'PayPal', desc: 'Sicher & schnell' },
+    { value: 'paypal', label: 'PayPal', desc: 'PayPal-Konto' },
     { value: 'card', label: 'Visa · Mastercard', desc: 'Kreditkarte' },
     { value: 'sofort', label: 'Sofortüberweisung', desc: 'Direkte Überweisung' },
     { value: 'sepa', label: 'SEPA-Lastschrift', desc: 'Bankkonto' },
@@ -66,20 +63,20 @@ function PurchaseModal({ isOpen, onClose, module, onPurchaseComplete }) {
 
   const benefits = [
     'Schritt-für-Schritt 3D-Anleitung',
-    'Komplette Materialliste mit Preisen',
+    'Materialliste mit Richtpreisen',
     'Bauteilbuchstaben für jedes Teil',
-    'Video-Tutorials',
-    'Lebenslanger Zugriff',
   ]
 
   return (
     <div className="pm-overlay" onClick={onClose} role="presentation">
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className="pm-modal"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-label={`Modul ${module.id.toUpperCase()} freischalten`}
+        aria-label={`Abschnitt ${module.id.toUpperCase()} freischalten`}
       >
         <button
           type="button"
@@ -105,7 +102,7 @@ function PurchaseModal({ isOpen, onClose, module, onPurchaseComplete }) {
 
         {/* Benefits */}
         <div className="pm-benefits">
-          <h4 className="pm-section-label">Das erhalten Sie:</h4>
+          <h4 className="pm-section-label">Das ist enthalten:</h4>
           <ul className="pm-benefit-list">
             {benefits.map((b) => (
               <li key={b} className="pm-benefit-item">
@@ -167,7 +164,7 @@ function PurchaseModal({ isOpen, onClose, module, onPurchaseComplete }) {
             ) : (
               <>
                 <UnlockIcon size={15} />
-                Jetzt für €89 freischalten
+                Zum Ausprobieren freischalten
               </>
             )}
           </button>
@@ -175,9 +172,7 @@ function PurchaseModal({ isOpen, onClose, module, onPurchaseComplete }) {
 
         {/* Trust */}
         <div className="pm-trust">
-          <span className="pm-trust-badge"><ShieldIcon /> SSL-verschlüsselt</span>
-          <span className="pm-trust-badge"><CheckCircleIcon /> 14 Tage Geld-zurück</span>
-          <span className="pm-trust-badge"><CheckCircleIcon /> Kein Abo</span>
+          <span className="pm-trust-badge">Prototyp: Es wird nichts gekauft und nichts abgebucht.</span>
         </div>
       </div>
     </div>
@@ -191,7 +186,7 @@ function SuccessToast({ moduleId, onDismiss }) {
     <div className="pm-toast" role="status" aria-live="polite">
       <span className="pm-toast-icon"><CheckCircleIcon /></span>
       <span>
-        <strong>Modul {moduleId.toUpperCase()} freigeschaltet!</strong>
+        <strong>Abschnitt {moduleId.toUpperCase()} freigeschaltet!</strong>
         <br />
         Du kannst jetzt mit dem Bau beginnen.
       </span>
@@ -240,7 +235,17 @@ export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfa
   const [showModal, setShowModal] = useState(false)
   const [toastModuleId, setToastModuleId] = useState(null)
 
-  const completedCount = modules.filter((m) => m.completed).length
+  const { erledigt, stand, zuletzt } = useFortschritt()
+  const offline = useOffline()
+  // Schritte je Modul: aus dem Export, sonst aus der zuletzt geöffneten Anleitung
+  const idsVon = (m) => m.schrittIds || stand[m.id]?.alle || []
+  const fertig = (ids) => ids.length > 0 && zaehle(ids, erledigt) === ids.length
+  const schrittText = (ids, zahl) => {
+    const n = zaehle(ids, erledigt)
+    return n ? `${n} von ${zahl} erledigt` : plural(zahl, 'Schritt', 'Schritte')
+  }
+  const weiter = zuletzt && stand[zuletzt] ? findModule(modules, zuletzt) : null
+  const completedCount = modules.filter((m) => fertig(idsVon(m))).length
   const totalCount = modules.length
 
   function isUnlocked(mod) {
@@ -283,7 +288,7 @@ export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfa
       kicker: g.nr,
       subtitle: g.subtitle,
       title: g.title,
-      meta: [plural(g.module.length, 'Modul', 'Module'), schritte ? plural(schritte, 'Schritt', 'Schritte') : null].filter(Boolean).join(' · '),
+      meta: [plural(g.module.length, 'Abschnitt', 'Abschnitte'), schritte ? plural(schritte, 'Schritt', 'Schritte') : null].filter(Boolean).join(' · '),
       badge: offen ? 'folgt' : null,
       imageUrl: g.bild,
       imagePosition: g.bildPos,
@@ -301,9 +306,9 @@ export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfa
       subtitle: m.bauabschnitt ? `Bauabschnitt ${nummer(m)}` : (m.category || 'Modul'),
       title: m.titel || m.shortTitle,
       meta: m.bauabschnitt
-        ? [plural(m.schrittZahl, 'Schritt', 'Schritte'), waende ? plural(waende, 'Wand', 'Wände') : null].filter(Boolean).join(' · ')
+        ? [schrittText(idsVon(m), m.schrittZahl), waende ? plural(waende, 'Wand', 'Wände') : null].filter(Boolean).join(' · ')
         : (m.placeholder ? 'In Vorbereitung' : m.duration && m.duration !== '–' ? m.duration : null),
-      badge: m.completed ? 'Fertig' : m.placeholder ? 'folgt' : m.beispiel || /Beispiel/.test(m.title) ? 'Beispiel' : null,
+      badge: fertig(idsVon(m)) ? 'Fertig' : m.placeholder ? 'folgt' : m.beispiel || /Beispiel/.test(m.title) ? 'Beispiel' : null,
       price: m.price || '89',
       locked: !unlocked,
       action: waende > 1 ? 'Wand wählen' : 'Starten',
@@ -316,9 +321,10 @@ export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfa
     id: w.id,
     subtitle: w.art,
     title: w.id,
-    meta: plural(w.schritte, 'Schritt', 'Schritte'),
+    meta: schrittText(w.schrittIds, w.schritte),
+    badge: fertig(w.schrittIds) ? 'Fertig' : null,
     visual: <WallPlan grundriss={modul.grundriss} aktiv={w.id} />,
-    action: 'Starten',
+    action: 'Öffnen',
   }))
   const openWall = (item) => onOpenModule(moduleForWall(modul, item.id))
 
@@ -358,12 +364,34 @@ export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfa
         <p className="mn-subtitle">
           Gewerk für Gewerk durchs ganze Haus. Wähle eine Etappe, dann den Bauabschnitt und die Wand.
         </p>
-        <div className="mn-progress-row" aria-label={`${completedCount} von ${totalCount} Modulen abgeschlossen`}>
-          <div className="mn-progress-bar" role="progressbar" aria-valuenow={completedCount} aria-valuemin={0} aria-valuemax={totalCount}>
+        <div className="mn-progress-row" >
+          <div className="mn-progress-bar" role="progressbar" aria-label="Fertige Abschnitte" aria-valuenow={completedCount} aria-valuemin={0} aria-valuemax={totalCount}>
             <div className="mn-progress-fill" style={{ width: `${(completedCount / totalCount) * 100}%` }} />
           </div>
-          <span className="mn-progress-label">{completedCount}/{totalCount} Module</span>
+          <span className="mn-progress-label">{completedCount} von {totalCount} Abschnitten fertig</span>
         </div>
+        {weiter && (isDemoMode || !weiter.module.locked) && (
+          <button type="button" className="mx-weiter" onClick={() => onOpenModule(weiter.module)}>
+            <span>
+              <small>Weitermachen</small>
+              <strong>{weiter.module.title}</strong>
+              <span>{stand[zuletzt].bereich === 'schritte' ? `Schritt ${stand[zuletzt].no}: ${stand[zuletzt].titel}` : stand[zuletzt].bereich === 'werkzeuge' ? 'Werkzeuge' : 'Materialien'}</span>
+            </span>
+            <ArrowIcon />
+          </button>
+        )}
+        {offline.bereit && (
+          <div className="mx-offline" role="status">
+            {offline.komplett ? <span>Alles gespeichert. Die App funktioniert jetzt auch ohne Netz.</span>
+              : offline.laden !== null ? <span>Wird gespeichert … {Math.round(offline.laden * 100)} %</span>
+                : (
+                  <>
+                    <span>{offline.fehler || 'Anleitung und Pläne gehen schon ohne Netz. Für die 3D-Ansicht fehlen noch die Bilder.'}</span>
+                    <button type="button" onClick={ladeAlles}>3D für offline laden (ca. {Math.ceil(offline.mb)} MB)</button>
+                  </>
+                )}
+          </div>
+        )}
       </>
     )
   }
@@ -374,7 +402,7 @@ export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfa
       <header className="mn-header" aria-labelledby="mn-heading" key={`${pfad.gruppe}-${pfad.modul}`}>
         {kopf}
         {isDemoMode && (
-          <span className="pm-demo-badge" role="note">Demo-Modus — alle Module freigeschaltet</span>
+          <span className="pm-demo-badge" role="note">Demo-Modus: alles freigeschaltet</span>
         )}
       </header>
 
@@ -391,7 +419,7 @@ export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfa
         {gruppe && !modul && (
           <HoverRevealCards
             size={modulKarten.length <= 3 ? 'lg' : 'md'}
-            label={`Module: ${gruppe.title}`}
+            label={`Abschnitte: ${gruppe.title}`}
             items={modulKarten}
             onSelect={(it) => selectModule(gruppe.module.find((m) => m.id === it.id))}
           />
@@ -419,7 +447,8 @@ export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfa
                 id: z.id,
                 subtitle: 'Ganzes Haus',
                 title: z.kurz,
-                meta: plural(z.schritte, 'Schritt', 'Schritte'),
+                meta: schrittText(z.schrittIds, z.schritte),
+                badge: fertig(z.schrittIds) ? 'Fertig' : null,
                 visual: <WallPlan grundriss={modul.grundriss} aktiv="*" />,
                 action: 'Starten',
               }))}

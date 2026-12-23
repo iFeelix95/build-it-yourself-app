@@ -40,7 +40,7 @@ const HOW = [
   {
     k: '01',
     title: 'Grundriss wählen',
-    text: 'Du startest mit einem geprüften Bungalow und passt Räume, Fenster und Türen an deine Wünsche an.',
+    text: 'Du startest mit einem fertig geplanten Bungalow und passt Räume, Fenster und Türen an deine Wünsche an.',
   },
   {
     k: '02',
@@ -252,7 +252,7 @@ export default function ScrollLanding() {
                 <Words parts={['Dein Haus.', '\n', { em: 'Selbst' }, 'gebaut.']} />
               </h1>
               <p className="sl-lede" data-rev>
-                <Words parts={['Geprüfte Planung, Material mit Bauteilbuchstaben und eine 3D-Anleitung, die dich Wand für Wand durch den Bau führt.']} start={4} />
+                <Words parts={['Durchgeplanter Bungalow, Material mit Bauteilbuchstaben und eine 3D-Anleitung, die dich Wand für Wand durch den Bau führt.']} start={4} />
               </p>
               <div className="sl-hero-actions">
                 <a className="sl-btn" href="#ablauf" data-rev style={{ '--d': 2 }}>So funktioniert es</a>

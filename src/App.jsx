@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import GuidePage from './pages/GuidePage'
 import ImportTestPage from './pages/ImportTestPage'
 import MenuPage from './pages/MenuPage'
+import { findModule, useModules } from './data/useModules'
+import { aktualisieren, useOffline } from './utils/offline'
 import { asset } from './utils/asset'
 
 function HouseLogo() {
@@ -15,31 +17,65 @@ function HouseLogo() {
   )
 }
 
-export default function App() {
-  const getInitialScreen = () =>
-    window.location.hash === '#import-test' ? 'import-test' : 'menu'
+/** Adresse: leer = Übersicht, #anleitung/ba02-w1 = Anleitung, #import-test = Prüfseite für Revit-Exporte (nicht verlinkt) */
+function leseRoute(hash = window.location.hash.slice(1)) {
+  const h = decodeURIComponent(hash)
+  if (h === 'import-test') return { screen: 'import-test', id: null }
+  const m = /^anleitung\/(.+)$/.exec(h)
+  return m ? { screen: 'guide', id: m[1] } : { screen: 'menu', id: null }
+}
 
-  const [screen, setScreen] = useState(getInitialScreen)
-  const [selectedModule, setSelectedModule] = useState(null)
+export default function App() {
+  const [route, setRoute] = useState(() => leseRoute())
+  // Gewähltes Modul. Steht es nur in der Adresse (neu geladen, Zurück-Taste), wird es unten im Export gesucht.
+  const [gewaehlt, setGewaehlt] = useState(null)
   // Position in der Modulübersicht (Etappe → Bauabschnitt), bleibt beim Wechsel zur Anleitung erhalten
   const [menuPfad, setMenuPfad] = useState({ gruppe: null, modul: null })
+  const { modules, loading } = useModules()
+  const offline = useOffline()
+
+  useEffect(() => {
+    const on = () => setRoute(leseRoute())
+    window.addEventListener('hashchange', on)
+    window.addEventListener('popstate', on)
+    return () => { window.removeEventListener('hashchange', on); window.removeEventListener('popstate', on) }
+  }, [])
 
   // Neue Seite immer von oben zeigen (sonst bleibt die Scrollposition der Modulübersicht stehen
   // und die Navigationsleiste liegt über dem Kopf der Anleitung)
-  useEffect(() => { window.scrollTo(0, 0) }, [screen, selectedModule])
+  useEffect(() => { window.scrollTo(0, 0) }, [route.screen, route.id])
 
-  const navigateTo = (nextScreen) => {
-    setScreen(nextScreen)
-    window.location.hash = nextScreen === 'import-test' ? 'import-test' : ''
-  }
+  const geheZu = useCallback((hash) => {
+    if (window.location.hash.slice(1) === hash) return
+    try {
+      window.history.pushState(null, '', `${window.location.pathname}${window.location.search}${hash ? `#${hash}` : ''}`)
+    } catch { /* eingebettete Vorschau: Adresse bleibt, die Seite wechselt trotzdem */ }
+    setRoute(leseRoute(hash))
+  }, [])
 
   const openModule = (module) => {
-    setSelectedModule(module)
-    navigateTo('guide')
+    setGewaehlt(module)
+    geheZu(`anleitung/${module.id}`)
   }
 
+  const demo = window.location.search.includes('demo=true')
+  let modul = null
+  if (route.screen === 'guide') {
+    if (gewaehlt && gewaehlt.id === route.id) modul = gewaehlt
+    else {
+      const treffer = findModule(modules, route.id)
+      if (treffer && (demo || !treffer.module.locked)) modul = treffer.module
+    }
+  }
+  const zurUebersicht = () => {
+    const treffer = modul && findModule(modules, modul.id)
+    if (treffer) setMenuPfad(treffer.pfad)
+    geheZu('')
+  }
+  const sucht = route.screen === 'guide' && !modul && loading
+
   return (
-    <div className={`app-shell${screen === 'guide' && selectedModule ? ' app-shell--guide' : ''}`}>
+    <div className={`app-shell${modul ? ' app-shell--guide' : ''}`}>
       <div className="top-accent" />
       <div className="topbar-positioner">
         <nav className="topbar" aria-label="Hauptnavigation">
@@ -48,20 +84,25 @@ export default function App() {
             <span>Build it yourself</span>
           </a>
           <div className="nav-actions">
-            <button
-              className="text-btn"
-              onClick={() => { if (screen === 'menu') setMenuPfad({ gruppe: null, modul: null }); navigateTo('menu') }}
-            >Module</button>
-            <button className="text-btn" onClick={() => navigateTo('guide')} disabled={!selectedModule}>Anleitung</button>
-            <button className="text-btn" onClick={() => navigateTo('import-test')}>Import Test</button>
+            <button className="text-btn" onClick={() => { setMenuPfad({ gruppe: null, modul: null }); geheZu('') }}>Übersicht</button>
+            <button className="text-btn" onClick={() => geheZu(`anleitung/${gewaehlt.id}`)} disabled={!gewaehlt}>Anleitung</button>
           </div>
         </nav>
       </div>
 
-      {screen === 'menu' && <MenuPage onOpenModule={openModule} pfad={menuPfad} setPfad={setMenuPfad} />}
-      {screen === 'guide' && selectedModule && <GuidePage module={selectedModule} onBack={() => navigateTo('menu')} />}
-      {screen === 'guide' && !selectedModule && <MenuPage onOpenModule={openModule} pfad={menuPfad} setPfad={setMenuPfad} />}
-      {screen === 'import-test' && <ImportTestPage onOpenModule={openModule} />}
+      {offline.neu && (
+        <div className="app-hinweis" role="status">
+          <span>Es gibt eine neue Version der App.</span>
+          <button type="button" onClick={aktualisieren}>Jetzt laden</button>
+        </div>
+      )}
+
+      {!modul && <main>
+      {sucht && <section className="page-shell"><div className="gd-no-media" role="status"><span>Anleitung wird geladen …</span></div></section>}
+      {route.screen === 'import-test' && <ImportTestPage onOpenModule={openModule} />}
+      {route.screen !== 'import-test' && !modul && !sucht && <MenuPage onOpenModule={openModule} pfad={menuPfad} setPfad={setMenuPfad} />}
+      </main>}
+      {modul && <GuidePage key={modul.id} module={modul} onBack={zurUebersicht} />}
     </div>
   )
 }

@@ -130,7 +130,7 @@ export default function StepPlan({ source, stepId, Zoom, label, typ = 'wand' }) 
             <h4>{plan.typ === 'vorwand' ? 'Material und Zuschnitt' : 'Zuschnitt'} <small>Maße in cm</small></h4>
             <table className="sp-table">
               <thead>
-                <tr><th /><th>Bauteil</th><th>Maß</th><th>Stk</th><th>Kennzeichen</th></tr>
+                <tr><th><span className="nur-vorlesen">Buchstabe</span></th><th>Bauteil</th><th>Maß</th><th>Stk</th><th>Kennzeichen</th></tr>
               </thead>
               <tbody>
                 {holz.map((z, i) => (

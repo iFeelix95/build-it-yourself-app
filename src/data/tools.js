@@ -127,7 +127,7 @@ export function toolsFromText(list = []) {
     const id = `txt:${t}`
     if (!EXTRA.has(id)) {
       const ic = ICON_TEXT.find(([re]) => re.test(t))
-      EXTRA.set(id, { name: t, zweck: 'Laut Arbeitsschritt im Revit-Modell (steps.json).', icon: svg(ic ? ic[1] : 'tool') })
+      EXTRA.set(id, { name: t, zweck: 'Wird in diesen Schritten gebraucht.', icon: svg(ic ? ic[1] : 'tool') })
     }
     out.push(id)
   }
