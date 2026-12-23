@@ -307,7 +307,7 @@ export function createWallScene(container, hooks = {}, source) {
     Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, far: 60 }); sun.shadow.camera.updateProjectionMatrix()
     if (look) {
       look.aimSun(SLAB.c, r + 15)
-      look.foto({ mitte: V(L / 2, 1.2, Math.min(0, SLAB.c.z)), umkreis: Math.max(4, L * 0.75 + 1.5), fenster: V(0.9, 1, 0.8), himmel: 0.6, raumlicht: 2.4, abstand: () => camera.position.distanceTo(controls.target) })
+      look.foto({ mitte: V(L / 2, 1.2, Math.min(0, SLAB.c.z)), umkreis: Math.max(4, L * 0.75 + 1.5), fenster: V(0.9, 1, 0.8), draussen: true, abstand: () => camera.position.distanceTo(controls.target) })
       ground.visible = false
       look.terrain(ground.position.y, { cx: (SX0 + SX1) / 2, cz: (SZ0 + SZ1) / 2, w: SX1 - SX0, d: SZ1 - SZ0 })
     }

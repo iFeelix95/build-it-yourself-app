@@ -344,18 +344,20 @@ export function createLook({ renderer, scene, camera, sun, hemi, quality, azimut
     sunDir,
     aimSun,
     /**
-     * Fotografisches Licht einschalten.
+     * Fotografisches Licht einschalten. Innen (Standard): Fensterlicht und zurückhaltende Farben. `draussen`: Sonne und Himmel
+     * führen, die kräftigeren Farben bleiben.
      * @param {{ mitte: THREE.Vector3, umkreis: number, fenster: THREE.Vector3, himmel?: number, raumlicht?: number,
-     *           belichtung?: number, abstand?: () => number }} f abstand = Entfernung, auf die scharf gestellt wird
+     *           belichtung?: number, draussen?: boolean, abstand?: () => number }} f abstand = Entfernung, auf die scharf gestellt wird
      */
-    foto({ mitte, umkreis, fenster, himmel, raumlicht, belichtung = 1.45, abstand }) {
-      renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = belichtung
-      scene.environmentIntensity *= 0.32
+    foto({ mitte, umkreis, fenster, draussen = false, himmel = draussen ? 0.75 : 0.25, raumlicht = draussen ? 1.5 : 3.6, belichtung = draussen ? 1 : 1.45, abstand }) {
+      if (!draussen) renderer.toneMapping = THREE.AgXToneMapping
+      renderer.toneMappingExposure = belichtung
+      scene.environmentIntensity *= draussen ? 0.55 : 0.32
       ruhe = createRuhebild({ renderer, scene, camera, sun, mitte, umkreis, fenster, himmel, raumlicht, genauer: hoch, bilder: hoch ? 128 : 72 })
       fokus = abstand
     },
     /** Hintergrund ohne Landschaft (Innenraum) */
-    ohneHimmel() { sky.visible = false },
+    ohneHimmel(farbe) { sky.visible = false; scene.background = new THREE.Color(farbe) },
     terrain,
     upgrade,
     setSize(w, h) {

@@ -94,8 +94,8 @@ export function createVorwandScene(container, hooks = {}, source) {
   const look = QUALITY ? createLook({ renderer, scene, camera, sun, hemi, quality: QUALITY, azimuth: Math.atan2(1, -0.75) }) : null
   if (look) {
     fill.visible = false
-    look.ohneHimmel(); look.aimSun(V(W / 2, 0.5, 0), 10)
-    look.foto({ mitte: V(W / 2, 0.7, 0.3), umkreis: Math.max(3, W * 0.65), fenster: V(-0.9, 1.15, 0.9), abstand: () => camera.position.distanceTo(controls.target) })
+    look.ohneHimmel(0xcfc9bf); look.aimSun(V(W / 2, 0.5, 0), 10)
+    look.foto({ mitte: V(W / 2, 0.7, 0.3), umkreis: Math.max(3, W * 0.65), fenster: V(-0.9, 1.15, 0.9), raumlicht: 2.4, belichtung: 1.1, abstand: () => camera.position.distanceTo(controls.target) })
   }
   const art = (m, kind) => { m.userData.kind = kind; return m } // Textur aus look.js
 

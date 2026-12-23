@@ -457,7 +457,7 @@ export function createRoofScene(container, hooks = {}, source) {
     sun.target.position.copy(siteC)
     if (look) {
       look.aimSun(siteC, r + 20)
-      look.foto({ mitte: siteC, umkreis: Math.max(siteS.x, siteS.z) * 0.6 + 1, fenster: new THREE.Vector3(0.9, 1, 0.8), himmel: 0.6, raumlicht: 2.4, abstand: () => camera.position.distanceTo(controls.target) })
+      look.foto({ mitte: siteC, umkreis: Math.max(siteS.x, siteS.z) * 0.6 + 1, fenster: new THREE.Vector3(0.9, 1, 0.8), draussen: true, abstand: () => camera.position.distanceTo(controls.target) })
       ground.visible = false
       const sb = slabBox || site
       look.terrain(groundY, { cx: (sb.min.x + sb.max.x) / 2, cz: (sb.min.z + sb.max.z) / 2, w: sb.max.x - sb.min.x, d: sb.max.z - sb.min.z })
