@@ -109,7 +109,7 @@ export function buildAnrissPlan(exp, stepId) {
   ]
   const extraWr = [{ titel: 'Lage je Bauteil', sub: 'an welcher Wand, in cm ab Plattenkante', kopf: ['Bauteil', 'Wand', 'Art', 'von – bis'], zeilen: lagen.map((l) => l.zeile) }]
   return {
-    typ: 'anriss', step: { id: step.id, title: step.titel, modul: step.modul }, platte: platte.kontur, P, ws, bahn, kettenX, kettenY,
+    typ: 'anriss', step: { id: step.id, title: step.titel, titel: step.titel, modul: step.modul, lfd: step.lfd }, platte: platte.kontur, P, ws, bahn, kettenX, kettenY,
     liste,
     marker: lagen.map((l) => [l.cx, l.cy]),
     runs: [],

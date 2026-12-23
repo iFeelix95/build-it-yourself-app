@@ -121,14 +121,23 @@ export function wandLokal(exp, modul) {
   const m = exp.module.find((q) => q.id === modul), teile = exp.bauteile.filter((b) => b.modul === modul)
   const holz = teile.filter((b) => b.lage && b.bauteilart !== 'Verbindungsmittel' && !/^P[IA]$/.test(b.rolle))
   if (!m || !m.aussen || !holz.length) return null
-  const rein = m.aussen.map((v) => -v), d = [-rein[1], rein[0], 0] // Blick nach außen, rechts = d
+  // Innenwand: rein = Seite, auf der der Rahmen liegt; dort sitzen auch die Unterleghölzer
+  const ulh = m.art === 'IW' && teile.find((b) => b.rolle === 'ULH' && b.teile)
+  const seite = !ulh ? -1 : Math.sign(ulh.teile.quader.reduce((a, q) => a + [0, 1].reduce((c, i) => c + (q[i] + (q[3 + i] * q[12] + q[6 + i] * q[13]) / 2 - (box(holz[0]).lo[i] + box(holz[0]).hi[i]) / 2) * m.aussen[i], 0), 0)) || -1
+  const rein = m.aussen.map((v) => seite * v), d = [-rein[1], rein[0], 0] // Blick nach außen, rechts = d
   const punkt = (a, b) => a[0] * b[0] + a[1] * b[1]
   const ecken = holz.flatMap((b) => { const q = box(b); return [q.lo, q.hi] })
   const u0 = Math.min(...ecken.map((p) => punkt(p, d))), s0 = Math.min(...ecken.map((p) => punkt(p, rein)))
   const tief = Math.max(...ecken.map((p) => punkt(p, rein))) - s0
   const P = (u, s, z) => [0, 1].map((i) => d[i] * (u0 + u) + rein[i] * (s0 + s)).concat(z)
   const zp = 80 // Oberkante untere Schwelle
-  const L = (u, s, z) => P(u, tief + z - zp, zp + tief - s)
+  // Ist der Raum schmaler als die Wand hoch, liegt der Rahmen schräg auf Böcken: neigung = Winkel zum Boden
+  const bok = teile.find((b) => b.rolle === 'BOK' && b.teile), neigung = !bok ? 0 : (() => {
+    const q = bok.teile.quader[0], v = punkt(q.slice(0, 2).map((x, i) => x + (q[3 + i] * q[12] + q[6 + i] * q[13]) / 2), rein) - s0 - tief
+    return Math.atan2(q[2] + Math.abs(q[5]) * q[12] + Math.abs(q[8]) * q[13] + Math.abs(q[11]) * q[14] - zp, v)
+  })()
+  const [cn, sn] = [Math.cos(neigung), Math.sin(neigung)]
+  const L = (u, s, z) => P(u, tief + (z - zp) * cn - (tief - s) * sn, zp + (z - zp) * sn + (tief - s) * cn)
   const Q = (p) => [punkt(p, d) - u0, punkt(p, rein) - s0, p[2]]
   const richt = (u, s, z) => [d[0] * u + rein[0] * s, d[1] * u + rein[1] * s, z]
   const ort = (b) => { // Ausdehnung eines Bauteils (Holz, Platte, Einzelteile) in u, s, z
@@ -139,7 +148,7 @@ export function wandLokal(exp, modul) {
   }
   const nachbarn = [...(m.anschluesse_text || []).join(' ').matchAll(/\((W\d+)\)/g)].map((q) => q[1])
   return {
-    m, modul, teile, P, L, Q, richt, ort, tief, zp, d, rein, nachbarn, nachbarnAW: nachbarn.filter((id) => (exp.module.find((q) => q.id === id) || {}).art === 'AW'), aw: m.art === 'AW',
+    m, modul, teile, P, L, Q, richt, neigung, ort, tief, zp, d, rein, nachbarn, nachbarnAW: nachbarn.filter((id) => (exp.module.find((q) => q.id === id) || {}).art === 'AW'), aw: m.art === 'AW',
     lang: Math.max(...ecken.map((p) => punkt(p, d))) - u0, H: Math.max(...ecken.map((p) => p[2])),
     achse: d, // Drehachse: positive Drehung legt den Rahmen nach innen um
     rolle: (...r) => teile.filter((b) => r.includes(b.rolle)).map(ort).sort((a, b) => a.u0 - b.u0 || a.z0 - b.z0),
