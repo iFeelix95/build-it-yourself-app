@@ -3,6 +3,7 @@ import StepAnimation from '../components/StepAnimation'
 import StepPlan from '../components/StepPlan'
 import { useGuideModule } from '../data/biyExport'
 import { partThumb } from '../anim/partThumb'
+import { useDialog } from '../utils/useDialog'
 import { merkeStand, schrittKey, setzeErledigt, standVon, useFortschritt } from '../utils/fortschritt'
 
 // ── Data ─────────────────────────────────────────────────────────────────────
@@ -56,8 +57,8 @@ const productModals = {
   materialC: {
     name: 'Konstruktionsvollholz für Rähm / Schwelle',
     description:
-      'Passendes Konstruktionsholz für die tragenden Horizontalhölzer im W4-Modul.',
-    price: 'ca. 23,17 EUR pro Stueck',
+      'Für die waagerechten Hölzer unten (Schwelle) und oben (Rähm) in der Wand.',
+    price: 'ca. 23,17 EUR pro Stück',
     vendor: 'HolzLand',
     link: 'https://www.holzland.de/p/konstruktionsvollholz-fichte-nsi-nicht-sichtbarer-einbau-c24/HL1634565/?itemId=7000537361&pmzr=10133',
   },
@@ -198,7 +199,7 @@ function ServiceCalendar({ provider, activeTrade, selectedSlots, onSelectSlot })
   return (
     <div className="sc-root">
       <div className="sc-month-row">
-        <span className="sc-month-name">März 2025</span>
+        <span className="sc-month-name">März (Beispiel)</span>
         <span className="sc-available-hint">{Object.keys(availableMap).length} Termine verfügbar</span>
       </div>
 
@@ -272,10 +273,13 @@ function StepServiceCard({ onOpen }) {
 
 function ServiceModal({ activeTrade, selectedSlots, onSelectTrade, onSelectSlot, onClose }) {
   const provider = serviceProviders[activeTrade]
+  const dialogRef = useDialog(true, onClose)
 
   return (
     <div className="video-modal-overlay" onClick={onClose} role="presentation">
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className="video-modal-card service-modal-card"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
@@ -322,8 +326,8 @@ function ServiceModal({ activeTrade, selectedSlots, onSelectTrade, onSelectSlot,
         />
 
         <div className="service-modal-actions">
-          <button type="button" className="primary-btn">Termin anfragen</button>
-          <p className="service-demo-note">Dies ist ein Prototyp der späteren Servicevermittlung.</p>
+          <button type="button" className="primary-btn" disabled>Termin anfragen</button>
+          <p className="service-demo-note">Prototyp: Betriebe und Termine sind Beispiele, anfragen geht noch nicht.</p>
         </div>
       </div>
     </div>
@@ -333,9 +337,12 @@ function ServiceModal({ activeTrade, selectedSlots, onSelectTrade, onSelectSlot,
 // ── Product Modal ─────────────────────────────────────────────────────────────
 
 function ProductModal({ product, onClose }) {
+  const dialogRef = useDialog(true, onClose)
   return (
     <div className="video-modal-overlay" onClick={onClose} role="presentation">
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className="product-modal-new"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
@@ -501,7 +508,7 @@ export default function GuidePage({ module: meta, onBack, onScroll }) {
     return (
       <section className="page-shell">
         <button className="back-btn" onClick={onBack}>
-          <BackArrowIcon /> Zurück zur Modulauswahl
+          <BackArrowIcon /> Zurück zur Übersicht
         </button>
         <div className="gd-no-media" role="alert">
           <span>Die Bauteildaten für {meta.shortTitle || meta.title} konnten nicht geladen werden: {error}</span>
@@ -555,6 +562,14 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
   const hasTab = { mass: !!(currentStep?.plan || currentStep?.image), anim: !!currentStep?.animation, photo: !!currentStep?.image }
   const visualTab = hasTab[activeVisualTab] ? activeVisualTab : (['mass', 'anim', 'photo'].find((k) => hasTab[k]) || 'photo')
   const totalSteps = actualSteps.length
+  // Kopfzeile kurz halten, damit die Wand auch auf dem Handy lesbar bleibt: „W1“ + „Rohbau: alle Wände …“
+  const kopf = useMemo(() => {
+    const [, nr, rest] = /^Bauabschnitt (\d+) – (.*)$/.exec(module.title) || []
+    if (!nr) return { kurz: module.id.toUpperCase(), titel: module.title }
+    const [titel, teil] = rest.split(' · ')
+    if (!teil) return { kurz: `Abschnitt ${nr}`, titel }
+    return /^W\d+$/.test(teil) ? { kurz: teil, titel } : { kurz: `Abschnitt ${nr}`, titel: teil }
+  }, [module.id, module.title])
   const isLastStep = currentStepIndex === totalSteps - 1
 
   const totalCost = useMemo(() => {
@@ -629,12 +644,12 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
     return (
       <section className="page-shell">
         <button className="back-btn" onClick={onBack}>
-          <BackArrowIcon /> Zurück zur Modulauswahl
+          <BackArrowIcon /> Zurück zur Übersicht
         </button>
         <div className="placeholder-page">
           <h2>{module.title}</h2>
           <p>{module.description}</p>
-          <p>Dieses Modul ist im Frontend bereits eingeplant und kann als nächstes mit echten Inhalten befüllt werden.</p>
+          <p>Dieser Abschnitt ist noch in Arbeit. Die Anleitung dazu folgt.</p>
         </div>
       </section>
     )
@@ -661,13 +676,13 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
       {/* ── Sticky Progress Header ─────────────────────── */}
       <header className="gd-header" aria-label={`Anleitung: ${module.title}`}>
         <div className="gd-header-row">
-          <button className="gd-back-btn" onClick={onBack} aria-label="Zurück zur Modulübersicht">
+          <button className="gd-back-btn" onClick={onBack} aria-label="Zurück zur Übersicht">
             <BackArrowIcon /> Übersicht
           </button>
 
           <div className="gd-header-center">
-            <span className="gd-module-badge">{module.id.toUpperCase()}</span>
-            <h1 className="gd-module-title">{module.title}</h1>
+            <span className="gd-module-badge">{kopf.kurz}</span>
+            <h1 className="gd-module-title">{kopf.titel}</h1>
           </div>
 
           {/* Kein „geprüft“-Siegel, solange keine Prüfung belegt ist; nur Hinweis, wenn der Export unbemessene Bauteile meldet */}
@@ -715,6 +730,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
                 type="button"
                 role="tab"
                 aria-selected={view === id}
+                aria-label={`${label}, ${count}`}
                 className={`gd-side-item${view === id ? ' is-active' : ''}`}
                 onClick={() => setView(id)}
               >
@@ -766,7 +782,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
             <div>
               <span className="gd-view-kicker">Vor dem Start</span>
               <h2>Werkzeuge</h2>
-              <p>{module.tools.length} Werkzeuge für dieses Modul. Die Schrittnummern zeigen, wann du sie brauchst.</p>
+              <p>{module.tools.length} Werkzeuge für diesen Abschnitt. Die Schrittnummern zeigen, wann du sie brauchst.</p>
             </div>
             <button type="button" className="gd-view-cta" onClick={() => setView('materialien')}>
               Weiter zu den Materialien <ArrowRightIcon />
@@ -948,18 +964,15 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
                 <div className="gd-handgriffe">
                   <h3 className="gd-handgriffe-title">So geht's</h3>
                   <ol>{currentStep.handgriffe.map((h, i) => <li key={i}>{h}</li>)}</ol>
-                  {currentStep.werkzeug && currentStep.werkzeug.length > 0 && (
-                    <p className="gd-handgriffe-tools"><strong>Werkzeug:</strong> {currentStep.werkzeug.join(', ')}</p>
-                  )}
                 </div>
               )}
 
               {/* Material Reference Chips — nur für diesen Schritt */}
               {currentStep.materials && currentStep.materials.length > 0 && (
-                <div className="gd-mat-section" aria-label="Material-Referenz für diesen Schritt">
+                <div className="gd-mat-section" aria-label="Material für diesen Schritt">
                   <div className="gd-mat-header">
                     <MaterialIcon />
-                    <span className="gd-mat-label">Material-Referenz</span>
+                    <span className="gd-mat-label">Material für diesen Schritt</span>
                   </div>
                   <div className="gd-mat-chips">
                     {module.materials
@@ -1017,7 +1030,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
               {/* Werkzeuge für diesen Schritt (per Regel aus Vorlage und Bauteilen) */}
               {currentStep.tools && currentStep.tools.length > 0 && (
                 <div className="gd-tool-section" aria-label="Werkzeug für diesen Schritt">
-                  <span className="gd-mat-label">Werkzeug</span>
+                  <span className="gd-mat-label">Werkzeug für diesen Schritt</span>
                   <div className="gd-tool-chips">
                     {currentStep.tools.map((t) => (
                       <span key={t.id} className="gd-tool-chip" title={t.zweck}>
@@ -1074,14 +1087,14 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
                 className={`gd-btn-complete${istErledigt ? ' is-done' : ''}`}
                 onClick={handleMarkComplete}
                 aria-pressed={istErledigt}
-                aria-label={istErledigt ? 'Haken zurücknehmen' : isLastStep ? 'Modul abschließen' : 'Schritt als erledigt markieren und weiter'}
+                aria-label={istErledigt ? 'Haken zurücknehmen' : isLastStep ? 'Abschnitt abschließen' : 'Schritt als erledigt markieren und weiter'}
               >
                 <CheckCircleIcon /> {istErledigt ? 'Ist erledigt' : isLastStep ? 'Abschließen' : 'Erledigt'}
               </button>
               <button
                 className="gd-btn-next"
                 onClick={() => isLastStep ? onBack() : setCurrentStepIndex((prev) => prev + 1)}
-                aria-label={isLastStep ? 'Modul abschließen' : 'Weiter zum nächsten Schritt'}
+                aria-label={isLastStep ? 'Abschnitt abschließen' : 'Weiter zum nächsten Schritt'}
               >
                 {isLastStep ? 'Fertig' : 'Weiter'} <ArrowRightIcon />
               </button>
@@ -1093,6 +1106,12 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
             className="gd-visual"
             aria-label={`Visualisierung Schritt ${currentStep.no}: ${currentStep.title}`}
           >
+            {/* Handy: Die Zeichnung steht über dem Text, darum hier der Schritttitel dazu */}
+            <p className="gd-phone-title" aria-hidden="true">
+              <strong>{sideTitle(currentStep.title)}</strong>
+              <span>{currentStep.time}</span>
+            </p>
+
             {/* Visual Tabs: erst Maße ablesen, dann die Animation */}
             <div className="gd-visual-tabs" role="tablist" aria-label="Anzeigemodus wählen">
               {hasTab.mass && (

@@ -84,7 +84,7 @@ export default function App() {
             <span>Build it yourself</span>
           </a>
           <div className="nav-actions">
-            <button className="text-btn" onClick={() => { setMenuPfad({ gruppe: null, modul: null }); geheZu('') }}>Module</button>
+            <button className="text-btn" onClick={() => { setMenuPfad({ gruppe: null, modul: null }); geheZu('') }}>Übersicht</button>
             <button className="text-btn" onClick={() => geheZu(`anleitung/${gewaehlt.id}`)} disabled={!gewaehlt}>Anleitung</button>
           </div>
         </nav>
@@ -97,10 +97,12 @@ export default function App() {
         </div>
       )}
 
+      {!modul && <main>
       {sucht && <section className="page-shell"><div className="gd-no-media" role="status"><span>Anleitung wird geladen …</span></div></section>}
-      {modul && <GuidePage key={modul.id} module={modul} onBack={zurUebersicht} />}
       {route.screen === 'import-test' && <ImportTestPage onOpenModule={openModule} />}
       {route.screen !== 'import-test' && !modul && !sucht && <MenuPage onOpenModule={openModule} pfad={menuPfad} setPfad={setMenuPfad} />}
+      </main>}
+      {modul && <GuidePage key={modul.id} module={modul} onBack={zurUebersicht} />}
     </div>
   )
 }
