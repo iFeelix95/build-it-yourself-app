@@ -11,6 +11,7 @@ import { toolsForStep, toolsFromText, toolList } from './tools'
 import { useEffect, useState } from 'react'
 import { asset } from '../utils/asset'
 import { catalog, fallbackIcon, formatEuro, formatMaterial } from './catalog'
+import { preise } from './preise'
 import { fallbackTemplate, templateFor } from './stepTemplates'
 import { dachSchritte } from '../anim/roofPlan'
 import { hatWandRegie } from '../anim/wandRegie'
@@ -252,13 +253,30 @@ function zuschnittText(p) {
   return p.zuschnitte.map((z) => `${z.stueck} × ${mm(z.laenge)}${z.b ? ` × ${mm(z.b)}` : ''} mm`).join(', ')
 }
 
+/** Dämmfläche in m²: Volumen durch Dicke, weil b und h im Export je nach Lage vertauscht sind */
+function daemmFlaeche(exp, p) {
+  const dicke = Number(/^DAE-MW-(\d+)$/.exec(p.material || '')?.[1])
+  if (!dicke) return null
+  const ids = new Set(p.bauteile || [])
+  const v = exp.bauteile.reduce((n, b) => (ids.has(b.id) ? n + b.laenge * b.b * b.h * (b.menge || 1) : n), 0)
+  return Math.round(v / dicke / 1e4) / 100
+}
+
 /** Material-Eintrag der Liste (Katalog je Buchstabe + Mengen) */
 function materialEntry(exp, p) {
   const kat = catalog[p.buchstabe] || {}
-  const preis = kat.preis ?? null
-  const basis = kat.einheit === 'lfm' ? p.lfm : kat.einheit === 'm2' ? p.m2 : p.stueck
+  // Marktpreis (preise.js) vor Platzhalter (catalog.js)
+  const markt = preise[p.material] || null
+  const preis = markt ? (markt.preis == null ? null : markt.preis / markt.inhalt) : kat.preis ?? null
+  const einheit = markt ? markt.einheit : kat.einheit
+  const m2 = daemmFlaeche(exp, p) ?? p.m2
+  const basis = einheit === 'lfm' ? p.lfm : einheit === 'm2' ? m2 : p.stueck
   const total = preis == null || basis == null ? null : Math.round(preis * basis * 100) / 100
-  const je = kat.einheit === 'lfm' ? ' / lfm' : kat.einheit === 'm2' ? ' / m²' : ''
+  const je = einheit === 'lfm' ? ' / lfm' : einheit === 'm2' ? ' / m²' : ''
+  const preisStufe = markt ? markt.stufe : preis ? 'platzhalter' : preis === 0 ? 'enthalten' : 'offen'
+  const ungefaehr = !['passend', 'enthalten', 'vorhanden', 'offen'].includes(preisStufe)
+  // Statt eines leeren Strichs immer sagen, warum kein Betrag dasteht
+  const ohneBetrag = { enthalten: 'enthalten', vorhanden: 'kein Kauf', offen: 'offen' }[preisStufe] || (preis == null ? 'auf Anfrage' : null)
   return {
     key: p.buchstabe,
     name: kat.name || p.name || p.bauteilart || 'Bauteil',
@@ -268,12 +286,13 @@ function materialEntry(exp, p) {
     icon: kat.icon || fallbackIcon,
     qty: p.stueck,
     lfm: p.lfm,
-    m2: p.m2,
-    price: (kat.richtpreis && preis != null ? '≈ ' : '') + formatEuro(preis) + (preis != null ? je : ''),
-    total: (kat.richtpreis && total != null ? '≈ ' : '') + formatEuro(total),
-    richtpreis: !!kat.richtpreis,
+    m2,
+    price: ohneBetrag || (ungefaehr && preis != null ? '≈ ' : '') + formatEuro(preis) + (preis != null ? je : ''),
+    total: ohneBetrag ? '–' : (ungefaehr && total != null ? '≈ ' : '') + formatEuro(total),
+    // Herkunft des Preises, Stufen siehe data/preise.js, dazu 'platzhalter' (catalog.js) und 'offen'
+    preisStufe,
+    angebot: markt,
     totalValue: total || 0,
-    shopUrl: kat.shopUrl,
     unmapped: !catalog[p.buchstabe],
     // Beispielbauteil für das gerenderte Materialbild (Maße aus Revit)
     sample: (() => {
@@ -319,7 +338,8 @@ export function positionsOf(teile) {
     return {
       buchstabe, material: list[0].material, bauteilart: art, name: list[0].name,
       stueck: list.reduce((n, b) => n + (b.menge || 1), 0),
-      lfm: how === 'lfm' ? r2(list.reduce((n, b) => n + (b.laenge || 0) * (b.menge || 1), 0) / 1000) : null,
+      // laenge ist im Export schon die Summe aller Einzelstücke (hsb_export.py), menge darf hier nicht noch einmal rein
+      lfm: how === 'lfm' ? r2(list.reduce((n, b) => n + (b.laenge || 0), 0) / 1000) : null,
       m2: how === 'm2' ? r2(list.reduce((n, b) => n + (b.laenge || 0) * breite(b) * (b.menge || 1), 0) / 1e6) : null,
       zuschnitte, bauteile: list.map((b) => b.id),
     }

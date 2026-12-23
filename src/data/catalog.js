@@ -3,9 +3,9 @@ import { asset } from '../utils/asset'
 /**
  * App-Katalog, Schlüssel = Bauteilbuchstabe (docs/data-contract.md §7 in biy-revit-tools).
  *
- * Hier steht nur, was Revit nicht weiß: Bild, Anzeigename für Laien, Preis (Platzhalter), Shop-Link.
+ * Hier steht nur, was Revit nicht weiß: Bild, Anzeigename für Laien, Preis (Platzhalter). Marktpreise und Kauflinks: preise.js.
  * `einheit` 'lfm' / 'm2': Preis je laufendem Meter bzw. Quadratmeter (sonst je Stück).
- * `richtpreis`: grob geschätzter Händlerpreis (brutto, Stand 12/2026), noch nicht mit einem Lieferanten abgeglichen.
+ * `richtpreis`: grob geschätzt (brutto, Stand 12/2026). Gilt nur, solange preise.js nichts zum Material sagt.
  * Welcher Buchstabe welches Material ist und wie viele Stück gebraucht werden, kommt aus dem Export.
  * Fehlt ein Buchstabe hier, zeigt die App einen neutralen Platzhalter.
  */
@@ -19,13 +19,12 @@ export const catalog = {
     preis: 8.5,
     einheit: 'lfm',
     richtpreis: true,
-    shopUrl:
-      'https://www.holzland.de/p/konstruktionsvollholz-fichte-nsi-nicht-sichtbarer-einbau-c24/HL1634565/?itemId=7000537361&pmzr=10133',
   },
   D: { name: 'OSB/3-Platte 15', icon: asset('/icons/osb.png'), preis: 9.0, einheit: 'm2', richtpreis: true },
   E: { name: 'Schraube', icon: asset('/icons/schraube_35_40.png'), preis: 0.04 },
   F: { name: 'Zuganker Vplus 90×65×3 mit Nägeln + Betonschraube', icon: asset('/icons/zugverankerung.png'), preis: 10.0, richtpreis: true },
-  G: { name: 'Dämmplatte', icon: asset('/icons/daemmplatte.png'), preis: 35.39 },
+  G: { name: 'Dämmplatte 160 (Außenwand)', icon: asset('/icons/daemmplatte.png'), preis: null },
+  M: { name: 'Dämmplatte 100 (Innenwand)', icon: asset('/icons/daemmplatte.png'), preis: null },
   H: { name: 'Ständer', icon: asset('/icons/stuetze.png'), preis: null },
   I: { name: 'Brüstungsriegel 45/160', icon: asset('/icons/balken.png'), preis: 5.0, einheit: 'lfm', richtpreis: true },
   J: { name: 'Brüstungsriegel 80/160', icon: asset('/icons/balken.png'), preis: 8.5, einheit: 'lfm', richtpreis: true },
@@ -142,6 +141,9 @@ export const catalog = {
   DM: { name: 'Dachlatte 30/50, Montagehilfe (mehrfach nutzen)', preis: null },
   DN: { name: 'Anschlagbrett 24×200, 30 cm (Verschnitt)', preis: null },
   DP: { name: 'Unterleghölzer 8 cm (Verschnitt)', preis: null },
+  DS: { name: 'Futterstreifen OSB 12', preis: null },
+  DT: { name: 'Klappbock bis 1,30 m', preis: null },
+  DU: { name: 'Erdnagel 80 cm', preis: null },
   DQ: { name: 'Luftdicht-Klebeband 60 mm', preis: 0.9, einheit: 'lfm', richtpreis: true },
   DR: { name: 'Luftdicht-Anschlussband 150 mm', preis: 2.6, einheit: 'lfm', richtpreis: true },
   DV: { name: 'Fensterflügel mit Glas (im Fenster 103×136)', preis: 0, richtpreis: true },
