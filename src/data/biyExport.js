@@ -5,6 +5,7 @@
  * Mengen, Buchstaben, Schritte und Reihenfolge kommen ausschließlich aus dem Export.
  * Aus der App kommen nur: Katalog je Buchstabe (Bild, Preis) und Schrittvorlagen (Texte, Hinweise).
  */
+import { BLATT_HUELLE } from '../anim/huellePlaene.js'
 import { normExport } from './exportNorm.js'
 import { toolsForStep, toolsFromText, toolList } from './tools'
 import { useEffect, useState } from 'react'
@@ -338,10 +339,10 @@ export function montageNotes(m) {
 /** Schritttext für Decke/Dach aus den Bauteilen (Anzahl je Bauteil, Zuschnitt steht unter „Material“) */
 function dachText(s, teile) {
   if (!teile.length) return `${s.titel}. Für diesen Schritt gibt es noch keine Bauteile im Revit-Modell.`
-  const n = new Map()
+  const n = new Map(), kurz = new Set(teile.map((b) => b.buchstabe)).size > 5 // viele Teile: nur was es ist, Maße stehen in der Liste
   for (const b of teile) {
     // Verbinder: was es ist (Rillennagel 2,8x60) und wofür (Nagelbild Firstlasche)
-    const k = b.teile ? `${b.name} für ${b.rolle_name || ''} (${b.buchstabe})` : `${b.rolle_name || b.name} (${b.buchstabe})`
+    const k = b.teile && !kurz ? `${b.name} für ${b.rolle_name || ''} (${b.buchstabe})` : `${b.rolle_name || b.name} (${b.buchstabe})`
     n.set(k, (n.get(k) || 0) + (b.menge || 1))
   }
   return `${s.titel}: ${[...n.entries()].map(([k, c]) => `${c} × ${k}`).join(', ')}.`
@@ -398,7 +399,7 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
         : istDach ? { scene: 'dach', steps: [s.id], source: sourceOf('DACH') } : undefined,
       // Maßzeichnung (Reiter „Maße“, src/components/StepPlan.jsx) aus derselben Wand-Geometrie
       plan: (istWand && MASSE_WAENDE.test(s.modul)) || istVorwand ? { source: sourceOf(s.modul), typ: istVorwand ? 'vorwand' : 'wand' }
-        : istDach ? { source: sourceOf('DACH'), typ: boIds.has(s.id) || s.modul === 'WR' ? 'anriss' : huelleIds.has(s.id) ? 'fassade' : 'dach' } : undefined,
+        : istDach ? { source: sourceOf('DACH'), typ: boIds.has(s.id) || s.modul === 'WR' ? 'anriss' : huelleIds.has(s.id) && !BLATT_HUELLE[s.id] ? 'fassade' : 'dach' } : undefined,
       // Handgriffe und Werkzeug aus steps.json `montage` (Dach, R17): nummerierte Arbeitsanweisung unter dem Text
       // Wandschritte (steps.json 4.10): Platzhalter {n:X}, {raster}, [[…]] wie im Schritttext füllen, leere Sätze weglassen
       handgriffe: ((s.montage && s.montage.handgriffe) || [])
