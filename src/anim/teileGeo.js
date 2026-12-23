@@ -40,7 +40,7 @@ const ROLLE_OBERFLAECHE = {
   RIN: 'anthrazit', RVB: 'anthrazit', REN: 'anthrazit', RST: 'anthrazit', FAR: 'anthrazit', TBL: 'anthrazit', RHT: 'anthrazit', FRS: 'anthrazit',
   TKM: 'kunststoff', LFR: 'kunststoff', LGT: 'gitter', SKL: 'edelstahl', OSS: 'edelstahl', FKL: 'edelstahl', FLH: 'edelstahl',
   // Fenster/Türen (M3)
-  FEN: 'weiss', HST: 'weiss', HSF: 'weiss', FGL: 'glas', HSG: 'glas', HTU: 'anthrazit',
+  FEN: 'weiss', FFL: 'weiss', HST: 'weiss', HSF: 'weiss', FGL: 'glas', HSG: 'glas', HTU: 'anthrazit',
   FMB: 'dichtband', FBD: 'dichtband', DBA: 'dichtband', FSR: 'verzinkt', FKZ: 'kunststoff', TSP: 'kunststoff', FBA: 'alu',
   // Fassade (M3): Stülpschalung Douglasie
   FSB: 'douglasie', FLB: 'douglasie', FAL: 'douglasie', FGA: 'douglasie', FEB: 'douglasie', FLA: 'latte',

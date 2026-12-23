@@ -365,6 +365,9 @@ export function createRoofScene(container, hooks = {}, source) {
           lager: w.lager ? mm3(w.lager) : null, hub: (w.hub || 0) * MM,
           // Kippen: liegt flach auf dem Boden (Drehachse in y durch x/z) und wird aufgerichtet
           kippId: w.kippId,
+          // Stationen: Teil wandert nacheinander über mehrere Plätze (Fenster ausgepackt, Flügel ausgehängt, eingehängt)
+          stationen: w.stationen ? w.stationen.map((q) => ({ s: start[q.kapitel ?? i] + q.start, e: start[q.kapitel ?? i] + q.start + q.dauer, v: mm3(q.lage), w: q.winkel || 0 })) : null,
+          angel: w.angel ? mm3(w.angel) : null,
           kipp: w.kipp ? { s: start[w.kipp.kapitel ?? i] + w.kipp.start, e: start[w.kipp.kapitel ?? i] + w.kipp.start + w.kipp.dauer, p: mm3([w.kipp.x, 0, w.kipp.z]), sgn: w.kipp.sgn || 1 } : null,
           kran: w.kran ? { s: start[w.kran.kapitel] + w.kran.start, e: start[w.kran.kapitel] + w.kran.start + w.kran.dauer, h: w.kran.hoehe * MM } : null,
         })
@@ -578,6 +581,7 @@ export function createRoofScene(container, hooks = {}, source) {
   }
   const ACHSE_Y = new THREE.Vector3(0, 0, 1) // Revit y quer zum First (Vorzeichen: Spitze kippt nach +x)
   for (const tr of tracks) { const w = weg.find((q) => q.b === tr.m.userData.part && (!q.teil || q.teil.includes(tr.teil))); tr.weg = w ? w.s : Infinity }
+  const HOCHACHSE = new THREE.Vector3(0, 1, 0)
   const drehung = (tt, q) => { const x = clamp((tt - q.s) / (q.e - q.s)); return x * x * (3 - 2 * x) }
   function apply() {
     const tt = state.t
@@ -605,6 +609,15 @@ export function createRoofScene(container, hooks = {}, source) {
         m.position.y += tr.hub * Math.min(1, 4 * Math.min(clamp(x), 1 - clamp(x)))
         if (tr.kran) m.position.y += tr.kran.h * (1 - ease((tt - tr.kran.s) / (tr.kran.e - tr.kran.s)))
       } else m.position.copy(tr.from).multiplyScalar(1 - k)
+      if (tr.stationen) {
+        let v = tr.from, w = 0
+        for (const q of tr.stationen) { const f = ease((tt - q.s) / (q.e - q.s)); if (f <= 0) break; v = v.clone().lerp(q.v, f); w += (q.w - w) * f }
+        m.position.copy(v)
+        if (tr.angel) { // Fensterflügel dreht um seine Bänder
+          m.quaternion.setFromAxisAngle(HOCHACHSE, w)
+          m.position.add(tr.angel).sub(tr.angel.clone().applyQuaternion(m.quaternion))
+        }
+      }
       if (tr.kipp) {
         const w = -tr.kipp.sgn * (Math.PI / 2) * (1 - ease((tt - tr.kipp.s) / (tr.kipp.e - tr.kipp.s)))
         m.quaternion.setFromAxisAngle(ACHSE_Y, w)

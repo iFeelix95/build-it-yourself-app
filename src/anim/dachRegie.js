@@ -9,12 +9,15 @@
  *   titel, text, dauer (s), kamera {pos, ziel}, ohne (Gerüstseiten ausblenden), fahnen, masse, risse, schnur, seile, personen, leitern, weg, stapel, glas (Bauteile durchsichtig, 'wand' = Wände), grau (gerade gesetzte Bauteile schon grau),
  *   bewegungen: [{ b, teil?, start, dauer, von?, lager?, hub? }]
  *     teil   'blech' | Nummer | [Nummern] | 'q3' (Körper Nr. 3, wenn es daneben Nägel gibt): nur ein Stück, sonst das ganze Bauteil
+ *     stationen [{ kapitel?, start, dauer, lage, winkel? }] nach dem Erscheinen (bei `von`) der Reihe nach angefahrene Versätze, der letzte
+ *            muss 0 sein; angel = Drehpunkt für winkel (Fensterflügel, rad um die Hochachse)
  *     von    Versatz, aus dem das Teil kommt; lager = Versatz, an dem es vorher sichtbar liegt; kran = {start, dauer, hoehe}
  */
 import { cm } from './stepPlan.js'
 import { belag, box, cm2, geruestSeite } from './regieHilfe.js'
 import { DREHBUCH2 } from './dachRegie2.js'
 import { DREHBUCH_BODEN } from './bodenRegie.js'
+import { DREHBUCH_HUELLE } from './huelleRegie.js'
 
 export { geruestSeite }
 
@@ -294,7 +297,7 @@ function deckenplatten(step, teile, h, alle) {
   ] }
 }
 
-const DREHBUCH = { 'DE.01': geruest, 'DE.03': deckenbalken, 'DE.04': deckenplatten, ...DREHBUCH2, ...DREHBUCH_BODEN }
+const DREHBUCH = { 'DE.01': geruest, 'DE.03': deckenbalken, 'DE.04': deckenplatten, ...DREHBUCH2, ...DREHBUCH_BODEN, ...DREHBUCH_HUELLE }
 
 /** @returns {{kapitel: object[]}|null} */
 export function regie(step, teile, haus, alle = teile, exp = null) {
