@@ -20,7 +20,7 @@
   --display: 8.5rem;
   --pad: clamp(20px, 4vw, 56px);
 
-  font-family: 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: 'DM Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--cream);
   background: var(--espresso);
   -webkit-font-smoothing: antialiased;

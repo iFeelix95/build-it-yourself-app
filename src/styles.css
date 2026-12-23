@@ -21,7 +21,7 @@
     border-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
     background-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
     filter 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-  font-family: 'DM Sans', Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+  font-family: 'DM Sans Variable', Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
     'Segoe UI', sans-serif;
   color: var(--text);
   background: #F5EFE6;
@@ -270,7 +270,7 @@ img {
   margin: 0 0 8px;
   text-transform: uppercase;
   letter-spacing: 0.18em;
-  font-size: 0.72rem;
+  font-size: 12px;
   color: var(--accent-dark);
   font-weight: 700;
 }
@@ -361,7 +361,7 @@ h4 {
   border: none;
   border-radius: 8px;
   background: #C4832A;
-  color: #FFF8F0;
+  color: #2C1A0E;
   font-weight: 600;
   box-shadow: 0 8px 20px rgba(154, 97, 24, 0.28);
 }
@@ -405,7 +405,7 @@ h4 {
   color: var(--warm);
   font-weight: 800;
   text-transform: uppercase;
-  font-size: 0.74rem;
+  font-size: 12px;
   letter-spacing: 0.12em;
 }
 
@@ -524,7 +524,7 @@ h4 {
   margin-bottom: 10px;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  font-size: 0.74rem;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -995,7 +995,7 @@ th {
   color: var(--accent-dark);
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  font-size: 0.74rem;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -1329,7 +1329,7 @@ th {
 }
 
 .material-dimension {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   color: #a08c6e;
 }
@@ -2028,7 +2028,7 @@ th {
 }
 
 .wizard-meta-label {
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: #7A6550;
@@ -2060,7 +2060,7 @@ th {
 }
 
 .visual-subtitle {
-  font-size: 11px;
+  font-size: 12px;
   color: rgba(196, 131, 42, 0.75);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -2099,7 +2099,7 @@ th {
   color: rgba(245, 239, 230, 0.55);
   border-radius: 6px;
   padding: 6px 14px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
@@ -2150,7 +2150,7 @@ th {
 
 .wizard-btn-next {
   background: #C4832A;
-  color: white;
+  color: #2C1A0E;
 }
 
 .wizard-btn-next:hover {
@@ -2351,7 +2351,7 @@ th {
   color: #C4832A;
   padding: 6px 14px;
   border-radius: 20px;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -2483,13 +2483,13 @@ th {
   color: #9A6118;
   border-radius: 6px;
   padding: 2px 8px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.08em;
 }
 
 .mn-status-badge {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   border-radius: 20px;
   padding: 2px 8px;
@@ -2526,7 +2526,7 @@ th {
 }
 
 .mn-card-duration {
-  font-size: 11.5px;
+  font-size: 12px;
   color: #9A7E65;
   font-weight: 500;
 }
@@ -2564,7 +2564,7 @@ th {
 
 .mn-btn--active {
   background: #C4832A;
-  color: #fff;
+  color: #2C1A0E;
 }
 
 .mn-btn--active:hover {
@@ -2653,7 +2653,7 @@ th {
   color: white;
   padding: 4px 12px;
   border-radius: 12px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
   margin-bottom: 8px;
@@ -2695,7 +2695,7 @@ th {
 }
 
 .price-label-new {
-  font-size: 11px;
+  font-size: 12px;
   opacity: 0.8;
   color: white;
 }
@@ -2710,7 +2710,7 @@ th {
 }
 
 .savings-badge {
-  font-size: 10px;
+  font-size: 12px;
   color: #2C5530;
   background: rgba(0, 255, 0, 0.15);
   padding: 2px 6px;
@@ -2727,7 +2727,7 @@ th {
   border-radius: 8px;
   padding: 10px;
   margin-bottom: 16px;
-  font-size: 11px;
+  font-size: 12px;
   text-align: center;
   color: #F5EFE6;
 }
@@ -2763,7 +2763,7 @@ th {
   flex-shrink: 0;
   margin-top: 2px;
   color: white;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -2803,7 +2803,7 @@ th {
 
 .btn-rent-now {
   background: #C4832A;
-  color: white;
+  color: #2C1A0E;
   border: none;
   border-radius: 8px;
   padding: 12px 20px;
@@ -2839,7 +2839,7 @@ th {
 }
 
 .affiliate-note {
-  font-size: 10px;
+  font-size: 12px;
   opacity: 0.6;
   text-align: center;
   margin: 0;
@@ -2882,7 +2882,7 @@ th {
   border: 1px solid rgba(196, 131, 42, 0.25);
   border-radius: 20px;
   padding: 4px 12px;
-  font-size: 0.74rem;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -2935,7 +2935,7 @@ th {
   align-items: center;
   justify-content: center;
   background: #C4832A;
-  color: #fff;
+  color: #2C1A0E;
   border: none;
   border-radius: 8px;
   padding: 14px 28px;
@@ -2997,7 +2997,7 @@ th {
 }
 
 .lp-model-header .small-label {
-  font-size: 0.72rem;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -3242,7 +3242,7 @@ th {
   border: 1px solid rgba(196, 131, 42, 0.3);
   border-radius: 6px;
   padding: 2px 8px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.08em;
   white-space: nowrap;
@@ -3268,7 +3268,7 @@ th {
   border: 1px solid rgba(99, 153, 34, 0.3);
   border-radius: 20px;
   padding: 4px 10px;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
   flex-shrink: 0;
@@ -3302,7 +3302,7 @@ th {
 }
 
 .gd-prog-label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: rgba(196, 131, 42, 0.8);
   white-space: nowrap;
@@ -3349,7 +3349,7 @@ th {
   height: 44px;
   border-radius: 50%;
   background: #C4832A;
-  color: #fff;
+  color: #2C1A0E;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3371,7 +3371,7 @@ th {
 }
 
 .gd-step-focus {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -3390,7 +3390,7 @@ th {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: #7A6550;
 }
@@ -3417,7 +3417,7 @@ th {
 }
 
 .gd-mat-label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -3439,7 +3439,7 @@ th {
   border: 1px solid rgba(196, 131, 42, 0.2);
   border-radius: 20px;
   padding: 5px 10px 5px 6px;
-  font-size: 11.5px;
+  font-size: 12px;
   cursor: default;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
@@ -3535,18 +3535,18 @@ th {
   width: 20px;
   height: 20px;
   background: #C4832A;
-  color: #fff;
+  color: #2C1A0E;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
   flex-shrink: 0;
 }
 
 .gd-mat-tooltip-dim {
-  font-size: 11px;
+  font-size: 12px;
   color: rgba(196, 131, 42, 0.85);
   font-weight: 500;
   padding: 0 14px 6px;
@@ -3556,7 +3556,7 @@ th {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 11px;
+  font-size: 12px;
   color: rgba(245, 239, 230, 0.65);
   border-top: 1px solid rgba(255, 255, 255, 0.07);
   padding: 5px 14px 0;
@@ -3577,7 +3577,7 @@ th {
 }
 
 .gd-mat-tooltip-cta {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   color: #C4832A;
   text-align: right;
@@ -3593,7 +3593,7 @@ th {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   flex-shrink: 0;
 }
@@ -3601,7 +3601,7 @@ th {
 .gd-mat-name {
   color: #2C1A0E;
   font-weight: 500;
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3657,7 +3657,7 @@ th {
 }
 
 .gd-meta-label {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -3720,7 +3720,7 @@ th {
 
 .gd-btn-next {
   background: #C4832A;
-  color: #fff;
+  color: #2C1A0E;
 }
 
 .gd-btn-next:hover {
@@ -3832,7 +3832,7 @@ th {
 }
 
 .gd-vf-sub {
-  font-size: 10.5px;
+  font-size: 12px;
   color: rgba(196, 131, 42, 0.6);
 }
 
@@ -3847,7 +3847,7 @@ th {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: #639922;
 }
@@ -3927,7 +3927,7 @@ th {
 }
 
 .sc-available-hint {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   color: rgba(196, 131, 42, 0.7);
 }
@@ -3954,7 +3954,7 @@ th {
 }
 
 .sc-day-letter {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   color: rgba(245, 239, 230, 0.35);
   text-transform: uppercase;
@@ -4001,7 +4001,7 @@ th {
 
 .sc-day-btn--selected {
   background: linear-gradient(135deg, #C4832A 0%, #E09A3A 100%) !important;
-  color: #fff !important;
+  color: #2C1A0E !important;
   box-shadow: 0 4px 14px rgba(196, 131, 42, 0.45);
   transform: scale(1.1);
 }
@@ -4032,7 +4032,7 @@ th {
 }
 
 .sc-slots-label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -4127,8 +4127,8 @@ th {
 
 /* Header */
 .pm-header {
-  background: linear-gradient(135deg, #C4832A 0%, #A86E22 100%);
-  color: #fff;
+  background: linear-gradient(135deg, #C4832A 0%, #D89A45 100%);
+  color: #2C1A0E;
   padding: 28px 24px 24px;
   display: flex;
   justify-content: space-between;
@@ -4145,7 +4145,7 @@ th {
   color: #fff;
   padding: 3px 12px;
   border-radius: 12px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   margin-bottom: 10px;
@@ -4272,7 +4272,7 @@ th {
 .pm-btn-purchase {
   flex: 2;
   background: #C4832A;
-  color: #fff;
+  color: #2C1A0E;
   border: none;
   padding: 12px 16px;
   border-radius: 10px;
@@ -4314,7 +4314,7 @@ th {
 }
 
 .pm-trust-badge {
-  font-size: 11px;
+  font-size: 12px;
   color: #7A6550;
   display: flex;
   align-items: center;
@@ -4325,7 +4325,7 @@ th {
 /* Unlock button variant */
 .mn-btn--unlock {
   background: linear-gradient(135deg, #C4832A 0%, #B5741F 100%);
-  color: #fff;
+  color: #2C1A0E;
   border: none;
   gap: 6px;
   box-shadow: 0 2px 8px rgba(196, 131, 42, 0.35);
@@ -4430,7 +4430,7 @@ th {
   bottom: 10px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 11px;
+  font-size: 12px;
   color: rgba(245, 239, 230, 0.45);
   white-space: nowrap;
   pointer-events: none;
@@ -4546,7 +4546,7 @@ th {
   border-radius: 6px;
   background: rgba(26, 14, 6, 0.72);
   color: rgba(245, 239, 230, 0.85);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   pointer-events: none;
 }
@@ -4590,7 +4590,7 @@ th {
   background: rgba(26, 14, 6, 0.82);
   border: 1px solid rgba(196, 131, 42, 0.55);
   color: #F5EFE6;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
   pointer-events: none;
@@ -4610,7 +4610,7 @@ th {
 }
 
 .sa-cap-k {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -4635,7 +4635,7 @@ th {
   border-radius: 4px;
   background: #C4832A;
   color: #1A0E06;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   vertical-align: 1px;
 }
@@ -4707,7 +4707,7 @@ th {
 
 .sa-time {
   flex-shrink: 0;
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   color: rgba(245, 239, 230, 0.6);
 }
@@ -4968,7 +4968,7 @@ th {
 
 .sp-block h4 small {
   margin-left: 6px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
@@ -5006,7 +5006,7 @@ th {
   padding: 2px 6px 4px;
   text-transform: none;
   letter-spacing: 0;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   text-align: left;
   color: rgba(245, 239, 230, 0.5);
@@ -5030,13 +5030,13 @@ th {
 .sp-sub {
   display: block;
   font-family: inherit;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 400;
   color: rgba(245, 239, 230, 0.5);
 }
 
 .sp-kz {
-  font-size: 11px;
+  font-size: 12px;
   color: rgba(245, 239, 230, 0.6);
 }
 
@@ -5188,14 +5188,14 @@ th {
 .hr-grid--lg .hr-kicker { font-size: 15px; }
 .hr-badge {
   position: absolute; top: 16px; right: 16px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
-  border-radius: 999px; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
   background: rgba(247, 243, 238, .9); color: #2C1A0E;
 }
 .hr-badge--locked { background: rgba(20, 12, 6, .7); color: #F2D3A6; backdrop-filter: blur(6px); }
 
 .hr-content { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 4px; padding: 20px 20px 18px; }
 .hr-grid--lg .hr-content { padding: 28px 28px 24px; }
-.hr-subtitle { font-size: 11.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; opacity: .78; }
+.hr-subtitle { font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; opacity: .78; }
 .hr-title { font-size: 19px; font-weight: 700; line-height: 1.22; letter-spacing: -.01em; }
 .hr-grid--lg .hr-title { font-size: 30px; letter-spacing: -.02em; }
 .hr-grid--sm .hr-title { font-size: 22px; }
@@ -5420,7 +5420,7 @@ th {
   border-radius: 999px;
   background: rgba(245, 239, 230, 0.08);
   color: rgba(245, 239, 230, 0.7);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -5484,7 +5484,7 @@ th {
   border-radius: 50%;
   border: 1px solid rgba(245, 239, 230, 0.22);
   background: #23140A;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
@@ -5514,7 +5514,7 @@ th {
 }
 
 .gd-side-step-focus {
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -5549,7 +5549,7 @@ th {
 }
 
 .gd-side-foot span {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -5592,7 +5592,7 @@ th {
 
 .gd-view-kicker {
   display: inline-block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -5624,7 +5624,7 @@ th {
   border: 0;
   border-radius: 10px;
   background: #C4832A;
-  color: #fff;
+  color: #2C1A0E;
   font: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -5655,7 +5655,7 @@ th {
 }
 
 .gd-stat span {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -5688,7 +5688,7 @@ th {
   background: rgba(196, 131, 42, 0.08);
   color: #9A6118;
   font: inherit;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
@@ -5698,7 +5698,7 @@ th {
 .gd-step-refs button:hover {
   background: #C4832A;
   border-color: #C4832A;
-  color: #fff;
+  color: #2C1A0E;
 }
 
 /* Materialliste als Tabelle */
@@ -5731,7 +5731,7 @@ th {
   padding-top: 10px;
   padding-bottom: 10px;
   background: #F2EADF;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -5802,7 +5802,7 @@ th {
   border-radius: 6px;
   background: #2C1A0E;
   color: #F2D3A6;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   display: grid;
   place-items: center;
@@ -5826,7 +5826,7 @@ th {
 }
 
 .gd-mat-text small {
-  font-size: 11.5px;
+  font-size: 12px;
   color: #A08B74;
   white-space: nowrap;
   overflow: hidden;
@@ -5854,7 +5854,7 @@ th {
 .gd-row-cart:hover {
   background: #C4832A;
   border-color: #C4832A;
-  color: #fff;
+  color: #2C1A0E;
 }
 
 /* Werkzeuge als kompakte Karten */
@@ -5993,7 +5993,7 @@ th {
     flex-direction: column;
     gap: 4px;
     padding: 8px 2px;
-    font-size: 10.5px;
+    font-size: 12px;
     text-align: center;
   }
 
@@ -6007,7 +6007,7 @@ th {
     right: 8px;
     min-width: 18px;
     padding: 1px 4px;
-    font-size: 9.5px;
+    font-size: 12px;
   }
 
   .gd-side-steps {
@@ -6141,7 +6141,7 @@ th {
   .gd-mat-row em {
     display: inline;
     color: #A08B74;
-    font-size: 11px;
+    font-size: 12px;
     margin-right: 4px;
   }
 
@@ -6183,7 +6183,7 @@ th {
 .gd-handgriffe ol { margin: 0; padding-left: 1.3em; color: #3D2410; font-size: 0.9rem; line-height: 1.6; }
 .gd-handgriffe li + li { margin-top: 4px; }
 .gd-handgriffe-tools { margin: 8px 0 0; font-size: 0.85rem; color: #5a3a1a; }
-.gd-richtpreis { display: block; font-weight: 400; font-size: 0.72rem; opacity: 0.75; }
+.gd-richtpreis { display: block; font-weight: 400; font-size: 12px; opacity: 0.75; }
 
 /* Beschriftung in der 3D-Ansicht: Maße und Hinweisfahnen (src/anim/overlay.js) */
 .sa-over {
@@ -6263,6 +6263,233 @@ th {
   .sa-fahne,
   .sa-mass {
     padding: 3px 6px;
-    font-size: 11px;
+    font-size: 12px;
+  }
+}
+
+/* ── Grundlage repariert (23.12.): Handy, Lesbarkeit, Fortschritt, Offline ── */
+
+.gd-btn-next:hover,
+.wizard-btn-next:hover,
+.btn-rent-now:hover {
+  background: #D89A45;
+}
+
+.gd-btn-back,
+.gd-btn-complete,
+.gd-btn-next {
+  font-size: 15px;
+}
+
+.gd-btn-complete.is-done {
+  background: #E3EBD3;
+  border-color: #7C9A4B;
+  color: #3C5218;
+}
+
+.gd-step-text,
+.gd-handgriffe li {
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.gd-notes-list li {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Orange Schrift: auf dunklem Grund heller, auf hellem Grund dunkler (mindestens 4,5:1) */
+.gd-back-btn,
+.gd-module-badge,
+.gd-prog-label,
+.gd-vtab.active,
+.gd-vf-sub {
+  color: #E0A458;
+}
+
+.lp-context-badge,
+.mn-progress-label,
+.gd-step-focus,
+.gd-view-kicker,
+.gd-step-refs button,
+.gd-btn-complete {
+  color: #7D4E10;
+}
+
+.gd-mat-text small,
+.gd-mat-row em,
+.gd-meta-label,
+.sp-draw .pz-hint {
+  color: #6B5743;
+}
+
+.app-hinweis {
+  max-width: 1200px;
+  margin: 24px auto 0;
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: 12px;
+  background: #2C1A0E;
+  color: #F7F3EE;
+  font-size: 15px;
+}
+
+.app-hinweis button,
+.mx-offline button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #C4832A;
+  color: #2C1A0E;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.mx-weiter {
+  margin-top: 20px;
+  width: 100%;
+  max-width: 560px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+  border: 0;
+  border-radius: 14px;
+  background: #C4832A;
+  color: #2C1A0E;
+  cursor: pointer;
+}
+
+.mx-weiter > span { display: grid; gap: 2px; min-width: 0; font-size: 15px; }
+.mx-weiter small { font-size: 13px; font-weight: 700; }
+.mx-weiter strong { font-size: 17px; line-height: 1.3; }
+.mx-weiter svg { flex: none; }
+
+.mx-weiter:focus-visible,
+.app-hinweis button:focus-visible,
+.mx-offline button:focus-visible,
+.gd-nav button:focus-visible {
+  outline: 3px solid #2C1A0E;
+  outline-offset: 2px;
+}
+
+.mx-offline {
+  margin-top: 16px;
+  max-width: 560px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #5C4632;
+}
+
+@media (max-width: 700px) {
+  .topbar {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .brand-button {
+    gap: 8px;
+    font-size: 0.95rem;
+    line-height: 1.15;
+    text-align: left;
+  }
+
+  .logo-wrap {
+    width: 36px;
+    height: 36px;
+  }
+
+  .nav-actions {
+    gap: 6px;
+  }
+
+  .text-btn {
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 15px;
+  }
+}
+
+/* Handy und Hochformat: „Zurück / Erledigt / Weiter“ bleibt immer am unteren Rand */
+@media (max-width: 700px), (max-width: 1024px) and (orientation: portrait) {
+  .app-shell--guide {
+    padding-bottom: 0;
+  }
+
+  /* In der Anleitung scrollt die Hauptleiste mit weg, der Platz gehört dem Schritt */
+  .app-shell--guide .topbar-positioner {
+    position: relative;
+    top: 0;
+    margin: 8px auto;
+  }
+
+  .gd-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    padding-top: 10px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 20px rgba(44, 26, 14, 0.1);
+  }
+
+  .gd-instruction-inner {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .gd-btn-back,
+  .gd-btn-complete,
+  .gd-btn-next {
+    min-height: 52px;
+  }
+
+  .gd-side-step-no {
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+  }
+
+  .gd-side-item,
+  .gd-vtab,
+  .sp-bilder button {
+    min-height: 44px;
+  }
+}
+
+/* iPad quer: „Arbeitsschritte“ passt in die Leiste */
+@media (max-width: 1280px) and (min-width: 701px) and (orientation: landscape) {
+  .gd-body {
+    grid-template-columns: 104px minmax(0, 1fr);
+  }
+}
+
+/* Zoom-Hinweis unter die Zeichnung statt über ihren Titel */
+.gd-visual-content--plan .pz-hint {
+  top: auto;
+  bottom: 4px;
+  left: 10px;
+  right: auto;
+  transform: none;
+  opacity: 1;
+  max-width: 60%;
+  text-align: left;
+}
+
+@media (max-width: 700px) {
+  .gd-visual-content--plan .pz-hint {
+    display: none;
   }
 }
