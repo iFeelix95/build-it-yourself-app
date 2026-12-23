@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { createWallScene } from '../anim/wallScene'
 import { createVorwandScene } from '../anim/vorwandScene'
 import { createRoofScene } from '../anim/roofScene'
+import { createDetailScene } from '../anim/detailScene'
 import { setQuality } from '../anim/look'
 
-const SCENES = { wand: createWallScene, vorwand: createVorwandScene, dach: createRoofScene }
+const SCENES = { wand: createWallScene, vorwand: createVorwandScene, dach: createRoofScene, detail: createDetailScene }
 
 /** "(A)" im Text → Buchstaben-Chip */
 function withChips(text) {
@@ -85,6 +86,8 @@ export default function StepAnimation({ scene = 'wand', steps, source, label }) 
     if (!q) return
     setQuality(q === 'hoch' ? 'normal' : 'hoch'); setQRev((n) => n + 1)
   }
+  const [annahmen, setAnnahmen] = useState(false) // Detail-Ansicht: Teile färben, die noch nicht im Revit-Modell stehen
+  useEffect(() => { if (ready && ctrlRef.current?.setAnnahmen) ctrlRef.current.setAnnahmen(annahmen) }, [ready, annahmen])
   const start = () => { if (ctrlRef.current) { ctrlRef.current.play(); setStarted(true) } }
 
   useEffect(() => { if (ctrlRef.current) ctrlRef.current.setSpeed(speed) }, [speed])
@@ -118,6 +121,13 @@ export default function StepAnimation({ scene = 'wand', steps, source, label }) 
             title={ctrl.quality === 'hoch' ? 'Bildqualität: Hoch (für schwächere Geräte auf Normal stellen)' : 'Bildqualität: Normal (auf Hoch stellen)'}
             aria-label={`Bildqualität ${ctrl.quality === 'hoch' ? 'Hoch' : 'Normal'}, umschalten`}>
             {ctrl.quality === 'hoch' ? 'HD' : 'SD'}
+          </button>
+        )}
+
+        {ready && ctrl && ctrl.setAnnahmen && (
+          <button type="button" className={`sa-ann${annahmen ? ' on' : ''}`} onClick={() => setAnnahmen((a) => !a)} aria-pressed={annahmen}
+            title="Teile hervorheben, die noch nicht im Revit-Modell stehen">
+            ≈ Annahmen
           </button>
         )}
 

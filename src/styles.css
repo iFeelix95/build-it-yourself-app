@@ -4526,6 +4526,29 @@ th {
   color: #f5efe6;
 }
 
+.sa-ann {
+  position: absolute;
+  right: 10px;
+  top: 136px;
+  z-index: 3;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(245, 239, 230, 0.35);
+  background: rgba(44, 26, 14, 0.72);
+  color: #f5efe6;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sa-ann.on {
+  background: #e08a2e;
+  border-color: #e08a2e;
+  color: #2c1a0e;
+}
+
 .sa-view canvas {
   position: absolute;
   inset: 0;
