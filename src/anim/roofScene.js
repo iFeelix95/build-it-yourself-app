@@ -17,6 +17,7 @@
  * Achse eingetrieben (Richtung aus Revit), statt nur eingeblendet zu werden. ?look=alt zeigt den alten Look.
  */
 import * as THREE from 'three'
+import { duenn, naheGrenze, vorn } from './tiefe.js'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { catalog, formatMaterial } from '../data/catalog'
@@ -210,10 +211,11 @@ export function createRoofScene(container, hooks = {}, source) {
   }
   const metallMat = (b) => {
     const o = oberflaeche(b)
-    const key = `m|${o.color}`
+    const key = `m|${o.color}|${duenn(b)}`
     if (!mats.has(key)) {
       // ohne Umgebungslicht (alter Look) wirkt Metall schwarz: dann weniger metallisch
       const m = new THREE.MeshStandardMaterial({ color: o.color, roughness: o.roughness, metalness: look ? o.metalness : Math.min(o.metalness, 0.45) })
+      if (duenn(b)) vorn(m)
       if (o.opacity != null) { m.transparent = true; m.opacity = o.opacity; m.depthWrite = false; m.userData.opacity = o.opacity }
       mats.set(key, m)
     }
@@ -298,7 +300,7 @@ export function createRoofScene(container, hooks = {}, source) {
   const phases = []
   const STEPS = []
   let t = 0
-  const nagelMat = new THREE.MeshStandardMaterial({ color: '#2f3439', metalness: 0.5, roughness: 0.45 }) // Nägel dunkel, sonst gehen sie im Blech und im OSB unter
+  const nagelMat = vorn(new THREE.MeshStandardMaterial({ color: '#2f3439', metalness: 0.5, roughness: 0.45 })) // Nägel dunkel, sonst gehen sie im Blech und im OSB unter
   const kantenMat = new THREE.LineBasicMaterial({ color: '#3a2413' })
   const gitterMat = new THREE.LineBasicMaterial({ color: '#4a5157' })
   /** Mesh für ein Bauteil (oder ein Stück davon: 'blech' bzw. Nagelnummer) in seiner Endlage */
@@ -319,11 +321,11 @@ export function createRoofScene(container, hooks = {}, source) {
     geos.push(geo)
     const base = (typeof [].concat(stueck)[0] === 'number' && b.teile.zyl && !(b.familie && b.familie.orte)) || (metall && /^NAG/.test(b.material || '')) ? nagelMat : metall ? metallMat(b) : holzMat(b)
     const m = new THREE.Mesh(geo, base)
-    m.castShadow = true; m.receiveShadow = !metall
+    m.castShadow = true; m.receiveShadow = !metall || !!(b.teile.quader && b.teile.quader.length) // Bänder im Schatten sonst hell
     m.userData.part = b
     if (b.bauteilart === 'Gerüst') { m.userData.seite = geruestSeite(b, haus); m.receiveShadow = true; m.castShadow = b.rolle !== 'GRN' }
     m.visible = false
-    if (b.bauteilart === 'Beplankung' && b.profil) { // Plattenkanten nachziehen, sonst verschwimmen die Fugen
+    if ((b.bauteilart === 'Beplankung' && b.profil) || b.rolle === 'FSB') { // Plattenkanten nachziehen, sonst verschwimmen die Fugen
       const eg = new THREE.EdgesGeometry(geo, 30)
       geos.push(eg)
       m.add(new THREE.LineSegments(eg, kantenMat))
@@ -365,6 +367,9 @@ export function createRoofScene(container, hooks = {}, source) {
           lager: w.lager ? mm3(w.lager) : null, hub: (w.hub || 0) * MM,
           // Kippen: liegt flach auf dem Boden (Drehachse in y durch x/z) und wird aufgerichtet
           kippId: w.kippId,
+          // Stationen: Teil wandert nacheinander über mehrere Plätze (Fenster ausgepackt, Flügel ausgehängt, eingehängt)
+          stationen: w.stationen ? w.stationen.map((q) => ({ s: start[q.kapitel ?? i] + q.start, e: start[q.kapitel ?? i] + q.start + q.dauer, v: mm3(q.lage), w: q.winkel || 0 })) : null,
+          angel: w.angel ? mm3(w.angel) : null,
           kipp: w.kipp ? { s: start[w.kipp.kapitel ?? i] + w.kipp.start, e: start[w.kipp.kapitel ?? i] + w.kipp.start + w.kipp.dauer, p: mm3([w.kipp.x, 0, w.kipp.z]), sgn: w.kipp.sgn || 1 } : null,
           kran: w.kran ? { s: start[w.kran.kapitel] + w.kran.start, e: start[w.kran.kapitel] + w.kran.start + w.kran.dauer, h: w.kran.hoehe * MM } : null,
         })
@@ -537,7 +542,8 @@ export function createRoofScene(container, hooks = {}, source) {
     }
   }
   // In Schritten mit Drehbuch ist alles, was schon steht, hellgrau: nur die Teile dieses Schritts haben Farbe
-  const grauMat = new THREE.MeshStandardMaterial({ color: '#cfccc5', roughness: 0.95 })
+  const grauMat = new THREE.MeshStandardMaterial({ color: '#cfccc5', roughness: 0.95 }), grauDuenn = vorn(grauMat.clone())
+  const grauFuer = (m) => (m.polygonOffset ? grauDuenn : grauMat)
   for (const m of wandKontext) m.userData.farbig = m.material
   // Durchsichtiges Holz, damit man sieht, wie weit und in welchem Winkel eine Schraube darin steckt
   const glasMat = new THREE.MeshStandardMaterial({ color: '#d9b27c', roughness: 0.6, transparent: true, opacity: 0.32, depthWrite: false })
@@ -578,6 +584,7 @@ export function createRoofScene(container, hooks = {}, source) {
   }
   const ACHSE_Y = new THREE.Vector3(0, 0, 1) // Revit y quer zum First (Vorzeichen: Spitze kippt nach +x)
   for (const tr of tracks) { const w = weg.find((q) => q.b === tr.m.userData.part && (!q.teil || q.teil.includes(tr.teil))); tr.weg = w ? w.s : Infinity }
+  const HOCHACHSE = new THREE.Vector3(0, 1, 0)
   const drehung = (tt, q) => { const x = clamp((tt - q.s) / (q.e - q.s)); return x * x * (3 - 2 * x) }
   function apply() {
     const tt = state.t
@@ -598,13 +605,22 @@ export function createRoofScene(container, hooks = {}, source) {
         tr.live.transparent = op < 1 || glas != null; tr.live.opacity = op * (glas != null ? glas : 1); tr.live.depthWrite = op >= 1 && glas == null
         tr.live.emissive.copy(BLACK).lerp(GLOW, glow * 0.6)
         m.material = tr.live
-      } else m.material = jetzt.kap && tr.step !== jetzt.step && m.userData.part.bauteilart !== 'Gerüst' && !(jetzt.kap.farbig || []).includes(m.userData.part) ? grauMat : tr.base
+      } else m.material = jetzt.kap && tr.step !== jetzt.step && m.userData.part.bauteilart !== 'Gerüst' && !(jetzt.kap.farbig || []).includes(m.userData.part) ? grauFuer(tr.base) : tr.base
       if (tr.lager) { // liegt im Paket, wird angehoben, verschoben und abgesetzt
         const q = ease(x)
         m.position.copy(tr.lager).multiplyScalar(1 - q)
         m.position.y += tr.hub * Math.min(1, 4 * Math.min(clamp(x), 1 - clamp(x)))
         if (tr.kran) m.position.y += tr.kran.h * (1 - ease((tt - tr.kran.s) / (tr.kran.e - tr.kran.s)))
       } else m.position.copy(tr.from).multiplyScalar(1 - k)
+      if (tr.stationen) {
+        let v = tr.from, w = 0
+        for (const q of tr.stationen) { const f = ease((tt - q.s) / (q.e - q.s)); if (f <= 0) break; v = v.clone().lerp(q.v, f); w += (q.w - w) * f }
+        m.position.copy(v)
+        if (tr.angel) { // Fensterflügel dreht um seine Bänder
+          m.quaternion.setFromAxisAngle(HOCHACHSE, w)
+          m.position.add(tr.angel).sub(tr.angel.clone().applyQuaternion(m.quaternion))
+        }
+      }
       if (tr.kipp) {
         const w = -tr.kipp.sgn * (Math.PI / 2) * (1 - ease((tt - tr.kipp.s) / (tr.kipp.e - tr.kipp.s)))
         m.quaternion.setFromAxisAngle(ACHSE_Y, w)
@@ -615,7 +631,7 @@ export function createRoofScene(container, hooks = {}, source) {
         m.position.sub(tr.dreh.p).applyQuaternion(m.quaternion).add(tr.dreh.p)
       }
       if (glas.includes(m.userData.part) && tt >= tr.e) m.material = glasMat
-      if (jetzt.kap && (jetzt.kap.grau || []).includes(m.userData.part)) m.material = grauMat
+      if (jetzt.kap && (jetzt.kap.grau || []).includes(m.userData.part)) m.material = grauFuer(tr.base)
     }
     const ph = jetzt
     const kap = ph.kap
@@ -718,13 +734,14 @@ export function createRoofScene(container, hooks = {}, source) {
       camera.position.lerp(camGoal.pos, k); controls.target.lerp(camGoal.target, k)
     }
     controls.update()
+    naheGrenze(camera, controls.target, 0.03)
     if (look) look.render(); else renderer.render(scene, camera)
     overlay.render()
     raf = requestAnimationFrame(loop)
   }
   raf = requestAnimationFrame(loop)
   apply()
-  if (import.meta.env.DEV) window.__roof = { camera, controls, state, apply }
+  if (import.meta.env.DEV) window.__roof = { scene, camera, controls, state, apply }
 
   return {
     TOTAL,
@@ -756,7 +773,7 @@ export function createRoofScene(container, hooks = {}, source) {
       for (const m of mats.values()) m.dispose()
       betonMat.dispose(); ground.geometry.dispose(); ground.material.dispose()
       zoneGeo.dispose(); zone.material.dispose(); zoneEdges.geometry.dispose(); zoneEdges.material.dispose()
-      rissMat.dispose(); kantenMat.dispose(); nagelMat.dispose(); schnurMat.dispose(); grauMat.dispose(); gitterMat.dispose(); glasMat.dispose(); seilMat.dispose()
+      rissMat.dispose(); kantenMat.dispose(); nagelMat.dispose(); schnurMat.dispose(); grauMat.dispose(); grauDuenn.dispose(); gitterMat.dispose(); glasMat.dispose(); seilMat.dispose()
       for (const g of personen) { g.traverse((o) => o.geometry && o.geometry.dispose()); g.userData.mats.forEach((m) => m.dispose()) }
       overlay.dispose()
       if (look) look.dispose()

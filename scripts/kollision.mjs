@@ -1,0 +1,86 @@
+/**
+ * Bewegte Bauteile gegen das Haus prüfen: Startlage, Weg und Zwischenplätze dürfen in keinem anderen Bauteil stecken.
+ * Körper = Quader des Exports, Vergleich über Trennachsen (SAT). Einheiten Revit-mm.
+ */
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+const kreuz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+const plus = (a, b, f = 1) => a.map((v, i) => v + b[i] * f)
+
+const koerper = (o, x, y, z, l, b, h) => ({ m: [0, 1, 2].map((i) => o[i] + (x[i] * l + y[i] * b + z[i] * h) / 2), a: [x, y, z], h: [l / 2, b / 2, h / 2].map(Math.abs) })
+const cache = new Map()
+/** Einzelkörper einer Familie statt ihrer Hülle: sonst macht ein Griff den ganzen Flügel dicker */
+function ausFamilie(fam, o) {
+  const ax = [4, 7, 10].map((i) => o.slice(i, i + 3)), dir = (v) => [0, 1, 2].map((i) => ax[0][i] * v[0] + ax[1][i] * v[1] + ax[2][i] * v[2])
+  return fam.koerper.filter((k) => k.kontur).map((k) => {
+    const [u0, u1, v0, v1] = [0, 1].flatMap((i) => [Math.min, Math.max].map((f) => f(...k.kontur.map((q) => q[i]))))
+    return koerper(plus(o.slice(1, 4), dir(plus(plus(k.o, k.x, u0), k.y, v0))), dir(k.x), dir(k.y), dir(kreuz(k.x, k.y)), u1 - u0, v1 - v0, k.dicke)
+  })
+}
+export function koerperVon(b, familien) {
+  if (!cache.has(b)) {
+    const l = b.lage, orte = b.familie && b.familie.orte, fam = familien && orte && orte.length === 1 && familien[orte[0][0]]
+    cache.set(b, fam && fam.koerper ? ausFamilie(fam, orte[0]) : b.teile && b.teile.quader && b.teile.quader.length ? b.teile.quader.map((q) => koerper(q.slice(0, 3), q.slice(3, 6), q.slice(6, 9), q.slice(9, 12), q[12], q[13], q[14]))
+      : l ? [koerper(l.ursprung, l.x, l.y, l.z, b.laenge, b.b, b.h)] : [])
+  }
+  return cache.get(b)
+}
+const radius = (k) => Math.hypot(...k.h)
+
+/** Eindringtiefe zweier Quader in mm (0 = getrennt) */
+export function tiefe(p, q) {
+  const d = plus(q.m, p.m, -1)
+  if (Math.hypot(...d) > radius(p) + radius(q)) return 0
+  let min = Infinity
+  const achsen = [...p.a, ...q.a, ...p.a.flatMap((u) => q.a.map((v) => kreuz(u, v)))]
+  for (const c of achsen) {
+    const n = Math.hypot(...c)
+    if (n < 1e-3) continue
+    const e = c.map((v) => v / n)
+    const s = p.a.reduce((t, u, i) => t + Math.abs(dot(u, e)) * p.h[i], 0) + q.a.reduce((t, u, i) => t + Math.abs(dot(u, e)) * q.h[i], 0) - Math.abs(dot(d, e))
+    if (s <= 0) return 0
+    min = Math.min(min, s)
+  }
+  return min
+}
+
+const dreh = (v, w) => [v[0] * Math.cos(w) - v[1] * Math.sin(w), v[0] * Math.sin(w) + v[1] * Math.cos(w), v[2]]
+function bewegt(k, v, w, angel) {
+  if (!w) return { ...k, m: plus(k.m, v) }
+  return { m: plus(plus(dreh(plus(k.m, angel, -1), w), angel), v), a: k.a.map((u) => dreh(u, w)), h: k.h }
+}
+
+const sanft = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3)
+const BEFESTIGT = /^(Verbindungsmittel|Zugverankerung|Gerüst|Mörtel|Hilfsmittel)$/ // Hilfsmittel (Stützen, Unterleghölzer) werden umgestellt und stehen nicht fest
+const WEICH = /^(KLF|KLR|WRW|SPB|LBS)$/ // Klebeband, Folie und dünne Bleche geben nach
+const MIN = 12 // mm: darunter ist es Anliegen, Dichtband oder Maßtoleranz
+
+/** Alle Stellen eines Drehbuchs, an denen ein bewegtes Teil in einem schon vorhandenen steckt */
+export function kollisionen(buch, haus, familien) {
+  const start = []; let t = 0
+  for (const k of buch.kapitel) { start.push(t); t += k.dauer }
+  const alle = buch.kapitel.flatMap((k, i) => (k.bewegungen || []).map((w) => ({ w, i, s: start[i] + w.start, e: start[i] + w.start + w.dauer })))
+  const eigene = new Map()
+  for (const q of alle) { const v = eigene.get(q.w.b); eigene.set(q.w.b, { s: Math.min(q.s, v ? v.s : Infinity), e: Math.max(q.e, v ? v.e : 0, ...(q.w.stationen || []).map((r) => start[r.kapitel ?? q.i] + r.start + r.dauer)), frei: q.w.stationen ? true : v && v.frei }) }
+  const lose = (b) => BEFESTIGT.test(b.bauteilart) || WEICH.test(b.rolle)
+  // Rahmen, die noch liegen (kippen), stehen bis zum Aufrichten nicht an ihrer Endlage
+  const steht = new Map(); buch.kapitel.forEach((k, i) => (k.kippen || []).forEach((q) => steht.set(q.id, start[i] + q.start + q.dauer)))
+  const auf = Math.max(0, ...steht.values()), modul = buch.kapitel.flatMap((k) => k.bewegungen || []).map((w) => w.b.modul)[0]
+  const ruhend = haus.filter((b) => !eigene.has(b) && !lose(b)), funde = new Map()
+  for (const { w, i, s, e } of alle) {
+    if (!w.von || w.kipp || w.kippId || lose(w.b)) continue
+    const ks = koerperVon(w.b, familien), teil = w.teil === undefined ? ks : [].concat(w.teil).map((n) => ks[typeof n === 'string' ? +n.slice(1) : n]).filter(Boolean)
+    const st = (w.stationen || []).map((q) => ({ s: start[q.kapitel ?? i] + q.start, e: start[q.kapitel ?? i] + q.start + q.dauer, v: q.lage, w: q.winkel || 0 }))
+    const zeiten = [[s, e], ...st.map((q) => [q.s, q.e])].flatMap(([a, b]) => [0.05, 0.15, 0.3, 0.5, 0.75, 1].map((f) => a + f * (b - a)))
+    for (const tt of zeiten) {
+      let v, wi = 0
+      if (st.length) { v = w.von; for (const q of st) { const f = sanft((tt - q.s) / (q.e - q.s)); if (f <= 0) break; v = v.map((c, n) => c + (q.v[n] - c) * f); wi += (q.w - wi) * f } } else v = w.von.map((c) => c * (1 - sanft((tt - s) / (e - s))))
+      for (const k0 of teil) {
+        const k = bewegt(k0, v, wi, w.angel)
+        const gegen = (b) => { for (const g of koerperVon(b, familien)) { const d = tiefe(k, g); if (d > MIN && d > tiefe(k0, g) + MIN) { const key = `${buch.kapitel[Math.max(0, start.findLastIndex((q) => q <= tt))].titel}: ${w.b.id} in ${b.id}`; funde.set(key, Math.max(funde.get(key) || 0, Math.round(d))) } } }
+        for (const b of ruhend) if (!(tt < auf && b.modul === modul)) gegen(b)
+        for (const [b, z] of eigene) if (b !== w.b && z.e <= tt && !lose(b) && !(tt < auf && b.modul === modul)) gegen(b)
+      }
+    }
+  }
+  return [...funde].map(([k, d]) => `${k} (${d} mm)`)
+}

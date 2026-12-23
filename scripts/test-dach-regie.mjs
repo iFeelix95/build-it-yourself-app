@@ -11,6 +11,7 @@ import { dachBlatt } from '../src/anim/dachPlaene.js'
 import { buildAnrissPlan } from '../src/anim/anrissPlan.js'
 import { alsStab, hatWandRegie, wandRegie } from '../src/anim/wandRegie.js'
 import { wandBlatt } from '../src/anim/wandPlaene.js'
+import { kollisionen } from './kollision.mjs'
 
 const datei = process.argv[2] || new URL('../public/data/project-automation/biy-export.json', import.meta.url)
 const exp = normExport(JSON.parse(fs.readFileSync(datei, 'utf8')))
@@ -22,6 +23,13 @@ const ecken = exp.bauteile.filter((b) => /^W\d+$/.test(b.modul) && b.lage && b.b
   return [0, b.laenge].flatMap((p) => [0, b.b].flatMap((q) => [0, b.h].map((r) => [0, 1, 2].map((i) => o[i] + x[i] * p + y[i] * q + z[i] * r))))
 })
 const haus = bbox(ecken)
+const lfd = new Map(exp.schritte.map((s) => [s.id, s.lfd ?? 0]))
+/** Steckt ein bewegtes Teil unterwegs in etwas, das schon steht? */
+function pruefeWeg(step, buch, st = (b) => b) {
+  const steht = exp.bauteile.filter((b) => b.schritt && lfd.get(b.schritt) < step.lfd).map(st)
+  for (const f of kollisionen(buch, steht, exp.familien)) pruefe(false, `${step.id} ${f}`)
+}
+
 /** Zeigt das Drehbuch jedes Stück jedes Bauteils genau einmal, innerhalb seines Kapitels? */
 function pruefeBuch(step, buch, teile) {
   const stuecke = new Map()
@@ -41,14 +49,14 @@ function pruefeBuch(step, buch, teile) {
   }
 }
 
-const alle = exp.bauteile.filter((b) => /^(DE|DA|DH|GW|GO|BO|WR)\./.test(b.schritt || ''))
+const alle = exp.bauteile.filter((b) => /^(DE|DA|DH|HU|GW|GO|BO|WR)\./.test(b.schritt || ''))
 let mitBuch = 0
-for (const step of exp.schritte.filter((s) => /^(DE|DA|DH|GW|GO|BO|WR)\./.test(s.id))) {
+for (const step of exp.schritte.filter((s) => /^(DE|DA|DH|HU|GW|GO|BO|WR)\./.test(s.id))) {
   const teile = alle.filter((b) => b.schritt === step.id)
   const buch = regie(step, teile, haus, alle, exp)
   if (!buch) continue
   mitBuch++
-  pruefeBuch(step, buch, teile)
+  pruefeBuch(step, buch, teile); pruefeWeg(step, buch)
   const { svg } = dachBlatt((/^(BO|WR)\./.test(step.id) ? buildAnrissPlan : buildRoofPlan)(exp, step.id), exp) || {}
   pruefe(svg && !/NaN|undefined|Infinity/.test(svg), `${step.id}: Zeichnung fehlt oder enthält ungültige Werte`)
   console.log(`ok    ${step.id}: ${buch.kapitel.length} Kapitel, ${teile.length} Bauteile`)
@@ -60,7 +68,7 @@ for (const step of exp.schritte.filter((s) => hatWandRegie(exp, s))) {
   pruefe(buch, `${step.id}: Drehbuch fehlt`)
   if (!buch) continue
   mitBuch++
-  pruefeBuch(step, buch, teile)
+  pruefeBuch(step, buch, teile); pruefeWeg(step, buch, st)
   pruefe(!/NaN|undefined|Infinity/.test(JSON.stringify(buch, (k, v) => (typeof v === 'number' && !Number.isFinite(v) ? 'NaN' : v))), `${step.id}: ungültige Werte im Drehbuch`)
   const { svg } = wandBlatt(step, exp, step.modul) || {}
   pruefe(svg && !/NaN|undefined|Infinity/.test(svg), `${step.id}: Zeichnung fehlt oder enthält ungültige Werte`)

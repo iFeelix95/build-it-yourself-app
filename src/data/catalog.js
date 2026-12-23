@@ -116,7 +116,7 @@ export const catalog = {
   CP: { name: 'Multifunktionsband 3E', preis: 3.2, einheit: 'lfm', richtpreis: true },
   CQ: { name: 'Fensterbank-Anschlussband', preis: 4.5, einheit: 'lfm', richtpreis: true },
   CR: { name: 'Butyl-Abdichtungsband 200', preis: 5.0, einheit: 'lfm', richtpreis: true },
-  CS: { name: 'Fensterrahmenschraube 7,5×152', preis: 0.32, richtpreis: true },
+  CS: { name: 'Fensterrahmenschraube 7,5×132', preis: 0.32, richtpreis: true },
   CT: { name: 'Tragklotz', preis: 0.15, richtpreis: true },
   CU: { name: 'Alu-Fensterbank 195', preis: 22.0, einheit: 'lfm', richtpreis: true },
   CV: { name: 'Bodeneinstandsprofil 175', preis: 38.0, einheit: 'lfm', richtpreis: true },
@@ -144,6 +144,9 @@ export const catalog = {
   DP: { name: 'Unterleghölzer 8 cm (Verschnitt)', preis: null },
   DQ: { name: 'Luftdicht-Klebeband 60 mm', preis: 0.9, einheit: 'lfm', richtpreis: true },
   DR: { name: 'Luftdicht-Anschlussband 150 mm', preis: 2.6, einheit: 'lfm', richtpreis: true },
+  DV: { name: 'Fensterflügel mit Glas (im Fenster 103×136)', preis: 0, richtpreis: true },
+  DW: { name: 'Fensterflügel mit Glas (im Fenster 40×74)', preis: 0, richtpreis: true },
+  DX: { name: 'Fensterflügel mit Glas (im Fenster 103×99)', preis: 0, richtpreis: true },
   DF: { name: 'Lochblech 60×2, 40 cm, mit 16 Kammnägeln', preis: 4.5, richtpreis: true },
 }
 
