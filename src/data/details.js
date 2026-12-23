@@ -1,5 +1,5 @@
 /**
- * Detail-Ansichten: nur für knifflige Schritte, als Ergänzung zu „Maße“ und „3D-Animation“ (Felix 23.12.2026).
+ * Detail-Ansichten: nur für knifflige Schritte, sie laufen im Reiter „3D-Animation“ anstelle der einfachen Animation.
  * Teile, Lage und Montagereihenfolge entstehen in 3D Builds (dort auf Kollision und Einbauweg geprüft) und kommen
  * per Skript als JSON hierher. Gezeigt wird das Detail im Haus aus dem Projekt-Export.
  */

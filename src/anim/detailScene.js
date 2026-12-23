@@ -1,5 +1,5 @@
 /**
- * Detail-Ansicht (Reiter „Detail“): ein kniffliger Einbau Handgriff für Handgriff, mitten im echten Haus.
+ * Detail-Ansicht (im Reiter „3D-Animation“): ein kniffliger Einbau Handgriff für Handgriff, mitten im echten Haus.
  * Gleiche Steuerung wie die anderen Szenen (setRange, play, pause, seek, setSpeed, follow, dispose, phases, hooks.onFrame).
  *
  * Woher was kommt:
@@ -18,6 +18,8 @@ import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/Buff
 import { boxUV, createLook, getQuality, planarUV, rnd, tileFor } from './look'
 import { fixWinding, MM, OBERFLAECHE, partsGeometry, R, Rdir } from './teileGeo'
 import { createOverlay } from './overlay'
+import { createRuhebild } from './ruhebild'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
 const clamp = (x) => (x < 0 ? 0 : x > 1 ? 1 : x)
 const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x) }
@@ -27,7 +29,7 @@ const ORANGE = new THREE.Color('#e08a2e')
 
 /** Oberfläche je Teil: reale Farbe, Trinkwasser mit Kennfarbe kalt/warm */
 const STOFF = {
-  pp: { color: '#2c2e31', roughness: 0.42, metalness: 0 },
+  pp: { color: '#2f3134', roughness: 0.36, metalness: 0 },
   fitting: { color: '#4a4f55', roughness: 0.35, metalness: 0.15 },
   kalt: { color: '#3d78b8', roughness: 0.38, metalness: 0.05 },
   warm: { color: '#b9493a', roughness: 0.38, metalness: 0.05 },
@@ -35,7 +37,7 @@ const STOFF = {
   daemm: { color: '#6a6f75', roughness: 1, metalness: 0 },
   gips: { color: '#ebe8e1', roughness: 0.95, metalness: 0 },
   schraube: { color: '#26282a', roughness: 0.45, metalness: 0.7 },
-  rahmen: { color: '#2d66a3', roughness: 0.4, metalness: 0.25 },
+  rahmen: { color: '#2f659c', roughness: 0.34, metalness: 0.1 },
   kasten: { color: '#d5d8da', roughness: 0.55, metalness: 0 },
   messing: { color: '#c39a4a', roughness: 0.3, metalness: 0.9 },
 }
@@ -86,6 +88,10 @@ export function createDetailScene(container, hooks = {}, source) {
   const look = createLook({ renderer, scene, camera, sun, hemi, quality, azimuth: Math.atan2(1, -0.75) })
   Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 0.5 })
   look.aimSun(mitte, 20)
+  // Fotografischer Farbumfang: helle Flächen laufen weich aus, Holz und Blau werden nicht bonbonfarben
+  renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.45
+  const ruhe = createRuhebild({ renderer, scene, camera, sun, mitte, umkreis: 3, fenster: richtung([-1.1, -0.8, 1.15]) })
+  scene.environmentIntensity *= 0.32; hemi.intensity = 0
   const overlay = createOverlay(container, camera)
   const rand = rnd(11)
 
@@ -99,9 +105,16 @@ export function createDetailScene(container, hooks = {}, source) {
     m.geometry.userData.uvMeter = true; m.castShadow = m.receiveShadow = true; gruppe.add(m)
     return m
   }
+  /** KVH mit gefasten Kanten (3 mm): fängt Licht an der Kante wie echtes, gehobeltes Holz */
+  const gefast = (x, y, z, kachel) => {
+    const g = new RoundedBoxGeometry(x, y, z, 1, Math.min(0.003, Math.min(x, y, z) / 4))
+    g.setIndex([...Array(g.attributes.position.count).keys()])
+    g.parameters = { width: x, height: y, depth: z }; boxUV(g, kachel, rand)
+    return g
+  }
   const quader = (l, b, h, m, kind) => {
-    const g = new THREE.BoxGeometry(l * MM, b * MM, h * MM)
-    boxUV(g, tileFor(kind), rand)
+    const g = kind === 'kvh' ? gefast(l * MM, b * MM, h * MM, tileFor(kind)) : new THREE.BoxGeometry(l * MM, b * MM, h * MM)
+    if (kind !== 'kvh') boxUV(g, tileFor(kind), rand)
     g.translate(l * MM / 2, b * MM / 2, h * MM / 2).applyMatrix4(m); fixWinding(g, m)
     return g
   }
@@ -189,7 +202,7 @@ export function createDetailScene(container, hooks = {}, source) {
     if (t.quader) { // Kantholz b × t × h, Ursprung vorne links unten
       const [b, tief, h] = t.quader
       const mat = new THREE.MeshStandardMaterial({ roughness: 0.9 }); mat.userData.kind = 'kvh'
-      const geo = new THREE.BoxGeometry(b * MM, tief * MM, h * MM); boxUV(geo, tileFor('kvh'), rand)
+      const geo = gefast(b * MM, tief * MM, h * MM, tileFor('kvh'))
       geo.translate(b * MM / 2, -tief * MM / 2, h * MM / 2); geo.userData.uvMeter = true
       mesh = new THREE.Mesh(geo, mat)
     } else if (t.platte) mesh = new THREE.Mesh(platte(t.platte), new THREE.MeshStandardMaterial(STOFF.gips))
@@ -379,14 +392,32 @@ export function createDetailScene(container, hooks = {}, source) {
   function resize() {
     const w = container.clientWidth, h = container.clientHeight
     if (!w || !h) return
-    renderer.setSize(w, h, false); look.setSize(w, h); camera.aspect = w / h
+    renderer.setSize(w, h, false); look.setSize(w, h); ruhe.setSize(w, h); camera.aspect = w / h
     // Waagerechter Bildausschnitt bleibt auch im Hochformat erhalten
     const quer = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(44 / 2)) * 1.5)
     camera.fov = camera.aspect >= 1.5 ? 44 : Math.min(74, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(quer / 2) / camera.aspect)))
     camera.updateProjectionMatrix()
   }
   const ro = new ResizeObserver(resize); ro.observe(container)
-  function zeichne() { camera.updateMatrixWorld(); sichtFrei(); look.render(); overlay.render() }
+  /** Fingerabdruck des Bildes: ändert er sich, bewegt sich etwas und das Ruhebild beginnt von vorn */
+  let abdruck = '', still = 0
+  function stand() {
+    const z = [...camera.position.toArray(), ...camera.quaternion.toArray(), camera.fov, look.geladen]
+    for (const o of OBJ.values()) { const m = o.children[0].material; z.push(o.position.x + 3 * o.position.y + 7 * o.position.z, m.opacity, m.emissiveIntensity, m.color.r) }
+    for (const w of waende) z.push(+w.gruppe.visible)
+    for (const k of schrauben.values()) z.push(k.im.visible ? clamp((state.t - k.s) / (k.takt * k.sitz.length + k.dauer)) : -1)
+    return z.map((x) => x.toFixed(4)).join()
+  }
+  function zeichne() {
+    camera.updateMatrixWorld(); sichtFrei()
+    const s = stand()
+    if (s !== abdruck) { abdruck = s; still = 0; ruhe.neustart() } else still++
+    if (!ruhe.fertig) {
+      if (ruhe.deckung < 1) look.render()
+      if (still > 1) { ruhe.schritt(camera.position.distanceTo(controls.target)); ruhe.render() }
+    }
+    overlay.render()
+  }
 
   let raf = 0, last = performance.now(), alive = true
   function loop(now) {
@@ -427,9 +458,9 @@ export function createDetailScene(container, hooks = {}, source) {
     setSpeed(s) { state.speed = s },
     follow() { state.free = false; apply() },
     /** nur für Tests: Zeitpunkt setzen und sofort zeichnen */
-    renderAt(t) { state.t = t; apply(); zeichne() },
+    renderAt(t, bilder = 1) { state.t = t; apply(); for (let i = 0; i < bilder; i++) zeichne() },
     dispose() {
-      alive = false; cancelAnimationFrame(raf); ro.disconnect(); controls.dispose(); overlay.dispose()
+      alive = false; cancelAnimationFrame(raf); ro.disconnect(); controls.dispose(); overlay.dispose(); ruhe.dispose()
       renderer.domElement.removeEventListener('pointerdown', onDown)
       renderer.domElement.removeEventListener('pointerup', onUp)
       scene.traverse((o) => {

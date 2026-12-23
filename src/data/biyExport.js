@@ -397,7 +397,7 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
       // Wände mit Drehbuch laufen in derselben Szene wie das Dach, alle anderen Wandschritte in der Wand-Szene
       animation: istWand && hatWandRegie(exp, s) ? { scene: 'dach', steps: [s.id], source: sourceOf(s.modul) } : istWand || istVorwand ? { scene: istVorwand ? 'vorwand' : 'wand', steps: [s.nr], source: sourceOf(s.modul) }
         : istDach ? { scene: 'dach', steps: [s.id], source: sourceOf('DACH') } : undefined,
-      // Reiter „Detail“ nur bei kniffligen Schritten (src/data/details.js)
+      // Handgriffe statt einfacher Animation, nur bei kniffligen Schritten (src/data/details.js)
       detail: detailFuer(s.modul, s.nr) ? { ...detailFuer(s.modul, s.nr), source: sourceOf(s.modul) } : undefined,
       // Maßzeichnung (Reiter „Maße“, src/components/StepPlan.jsx) aus derselben Wand-Geometrie
       plan: (istWand && MASSE_WAENDE.test(s.modul)) || istVorwand ? { source: sourceOf(s.modul), typ: istVorwand ? 'vorwand' : 'wand' }

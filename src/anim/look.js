@@ -172,9 +172,10 @@ export function createLook({ renderer, scene, camera, sun, hemi, quality, azimut
   const loader = new THREE.TextureLoader()
   const aniso = Math.min(hoch ? 8 : 4, renderer.capabilities.getMaxAnisotropy())
   const cache = new Map()
+  let geladen = 0
   function load(path, srgb) {
     if (cache.has(path)) return cache.get(path)
-    const t = loader.load(asset(path))
+    const t = loader.load(asset(path), () => { geladen++ })
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso
     if (srgb) t.colorSpace = THREE.SRGBColorSpace
     cache.set(path, t); disposables.push(t)
@@ -208,7 +209,7 @@ export function createLook({ renderer, scene, camera, sun, hemi, quality, azimut
     const env = pmrem.fromEquirectangular(img).texture
     img.dispose(); pmrem.dispose()
     if (disposed) { env.dispose(); return }
-    scene.environment = env; disposables.push(env)
+    scene.environment = env; disposables.push(env); geladen++
     if (hemi) { hemi.color.setHex(0xffffff); hemi.groundColor.setHex(0xb5a58c); hemi.intensity = 0.35 }
   })
   /* Hintergrund: HDRI auf einer Kugel um die Kamera (wie ein Foto in alle Richtungen, Horizont auf Augenhöhe).
@@ -313,6 +314,8 @@ export function createLook({ renderer, scene, camera, sun, hemi, quality, azimut
   if (import.meta.env.DEV) window.__look = { sun, sunDir, scene, renderer, camera }
   return {
     quality,
+    /** Zahl der fertig geladenen Bilder: ändert sie sich, sieht die Szene anders aus */
+    get geladen() { return geladen },
     sunDir,
     aimSun,
     terrain,

@@ -16,7 +16,7 @@ function ladeJson(path) {
 }
 
 /**
- * Reiter „Detail“: lädt Detaildaten und Haus-Export erst beim Öffnen und zeigt sie mit der Steuerung der 3D-Animation.
+ * Handgriffe im Reiter „3D-Animation“: lädt Detaildaten und Haus-Export erst beim Öffnen und zeigt sie mit der Steuerung der 3D-Animation.
  * @param {{ detail: { datei: string, steps: number[] }, source: { exp: object, modul: string }, label?: string }} props
  */
 export default function StepDetail({ detail, source, label }) {
