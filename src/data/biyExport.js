@@ -336,7 +336,8 @@ export function positionsOf(teile) {
     return {
       buchstabe, material: list[0].material, bauteilart: art, name: list[0].name,
       stueck: list.reduce((n, b) => n + (b.menge || 1), 0),
-      lfm: how === 'lfm' ? r2(list.reduce((n, b) => n + (b.laenge || 0) * (b.menge || 1), 0) / 1000) : null,
+      // laenge ist im Export schon die Summe aller Einzelstücke (hsb_export.py), menge darf hier nicht noch einmal rein
+      lfm: how === 'lfm' ? r2(list.reduce((n, b) => n + (b.laenge || 0), 0) / 1000) : null,
       m2: how === 'm2' ? r2(list.reduce((n, b) => n + (b.laenge || 0) * breite(b) * (b.menge || 1), 0) / 1e6) : null,
       zuschnitte, bauteile: list.map((b) => b.id),
     }
