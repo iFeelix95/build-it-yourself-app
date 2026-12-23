@@ -5,7 +5,7 @@ import { C } from './roofPlan.js'
 import { ANSICHT, bild, liste, stapel, tabelle } from './bauBild.js'
 import { mitte } from './regieHilfe.js'
 import { lageplan } from './dachPlaene2.js'
-import { fallrohre, fenster, giebelplatten, kaesten, lattung, schalung, schrauben } from './huelleRegie.js'
+import { fallrohre, fenster, fensterbaenke, giebelplatten, kaesten, lattung, schalung, schrauben } from './huelleRegie.js'
 
 const FARBE = { FEN: ['#ffffff', '#4a5157'], FFL: ['#e3edf5', '#2f5f86'], FGL: ['#a9d3e4', '#2f7f9e'], FMB: ['#4b5055', '#15181a'], FKZ: ['#c4632a', '#6d2f10'], FBD: ['#6b5a8a', '#3d3158'] }
 
@@ -353,4 +353,43 @@ function kastenBlatt(plan, exp) {
 }
 const teileLatten = (exp) => exp.bauteile.filter((b) => b.rolle === 'FLA')
 
-export const BLATT_HUELLE = { 'HU.01': bruestungBlatt, 'HU.05': lattungBlatt, 'HU.06': kastenBlatt, 'HU.02': fensterBlatt, 'HU.08': schalungBlatt, 'HU.09': schalungBlatt, 'HU.10': schalungBlatt, 'HU.11': schalungBlatt, 'HU.12': fallrohrBlatt }
+function fensterbankBlatt(plan, exp) {
+  const teile = exp.bauteile.filter((b) => b.schritt === plan.step.id), F = fensterbaenke(teile), f = F[0]
+  if (!f) return null
+  const { h } = lageplan(plan, exp), { P, Q, W, b, fbk, klotz } = f, o = [], kb = b.buchstabe, kk = fbk.buchstabe, an = f.n.findIndex((v) => Math.abs(v) > 0.5), au = 1 - an
+  const bei = (g, rollen, weit = 300) => exp.bauteile.filter((t) => rollen.includes(t.rolle) && (() => { const q = g.Q(mitte(t)); return q[0] > -weit && q[0] < g.W + weit && Math.abs(q[1]) < 300 && Math.abs(q[2]) < 2500 })())
+  const wand = exp.bauteile.filter((t) => /^W\d+$/.test(t.modul) && t.lage && !/Verbindung/.test(t.bauteilart) && t.rolle !== 'PI' && (() => { const q = Q(mitte(t)); return q[0] > -900 && q[0] < W + 900 && Math.abs(q[1]) < 400 })())
+  const B = stapel(o, [
+    ['Zuschnitt', (y, nr) => {
+      const k = bild(o, exp, { nr, t: `${F.length} Fensterbänke`, sub: 'Grundriss mit Nummern. Länge = Abstand der Laibungsbretter minus 6 mm. Trotzdem an jedem Fenster nachmessen.', y, ansicht: ANSICHT.oben, f: [h.x0 - 700, h.y0 - 700, h.x1 + 700, h.y1 + 700], w: 700, h: 520, x: 60 })
+      k.zeichne(exp.bauteile.filter((t) => /^W\d+$/.test(t.modul) && t.lage && t.bauteilart === 'Schwelle/Rähm'), { art: 'leise' })
+      F.forEach((g, i) => { linie(o, k.p(g.P(0, 60, 0)), k.p(g.P(g.W, 60, 0)), { farbe: AKZENT, w: 9 }); k.nr(g.P(g.W / 2, 420, 0), i + 1, { fill: i ? TEXT : AKZENT }) })
+      nord(o, k.x1 - 10, k.y0 + 20)
+      const yy = tabelle(o, k.x1 + 50, k.y0 + 10, 'Zuschnitt', [['Nr.', 60], [`Bank (${kb}) cm`, 170, 'end'], [`Klötze (${kk})`, 150, 'end'], ['Schrauben', 130, 'end']], F.map((g, i) => [String(i + 1), cm(g.W), String(g.klotz.length), String(g.schrauben.length)]))
+      return Math.max(k.y1, yy) + 30
+    }],
+    ['Schnitt', (y, nr) => {
+      const x = klotz[0].x0 + 25, k = bild(o, exp, { nr, t: 'Schnitt durch Fenster und Bank', sub: 'Außen ist links. Geschnitten durch Klotz und Schraube, die Schalung folgt in den nächsten Schritten.', y, ansicht: { p: (q) => { const [a, r, z] = Q(q); return [-r, z, a] }, achse: au }, f: [-230, -110, 150, 110], w: 1050, h: 640, x: 260, oben: 60 })
+      k.zeichne(wand, { schnitt: x }).zeichne(bei(f, ['FLA']), { schnitt: x, farbe: ['#efe3cf', '#8a7350'] }).zeichne(bei(f, ['FBD']), { schnitt: x, farbe: [FARBE.FBD[0], FARBE.FBD[0]], rand: 3 }).zeichne(bei(f, ['FEN', 'FFL', 'FGL']), { schnitt: x, farbe: FARBE.FEN }).zeichne([fbk], { art: 'jetzt', schnitt: x }).zeichne([b], { schnitt: x, farbe: ['#4a78a8', '#1d3f63'], nur: [0] })
+      k.zeichne([b], { nur: [f.schrauben[0].i], schnitt: x, farbe: ['#b3261e', '#7c1610'] })
+      k.mass(P(x, 0, 0), P(x, 166, 0), '16,6', { ab: 130 }).mass(P(x, 0, klotz[0].z0), P(x, klotz[0].r1, klotz[0].z0), cm(klotz[0].r1), { ab: -60 }).mass(P(x, -4, 0), P(x, -4, 20), '2', { ab: -60 })
+      k.hin(P(x, 120, -10), -120, -80, ['Fensterbank,', '8 % Gefälle'], { chip: kb }).hin(P(x, 165, -40), -70, 0, 'Tropfkante').hin(P(x, 46, klotz[0].z0 + 9), -90, 90, ['Klotz aus Brettrest,', 'geklebt'], { chip: kk }).hin(P(x, -15, 12), 260, -40, ['Schraube 3,9 × 25', 'mit Dichtscheibe']).hin(P(x, 60, klotz[0].z0 - 60), -100, 50, 'Dichtband').hin(P(x, -60, 70), 170, -30, 'Fensterrahmen')
+      return k.y1 + 50
+    }],
+    ['Ende', (y, nr) => {
+      const r = 110, k = bild(o, exp, { nr, t: 'Ende der Bank von vorn', sub: 'Schnitt 11 cm vor dem Rahmen. Der Abschluss steht hoch, zum Laibungsbrett bleiben 3 mm Luft.', y, ansicht: { p: (q) => { const [a, v, z] = Q(q); return [a, z, v] }, achse: an }, f: [-90, -90, 130, 70], w: 900, h: 560, x: 260, oben: 40 })
+      k.zeichne(bei(f, ['FLB']), { schnitt: r, farbe: ['#e3b98f', C.jetztRand] }).zeichne([b], { schnitt: r, nur: [0], farbe: ['#4a78a8', '#1d3f63'] }).zeichne([b], { schnitt: r, nur: [1, 2], farbe: ['#8fb0d1', '#1d3f63'] })
+      k.hin(P(-12, r, 30), -110, -30, 'Laibungsbrett').hin(P(-1.5, r, -30), -110, 50, '3 mm Luft').hin(P(6, r, 0), 170, -70, 'Abschluss, aufgesteckt', { chip: kb }).hin(P(90, r, -10), 120, 60, 'Fensterbank', { chip: kb })
+      return k.y1 + 40
+    }],
+    ['Kontrolle', (y, nr) => {
+      titel(o, String(nr), M, y + 40, 'Fertig, wenn alles stimmt')
+      const a = liste(o, 90, y + 90, 'Bank', [['Wasser läuft nach vorn ab'], ['beim Aufstützen federt nichts'], ['links und rechts 3 mm Luft']], { haken: true })
+      liste(o, 820, y + 90, 'Rahmen', [['Aufkantung liegt überall an'], ['Entwässerungsschlitze im Rahmen frei'], ['Schutzfolie erst nach der Schalung abziehen']], { haken: true })
+      return a + 10
+    }],
+  ])
+  return blatt(o, B.h, plan.step, B.tabs)
+}
+
+export const BLATT_HUELLE = { 'HU.01': bruestungBlatt, 'HU.05': lattungBlatt, 'HU.06': kastenBlatt, 'HU.07': fensterbankBlatt, 'HU.02': fensterBlatt, 'HU.08': schalungBlatt, 'HU.09': schalungBlatt, 'HU.10': schalungBlatt, 'HU.11': schalungBlatt, 'HU.12': fallrohrBlatt }

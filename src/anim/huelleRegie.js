@@ -751,4 +751,68 @@ function eckenUndKaesten(step, teile, h) {
     },
   ] }
 }
-export const DREHBUCH_HUELLE = { 'HU.01': bruestungen, 'HU.05': lattungSetzen, 'HU.06': eckenUndKaesten, 'HU.02': fensterEinsetzen, 'HU.08': stuelpschalung, 'HU.09': stuelpschalung, 'HU.10': stuelpschalung, 'HU.11': stuelpschalung, 'HU.12': fallrohrMontage }
+/** Fensterbänke: Koordinaten x = entlang der Bank ab ihrem Ende, r = vor dem Fensterrahmen, z = über der Bank-Innenkante */
+export function fensterbaenke(teile) {
+  return teile.filter((b) => b.rolle === 'FBA' && b.familie && b.familie.orte).map((b) => {
+    const o = b.familie.orte[0], u = o.slice(1, 4), l = Math.hypot(o[4], o[5]), x = [o[4] / l, o[5] / l], n = o.slice(7, 9), W = Math.round(l * 1000)
+    const P = (a, r, z) => [u[0] + x[0] * a + n[0] * r, u[1] + x[1] * a + n[1] * r, u[2] + z], Q = (q) => { const d = [q[0] - u[0], q[1] - u[1]]; return [d[0] * x[0] + d[1] * x[1], d[0] * n[0] + d[1] * n[1], q[2] - u[2]] }
+    const fbk = teile.filter((t) => t.rolle === 'FBK').find((t) => { const q = Q(mitteVon(t)); return q[0] > 0 && q[0] < W && q[1] > 0 && q[1] < 100 && Math.abs(q[2]) < 60 })
+    const klotz = fbk ? fbk.teile.quader.map((q, i) => { const p = quaderCorners(q).map(Q), g = (k, m) => m(...p.map((c) => c[k])); return { i, x0: g(0, Math.min), x1: g(0, Math.max), r0: g(1, Math.min), r1: g(1, Math.max), z0: g(2, Math.min), z1: g(2, Math.max) } }).sort((a, c) => a.x0 - c.x0) : []
+    return { b, W, n, u, P, Q, fbk, klotz, V: (a, r, z) => [x[0] * a + n[0] * r, x[1] * a + n[1] * r, z], schrauben: b.familie.orte.map((q, i) => ({ i, x: Q(q.slice(1, 4))[0], s: /^SCH/.test(q[0]) })).filter((q) => q.s) }
+  }).filter((f) => f.fbk).sort((a, b) => (b.n[1] < -0.5) - (a.n[1] < -0.5) || a.u[0] - b.u[0])
+}
+
+function fensterbankMontage(step, teile, h, alle) {
+  const F = fensterbaenke(teile), f = F[0]
+  if (!f) return null
+  const { P, V, W, b, fbk, klotz } = f, kk = fbk.buchstabe, kb = b.buchstabe, ohne = aussenAlle
+  // Fenster, Band und Laibungskasten bleiben farbig: daran richtet man die Bank aus
+  const farbig = alle.filter((t) => /^(FEN|FFL|FGL|FBD|FLB)$/.test(t.rolle) && (t.familie || t.teile)), basis = { ohne, farbig }
+  const ende = { pos: P(-420, 900, 420), ziel: P(170, 40, 0) }, ganz = { pos: P(W * 0.2, 2100, 900), ziel: P(W * 0.5, 40, 60) }, tief = 650, park = V(0, tief, 60), Pp = (a, r, z) => summe(P(a, r, z), park)
+  const weg = [{ kapitel: 3, start: 0.6, dauer: 1.6, lage: V(0, 200, 0) }, { kapitel: 3, start: 2.6, dauer: 1.4, lage: [0, 0, 0] }]
+  const rest = F.slice(1), je = 8 / rest.length
+  return { kapitel: [
+    {
+      titel: 'Überblick', dauer: 6, ...basis, kamera: { pos: P(W * 0.2, 4200, 1500), ziel: P(W * 0.6, 0, 500) },
+      text: `${F.length} Fensterbänke aus Alu (${kb}) führen das Regenwasser vom Fenster über die Schalung nach vorn. Sie kommen jetzt, weil die Schalung darunter erst danach eingepasst wird.`,
+      fahnen: [{ an: P(W * 0.5, 60, 0), text: 'hier sitzt die Bank', dx: 60, dy: 90 }],
+    },
+    {
+      titel: 'Klötze aufkleben', dauer: 8, ...basis, kamera: { pos: P(-250, 800, 480), ziel: P(W * 0.35, 30, -10) },
+      text: `Unter der Bank sind 2 cm Luft. ${klotz.length} Klötze 4 × 5 cm aus Brettresten (${kk}) tragen sie, sonst biegt sie sich beim Aufstützen durch. Montagekleber auf das Dichtband, Vorderkante ${cm(klotz[0].r1)} cm vor dem Rahmen.`,
+      bewegungen: klotz.map((q, i) => ({ b: fbk, teil: q.i, start: 0.6 + i * 1.2, dauer: 1, von: V(0, 160, 120) })),
+      masse: [{ a: P(klotz[0].x1 + 14, 0, klotz[0].z1), b: P(klotz[0].x1 + 14, klotz[0].r1, klotz[0].z1), text: `${cm(klotz[0].r1)} cm`, dx: 56, ab: 4.4 }],
+    },
+    {
+      titel: 'Bank zuschneiden, Abschlüsse aufstecken', dauer: 9, ...basis, kamera: { pos: Pp(W * 0.2, 1600, 1000), ziel: Pp(W * 0.5, 60, 0) },
+      text: `Länge = Abstand der Laibungsbretter minus 6 mm, hier ${cm(W)} cm. Mit Alu-Sägeblatt schneiden, entgraten. Dann links und rechts den Abschluss aufstecken, seine Kante steht hoch und hält das Wasser von den Brettern fern.`,
+      bewegungen: [0, 1, 2].map((teil) => { const start = [0.4, 2.6, 4][teil], von = summe(park, [V(0, 260, 0), V(-180, 0, 0), V(180, 0, 0)][teil]); return { b, teil, start, dauer: 1.1, von, stationen: [{ kapitel: 2, start, dauer: 1.1, lage: park }, ...weg] } }),
+      masse: [{ a: Pp(0, 168, -45), b: Pp(W, 168, -45), text: `${cm(W)} cm`, dy: 34, ab: 5.4 }],
+      fahnen: [{ an: Pp(4, 90, 0), text: 'Abschluss', chip: kb, dx: -80, dy: -60, ab: 3.8 }, { an: Pp(W * 0.7, 3, 18), text: 'Aufkantung: kommt an den Rahmen', dx: 50, dy: -90, ab: 6 }],
+    },
+    {
+      titel: 'Gerade einschieben', dauer: 8, ...basis, kamera: ganz,
+      text: 'Kleber auf die Klötze geben. Bank zwischen die Laibungsbretter halten und gerade nach hinten schieben, bis die Aufkantung am Fensterrahmen anliegt. An beiden Enden bleiben 3 mm Luft, weil Alu sich in der Sonne ausdehnt.',
+      fahnen: [{ an: P(0, 120, -8), text: '3 mm Luft', dx: -70, dy: 60, ab: 4.6 }, { an: P(W, 120, -8), text: '3 mm Luft', dx: 70, dy: 60, ab: 4.6 }],
+    },
+    {
+      titel: 'An den Rahmen schrauben', dauer: 8, ...basis, kamera: ende,
+      text: `${f.schrauben.length} Fensterbankschrauben 3,9 × 25 mit Dichtscheibe durch die Aufkantung in den Fensterrahmen. Die erste sitzt 10 cm neben dem Ende. Handfest: Die Dichtscheibe liegt an, quillt aber nicht heraus.`,
+      bewegungen: f.schrauben.map((q, i) => ({ b, teil: q.i, start: 0.6 + i * 1.4, dauer: 1, von: V(0, 170, 0) })),
+      masse: [{ a: P(0, 4, 30), b: P(f.schrauben[0].x, 4, 30), text: `${cm(f.schrauben[0].x)} cm`, dy: -34, ab: 2 }],
+      fahnen: [{ an: P(W * 0.32, 4, 24), text: 'Schlitze im Rahmen darüber frei lassen', dx: 60, dy: -110, ab: 4.6 }],
+    },
+    ...(rest.length ? [{
+      titel: 'Übrige Fensterbänke', dauer: 9, ohne, kamera: { pos: [h.x0 - 6200, h.y0 - 7200, 4200], ziel: [h.x0 + 2600, h.y0 + 2200, 1500] },
+      text: `Bei den anderen ${rest.length} Fenstern genauso. Das kleine Badfenster braucht nur zwei Klötze und zwei Schrauben.`,
+      bewegungen: rest.flatMap((q, i) => [{ b: q.fbk, start: 0.3 + i * je, dauer: 0.4, von: q.V(0, 160, 120) }, { b: q.b, start: 0.8 + i * je, dauer: 0.7, von: q.V(0, 420, 0) }]),
+    }] : []),
+    {
+      titel: 'Kontrolle', dauer: 7, ...basis, kamera: ende,
+      text: 'Ein Glas Wasser auf die Bank gießen: Es läuft nach vorn ab und tropft an der Kante, nichts läuft zum Rahmen oder seitlich an die Bretter.',
+      fahnen: [{ an: P(200, 164, -18), text: 'Gefälle nach außen', dx: 90, dy: 60, ab: 0.8 }],
+    },
+  ] }
+}
+
+export const DREHBUCH_HUELLE = { 'HU.01': bruestungen, 'HU.05': lattungSetzen, 'HU.06': eckenUndKaesten, 'HU.07': fensterbankMontage, 'HU.02': fensterEinsetzen, 'HU.08': stuelpschalung, 'HU.09': stuelpschalung, 'HU.10': stuelpschalung, 'HU.11': stuelpschalung, 'HU.12': fallrohrMontage }
