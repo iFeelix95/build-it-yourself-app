@@ -25,6 +25,7 @@ export const OBERFLAECHE = {
   dachstein: { color: '#8f3d27', metalness: 0, roughness: 0.82 },
   weiss: { color: '#eceeee', metalness: 0, roughness: 0.45 },
   gitter: { color: '#d0d4d8', metalness: 0.6, roughness: 0.4, opacity: 0.25 },
+  kg: { color: '#b5602a', metalness: 0, roughness: 0.5 }, // KG-Rohr orange
   haustuer: { color: '#5b6670', metalness: 0.1, roughness: 0.5 },
   einstand: { color: '#a08a63', metalness: 0, roughness: 0.9 }, // PU-Recyclingplatte
   glas: { color: '#a9c4cc', metalness: 0.1, roughness: 0.05, opacity: 0.35 },
@@ -41,6 +42,8 @@ const ROLLE_OBERFLAECHE = {
   DST: 'dachstein', OGS: 'dachstein', FST: 'dachstein', FES: 'dachstein',
   RIN: 'anthrazit', RVB: 'anthrazit', REN: 'anthrazit', RST: 'anthrazit', FAR: 'anthrazit', TBL: 'anthrazit', RHT: 'anthrazit', FRS: 'anthrazit',
   TKM: 'kunststoff', LFR: 'kunststoff', LGT: 'gitter', SKL: 'edelstahl', OSS: 'edelstahl', FKL: 'edelstahl', FLH: 'edelstahl',
+  // Haustechnik Teil 1: Rohre durch Bodenplatte, Decke und Dach
+  GLR: 'kg', GLB: 'kg', GLA: 'kg', SRR: 'kg', SRB: 'kg', HEF: 'kunststoff', SLR: 'kunststoff', MAN: 'dichtband', DUA: 'kunststoff', DUS: 'kunststoff', DUR: 'dachstein',
   // Fenster/Türen (M3)
   FEN: 'weiss', FFL: 'weiss', HST: 'weiss', HSF: 'weiss', FGL: 'glas', HSG: 'glas', HTU: 'haustuer', HTB: 'haustuer', TWV: 'verzinkt', FBK: 'douglasie',
   FMB: 'dichtband', FBD: 'dichtband', DBA: 'dichtband', FSR: 'verzinkt', FKZ: 'kunststoff', TSP: 'einstand', FBA: 'alu',
