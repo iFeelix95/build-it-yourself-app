@@ -13,6 +13,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { catalog, formatMaterial } from '../data/catalog'
 import { vorwandFrame } from './vorwandPlan'
+import { createLook, lookFor } from './look'
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z)
 const T = { fade: 0.5, hold: 0.35, move: 1.0 }
@@ -82,12 +83,21 @@ export function createVorwandScene(container, hooks = {}, source) {
   const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.02, 200)
   const controls = new OrbitControls(camera, renderer.domElement)
   controls.enableDamping = true; controls.dampingFactor = 0.12; controls.minDistance = 0.3; controls.maxDistance = 20
-  scene.add(new THREE.HemisphereLight(0xf2efe8, 0x6b6150, 2.3))
+  const hemi = new THREE.HemisphereLight(0xf2efe8, 0x6b6150, 2.3); scene.add(hemi)
   const sun = new THREE.DirectionalLight(0xfff3e2, 2.6)
   sun.position.set(W * 0.3, 4, 4); sun.target.position.set(W / 2, 0.5, 0); sun.castShadow = true
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -W, right: W, top: 3, bottom: -3, near: 0.5, far: 15 })
   scene.add(sun, sun.target)
   const fill = new THREE.DirectionalLight(0xdfe8f0, 0.8); fill.position.set(-2, 2, 3); scene.add(fill)
+  // realistischer Look wie bei den Wänden; Innenraum, deshalb ohne Landschaft
+  const QUALITY = lookFor('vorwand')
+  const look = QUALITY ? createLook({ renderer, scene, camera, sun, hemi, quality: QUALITY, azimuth: Math.atan2(1, -0.75) }) : null
+  if (look) {
+    fill.visible = false
+    look.ohneHimmel(0xcfc9bf); look.aimSun(V(W / 2, 0.5, 0), 10)
+    look.foto({ mitte: V(W / 2, 0.7, 0.3), umkreis: Math.max(3, W * 0.65), fenster: V(-0.9, 1.15, 0.9), raumlicht: 2.4, belichtung: 1.1, abstand: () => camera.position.distanceTo(controls.target) })
+  }
+  const art = (m, kind) => { m.userData.kind = kind; return m } // Textur aus look.js
 
   const disposables = []
   const pickables = []
@@ -102,7 +112,7 @@ export function createVorwandScene(container, hooks = {}, source) {
     mesh.position.copy(min.clone().add(max).multiplyScalar(0.5)); mesh.receiveShadow = true
     mesh.userData.owner = mesh; mesh.userData.data = data; pickables.push(mesh); ctx.add(mesh); return mesh
   }
-  const floorM = mat({ color: 0xb9b2a6, roughness: 0.95, opacity: 0.55, depthWrite: false })
+  const floorM = look ? art(mat({ roughness: 0.95 }), 'beton') : mat({ color: 0xb9b2a6, roughness: 0.95, opacity: 0.55, depthWrite: false })
   ctxBox(V(-1.2, -0.02, -0.4), V(W + 1.2, 0, 3.2), floorM, { id: 'Boden', letter: '·', name: 'Boden, Oberkante Fertigfußboden (OKFF ±0)', material: 'Aufbau nicht im Revit-Modell', size: '' })
   const wallM = mat({ color: 0xe6e0d6, roughness: 0.95 })
   if (mod.rohwand) {
@@ -229,7 +239,7 @@ export function createVorwandScene(container, hooks = {}, source) {
       g = holder(c, data)
       if (b.gruppe === 'holz') {
         const vertical = size.y > Math.max(size.x, size.z)
-        addMesh(g, new THREE.BoxGeometry(size.x, size.y, size.z), mat({ map: vertical ? woodV : woodH, roughness: 0.75 }))
+        addMesh(g, new THREE.BoxGeometry(size.x, size.y, size.z), art(mat({ map: vertical ? woodV : woodH, roughness: 0.75 }), 'kvh'))
         HOLZ_OBJ.push(g)
       } else if (b.gruppe === 'gk') {
         const m = mat({ color: b.lage_nr === 2 ? 0xebe9e4 : 0xdedbd4, roughness: 0.95 })
@@ -433,6 +443,7 @@ export function createVorwandScene(container, hooks = {}, source) {
     const w = container.clientWidth, h = container.clientHeight
     if (!w || !h) return
     renderer.setSize(w, h, false); camera.aspect = w / h
+    if (look) look.setSize(w, h)
     const minAspect = 1.35, base = THREE.MathUtils.degToRad(40)
     camera.fov = camera.aspect >= minAspect ? 40 : Math.min(78, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(base / 2) * minAspect / camera.aspect)))
     camera.updateProjectionMatrix()
@@ -449,14 +460,16 @@ export function createVorwandScene(container, hooks = {}, source) {
       apply()
     } else if (state.free) emit()
     if (state.free) controls.update()
-    renderer.render(scene, camera)
+    if (look) look.render(); else renderer.render(scene, camera)
     raf = requestAnimationFrame(loop)
   }
+  if (look) look.upgrade(scene)
   resize(); apply()
   raf = requestAnimationFrame(loop)
 
   return {
     TOTAL,
+    quality: QUALITY,
     pruefung: [],
     steps: STEPS.map((s) => ({ nr: s.nr, title: s.title, t0: s.t0, t1: s.t1 })),
     phases: phases.map((p) => ({ t0: p.t0, t1: p.t1, step: p.step.nr, text: p.text })),
@@ -476,7 +489,7 @@ export function createVorwandScene(container, hooks = {}, source) {
     setSpeed(s) { state.speed = s },
     follow() { state.free = false; apply() },
     /** nur für Tests: Zeitpunkt setzen und sofort zeichnen */
-    renderAt(t) { state.t = t; apply(); renderer.render(scene, camera) },
+    renderAt(t) { state.t = t; apply(); if (look) look.render(); else renderer.render(scene, camera) },
     dispose() {
       alive = false; cancelAnimationFrame(raf); ro.disconnect(); controls.dispose()
       renderer.domElement.removeEventListener('pointerdown', onDown)
@@ -486,6 +499,7 @@ export function createVorwandScene(container, hooks = {}, source) {
         if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose())
       })
       disposables.forEach((t) => t.dispose())
+      if (look) look.dispose()
       renderer.dispose(); renderer.forceContextLoss()
       renderer.domElement.remove()
     },

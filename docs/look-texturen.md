@@ -38,3 +38,12 @@ Der Hintergrund ist die HDRI auf einer Kugel um die Kamera (keine Bodenprojektio
 - Profil-Bauteile (Sparren, Latten, Platten aus Revit-Zuschnittprofil): UVs in Metern, Maserung entlang der längsten Profilkante.
 - Holzfaser-Unterdeckplatte neu: `scripts/look/mktex_hfu.py` (feiner, gleichmäßiger Faserfilz; die alte Fassung wirkte auf großen Dachflächen fleckig). Gilt auch für die HFU-Außenbeplankung der Wände.
 - Metall und Dachhaut je Rolle (`ROLLE_OBERFLAECHE` in `roofScene.js`): verzinkt, Edelstahl, Alu, Stahl beschichtet anthrazit, Kunststoff schwarz, Betondachstein ziegelrot.
+
+## Fotografisches Licht (23.12.2026)
+
+`look.foto({ mitte, umkreis, fenster, draussen, abstand })` schaltet in jeder Szene dasselbe Licht ein: Raumlicht mit echtem Schatten
+und das Ruhebild (`src/anim/ruhebild.js`). Steht das Bild, werden 128 (Handy: 72) Einzelbilder mit leicht verändertem Licht gemittelt,
+danach wird nichts mehr gezeichnet. Ob sich etwas bewegt, erkennt `look.render()` selbst.
+
+- innen (Vorwand, Detail): AgX-Farben, Licht von der Fensterseite
+- `draussen: true` (Wände, Decke, Dach, Hülle): Sonne und Himmel führen, Farben wie bisher
