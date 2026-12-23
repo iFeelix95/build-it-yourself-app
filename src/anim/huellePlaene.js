@@ -452,7 +452,7 @@ function tuerBlatt(plan, exp) {
       k.label(P(0, -68, c), 'außen', { dy: -26, fett: true, farbe: AKZENT }).label(P(0, 208, c), 'innen', { fett: true, farbe: AKZENT })
       k.mass(P(li[1].e[0], 0, c), P(-fuge, 0, c), `${cm2(-li[1].e[0] - fuge)} im Holz`, { ab: hst ? -330 : -400, seite: -1 }).mass(P(-fuge, 0, c), P(0, 0, c), '1,2', { ab: 60 })
       k.hin(P(-120, 60, c), -70, 70, ['Ständer an', 'der Öffnung']).hin(P(-120, -30, c), -70, -10, 'Holzfaser').hin(P(-6, 72, c), -110, 170, 'Multifunktionsband', { chip: kb }).hin(P(12, 14, c), 60, -130, 'Rahmen', { chip: kr }).hin(P(hst ? 100 : 130, hst ? 65 : 50, c), 120, 190, hst ? 'fester Flügel' : 'Türblatt', { chip: kf })
-      if (!hst) k.hin(P(166, -92, c), 0, -70, 'Stoßgriff')
+      if (!hst) k.hin(P(162, -68, c), 0, -80, 'Stoßgriff')
       return k.y1 + 40
     }],
     ['Kontrolle', (y, nr) => {
