@@ -81,7 +81,7 @@ const rahmen = (w) => w.rolle(...RAHMEN).concat(w.rolle('BP').filter((q) => q.z0
 function vormontage(w, im) {
   const { P, L, H, lang, tief, richt } = w, k = `kipp-${w.modul}`
   const auf = richt(0, -420, 0), leg = (q, start, dauer = 0.7, mehr = {}) => ({ b: q.b, start, dauer, von: auf, kippId: k, ...mehr })
-  const bp = im('BP'), tp = im('TP')[0], ulh = im('ULH')[0], bok = im('BOK')[0], all = im('ALL'), soe = im('SOE'), steht = (q) => Math.abs(q.b.teile.zyl[0][5] - q.b.teile.zyl[0][2]) > 60, slb = im('SLA').filter(steht), sla = im('SLA').filter((q) => !steht(q)), trl = im('TRL')
+  const bp = im('BP'), tp = im('TP')[0], ulh = im('ULH')[0], bok = im('BOK')[0], all = im('ALL'), steht = (q) => Math.abs(q.b.teile.zyl[0][5] - q.b.teile.zyl[0][2]) > 60, soe = im('SOE').filter((q) => !steht(q)), slb = im('SOE', 'SLA').filter(steht), sla = im('SLA').filter((q) => !steht(q)), trl = im('TRL')
   const stehend = im('ES', 'ST', 'AS', 'KS')
   // je Öffnung: Laibungen, die Ständer, in die der Sturz geschraubt wird (am Wandende der Randständer), Riegel, Füllhölzer
   const oeffnungen = im('HD').map((h) => {
@@ -185,10 +185,10 @@ function vormontage(w, im) {
       })
     }
     if (o.slb.length) {
-      const q = o.slb[0], p = q.b.teile.zyl.map((v) => w.Q(v)), a = p[0], zwei = p.filter((v) => Math.abs(v[0] - a[0]) < 5)
+      const q = o.slb[0], p = q.b.teile.zyl.map((v) => w.Q(v)), a = p[0], zwei = p.filter((v) => Math.abs(v[0] - a[0]) < 5), mass = `${q.b.teile.zyl[0][6]} × ${Math.round(q.b.laenge)}`
       kap.push({
         titel: 'Brüstungsriegel auf die Füllhölzer', dauer: 5.5, kamera: { pos: P(a[0] + 620, a[2] + 1250, 760), ziel: P(a[0] + 20, a[2] - 40, 150) },
-        text: `Von der Fensterseite aus je Füllholz 2 Schrauben 6 × 120 (${q.b.buchstabe}) durch den Riegel. Köpfe bündig. Der Riegel muss genau waagerecht liegen, auf ihm steht später das Fenster.`,
+        text: `Von der Fensterseite aus je Füllholz 2 Schrauben ${mass} (${q.b.buchstabe}) durch den Riegel. Köpfe bündig. Der Riegel muss genau waagerecht liegen, auf ihm steht später das Fenster.`,
         bewegungen: zyl(q).map((i) => ({ b: q.b, teil: i, start: 0.6 + i * 0.8, dauer: 0.7, kippId: k })), glas: [sl.b],
         masse: [{ a: L(a[0], zwei[0][1], a[2] + 3), b: L(a[0], zwei[1][1], a[2] + 3), text: `${cm(Math.abs(zwei[0][1] - zwei[1][1]))} cm`, dx: 44, ab: 2.6 }],
       })

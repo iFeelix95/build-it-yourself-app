@@ -82,7 +82,7 @@ function vormontage(w, step, exp) {
       const e = tabelle(o, 90, y + 120, 'Schnittliste', [['Teil', 60], ['Bauteil', 330], ['Querschnitt', 170, 'end'], ['Stück', 110, 'end'], ['Länge', 160, 'end']], gruppen.map((g) => [g.b.buchstabe, NAME[g.b.rolle] || g.b.rolle_name, `${cm(Math.min(g.b.b, g.b.h))} × ${cm(Math.max(g.b.b, g.b.h))}`, String(g.n), `${cm(g.b.laenge)} cm`]).concat(latten), { g: 19, zh: 32 })
       const vm = [...su, ...so], vg = [...new Set(vm.map((q) => q.b.name))].map((t) => { const l = vm.filter((q) => q.b.name === t); return [l[0].b.buchstabe, `${cm(l[0].b.b * 10)} × ${Math.round(l[0].b.laenge)}`, 'Schwelle und Rähm', String(l.length)] })
       const zaehl = (l) => String(l.reduce((a, q) => a + q.b.teile.zyl.length, 0)), rest = [
-        ...(soe ? [[soe.b.buchstabe, '8 × 160', 'Sturzenden', zaehl(im('SOE'))]] : []), ...(sla ? [[sla.b.buchstabe, '6 × 120', im('SL').length ? 'Laibung und Brüstung' : 'Laibungsständer', zaehl(im('SLA'))]] : []),
+        ...(soe ? [[soe.b.buchstabe, '8 × 160', im('SL').length ? 'Sturz und Brüstung' : 'Sturzenden', zaehl(im('SOE'))]] : []), ...(sla ? [[sla.b.buchstabe, '6 × 120', 'Laibungsständer', zaehl(im('SLA'))]] : []),
         ...(all.length || im('TRL').length ? [['BJ', '3,1 × 90', 'Latten (Nägel)', zaehl([...all, ...im('TRL')])]] : [])]
       tabelle(o, 1000, y + 120, 'Schrauben und Nägel', [['Teil', 60], ['Maß', 130], ['wofür', 220], ['Stück', 90, 'end']], [...vg, ...rest], { g: 19, zh: 32 })
       return e + 10
