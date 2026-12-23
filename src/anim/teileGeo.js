@@ -57,6 +57,10 @@ export function fixWinding(g, m) {
   if (m.determinant() >= 0) return
   const idx = g.index
   if (idx) for (let i = 0; i < idx.count; i += 3) { const a = idx.getX(i + 1); idx.setX(i + 1, idx.getX(i + 2)); idx.setX(i + 2, a) }
+  else for (const at of Object.values(g.attributes)) {
+    const n = at.itemSize, w = at.array
+    for (let i = 0; i < at.count; i += 3) for (let j = 0; j < n; j++) { const a = (i + 1) * n + j, c = (i + 2) * n + j, t = w[a]; w[a] = w[c]; w[c] = t }
+  }
 }
 
 /**
@@ -115,11 +119,13 @@ export function partsGeometry(b, fein) {
     const ex = Rdir(k.slice(3, 6)).multiplyScalar(Math.max(k[12], 1) * MM)
     const ey = Rdir(k.slice(6, 9)).multiplyScalar(Math.max(k[13], 1) * MM)
     const ez = Rdir(k.slice(9, 12)).multiplyScalar(Math.max(k[14], 1.5) * MM)
-    const g = new THREE.BoxGeometry(1, 1, 1).translate(0.5, 0.5, 0.5)
+    const g = k[15] // schräg gesägt: Umriss statt Rechteck
+      ? new THREE.ExtrudeGeometry(new THREE.Shape(k[15].map(([a, c]) => new THREE.Vector2(a / k[12], c / k[13]))), { depth: 1, bevelEnabled: false })
+      : new THREE.BoxGeometry(1, 1, 1).translate(0.5, 0.5, 0.5)
     const m = new THREE.Matrix4().makeBasis(ex, ey, ez).setPosition(o)
     g.applyMatrix4(m)
     fixWinding(g, m)
-    gs.push(g.toNonIndexed())
+    gs.push(g.index ? g.toNonIndexed() : g)
   }
   if (!gs.length) return null
   for (const g of gs) { g.deleteAttribute('uv') }

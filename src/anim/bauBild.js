@@ -36,6 +36,7 @@ export function koerper(b, exp, { nur = null, achse = 0 } = {}) {
   } else {
     for (const [n, q] of (b.teile.quader || []).entries()) {
       if (nur && !nur.includes(n)) continue
+      if (q[15]) { out.push({ basis: q[15].map(([a, c]) => [0, 1, 2].map((i) => q[i] + q[3 + i] * a + q[6 + i] * c)), dir: q.slice(9, 12).map((v) => v * q[14]), n }); continue }
       const e = [0, 1, 2].map((i) => [0, 1, 2].map((j) => q[3 + 3 * i + j] * Math.max(q[12 + i], 1))); out.push({ ...prisma(q.slice(0, 3), e, laengste(e)), n })
     }
   }
@@ -50,6 +51,8 @@ export const ANSICHT = {
   querOst: { p: (q) => [-q[1], q[2], -q[0]], achse: 0 }, // Giebel Ost vom Dachraum aus: Süd rechts
   sued: { p: (q) => [q[0], q[2], -q[1]], achse: 1 }, // von Süden: West links
   nord: { p: (q) => [-q[0], q[2], q[1]], achse: 1 }, // von Norden: Ost links
+  west: { p: (q) => [-q[1], q[2], -q[0]], achse: 0 }, // von Westen: Nord links
+  ost: { p: (q) => [q[1], q[2], q[0]], achse: 0 }, // von Osten: Süd links
 }
 /** Blick senkrecht auf eine Dachseite (von außen), Traufe unten. S = Dachseite aus regieHilfe.dach() */
 export const aufDach = (S) => ({ p: (q) => { const [t, o] = S.T(q); return [S.v * q[0], t, o] }, achse: 0 })

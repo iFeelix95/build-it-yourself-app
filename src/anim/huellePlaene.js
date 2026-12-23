@@ -90,15 +90,15 @@ function fensterBlatt(plan, exp) {
 function schalungBlatt(plan, exp) {
   const teile = exp.bauteile.filter((b) => b.schritt === plan.step.id), S = schalung(teile, exp.bauteile)
   if (!S) return null
-  const { h, vor } = lageplan(plan, exp), { v, P, reihen: R, schr, vm, deck } = S, o = [], n = R.length, name = S.sued ? 'Süd' : 'Nord'
-  const seite = (b) => { const m = mitte(b); return Math.abs(m[1] - (S.sued ? h.y0 : h.y1)) < 420 }
+  const { h, vor } = lageplan(plan, exp), { v, P, reihen: R, schr, vm, deck, name, L, T, aus } = S, o = [], n = R.length, { giebel } = S
+  const seite = (b) => { const m = mitte(b); return Math.abs(m[T] - S.vor) < 420 }
   const rolle = (...r) => vor.filter((b) => r.includes(b.rolle) && (b.teile ? seite(b) : true))
   const wand = vor.filter((b) => /^W\d+$/.test(b.modul) && b.lage && !/Verbindung/.test(b.bauteilart) && seite(b))
-  const vorn = S.sued ? ANSICHT.sued : ANSICHT.nord, SENK = { p: (q) => [v * (q[1] - S.vor), q[2], q[0]], achse: 0 } // außen links
+  const vorn = ANSICHT[{ Süd: 'sued', Nord: 'nord', West: 'west', Ost: 'ost' }[name]], SENK = { p: (q) => [-aus * (q[T] - S.vor), q[2], q[L]], achse: L } // außen links
   const latte = S.latten.filter((q) => q.x1 - q.x0 < 60 && q.z0 < 10 && q.z1 > 2500).sort((a, b) => v * (a.x0 - b.x0))[2], xs = (latte.x0 + latte.x1) / 2
-  const Z = (x, r, z) => [x, S.vor - v * r, z], brettFarbe = ['#e0b080', '#7a4b1f'], zwei = ['#cf9a66', '#7a4b1f']
+  const Z = P, brettFarbe = ['#e0b080', '#7a4b1f'], zwei = ['#cf9a66', '#7a4b1f']
   const amSchnitt = (z0, z1) => S.bretter.filter((q) => q.x0 <= xs && q.x1 >= xs && q.z1 > z0 && q.z0 < z1)
-  const schraubenBei = (z0, z1) => schr.teile.zyl.map((q, i) => ({ q, i })).filter(({ q }) => Math.abs(q[0] - xs) < 3 && q[2] > z0 && q[2] < z1)
+  const schraubenBei = (z0, z1) => schr.teile.zyl.map((q, i) => ({ q, i })).filter(({ q }) => Math.abs(q[L] - xs) < 3 && q[2] > z0 && q[2] < z1)
   const schnitt = (k, z0, z1, sr = true) => {
     k.zeichne(wand, { schnitt: xs }).zeichne(rolle('FLA'), { schnitt: xs, farbe: ['#efe3cf', '#8a7350'] }).zeichne(rolle('FLP', 'SP', 'STB', 'HFT', 'LGT', 'DB'), { schnitt: xs, vm: false })
     k.zeichne([S.leiste], { schnitt: xs, farbe: zwei }); amSchnitt(z0, z1).forEach((q) => k.zeichne([q.b], { schnitt: xs, farbe: R.findIndex((r) => r.bretter.includes(q)) % 2 ? zwei : brettFarbe, rand: 2 }))
@@ -115,8 +115,9 @@ function schalungBlatt(plan, exp) {
       const k = bild(o, exp, { nr, t: `Seite ${name} von außen: ${n} Reihen, ${S.bretter.length} Bretter`, sub: 'Zahlen links = Reihe. Senkrechte Striche in den Reihen = Stöße, immer auf einer Latte und versetzt.', y, ansicht: vorn, f: [links - 260, -230, links + (x1 - x0) + 260, R[n - 1].z1 + 120], w: 1420, h: 760, x: 100, oben: 70 })
       k.zeichne(rolle('FEB', 'FLB', 'FEN', 'HTU', 'HST', 'HSF', 'FBA'), { art: 'leise' })
       R.forEach((r, i) => r.bretter.forEach((q) => k.zeichne([q.b], { farbe: i % 2 ? zwei : brettFarbe, rand: 1.6 })))
-      R.forEach((r, i) => { if (i % 2 === 0) k.nr([v > 0 ? x0 - 330 : x1 + 330, 0, (r.z0 + r.z1) / 2], r.nr, { r: 13, fill: i ? undefined : AKZENT }) })
-      k.pfeil([v > 0 ? x0 + 100 : x1 - 100, 0, -170], [v > 0 ? x0 + 1700 : x1 - 1700, 0, -170]).label([v > 0 ? x0 + 1800 : x1 - 1800, 0, -170], 'hier anfangen, von links nach rechts', { an: 'start', farbe: AKZENT, fett: true })
+      if (giebel) k.zeichne(rolle('OGB'), { farbe: ['#f4f1ea', '#8a7350'], deck: 0.85 })
+      R.forEach((r, i) => { if (i % 2 === 0) k.nr(P(v > 0 ? x0 - 330 : x1 + 330, 0, (r.z0 + r.z1) / 2), r.nr, { r: 13, fill: i ? undefined : AKZENT }) })
+      k.pfeil(P(v > 0 ? x0 + 100 : x1 - 100, 0, -170), P(v > 0 ? x0 + 1700 : x1 - 1700, 0, -170)).label(P(v > 0 ? x0 + 1800 : x1 - 1800, 0, -170), 'hier anfangen, von links nach rechts', { an: 'start', farbe: AKZENT, fett: true })
       return k.y1 + 40
     }],
     ['Zuschnitt', (y, nr) => {
@@ -130,16 +131,24 @@ function schalungBlatt(plan, exp) {
       const b0 = R[0].bretter[0], sr = schraubenBei(-40, 125), so = sr.filter(({ q }) => q[2] > 60)[0], su = sr.filter(({ q }) => q[2] > 15 && q[2] < 60)[0]
       const k = schnitt(bild(o, exp, { nr, t: 'Schnitt unten: Anfangsleiste und erste Reihen', sub: 'Außen ist links. Geschnitten durch eine Latte. Hinter den Brettern steigt Luft auf.', y, ansicht: SENK, f: [-70, -70, 150, 270], w: 620, h: 900, x: 480, oben: 50 }), -100, 270)
       const pl = exp.decken && exp.decken.find((d) => d.art === 'bodenplatte')
-      if (pl) { const py = pl.kontur.map((q) => q[1]), rand = v * ((S.sued ? Math.min(...py) : Math.max(...py)) - S.vor), a = k.auf([rand, 0]), b = k.auf([150, -70]); rect(o, a[0], a[1], b[0], b[1], '#dcdad6', '#8b8780', 1.4) }
+      if (pl) { const py = pl.kontur.map((q) => q[T]), rand = -aus * ((aus < 0 ? Math.min(...py) : Math.max(...py)) - S.vor), a = k.auf([rand, 0]), b = k.auf([150, -70]); rect(o, a[0], a[1], b[0], b[1], '#dcdad6', '#8b8780', 1.4) }
       k.label(Z(xs, 62, 262), 'außen', { fett: true, farbe: AKZENT, dy: 10 })
-      k.mass(Z(xs, 41, z0), Z(xs, 41, R[1].z0), `${cm2(deck)} von Reihe zu Reihe`, { ab: 110 }).mass(Z(xs, 41, R[1].z0), Z(xs, 41, b0.zt), `${cm(S.ueber)} überlappt`, { ab: 60 })
+      k.mass(Z(xs, 41, z0), Z(xs, 41, R[1].z0), `${cm(Math.round(deck))} von Reihe zu Reihe`, { ab: 110 }).mass(Z(xs, 41, R[1].z0), Z(xs, 41, b0.zt), `${cm(S.ueber)} überlappt`, { ab: 60 })
       k.mass(Z(xs, -60, z0), Z(xs, -60, 0), '2', { ab: -230 })
       k.hin(Z(xs, 8, z0 + 30), -260, 80, ['Anfangsleiste', '1,5 × 4,5 cm'], { chip: cw }).hin(Z(xs, -15, 215), 300, -20, ['Latte 3 × 5,', 'daneben Luft']).hin(Z(xs, -60, 160), 260, 20, 'Holzfaser').hin(Z(xs, -120, -35), 120, 10, 'Bodenplatte')
       if (so) k.hin(so.q.slice(0, 3), -330, -40, ['obere Schraube: 1,7 cm', 'unter der Brettkante'], { chip: kb })
       if (su) k.hin(su.q.slice(0, 3), -250, 10, [`untere Schraube: ${cm(Math.round(S.unten / 5) * 5)} cm`, 'über der Unterkante'], { chip: kb })
       return k.y1 + 40
     }],
-    ['Traufe', (y, nr) => {
+    giebel ? ['Giebel', (y, nr) => {
+      const r0 = R.findIndex((r, i) => i && Math.max(...r.bretter.map((q) => q.x1)) - Math.min(...r.bretter.map((q) => q.x0)) < S.l.x1 - S.l.x0 - 20), a = R[r0], xa = (r) => (v > 0 ? Math.min(...r.bretter.map((q) => q.x0)) : Math.max(...r.bretter.map((q) => q.x1))), x = xa(a), o0 = v > 0 ? x : -x
+      const k = bild(o, exp, { nr, t: 'Am Dachrand: schräg sägen', sub: 'Von außen. Orange = Ortgangbrett, es sitzt schon 6 cm vor der Schalung und verdeckt die Brettenden.', y, ansicht: vorn, f: [o0 - 560, a.z0 - 300, o0 + 1000, a.z0 + 620], w: 1000, h: 600, x: 90, oben: 60 })
+      k.zeichne(rolle('FEB'), { art: 'leise' }); R.forEach((r, i) => r.bretter.forEach((q) => k.zeichne([q.b], { farbe: i % 2 ? zwei : brettFarbe, rand: 1.6 })))
+      k.zeichne(rolle('OGB'), { farbe: ['none', AKZENT], rand: 3 })
+      k.mass(P(xa(a), 0, R[r0 + 1].z0), P(xa(R[r0 + 1]), 0, R[r0 + 1].z0), cm(Math.abs(xa(R[r0 + 1]) - xa(a))), { ab: 60 })
+      liste(o, k.x1 + 60, k.y0 + 20, 'Merken', [['Säge auf 30° stellen,', 'gleicher Winkel für', 'alle Reihen'], ['Länge in der Liste =', 'untere Brettkante, dort', 'anreißen und schräg', 'nach oben sägen'], ['Von unten hinter das', 'Ortgangbrett schieben,', '1 cm Luft zum Dach'], ['Schnittkanten streichen']])
+      return k.y1 + 30
+    }] : ['Traufe', (y, nr) => {
       const zo = R[n - 1].z1, k = schnitt(bild(o, exp, { nr, t: 'Schnitt oben an der Traufe', sub: 'Die letzte Reihe passt mit voller Brettbreite. Der Spalt darüber bleibt offen.', y, ansicht: SENK, f: [-240, zo - 260, 160, zo + 130], w: 860, h: 780, x: 360, oben: 50 }), zo - 300, zo + 10)
       k.hin(Z(xs, 25, zo + 8), -230, -60, ['hier strömt die Luft', 'heraus: 2 cm frei lassen']).hin(Z(xs, 30, zo - 30), -260, 50, 'letzte Reihe', { chip: cw })
       return k.y1 + 30
@@ -147,7 +156,7 @@ function schalungBlatt(plan, exp) {
     ['Kontrolle', (y, nr) => {
       titel(o, String(nr), M, y + 40, 'Fertig, wenn alles stimmt')
       const a = liste(o, 90, y + 90, 'Bretter', [['jede Reihe waagerecht, alle 5 Reihen nachgemessen'], ['kein Stoß direkt über dem anderen'], ['3 mm Luft an jedem Stoß und an der Laibung'], ['alle Schnittkanten gestrichen']], { haken: true })
-      liste(o, 820, y + 90, 'Schrauben und Luft', [['je Latte zwei Schrauben, Köpfe bündig'], ['unten Lüftungsprofil frei, 30 cm Abstand zum Boden'], ['oben 2 cm Luft unter dem Dach']], { haken: true })
+      liste(o, 820, y + 90, 'Schrauben und Luft', [['je Latte zwei Schrauben, Köpfe bündig'], ['unten Lüftungsprofil frei, 30 cm Abstand zum Boden'], [giebel ? 'am Dachrand keine Brettenden zu sehen' : 'oben 2 cm Luft unter dem Dach']], { haken: true })
       return a + 10
     }],
   ])
@@ -155,4 +164,4 @@ function schalungBlatt(plan, exp) {
 }
 const zahl1 = (q) => Math.round(q).toLocaleString('de-DE')
 
-export const BLATT_HUELLE = { 'HU.02': fensterBlatt, 'HU.08': schalungBlatt }
+export const BLATT_HUELLE = { 'HU.02': fensterBlatt, 'HU.08': schalungBlatt, 'HU.09': schalungBlatt, 'HU.10': schalungBlatt, 'HU.11': schalungBlatt }
