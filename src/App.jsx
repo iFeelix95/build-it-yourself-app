@@ -18,15 +18,15 @@ function HouseLogo() {
 }
 
 /** Adresse: leer = Übersicht, #anleitung/ba02-w1 = Anleitung, #import-test = Prüfseite für Revit-Exporte (nicht verlinkt) */
-function leseRoute() {
-  const h = decodeURIComponent(window.location.hash.slice(1))
+function leseRoute(hash = window.location.hash.slice(1)) {
+  const h = decodeURIComponent(hash)
   if (h === 'import-test') return { screen: 'import-test', id: null }
   const m = /^anleitung\/(.+)$/.exec(h)
   return m ? { screen: 'guide', id: m[1] } : { screen: 'menu', id: null }
 }
 
 export default function App() {
-  const [route, setRoute] = useState(leseRoute)
+  const [route, setRoute] = useState(() => leseRoute())
   // Gewähltes Modul. Steht es nur in der Adresse (neu geladen, Zurück-Taste), wird es unten im Export gesucht.
   const [gewaehlt, setGewaehlt] = useState(null)
   // Position in der Modulübersicht (Etappe → Bauabschnitt), bleibt beim Wechsel zur Anleitung erhalten
@@ -47,8 +47,10 @@ export default function App() {
 
   const geheZu = useCallback((hash) => {
     if (window.location.hash.slice(1) === hash) return
-    window.history.pushState(null, '', `${window.location.pathname}${window.location.search}${hash ? `#${hash}` : ''}`)
-    setRoute(leseRoute())
+    try {
+      window.history.pushState(null, '', `${window.location.pathname}${window.location.search}${hash ? `#${hash}` : ''}`)
+    } catch { /* eingebettete Vorschau: Adresse bleibt, die Seite wechselt trotzdem */ }
+    setRoute(leseRoute(hash))
   }, [])
 
   const openModule = (module) => {
