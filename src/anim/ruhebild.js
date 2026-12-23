@@ -21,11 +21,12 @@ const vs = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( positi
 
 /**
  * @param {{ renderer, scene, camera, sun, umkreis: number, mitte: THREE.Vector3, fenster: THREE.Vector3,
- *           bilder?: number, blende?: number, raumlicht?: number }} o
- *   umkreis/mitte = Bereich (m), in dem Himmelslicht Schatten wirft · blende = Radius der Linse (m)
+ *           himmel?: number, bilder?: number, raumlicht?: number, genauer?: boolean }} o
+ *   umkreis/mitte = Bereich (m), in dem Raumlicht Schatten wirft · himmel = Anteil, der von überall oben kommt (Rest: Fensterseite)
  *   fenster = Richtung zum Licht · raumlicht = seine Stärke. Im bewegten Bild kommt es fest aus dieser Richtung
+ *   genauer = Schatten im bewegten Bild jedes Mal neu rechnen, sonst nur jedes dritte Bild (Handy)
  */
-export function createRuhebild({ renderer, scene, camera, sun, mitte, umkreis, fenster, bilder = 128, blende = 0.0025, raumlicht = 3.6 }) {
+export function createRuhebild({ renderer, scene, camera, sun, mitte, umkreis, fenster, himmel = 0.25, bilder = 128, raumlicht = 3.6, genauer = true }) {
   const genau = !!renderer.extensions.get('EXT_color_buffer_float')
   const typ = genau ? THREE.FloatType : THREE.HalfFloatType
   const ziel = (t, depth) => new THREE.WebGLRenderTarget(2, 2, { type: t, depthBuffer: depth, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter })
@@ -42,18 +43,18 @@ export function createRuhebild({ renderer, scene, camera, sun, mitte, umkreis, f
     fragmentShader: 'uniform sampler2D bild; uniform float deckung; varying vec2 vUv; void main() { gl_FragColor = vec4( texture2D( bild, vUv ).rgb, 1.0 );\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\ngl_FragColor.a = deckung; }',
   }))
 
-  const schatten = Math.min(2048, renderer.getPixelRatio() > 1.5 ? 2048 : 1024)
+  const schatten = genauer || umkreis > 5 ? 2048 : 1024
   const licht = new THREE.DirectionalLight('#fbf6ee', raumlicht * 1.25)
   licht.castShadow = true
   const key = fenster.clone().normalize(), heim = mitte.clone().addScaledVector(key, umkreis * 3)
   licht.position.copy(heim)
-  licht.shadow.mapSize.set(schatten, schatten); licht.shadow.radius = 2; licht.shadow.bias = -0.0004; licht.shadow.normalBias = 0.012
+  licht.shadow.mapSize.set(schatten, schatten); licht.shadow.radius = 2; licht.shadow.bias = -0.0004; licht.shadow.normalBias = 0.004 * umkreis; licht.shadow.autoUpdate = false; licht.shadow.needsUpdate = true
   Object.assign(licht.shadow.camera, { left: -umkreis, right: umkreis, top: umkreis, bottom: -umkreis, near: 0.1, far: umkreis * 6 })
   licht.target.position.copy(mitte)
   scene.add(licht, licht.target)
 
   const pos = new THREE.Vector3(), quat = new THREE.Quaternion(), sonne = new THREE.Vector3(), re = new THREE.Vector3(), ob = new THREE.Vector3(), vorn = new THREE.Vector3(), fokus = new THREE.Vector3()
-  let n = 0, b = 2, h = 2
+  let n = 0, b = 2, h = 2, veraltet = true, takt = 0
 
   return {
     get anzahl() { return n },
@@ -61,6 +62,8 @@ export function createRuhebild({ renderer, scene, camera, sun, mitte, umkreis, f
     /** Anteil, mit dem das Ruhebild das Echtzeitbild schon verdeckt */
     get deckung() { const x = Math.min(1, Math.max(0, (n - 6) / 26)); return x * x * (3 - 2 * x) },
     neustart() { n = 0 },
+    /** vor jedem Echtzeitbild: Schatten des Raumlichts auffrischen */
+    vorEchtzeit() { if (veraltet || genauer || ++takt % 3 === 0) licht.shadow.needsUpdate = true; veraltet = false },
     setSize(w, hh) {
       const v = renderer.getPixelRatio(); b = Math.max(2, Math.round(w * v)); h = Math.max(2, Math.round(hh * v))
       for (const z of [einzel, summe, neu]) z.setSize(b, h)
@@ -71,18 +74,18 @@ export function createRuhebild({ renderer, scene, camera, sun, mitte, umkreis, f
       if (n >= bilder) return
       pos.copy(camera.position); quat.copy(camera.quaternion); sonne.copy(sun.position)
       // Auge auf der Linse verschieben, Blick bleibt auf der scharfen Ebene
-      const r = blende * Math.sqrt(folge(n, 0)), w = folge(n, 1) * 2 * Math.PI
+      const r = Math.min(0.006, 0.00125 * abstand) * Math.sqrt(folge(n, 0)), w = folge(n, 1) * 2 * Math.PI
       re.set(1, 0, 0).applyQuaternion(quat); ob.set(0, 1, 0).applyQuaternion(quat); vorn.set(0, 0, -1).applyQuaternion(quat)
       fokus.copy(pos).addScaledVector(vorn, abstand)
       camera.position.addScaledVector(re, r * Math.cos(w)).addScaledVector(ob, r * Math.sin(w))
       camera.up.copy(ob); camera.lookAt(fokus); camera.up.set(0, 1, 0)
       camera.setViewOffset(b, h, folge(n, 2) - 0.5, folge(n, 3) - 0.5, b, h)
       camera.updateMatrixWorld()
-      // Raumlicht: drei Viertel aus einem Kegel um das Fenster, ein Viertel von überall oben
+      // Raumlicht: ein Teil aus einem Kegel um das Fenster, der Rest von überall oben
       const y = 0.1 + 0.9 * folge(n, 4), p = n * 2.399963, q = Math.sqrt(1 - y * y)
       re.set(q * Math.cos(p), y, q * Math.sin(p))
-      if (n % 4) { re.multiplyScalar(0.42).add(key).normalize(); re.y = Math.max(re.y, 0.08) }
-      licht.position.copy(mitte).addScaledVector(re.normalize(), umkreis * 3); licht.intensity = raumlicht
+      if ((n * 0.618034) % 1 >= himmel) { re.multiplyScalar(0.42).add(key).normalize(); re.y = Math.max(re.y, 0.08) }
+      licht.position.copy(mitte).addScaledVector(re.normalize(), umkreis * 3); licht.intensity = raumlicht; licht.shadow.needsUpdate = veraltet = true
       // Sonne: weiche Halbschatten
       const d = sun.position.distanceTo(sun.target.position) * 0.018
       sun.position.add(re.set(folge(n, 2) - 0.5, folge(n, 3) - 0.5, folge(n, 0) - 0.5).multiplyScalar(2 * d))

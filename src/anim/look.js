@@ -19,11 +19,12 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { asset } from '../utils/asset'
+import { createRuhebild } from './ruhebild'
 
 /** Wände mit dem neuen Look: erst W1 (Felix 18.12.2026), seit 21.12.2026 alle Wände W1, W2 … */
 export const LOOK_WAENDE = /^W\d+$/
 /** weitere Szenen mit dem neuen Look (Decke + Dach, 21.12.2026) */
-export const LOOK_SZENEN = ['dach']
+export const LOOK_SZENEN = ['dach', 'vorwand']
 
 const KEY = 'biy-3d-qualitaet'
 const params = () => { try { return new URLSearchParams(window.location.search) } catch { return new URLSearchParams() } }
@@ -311,6 +312,30 @@ export function createLook({ renderer, scene, camera, sun, hemi, quality, azimut
     composer.addPass(new OutputPass())
   }
   let disposed = false
+
+  /* Fotografisches Licht (Felix 23.12.2026): Raumlicht mit echtem Schatten, natürliche Farben, Ruhebild (ruhebild.js) */
+  let ruhe = null, fokus = null, abdruck = 0, still = 0
+  const summen = new WeakMap() // je InstancedMesh: [Version, Summe]
+  /** Fingerabdruck des Bildes: gleich = nichts bewegt sich, kein Teil blendet, keine Textur kam dazu */
+  function stand() {
+    let h = geladen
+    const mix = (x) => { h = (Math.imul(h, 31) + Math.round(x * 2e4)) | 0 }
+    const { position: p, quaternion: q } = camera
+    mix(p.x); mix(p.y); mix(p.z); mix(q.x); mix(q.y); mix(q.z); mix(q.w); mix(camera.fov); mix(camera.aspect)
+    const farbe = (m) => { mix(m.id); mix(m.opacity); if (m.color) { mix(m.color.r); mix(m.color.g); mix(m.color.b) } if (m.emissive) mix(m.emissiveIntensity * (m.emissive.r + m.emissive.g)) }
+    scene.traverseVisible((o) => {
+      if (o === sky || o.isLight) return
+      mix(o.id); mix(o.position.x); mix(o.position.y); mix(o.position.z); mix(o.quaternion.x); mix(o.quaternion.y); mix(o.quaternion.z); mix(o.scale.x)
+      if (o.geometry) { mix(o.geometry.id); mix(Math.min(o.geometry.drawRange.count, 1e6)) }
+      if (Array.isArray(o.material)) o.material.forEach(farbe); else if (o.material) farbe(o.material)
+      if (o.isInstancedMesh) {
+        const a = o.instanceMatrix, alt = summen.get(o)
+        if (!alt || alt[0] !== a.version) { let s = 0; for (let i = 0; i < a.array.length; i++) s += a.array[i] * (1 + (i % 97)); summen.set(o, [a.version, s]) }
+        mix(summen.get(o)[1]); mix(o.count)
+      }
+    })
+    return h
+  }
   if (import.meta.env.DEV) window.__look = { sun, sunDir, scene, renderer, camera }
   return {
     quality,
@@ -318,19 +343,40 @@ export function createLook({ renderer, scene, camera, sun, hemi, quality, azimut
     get geladen() { return geladen },
     sunDir,
     aimSun,
+    /**
+     * Fotografisches Licht einschalten.
+     * @param {{ mitte: THREE.Vector3, umkreis: number, fenster: THREE.Vector3, himmel?: number, raumlicht?: number,
+     *           belichtung?: number, abstand?: () => number }} f abstand = Entfernung, auf die scharf gestellt wird
+     */
+    foto({ mitte, umkreis, fenster, himmel, raumlicht, belichtung = 1.45, abstand }) {
+      renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = belichtung
+      scene.environmentIntensity *= 0.32
+      ruhe = createRuhebild({ renderer, scene, camera, sun, mitte, umkreis, fenster, himmel, raumlicht, genauer: hoch, bilder: hoch ? 128 : 72 })
+      fokus = abstand
+    },
+    /** Hintergrund ohne Landschaft (Innenraum) */
+    ohneHimmel() { sky.visible = false },
     terrain,
     upgrade,
     setSize(w, h) {
+      if (ruhe) ruhe.setSize(w, h)
       if (!composer) return
       composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h)
     },
     render() {
       sky.position.copy(camera.position)
-      if (composer) composer.render(); else renderer.render(scene, camera)
+      if (!ruhe) { if (composer) composer.render(); else renderer.render(scene, camera); return }
+      camera.updateMatrixWorld()
+      const s = stand()
+      if (s !== abdruck) { abdruck = s; still = 0; ruhe.neustart() } else still++
+      if (ruhe.fertig) return // Bild steht und ist fertig: nichts mehr zeichnen
+      if (ruhe.deckung < 1) { ruhe.vorEchtzeit(); if (composer) composer.render(); else renderer.render(scene, camera) }
+      if (still > 1) { ruhe.schritt(fokus ? fokus() : 3); ruhe.render() }
     },
     dispose() {
       disposed = true
       disposables.forEach((t) => t.dispose())
+      if (ruhe) ruhe.dispose()
       sky.geometry.dispose(); sky.material.dispose()
       if (composer) { composer.passes.forEach((p) => p.dispose && p.dispose()); composer.dispose() }
     },

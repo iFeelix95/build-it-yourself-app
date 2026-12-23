@@ -18,7 +18,6 @@ import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/Buff
 import { boxUV, createLook, getQuality, planarUV, rnd, tileFor } from './look'
 import { fixWinding, MM, OBERFLAECHE, partsGeometry, R, Rdir } from './teileGeo'
 import { createOverlay } from './overlay'
-import { createRuhebild } from './ruhebild'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
 const clamp = (x) => (x < 0 ? 0 : x > 1 ? 1 : x)
@@ -88,10 +87,7 @@ export function createDetailScene(container, hooks = {}, source) {
   const look = createLook({ renderer, scene, camera, sun, hemi, quality, azimuth: Math.atan2(1, -0.75) })
   Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 0.5 })
   look.aimSun(mitte, 20)
-  // Fotografischer Farbumfang: helle Flächen laufen weich aus, Holz und Blau werden nicht bonbonfarben
-  renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.45
-  const ruhe = createRuhebild({ renderer, scene, camera, sun, mitte, umkreis: 3, fenster: richtung([-1.1, -0.8, 1.15]) })
-  scene.environmentIntensity *= 0.32; hemi.intensity = 0
+  look.foto({ mitte, umkreis: 3, fenster: richtung([-1.1, -0.8, 1.15]), abstand: () => camera.position.distanceTo(controls.target) })
   const overlay = createOverlay(container, camera)
   const rand = rnd(11)
 
@@ -392,32 +388,14 @@ export function createDetailScene(container, hooks = {}, source) {
   function resize() {
     const w = container.clientWidth, h = container.clientHeight
     if (!w || !h) return
-    renderer.setSize(w, h, false); look.setSize(w, h); ruhe.setSize(w, h); camera.aspect = w / h
+    renderer.setSize(w, h, false); look.setSize(w, h); camera.aspect = w / h
     // Waagerechter Bildausschnitt bleibt auch im Hochformat erhalten
     const quer = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(44 / 2)) * 1.5)
     camera.fov = camera.aspect >= 1.5 ? 44 : Math.min(74, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(quer / 2) / camera.aspect)))
     camera.updateProjectionMatrix()
   }
   const ro = new ResizeObserver(resize); ro.observe(container)
-  /** Fingerabdruck des Bildes: ändert er sich, bewegt sich etwas und das Ruhebild beginnt von vorn */
-  let abdruck = '', still = 0
-  function stand() {
-    const z = [...camera.position.toArray(), ...camera.quaternion.toArray(), camera.fov, look.geladen]
-    for (const o of OBJ.values()) { const m = o.children[0].material; z.push(o.position.x + 3 * o.position.y + 7 * o.position.z, m.opacity, m.emissiveIntensity, m.color.r) }
-    for (const w of waende) z.push(+w.gruppe.visible)
-    for (const k of schrauben.values()) z.push(k.im.visible ? clamp((state.t - k.s) / (k.takt * k.sitz.length + k.dauer)) : -1)
-    return z.map((x) => x.toFixed(4)).join()
-  }
-  function zeichne() {
-    camera.updateMatrixWorld(); sichtFrei()
-    const s = stand()
-    if (s !== abdruck) { abdruck = s; still = 0; ruhe.neustart() } else still++
-    if (!ruhe.fertig) {
-      if (ruhe.deckung < 1) look.render()
-      if (still > 1) { ruhe.schritt(camera.position.distanceTo(controls.target)); ruhe.render() }
-    }
-    overlay.render()
-  }
+  function zeichne() { camera.updateMatrixWorld(); sichtFrei(); look.render(); overlay.render() }
 
   let raf = 0, last = performance.now(), alive = true
   function loop(now) {
@@ -460,7 +438,7 @@ export function createDetailScene(container, hooks = {}, source) {
     /** nur für Tests: Zeitpunkt setzen und sofort zeichnen */
     renderAt(t, bilder = 1) { state.t = t; apply(); for (let i = 0; i < bilder; i++) zeichne() },
     dispose() {
-      alive = false; cancelAnimationFrame(raf); ro.disconnect(); controls.dispose(); overlay.dispose(); ruhe.dispose()
+      alive = false; cancelAnimationFrame(raf); ro.disconnect(); controls.dispose(); overlay.dispose()
       renderer.domElement.removeEventListener('pointerdown', onDown)
       renderer.domElement.removeEventListener('pointerup', onUp)
       scene.traverse((o) => {
