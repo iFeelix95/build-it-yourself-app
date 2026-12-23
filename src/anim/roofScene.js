@@ -323,7 +323,7 @@ export function createRoofScene(container, hooks = {}, source) {
     m.userData.part = b
     if (b.bauteilart === 'Gerüst') { m.userData.seite = geruestSeite(b, haus); m.receiveShadow = true; m.castShadow = b.rolle !== 'GRN' }
     m.visible = false
-    if (b.bauteilart === 'Beplankung' && b.profil) { // Plattenkanten nachziehen, sonst verschwimmen die Fugen
+    if ((b.bauteilart === 'Beplankung' && b.profil) || b.rolle === 'FSB') { // Plattenkanten nachziehen, sonst verschwimmen die Fugen
       const eg = new THREE.EdgesGeometry(geo, 30)
       geos.push(eg)
       m.add(new THREE.LineSegments(eg, kantenMat))

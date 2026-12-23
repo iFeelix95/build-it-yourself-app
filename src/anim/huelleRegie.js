@@ -172,4 +172,152 @@ function fensterEinsetzen(step, teile, h, alle, exp) {
   ] }
 }
 
-export const DREHBUCH_HUELLE = { 'HU.02': fensterEinsetzen }
+/**
+ * Stülpschalung einer Traufseite in eigenen Koordinaten: u = nach rechts (von außen gesehen), z = Höhe, r = Abstand vor der
+ * Lattenvorderkante. Reihen von unten nach oben, je Reihe Bretter von links nach rechts mit ihren Schrauben.
+ */
+export function schalung(teile, alle) {
+  const leiste = teile.find((b) => b.rolle === 'FAL'), schr = teile.find((b) => b.rolle === 'FSS'), br = teile.filter((b) => b.rolle === 'FSB')
+  if (!leiste || !schr || !br.length || teile.some((b) => b.rolle === 'FGA')) return null
+  const sued = leiste.teile.quader[0][1] < 1000, v = sued ? 1 : -1
+  const ecken = (q) => [0, 1].flatMap((i) => [0, 1].flatMap((j) => [0, 1].map((k) => [0, 1, 2].map((a) => q[a] + i * q[3 + a] * q[12] + j * q[6 + a] * q[13] + k * q[9 + a] * q[14]))))
+  const huelle = (qs) => { const p = qs.flatMap(ecken), g = (i, f) => f(...p.map((q) => q[i])); return { x0: g(0, Math.min), x1: g(0, Math.max), y0: g(1, Math.min), y1: g(1, Math.max), z0: g(2, Math.min), z1: g(2, Math.max) } }
+  const l = huelle(leiste.teile.quader), vor = sued ? l.y1 : l.y0
+  // zt = hintere obere Kante (liegt an der Latte), z1 = vordere
+  const q1 = br[0].teile.quader[0], dick = [0, 1, 2].find((i) => Math.abs(q1[12 + i] - 19) < 1), neigung = Math.asin(Math.min(1, Math.abs(q1[5 + 3 * dick])))
+  const bretter = br.map((b) => ({ b, ...huelle(b.teile.quader), zt: huelle(b.teile.quader).z1 - 19 * Math.sin(neigung), stuecke: b.teile.quader.length })).sort((a, c) => a.z0 - c.z0)
+  const reihen = []
+  for (const q of bretter) { const r = reihen[reihen.length - 1]; if (r && Math.abs(r.z0 - q.z0) < 12 && Math.abs(r.z1 - q.z1) < 12) r.bretter.push(q); else reihen.push({ z0: q.z0, z1: q.z1, bretter: [q] }) }
+  // ausgeklinkte Bretter liegen mit ihrer Hülle in derselben Reihe
+  reihen.forEach((r, i) => { r.nr = i + 1; r.bretter.sort((a, c) => v * (a.x0 - c.x0)); r.bretter.forEach((q) => { q.schrauben = [] }) })
+  const fuss = []
+  schr.teile.zyl.forEach((q, i) => {
+    if (Math.abs(q[1] - vor) < 17 && q[2] < l.z1) { fuss.push(i); return }
+    const r = reihen.filter((w) => q[2] > w.z0 + 24 && q[2] < w.z1 + 2).sort((a, c) => c.z0 - a.z0)[0]
+    const t = r && r.bretter.find((w) => q[0] > w.x0 - 1 && q[0] < w.x1 + 1)
+    if (t) t.schrauben.push(i); else fuss.push(i)
+  })
+  const vm = (i) => schr.teile.zyl[i]
+  for (const t of bretter) t.schrauben.sort((a, c) => v * (vm(a)[0] - vm(c)[0]) || vm(a)[2] - vm(c)[2])
+  fuss.sort((a, c) => v * (vm(a)[0] - vm(c)[0]))
+  const ueber = bretter[0].zt - reihen[1].z0, unten = vm(reihen[0].bretter[0].schrauben.sort((a, c) => vm(a)[2] - vm(c)[2])[0])[2] - reihen[0].z0
+  for (const t of reihen[0].bretter) t.schrauben.sort((a, c) => v * (vm(a)[0] - vm(c)[0]) || vm(a)[2] - vm(c)[2])
+  return { ueber, unten, sued, v, leiste, schr, fuss, reihen, bretter, vor, l, vm, deck: reihen[1].z0 - reihen[0].z0, P: (x, r, z) => [x, vor - v * r, z],
+    latten: alle.filter((b) => b.rolle === 'FLA').map((b) => ({ b, ...huelle(b.teile ? b.teile.quader : []) })).filter((q) => Math.abs((q.y0 + q.y1) / 2 - vor) < 60) }
+}
+
+function stuelpschalung(step, teile, h, alle) {
+  const S = schalung(teile, alle)
+  if (!S) return null
+  const { P, v, reihen: R, schr, leiste, vm, deck } = S, n = R.length, name = S.sued ? 'Süd' : 'Nord'
+  const xl = S.sued ? S.l.x0 : S.l.x1, X = (d) => xl + v * d // d mm rechts vom linken Ende
+  const ohne = ['Süd', 'Nord', 'West', 'Ost'], k = leiste.buchstabe, ks = schr.buchstabe
+  const erstes = R[0].bretter[0], zweites = R[1].bretter[0]
+  const weit = { pos: P(X(-2500), 7600, 2900), ziel: P(X(4600), 0, 1150) }
+  const links = { pos: P(X(-1500), 3900, 1500), ziel: P(X(2300), 0, 450) }
+  const nah = { pos: P(X(-330), 640, 330), ziel: P(X(210), 10, 95) }
+  const q0 = leiste.teile.quader, li = q0.map((q, i) => ({ q, i })).sort((a, b) => v * (a.q[0] - b.q[0]))
+  const vonVorn = P(0, 260, 0).map((w, i) => w - P(0, 0, 0)[i])
+  const auf = (b, start, dauer = 0.6) => ({ b, start, dauer, von: [vonVorn[0], vonVorn[1], 90] })
+  const s1 = erstes.schrauben, x1 = vm(s1[0])[0], paar = s1.filter((i) => Math.abs(vm(i)[0] - x1) < 5)
+  // Reihe mit ausgeklinktem Brett (unter dem ersten Fenster) und die letzte Reihe bekommen eigene Kapitel
+  const klink = R.find((r) => r.bretter.some((q) => q.stuecke > 1)), kb = klink && klink.bretter.find((q) => q.stuecke > 1)
+  const letzte = R[n - 1]
+  const reiheBauen = (r, t0, je) => r.bretter.flatMap((q, i) => [auf(q.b, t0 + i * je, Math.min(0.6, je * 1.6)), ...(q.schrauben.length ? [{ b: schr, teil: q.schrauben, start: t0 + i * je + Math.min(0.55, je * 1.2), dauer: 0.3 }] : [])])
+  const block = (rs) => { const je = Math.max(0.12, Math.min(0.3, 9 / rs.reduce((a, r) => a + r.bretter.length, 0))); let t = 0.3; const w = []; for (const r of rs) { w.push(...reiheBauen(r, t, je)); t += r.bretter.length * je } return { w, dauer: t + 1.4 } }
+  const ik = klink ? klink.nr - 1 : 2, unten = block(R.slice(2, ik)), oben = block(R.slice(ik + 1, n - 1))
+  const wer = (nr, d) => ({ nr, pos: [X(d), P(0, 620, 0)[1], -250], blick: [X(d), S.vor] })
+  const dachhaut = [...new Set(alle.filter((b) => /^DH\./.test(b.schritt || '')).map((b) => b.rolle)), 'FLP']
+  const buch = [
+    {
+      titel: 'Überblick', dauer: 6, kamera: weit, ohne,
+      text: `Seite ${name}: ${n} Reihen Bretter (${k}), von unten nach oben. Latten, Eckbretter und Laibungen sitzen schon. Ihr beginnt unten links.`,
+      fahnen: [
+        { an: P(X(0), 20, 60), text: 'hier anfangen', dx: -50, dy: 90 },
+        { an: P(X(-90), 45, 1700), text: 'Eckbrett: Bretter stoßen stumpf an', dx: -40, dy: -110 },
+        ...(S.latten.length ? [{ an: P((S.latten[4] || S.latten[0]).x0, 0, 1500), text: 'senkrechte Latten, dahinter Luft', dx: 90, dy: -120 }] : []),
+      ],
+    },
+    {
+      titel: 'Anfangsleiste', dauer: 8, kamera: nah, ohne,
+      text: `Leiste aus Brettresten (15 mm dick, 4,5 cm hoch) unten auf die Latten schrauben, je Latte eine Schraube (${ks}). Sie hält das erste Brett schräg.`,
+      bewegungen: [...li.map(({ i }, j) => ({ b: leiste, teil: i, start: 0.5 + j * 0.5, dauer: 1, von: vonVorn })), ...S.fuss.map((i, j) => ({ b: schr, teil: i, start: 2.2 + Math.min(j * 0.6, 3.6), dauer: 0.5 }))],
+      masse: [{ a: P(X(60), 18, S.l.z0), b: P(X(60), 18, 0), text: `${cm(-S.l.z0)} cm`, dx: -44, ab: 2 }],
+      fahnen: [{ an: P(X(170), 15, 0), text: 'Oberkante Bodenplatte', dx: 90, dy: 80, ab: 2 }, { an: P(X(420), 15, 12), text: 'Anfangsleiste', chip: k, dx: 60, dy: -110, ab: 1.6 }],
+    },
+    {
+      titel: 'Erstes Brett anlegen', dauer: 7, kamera: nah, ohne,
+      text: 'Brett an das Eckbrett schieben. Oben liegt es an der Latte an, unten auf der Leiste. Unterkanten bündig, waagerecht nach der Schnur.',
+      bewegungen: [auf(erstes.b, 0.6, 1.8)],
+      schnur: { a: P(X(-60), 44, S.l.z0), b: P(X(5200), 44, S.l.z0), ab: 0.2 },
+      fahnen: [
+        { an: P(X(120), 6, erstes.z1), text: 'oben an der Latte', dx: 60, dy: -90, ab: 2.6 },
+        { an: P(X(150), 40, erstes.z0), text: 'unten bündig mit der Leiste', dx: 90, dy: 80, ab: 3.2 },
+      ],
+    },
+    {
+      titel: 'Zwei Schrauben je Latte', dauer: 8, kamera: { pos: P(x1 - v * 330, 520, 330), ziel: P(x1 + v * 40, 10, 80) }, ohne,
+      text: `Vorbohren, dann je Latte zwei Schrauben 4,5 × 70 (${ks}): eine 1,7 cm unter der Oberkante, eine ${komma(S.unten, 0)} cm über der Unterkante. Kopf bündig, nicht tiefer.`,
+      bewegungen: [...paar.sort((a, b) => vm(b)[2] - vm(a)[2]).map((i, j) => ({ b: schr, teil: i, start: 0.8 + j * 1.8, dauer: 1.5 }))],
+      masse: [
+        { a: P(x1 + v * 45, 46, erstes.z0), b: P(x1 + v * 45, 46, vm(paar[paar.length - 1])[2]), text: `${komma(S.unten, 0)} cm`, dx: 46, ab: 4.4 },
+      ],
+      fahnen: [{ an: vm(paar[0]).slice(0, 3), text: 'verdeckt das nächste Brett', chip: ks, dx: 110, dy: -70, ab: 2.4 }],
+    },
+    {
+      titel: 'Erste Reihe fertig', dauer: 7, kamera: links, ohne,
+      text: 'Weiter nach rechts. Zwei Bretter treffen sich immer auf der Mitte einer Latte, dort 3 mm Luft lassen und schräg zur Lattenmitte schrauben.',
+      bewegungen: [
+        { b: schr, teil: s1.filter((i) => !paar.includes(i)), start: 0.4, dauer: 0.8 },
+        ...R[0].bretter.slice(1).flatMap((q, i) => [auf(q.b, 1.2 + i * 1.3, 0.9), { b: schr, teil: q.schrauben, start: 2.2 + i * 1.3, dauer: 0.5 }]),
+      ],
+      fahnen: [{ an: P(S.sued ? erstes.x1 : erstes.x0, 30, 70), text: 'Stoß auf Lattenmitte', dx: -40, dy: -110, ab: 2.2 }],
+      personen: [wer(1, 2700), wer(2, 4600)],
+    },
+    {
+      titel: 'Zweite Reihe mit der Lehre', dauer: 8, kamera: nah, ohne,
+      text: `Nächstes Brett ${komma(S.ueber)} cm über das untere schieben. Eine Lehre aus Brettresten macht jede Reihe gleich: Unterkante zu Unterkante ${komma(deck)} cm.`,
+      bewegungen: [auf(zweites.b, 0.6, 1.6), { b: schr, teil: zweites.schrauben, start: 6, dauer: 0.7 }],
+      masse: [
+        { a: P(X(330), 44, erstes.z0), b: P(X(330), 44, zweites.z0), text: `${komma(deck)} cm`, dx: 48, ab: 2.6 },
+        { a: P(X(90), 44, zweites.z0), b: P(X(90), 44, erstes.zt), text: `${komma(erstes.zt - zweites.z0)} cm`, dx: -46, ab: 4 },
+      ],
+    },
+    {
+      titel: `Bis Reihe ${ik}`, dauer: Math.max(unten.dauer, 0.5 + R[1].bretter.length * 0.5), kamera: weit, ohne,
+      text: 'Reihe für Reihe nach oben. Stöße in jeder Reihe um ein Lattenfeld versetzen, damit nie zwei Fugen übereinander liegen. Alle 5 Reihen die Höhe nachmessen.',
+      bewegungen: [...reiheBauen({ bretter: R[1].bretter.slice(1) }, 0, 0.2), ...unten.w],
+    },
+  ]
+  if (klink) {
+    const ko = kb.b.teile.quader, xm = (kb.x0 + kb.x1) / 2, a = ko.map((q) => ({ q, z1: Math.max(q[2], q[2] + q[8] * q[13]) })).sort((p, q) => p.z1 - q.z1)[0]
+    const [xa, xb] = [a.q[0], a.q[0] + a.q[3] * a.q[12]].sort((p, q) => p - q)
+    buch.push({
+      titel: 'Am Fenster ausklinken', dauer: 8, kamera: { pos: P(xm - v * 700, 2300, kb.z1 + 520), ziel: P((xa + xb) / 2, 0, kb.z1 + 60) }, ohne,
+      text: `Reihe ${klink.nr} läuft unter dem Fenster durch. Ausschnitt am Bauteil anzeichnen, mit der Stichsäge sägen, 5 mm Luft zur Fensterbank lassen.`,
+      bewegungen: [...reiheBauen({ bretter: klink.bretter }, 0.6, 1.1)],
+      masse: [{ a: P(xa, 50, a.z1 + 6), b: P(xb, 50, a.z1 + 6), text: `${cm(xb - xa)} cm`, dy: -22, ab: 3 }],
+    })
+  }
+  buch.push(
+    {
+      titel: `Bis Reihe ${n - 1}`, dauer: oben.dauer, kamera: weit, ohne,
+      text: 'Neben Fenstern und Türen stoßen die Bretter stumpf an die Laibung. Über dem Sturz wieder ausklinken. Hirnholz nach jedem Schnitt streichen.',
+      bewegungen: oben.w,
+    },
+    {
+      titel: 'Oberste Reihe', dauer: 7, ohne: [...ohne, ...dachhaut], kamera: { pos: P(X(-250), 1500, letzte.z1 + 330), ziel: P(X(950), 0, letzte.z1 - 90) },
+      text: 'Die letzte Reihe passt mit voller Brettbreite. Darüber bleiben 2 cm Luft: Hier strömt die Luft unters Dach. Dach und Rinne sind hier ausgeblendet.',
+      bewegungen: reiheBauen(letzte, 0.6, 1.0),
+      fahnen: [{ an: P(X(700), 20, letzte.z1 + 8), text: '2 cm Luft, nicht zustopfen', dx: 60, dy: -110, ab: 4 }],
+    },
+    {
+      titel: 'Kontrolle', dauer: 6, kamera: weit, ohne,
+      text: 'Von weitem schauen: alle Linien waagerecht, die Fugen versetzt. Unten 2 cm unter der Bodenplatte, Luft kommt unten hinein und oben heraus.',
+      fahnen: [{ an: P(X(3600), 40, S.l.z0), text: 'Luft hinein: Lüftungsprofil frei halten', dx: 20, dy: 80 }, { an: P(X(3600), 40, letzte.z1), text: 'Luft heraus', dx: 30, dy: -90 }],
+    },
+  )
+  return { kapitel: buch }
+}
+
+export const DREHBUCH_HUELLE = { 'HU.02': fensterEinsetzen, 'HU.08': stuelpschalung }
