@@ -5,7 +5,7 @@ import { C } from './roofPlan.js'
 import { ANSICHT, bild, liste, stapel, tabelle } from './bauBild.js'
 import { mitte } from './regieHilfe.js'
 import { lageplan } from './dachPlaene2.js'
-import { fallrohre, fenster, schalung, schrauben } from './huelleRegie.js'
+import { fallrohre, fenster, lattung, schalung, schrauben } from './huelleRegie.js'
 
 const FARBE = { FEN: ['#ffffff', '#4a5157'], FFL: ['#e3edf5', '#2f5f86'], FGL: ['#a9d3e4', '#2f7f9e'], FMB: ['#4b5055', '#15181a'], FKZ: ['#c4632a', '#6d2f10'], FBD: ['#6b5a8a', '#3d3158'] }
 
@@ -164,6 +164,88 @@ function schalungBlatt(plan, exp) {
 }
 const zahl1 = (q) => Math.round(q).toLocaleString('de-DE')
 
+/** Außenansicht einer Seite; Ausschnitt in Seitenkoordinaten */
+const vonAussen = (S) => ({ p: (q) => { const [x, r, z] = S.Q(q); return [x, z, r] }, achse: S.T })
+/** Waagerechter Schnitt einer Seite von oben, außen oben im Bild */
+const vonOben = (S) => ({ p: (q) => { const [x, r, z] = S.Q(q); return [x, r, z] }, achse: 2 })
+/** Senkrechter Schnitt quer durch die Wand, außen links */
+const quer = (S) => ({ p: (q) => { const [x, r, z] = S.Q(q); return [-r, z, x] }, achse: S.L })
+const anSeite = (S, exp, rollen, breite = 150) => exp.bauteile.filter((b) => rollen.includes(b.rolle) && (b.lage || b.teile || b.profil || b.familie) && (() => { const m = S.Q(mitte(b)); return m[1] > -200 && m[1] < breite && m[0] > -200 && m[0] < S.breite + 200 })())
+
+function lattungBlatt(plan, exp) {
+  const { h } = lageplan(plan, exp), teile = exp.bauteile.filter((b) => b.schritt === plan.step.id), D = lattung(teile, h)
+  if (D.length < 4) return null
+  const o = [], d0 = D[0], ka = d0.latten[0].b.buchstabe, ks = d0.flv.buchstabe, kp = d0.flp.buchstabe, rahmen = ['BP', 'TP', 'ES', 'AS', 'ST', 'KS', 'TR', 'HD', 'SL', 'CT', 'CB', 'GST', 'GOR', 'RB', 'DBL']
+  const hoch = (d) => Math.max(...d.latten.map((l) => l.z1)), listen = (d) => { const m = new Map(); for (const l of d.latten) { const k = Math.round(l.z1 - l.z0); m.set(k, (m.get(k) || 0) + 1) } return [...m].sort((a, b) => b[0] - a[0]) }
+  const B = stapel(o, [
+    ...D.map((d) => [d.S.name, (y, nr) => {
+      const { S } = d, H = hoch(d), k = bild(o, exp, { nr, t: `Seite ${S.name} von außen: ${d.latten.length} Latten`, sub: 'Maße oben = Lattenmitte ab linker Rahmenecke. Hinter jeder langen Latte steht ein Ständer.', y, ansicht: vonAussen(S), f: [-250, -120, S.breite + 250, H + 120], w: 1240, h: 620, x: 90, oben: 70 })
+      k.zeichne(anSeite(S, exp, rahmen, 10), { art: 'leise', vm: false }).zeichne([d.flp], { farbe: ['#5d6b77', '#26303a'] }).zeichne(d.latten.map((l) => l.b), { art: 'jetzt' })
+      let zuletzt = -999
+      for (const l of d.latten.filter((q) => q.z0 < 5)) { const m = (l.x0 + l.x1) / 2, q = k.p(S.P(m, 60, 0)); if (q[0] - zuletzt < 46) continue; zuletzt = q[0]; k.halo(q[0], k.y1 + 20, cm(m), { g: 16, farbe: C.mass, an: 'middle', fett: true }) }
+      const l = listen(d), sp = Math.ceil(l.length / 3); let ym = 0
+      for (let i = 0; i < 3; i++) { const t = l.slice(i * sp, (i + 1) * sp); if (t.length) ym = Math.max(ym, tabelle(o, 90 + i * 400, k.y1 + 70, i ? ' ' : `Zuschnitt Latten (${ka})`, [['Länge cm', 170, 'end'], ['Stück', 110, 'end']], t.map(([a, n]) => [cm(a), String(n)]))) }
+      return ym + 20
+    }]),
+    ['Schnitt', (y, nr) => {
+      const { S } = d0, l = d0.latten[0], x = (l.x0 + l.x1) / 2, z = l.schrauben[0].z, k = bild(o, exp, { nr, t: 'Schnitt unten an der Ecke', sub: 'Senkrecht geschnitten durch die erste Latte. Außen ist links.', y, ansicht: quer(S), f: [-130, -90, 190, 230], w: 900, h: 760, x: 330, oben: 30 })
+      k.zeichne(anSeite(S, exp, [...rahmen, 'PA', 'SPB', 'MB'], 80), { schnitt: x, vm: false }).zeichne([d0.flp], { farbe: ['#26303a', '#26303a'], schnitt: x }).zeichne([l.b], { art: 'jetzt', schnitt: x }).zeichne([d0.flv], { nur: [l.schrauben[0].i], art: 'jetzt' })
+      k.mass(S.P(x, 90, 200), S.P(x, 60, 200), '3', { ab: 0 }).mass(S.P(x, 60, 200), S.P(x, 0, 200), '6', { ab: 0 }).mass(S.P(x, 0, z - 28), S.P(x, -50, z - 28), '5 im Holz', { ab: 0 })
+      k.hin(S.P(x, 80, 160), -110, -20, 'Latte 3 × 5', { chip: ka }).hin(S.P(x, 75, 1), -120, 60, ['gelochter Winkel, bündig mit', 'Oberkante Bodenplatte'], { chip: kp }).hin(S.P(x, 30, 180), 60, -150, 'Holzfaser').hin(S.P(x, -40, z), 220, 40, 'Schraube 6 × 140', { chip: ks }).hin(S.P(x, -60, 200), 190, -60, 'Ständer')
+      return k.y1 + 40
+    }],
+    ['Kontrolle', (y, nr) => {
+      titel(o, String(nr), M, y + 40, 'Fertig, wenn alles stimmt')
+      const a = liste(o, 90, y + 90, 'Latten', [['jede lange Latte sitzt auf einem Ständer'], ['alle in einer Flucht, höchstens 3 mm Unterschied'], ['Schrauben höchstens 50 cm auseinander'], ['neben jeder Öffnung bündig mit der Laibung']], { haken: true })
+      liste(o, 820, y + 90, 'Luftschicht', [['Winkel unten, an der Traufe und an jeder Öffnung'], ['kein Loch zugeschraubt oder zugeklebt'], ['nirgends ein Spalt über 1 cm für Mäuse']], { haken: true })
+      return a + 10
+    }],
+  ])
+  return blatt(o, B.h, plan.step, B.tabs)
+}
+
+function bruestungBlatt(plan, exp) {
+  const fen = exp.bauteile.filter((b) => b.rolle === 'FEN' && b.familie && b.familie.orte), teile = exp.bauteile.filter((b) => b.schritt === plan.step.id)
+  if (!fen.length || !teile.some((b) => b.rolle === 'FBD')) return null
+  const { h } = lageplan(plan, exp), F = fen.map((b) => fenster(b, exp.bauteile)), f = F[0], { P, Q, W } = f, o = [], zb = -12, an = f.n.findIndex((v) => Math.abs(v) > 0.5), au = 1 - an
+  const bei = (g, r) => teile.filter((b) => b.rolle === r && (() => { const [u, v] = g.Q(mitte(b)); return u > -200 && u < g.W + 200 && Math.abs(v) < 300 })())
+  const bd = bei(f, 'FBD')[0], kz = bei(f, 'FKZ')[0], kb = bd.buchstabe, kk = kz.buchstabe
+  const lagen = (g) => bei(g, 'FKZ')[0].teile.quader.map((q) => { const a = g.Q(q.slice(0, 3)), e = g.Q(q.slice(0, 3).map((w, i) => w + q[3 + i] * q[12] + q[6 + i] * q[13])); return Math.min(a[0], e[0]) + 12 }).sort((a, b) => a - b)
+  const nah = exp.bauteile.filter((b) => /^W\d+$/.test(b.modul) && b.lage && !/Verbindung/.test(b.bauteilart) && b.rolle !== 'PI' && (() => { const [u, v] = Q(mitte(b)); return u > -900 && u < W + 900 && Math.abs(v) < 400 })())
+  const B = stapel(o, [
+    ['Übersicht', (y, nr) => {
+      const k = bild(o, exp, { nr, t: `${F.length} Öffnungen`, sub: 'Grundriss mit Nummern. Klotzlage = linke Klotzkante, gemessen von der linken Laibung, von innen gesehen.', y, ansicht: ANSICHT.oben, f: [h.x0 - 700, h.y0 - 700, h.x1 + 700, h.y1 + 700], w: 800, h: 600, x: 60 })
+      k.zeichne(exp.bauteile.filter((b) => /^W\d+$/.test(b.modul) && b.lage && b.bauteilart === 'Schwelle/Rähm'), { art: 'leise' })
+      F.forEach((g, i) => { linie(o, k.p(g.P(0, 60, 0)), k.p(g.P(g.W, 60, 0)), { farbe: AKZENT, w: 9 }); k.nr(g.P(g.W / 2, -420, 0), i + 1, { fill: i ? TEXT : AKZENT }) })
+      nord(o, k.x1 - 10, k.y0 + 20)
+      const yy = tabelle(o, k.x1 + 50, k.y0 + 10, 'Zuschnitt und Klötze (cm)', [['Nr.', 60], ['Band', 110, 'end'], ['Klotz 1', 110, 'end'], ['Klotz 2', 110, 'end'], ['Klotz 3', 110, 'end']], F.map((g, i) => { const l = lagen(g); return [String(i + 1), cm(g.W + 124), ...[0, 1, 2].map((q) => (l[q] == null ? '' : cm(l[q])))] }))
+      liste(o, k.x1 + 50, yy + 40, 'Vorher prüfen', [['Brüstung trocken und abgefegt'], ['waagerecht, höchstens 2 mm', 'Gefälle auf 1 m']], { haken: true })
+      return k.y1 + 20
+    }],
+    ['Von innen', (y, nr) => {
+      const k = bild(o, exp, { nr, t: 'Öffnung 1 von innen', sub: 'Band 5 cm an beiden Laibungen hoch, Klötze auf dem Band.', y, ansicht: { p: (q) => { const [u, v, z] = Q(q); return [u, z, v] }, achse: an }, f: [-200, -220, W + 200, 160], w: 1150, h: 420, x: 110, oben: 40 }), l = lagen(f)
+      k.zeichne(nah).zeichne([bd], { farbe: FARBE.FBD }).zeichne([kz], { farbe: FARBE.FKZ })
+      l.forEach((a, i) => k.mass(P(-12, 0, zb), P(a - 12, 0, zb), cm(a), { ab: -60 - i * 44, seite: -1 }))
+      k.mass(P(W + 12, 0, zb), P(W + 12, 0, zb + 51), '5', { ab: -40 })
+      return k.y1 + 40
+    }],
+    ['Schnitt', (y, nr) => {
+      const q0 = lagen(f)[0], u = q0 - 12 + 25, k = bild(o, exp, { nr, t: 'Schnitt durch die Brüstung', sub: 'Außen ist links. Geschnitten durch den ersten Klotz.', y, ansicht: { p: (q) => { const [a, v, z] = Q(q); return [v, z, a] }, achse: au }, f: [-140, -170, 220, 90], w: 1000, h: 680, x: 290, oben: 40 })
+      k.zeichne(nah, { schnitt: u }).zeichne([bd], { farbe: [FARBE.FBD[0], FARBE.FBD[0]], schnitt: u, rand: 4 }).zeichne([kz], { farbe: FARBE.FKZ, schnitt: u })
+      k.mass(P(u, -61, zb), P(u, 41, zb), '10', { ab: 110 }).mass(P(u, -61, zb), P(u, -61, zb - 80), '8', { ab: 50 }).mass(P(u, 0, zb), P(u, 82, zb), '8,2 Klotz', { ab: 60 })
+      k.hin(P(u, -61, zb - 60), -120, 50, ['Band läuft außen', 'über die Kante'], { chip: kb }).hin(P(u, 60, -4), 170, -80, 'Klotz 1,2 cm dick', { chip: kk }).hin(P(u, -30, -120), -160, 90, 'Holzfaser').hin(P(u, 100, -60), 220, 40, ['Brüstungsholz', '8 × 16'])
+      return k.y1 + 40
+    }],
+    ['Kontrolle', (y, nr) => {
+      titel(o, String(nr), M, y + 40, 'Fertig, wenn alles stimmt')
+      const a = liste(o, 90, y + 90, 'Band', [['keine Falten, keine Blasen'], ['an beiden Seiten 5 cm hoch, nicht eingeschnitten'], ['außen 8 cm auf der Holzfaser']], { haken: true })
+      liste(o, 820, y + 90, 'Klötze', [['Wasserwaage liegt auf allen Klötzen auf'], ['Lage wie in der Tabelle, sonst trifft', 'eine Fensterschraube den Klotz']], { haken: true })
+      return a + 10
+    }],
+  ])
+  return blatt(o, B.h, plan.step, B.tabs)
+}
+
 function fallrohrBlatt(plan, exp) {
   const { h } = lageplan(plan, exp), teile = exp.bauteile.filter((b) => b.schritt === plan.step.id), G = fallrohre(teile, h)
   if (!G.length) return null
@@ -210,4 +292,4 @@ function fallrohrBlatt(plan, exp) {
 }
 const summeP = (a, b, f) => a.map((q, i) => q + b[i] * f)
 
-export const BLATT_HUELLE = { 'HU.02': fensterBlatt, 'HU.08': schalungBlatt, 'HU.09': schalungBlatt, 'HU.10': schalungBlatt, 'HU.11': schalungBlatt, 'HU.12': fallrohrBlatt }
+export const BLATT_HUELLE = { 'HU.01': bruestungBlatt, 'HU.05': lattungBlatt, 'HU.02': fensterBlatt, 'HU.08': schalungBlatt, 'HU.09': schalungBlatt, 'HU.10': schalungBlatt, 'HU.11': schalungBlatt, 'HU.12': fallrohrBlatt }

@@ -460,4 +460,156 @@ function fallrohrMontage(step, teile, h) {
   ] }
 }
 
-export const DREHBUCH_HUELLE = { 'HU.02': fensterEinsetzen, 'HU.08': stuelpschalung, 'HU.09': stuelpschalung, 'HU.10': stuelpschalung, 'HU.11': stuelpschalung, 'HU.12': fallrohrMontage }
+const aussenAlle = ['Süd', 'Nord', 'West', 'Ost']
+/** Schritt HU.01: Anschlussband und Tragklötze auf den Brüstungen, von innen gebaut */
+function bruestungen(step, teile, h, alle, exp) {
+  const fen = alle.filter((b) => b.rolle === 'FEN' && b.familie && b.familie.orte), bd = teile.filter((b) => b.rolle === 'FBD'), kz = teile.filter((b) => b.rolle === 'FKZ')
+  if (!fen.length || !exp || !bd.length || bd[0].teile.quader.length < 4) return null
+  const naechste = (l, p) => [...l].map((b) => ({ b, d: Math.hypot(...b.teile.quader[0].slice(0, 2).map((q, i) => q - p[i])) })).sort((a, c) => a.d - c.d)[0].b
+  const F = fen.map((b) => { const f = fenster(b, alle), m = f.P(f.W / 2, 0, 0); return { ...f, bd: naechste(bd, m), kz: naechste(kz, m) } }), f = F[0], { P, V, Q, W } = f, zb = -12
+  const waende = exp.module.filter((m) => m.art === 'AW').map((m) => m.id)
+  const spanne = (q) => { const a = Q(q.slice(0, 3)), e = Q(q.slice(0, 3).map((w, i) => w + q[3 + i] * q[12] + q[6 + i] * q[13])); return [Math.min(a[0], e[0]), Math.max(a[0], e[0])] }
+  const kl = f.kz.teile.quader.map((q, i) => ({ i, u: spanne(q) })).sort((a, b) => a.u[0] - b.u[0]), kb = f.bd.buchstabe, kk = f.kz.buchstabe
+  const seiten = f.bd.teile.quader.map((q, i) => ({ i, u: spanne(q)[0], h: q[14] })).filter((q) => q.h > 45 && q.h < 55).sort((a, b) => a.u - b.u)
+  const innen = { pos: P(W * 0.5 - 500, 1500, 900), ziel: P(W * 0.5, 0, -60) }, ecke = { pos: P(520, 640, 420), ziel: P(20, 0, 0) }, aussen = { pos: P(W * 0.5 + 700, -1500, 420), ziel: P(W * 0.5, 0, -60) }
+  const basis = { waende, ohne: aussenAlle }
+  return { kapitel: [
+    {
+      titel: 'Überblick', dauer: 6, ohne: aussenAlle, kamera: { pos: [h.x0 - 6200, h.y0 - 7200, 4200], ziel: [h.x0 + 2600, h.y0 + 2200, 1500] },
+      text: `${F.length} Fensteröffnungen bekommen unten ein Dichtband (${kb}) und Klötze (${kk}). Das Band leitet Wasser nach außen, auf den Klötzen steht später das Fenster.`,
+      fahnen: F.map((g, i) => [g, i]).filter(([g]) => g.n[0] > 0.5 || g.n[1] > 0.5).map(([g, i]) => ({ an: g.P(g.W / 2, 0, 0), text: `Öffnung ${i + 1}`, dx: i ? 20 : -60, dy: 90 + (i % 2) * 40 })),
+    },
+    {
+      titel: 'Band auf die Brüstung kleben', dauer: 7, kamera: innen, ...basis,
+      text: `Brüstung abfegen. Band 20 cm breit und ${cm(W + 24 + 100)} cm lang abschneiden, Schutzfolie abziehen. 10 cm liegen auf der Brüstung, der Rest steht außen über.`,
+      bewegungen: [{ b: f.bd, teil: 0, start: 0.6, dauer: 1.8, von: V(0, 0, 260) }],
+      masse: [{ a: P(W * 0.3, -60, zb + 4), b: P(W * 0.3, 41, zb + 4), text: '10,1 cm', dx: -60, ab: 2.6 }],
+    },
+    {
+      titel: 'Außen nach unten umlegen', dauer: 6, kamera: aussen, ...basis,
+      text: 'Den Überstand außen über die Kante nach unten legen, 8 cm auf die Holzfaser. An beiden Enden steht das Band 5 cm über die Öffnung hinaus.',
+      bewegungen: [{ b: f.bd, teil: 1, start: 0.5, dauer: 1.4, von: V(0, -160, 60) }],
+      masse: [{ a: P(W * 0.75, -64, zb), b: P(W * 0.75, -64, zb - 80), text: '8 cm', dx: 60, ab: 2 }, { a: P(-62, -64, zb - 40), b: P(-12, -64, zb - 40), text: '5 cm', dy: 50, ab: 3 }],
+    },
+    {
+      titel: 'An den Seiten hochziehen', dauer: 6, kamera: ecke, ...basis,
+      text: 'Links und rechts das Band 5 cm an der Laibung hochführen. In der Ecke falten, nicht einschneiden: ein Schnitt genau hier ist später das Leck.',
+      bewegungen: seiten.map((q, i) => ({ b: f.bd, teil: q.i, start: 0.5 + i * 1.2, dauer: 1.1, von: V(i ? -140 : 140, 0, 60) })),
+      masse: [{ a: P(-9, 40, zb), b: P(-9, 40, zb + 51), text: '5 cm', dx: 60, ab: 2 }],
+      fahnen: [{ an: P(-11, -20, zb + 1), text: 'gefaltet, nicht geschnitten', chip: kb, dx: 120, dy: 90, ab: 2.8 }],
+    },
+    {
+      titel: 'Fest andrücken', dauer: 5, kamera: innen, ...basis,
+      text: 'Mit der Andrückrolle von der Mitte nach außen rollen, bis keine Falte und keine Blase mehr da ist. Butyl klebt nur unter Druck.',
+      fahnen: [{ an: P(W * 0.5, -10, zb), text: 'von der Mitte nach außen rollen', dx: 60, dy: -110, ab: 0.6 }],
+    },
+    {
+      titel: 'Klötze legen', dauer: 8, kamera: { pos: P(W * 0.35, 1100, 620), ziel: P(W * 0.4, 20, -20) }, ...basis,
+      text: `${kl.length} Klötze (${kk}, 1,2 cm dick) auf das Band legen, innen bündig mit dem Ständer. Maß jeweils von der linken Laibung. So trifft später keine Schraube einen Klotz.`,
+      bewegungen: kl.map((q, i) => ({ b: f.kz, teil: q.i, start: 0.5 + i * 1, dauer: 0.8, von: V(0, 0, 160) })),
+      masse: kl.map((q, i) => ({ a: P(-12, 84 + i * 45, zb + 4), b: P(q.u[0], 84 + i * 45, zb + 4), text: `${cm(q.u[0] + 12)} cm`, dy: 26, ab: 1.4 + i * 1 })),
+    },
+    {
+      titel: 'Übrige Öffnungen', dauer: 7, ohne: aussenAlle, kamera: { pos: [h.x0 - 6200, h.y0 - 7200, 4200], ziel: [h.x0 + 2600, h.y0 + 2200, 1500] },
+      text: `Bei den anderen ${F.length - 1} Öffnungen genauso. Das kleine Badfenster hat nur zwei Klötze.`,
+      bewegungen: F.slice(1).flatMap((g, i) => [{ b: g.bd, start: 0.4 + i * 1, dauer: 0.7, von: g.V(0, 0, 200) }, { b: g.kz, start: 1 + i * 1, dauer: 0.5, von: g.V(0, 0, 200) }]),
+    },
+    {
+      titel: 'Kontrolle', dauer: 6, kamera: innen, ...basis,
+      text: 'Wasserwaage über die Klötze legen: Sie liegen waagerecht, höchstens 1 mm Unterschied. Sonst dünne Plättchen unterlegen. Das Band hat keine Falten.',
+      schnur: { a: P(kl[0].u[0], 40, zb + 14), b: P(kl[kl.length - 1].u[1], 40, zb + 14), ab: 0.5 },
+    },
+  ] }
+}
+
+/** Außenwandseiten in eigenen Koordinaten, von außen gesehen: x = von links nach rechts ab Rahmenecke, r = vor dem Ständerwerk */
+export function seiten(h) {
+  return [['Süd', 0, -1, h.y0], ['West', 1, -1, h.x0], ['Nord', 0, 1, h.y1], ['Ost', 1, 1, h.x1]].map(([name, L, aus, ebene]) => {
+    const T = 1 - L, v = L === 0 ? -aus : aus, lo = L ? h.y0 : h.x0, hi = L ? h.y1 : h.x1, x0 = v > 0 ? lo : hi
+    const P = (x, r, z) => (L === 0 ? [x0 + v * x, ebene + aus * r, z] : [ebene + aus * r, x0 + v * x, z])
+    const Q = (p) => [v * (p[L] - x0), aus * (p[T] - ebene), p[2]]
+    return { name, L, T, v, aus, breite: hi - lo, P, Q, V: (x, r, z) => (L === 0 ? [v * x, aus * r, z] : [aus * r, v * x, z]) }
+  })
+}
+const huelleQ = (S, qs) => { const p = qs.flatMap(quaderCorners).map(S.Q), g = (i, f) => f(...p.map((q) => q[i])); return { x0: g(0, Math.min), x1: g(0, Math.max), r0: g(1, Math.min), r1: g(1, Math.max), z0: g(2, Math.min), z1: g(2, Math.max) } }
+/** Bauteile einer Rolle auf einer Seite; nah = größter Abstand der Innenkante vom Ständerwerk */
+const aufSeite = (S, l) => l.map((b) => ({ b, m: S.Q(mitteVon(b)) })).filter((q) => q.m[1] > 0 && q.m[1] < 200 && q.m[0] > -150 && q.m[0] < S.breite + 150)
+const mitteVon = (b) => { const p = b.teile.quader ? b.teile.quader.flatMap(quaderCorners) : b.teile.zyl.flatMap((q) => [q.slice(0, 3), q.slice(3, 6)]); return [0, 1, 2].map((i) => (Math.min(...p.map((q) => q[i])) + Math.max(...p.map((q) => q[i]))) / 2) }
+
+/** Lattung je Seite: Latten von links nach rechts mit ihren Schrauben, Lüftungswinkel nach Lage */
+export function lattung(teile, h) {
+  return seiten(h).map((S) => {
+    const [flp] = aufSeite(S, teile.filter((b) => b.rolle === 'FLP')), [flv] = aufSeite(S, teile.filter((b) => b.rolle === 'FLV'))
+    if (!flp || !flv || !flp.b.familie) return null
+    const latten = aufSeite(S, teile.filter((b) => b.rolle === 'FLA')).map(({ b }) => ({ b, ...huelleQ(S, b.teile.quader), schrauben: [] })).sort((a, b) => a.x0 - b.x0 || a.z0 - b.z0)
+    flv.b.teile.zyl.forEach((q, i) => { const p = S.Q(q); const l = latten.find((w) => p[0] > w.x0 && p[0] < w.x1 && p[2] > w.z0 && p[2] < w.z1); if (l) l.schrauben.push({ i, z: p[2] }) })
+    latten.forEach((l) => l.schrauben.sort((a, b) => a.z - b.z))
+    const winkel = flp.b.teile.quader.map((q, i) => ({ i, ...huelleQ(S, [q]) })).sort((a, b) => a.x0 - b.x0)
+    return { S, flp: flp.b, flv: flv.b, latten, winkel, unten: winkel.filter((w) => w.z0 < 5) }
+  }).filter(Boolean)
+}
+
+function lattungSetzen(step, teile, h) {
+  const D = lattung(teile, h)
+  if (D.length < 4) return null
+  const d = D[0], { S, latten, winkel, unten, flp, flv } = d, { P, V } = S, ka = latten[0].b.buchstabe, ks = flv.buchstabe, kp = flp.buchstabe, ohne = aussenAlle
+  const ecke = latten[0], zwei = latten.find((l) => l.x0 > ecke.x1 + 100), weit = { pos: P(-2500, 7600, 2900), ziel: P(4600, 0, 1150) }, links = { pos: P(-900, 3600, 1700), ziel: P(1500, 60, 1250) }, nah = { pos: P(-330, 760, 380), ziel: P(170, 70, 40) }
+  const oben = winkel.filter((w) => w.z0 > 2700), mitte = winkel.filter((w) => w.z0 > 5 && w.z0 < 2700)
+  // erste Fensteröffnung der Seite: Winkel oben und unten, Latten links und rechts
+  const o = mitte.find((w) => mitte.some((q) => q !== w && Math.abs(q.x0 - w.x0) < 5 && q.z0 < w.z0 - 300)) || mitte[0], mo = mitte.filter((w) => Math.abs((w.x0 + w.x1) / 2 - (o.x0 + o.x1) / 2) < 5)
+  const lo = latten.filter((l) => Math.abs(l.x1 - o.x0) < 3 || Math.abs(l.x0 - o.x1) < 3), uw = Math.min(...mo.map((w) => w.z0)), ow = Math.max(...mo.map((w) => w.z1)), um = (o.x0 + o.x1) / 2
+  const fertig = new Set([ecke, ...lo]), rest = latten.filter((l) => !fertig.has(l))
+  const latte = (l, t, dauer, b = flv) => [{ b: l.b, start: t, dauer, von: V(0, 260, 0) }, ...(l.schrauben.length ? [{ b, teil: l.schrauben.map((q) => q.i), start: t + dauer, dauer: Math.min(0.4, dauer) }] : [])]
+  const sz = ecke.schrauben, je = 7 / rest.length, je2 = D.slice(1).map((q) => 2.6 / q.latten.length)
+  return { kapitel: [
+    {
+      titel: 'Überblick', dauer: 6, kamera: weit, ohne,
+      text: `Senkrechte Latten 3 × 5 cm (${ka}) halten die Schalung und schaffen dahinter 3 cm Luft. Unten, oben und an jeder Öffnung sperrt ein gelochter Winkel (${kp}) Insekten aus.`,
+      fahnen: [{ an: P(ecke.x0 + 25, 60, 1500), text: 'hier anfangen', dx: -60, dy: -80 }],
+    },
+    {
+      titel: 'Ständer anzeichnen', dauer: 7, kamera: links, ohne,
+      text: `Die Schrauben müssen die Ständer hinter der Holzfaser treffen. Achsen mit der Schlagschnur von der Bodenplatte bis zur Traufe übertragen, sonst alle 62,5 cm.`,
+      schnur: { a: P((zwei.x0 + zwei.x1) / 2, 62, 0), b: P((zwei.x0 + zwei.x1) / 2, 62, 2850), ab: 0.6 },
+      masse: [{ a: P(0, 64, 500), b: P((zwei.x0 + zwei.x1) / 2, 64, 500), text: `${cm((zwei.x0 + zwei.x1) / 2)} cm`, dy: 34, ab: 1.6 }],
+      fahnen: [{ an: P(0, 62, 500), text: 'Ecke des Rahmens', dx: -40, dy: -90, ab: 1.6 }],
+    },
+    {
+      titel: 'Lüftungswinkel unten', dauer: 8, kamera: nah, ohne,
+      text: `Winkel (${kp}) auf Höhe Oberkante Bodenplatte nach der Schnur ansetzen. Der gelochte Schenkel zeigt nach außen, der glatte nach oben: ihn auf die Holzfaser tackern. An Türen aussetzen.`,
+      schnur: { a: P(-80, 92, 0), b: P(4200, 92, 0), ab: 0.2 },
+      bewegungen: unten.map((w, i) => ({ b: flp, teil: w.i, start: 0.6 + i * 0.9, dauer: 1, von: V(0, 260, 0) })),
+      fahnen: [{ an: P(120, 76, 1), text: 'Löcher: hier strömt die Luft ein', chip: kp, dx: 110, dy: 90, ab: 2.4 }, { an: P(260, 61, 14), text: 'glatter Schenkel, festgetackert', dx: 60, dy: -110, ab: 3.4 }],
+    },
+    {
+      titel: 'Erste Latte an der Ecke', dauer: 8, kamera: { pos: P(-1000, 3000, 1500), ziel: P(420, 60, 1330) }, ohne,
+      text: `Latte ${cm(ecke.z1 - ecke.z0)} cm auf den Winkel stellen, lotrecht ausrichten. ${sz.length} Schrauben 6 × 140 (${ks}) durch Latte und Holzfaser in den Ständer: eine hält, eine schraubt.`,
+      bewegungen: [{ b: ecke.b, start: 0.5, dauer: 1.4, von: V(0, 420, 0) }, ...sz.map((q, i) => ({ b: flv, teil: q.i, start: 2.4 + i * 0.55, dauer: 0.5, von: V(0, 160, 0) }))],
+      masse: [{ a: P(ecke.x1 + 20, 92, sz[1].z), b: P(ecke.x1 + 20, 92, sz[2].z), text: `${cm(sz[2].z - sz[1].z)} cm`, dx: 54, ab: 4.4 }, { a: P(0, 92, 700), b: P(ecke.x0, 92, 700), text: `${cm(ecke.x0)} cm`, dy: 30, ab: 2 }],
+      personen: [{ nr: 1, pos: P(-500, 900, -250), blick: P(60, 0, 0).slice(0, 2) }, { nr: 2, pos: P(1100, 1000, -250), blick: P(60, 0, 0).slice(0, 2) }],
+    },
+    {
+      titel: 'An den Öffnungen', dauer: 9, kamera: { pos: P(um - 1500, 3300, 2100), ziel: P(um, 60, (uw + ow) / 2) }, ohne,
+      text: 'Links und rechts jeder Öffnung steht eine Latte bündig mit der Laibung. Über der Öffnung und unter der Fensterbank schließt je ein Winkel die Luftschicht gegen Insekten.',
+      bewegungen: [...mo.map((w, i) => ({ b: flp, teil: w.i, start: 0.5 + i * 0.9, dauer: 0.9, von: V(0, 260, 0) })), ...lo.flatMap((l, i) => latte(l, 2.8 + i * 1.6, 1))],
+      fahnen: [{ an: P(o.x0, 75, (uw + ow) / 2), text: 'bündig mit der Laibung', chip: ka, dx: -90, dy: -40, ab: 4.2 }, { an: P(um, 78, ow), text: 'Winkel', chip: kp, dx: 60, dy: -80, ab: 1.4 }, { an: P(um, 78, uw), text: 'Winkel', chip: kp, dx: 60, dy: 80, ab: 2.2 }],
+    },
+    {
+      titel: 'Seite Süd fertig', dauer: 10, kamera: weit, ohne,
+      text: 'Alle übrigen Latten auf die Ständerachsen, auch die kurzen über und unter den Öffnungen. Zuletzt der Winkel an der Traufe, sein glatter Schenkel zeigt nach unten.',
+      bewegungen: [...mitte.filter((w) => !mo.includes(w)).map((w, i) => ({ b: flp, teil: w.i, start: 0.3 + i * 0.12, dauer: 0.4, von: V(0, 260, 0) })), ...rest.flatMap((l, i) => latte(l, 0.6 + i * je, Math.min(0.5, je * 2))), ...oben.map((w, i) => ({ b: flp, teil: w.i, start: 8.2 + i * 0.2, dauer: 0.5, von: V(0, 260, -60) }))],
+    },
+    ...D.slice(1).map((q, n) => ({
+      titel: `Seite ${q.S.name}`, dauer: 5, kamera: { pos: q.S.P(-2500, 7600, 2900), ziel: q.S.P(q.S.breite * 0.45, 0, 1300) }, ohne,
+      text: q.S.L ? 'Gleiche Reihenfolge. An der Dachschräge enden die Latten 2 cm unter der Traglattung, jede hat eine andere Länge.' : 'Gleiche Reihenfolge wie Seite Süd, an der Haustür läuft der untere Winkel nicht durch.',
+      bewegungen: [...q.winkel.map((w, i) => ({ b: q.flp, teil: w.i, start: 0.2 + i * 0.08, dauer: 0.4, von: q.S.V(0, 260, 0) })), ...q.latten.flatMap((l, i) => latte(l, 1 + i * je2[n], Math.min(0.4, je2[n] * 3), q.flv).map((m) => (m.b === l.b ? { ...m, von: q.S.V(0, 260, 0) } : m)))],
+    })),
+    {
+      titel: 'Kontrolle', dauer: 7, kamera: links, ohne,
+      text: 'Richtlatte oder Schnur quer über alle Latten: Sie liegen in einer Flucht, höchstens 3 mm Unterschied. Eine wellige Lattung sieht man später an jedem Brett.',
+      schnur: { a: P(-60, 92, 1500), b: P(S.breite * 0.45, 92, 1500), ab: 0.6 },
+    },
+  ] }
+}
+
+export const DREHBUCH_HUELLE = { 'HU.01': bruestungen, 'HU.05': lattungSetzen, 'HU.02': fensterEinsetzen, 'HU.08': stuelpschalung, 'HU.09': stuelpschalung, 'HU.10': stuelpschalung, 'HU.11': stuelpschalung, 'HU.12': fallrohrMontage }
