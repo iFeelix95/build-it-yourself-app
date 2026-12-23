@@ -373,7 +373,8 @@ export function createLook({ renderer, scene, camera, sun, hemi, quality, azimut
       if (s !== abdruck) { abdruck = s; still = 0; ruhe.neustart() } else still++
       if (ruhe.fertig) return // Bild steht und ist fertig: nichts mehr zeichnen
       if (ruhe.deckung < 1) { ruhe.vorEchtzeit(); if (composer) composer.render(); else renderer.render(scene, camera) }
-      if (still > 1) { ruhe.schritt(fokus ? fokus() : 3); ruhe.render() }
+      if (ruhe.blendetAus) ruhe.ausblenden()
+      else if (still > 1) { ruhe.schritt(fokus ? fokus() : 3); ruhe.render() }
     },
     dispose() {
       disposed = true

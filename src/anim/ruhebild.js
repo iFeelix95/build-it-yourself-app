@@ -54,20 +54,23 @@ export function createRuhebild({ renderer, scene, camera, sun, mitte, umkreis, f
   scene.add(licht, licht.target)
 
   const pos = new THREE.Vector3(), quat = new THREE.Quaternion(), sonne = new THREE.Vector3(), re = new THREE.Vector3(), ob = new THREE.Vector3(), vorn = new THREE.Vector3(), fokus = new THREE.Vector3()
-  let n = 0, b = 2, h = 2, veraltet = true, takt = 0
+  let n = 0, b = 2, h = 2, veraltet = true, takt = 0, rest = 0
 
   return {
     get anzahl() { return n },
     get fertig() { return n >= bilder },
     /** Anteil, mit dem das Ruhebild das Echtzeitbild schon verdeckt */
     get deckung() { const x = Math.min(1, Math.max(0, (n - 6) / 26)); return x * x * (3 - 2 * x) },
-    neustart() { n = 0 },
+    /** Bewegung beginnt: das feine Bild in wenigen Bildern ausblenden, damit es nicht sichtbar springt */
+    neustart() { rest = Math.max(rest, this.deckung); n = 0 },
+    get blendetAus() { return rest > 0.01 },
+    ausblenden() { rest = Math.max(0, rest - 0.12); this.render(rest) },
     /** vor jedem Echtzeitbild: Schatten des Raumlichts auffrischen */
     vorEchtzeit() { if (veraltet || genauer || ++takt % 3 === 0) licht.shadow.needsUpdate = true; veraltet = false },
     setSize(w, hh) {
       const v = renderer.getPixelRatio(); b = Math.max(2, Math.round(w * v)); h = Math.max(2, Math.round(hh * v))
       for (const z of [einzel, summe, neu]) z.setSize(b, h)
-      n = 0
+      n = 0; rest = 0
     },
     /** ein weiteres Einzelbild rechnen; `abstand` = Entfernung (m), auf die scharf gestellt wird */
     schritt(abstand) {
@@ -101,9 +104,9 @@ export function createRuhebild({ renderer, scene, camera, sun, mitte, umkreis, f
       n++
     },
     /** Mittelwert über das Bild auf dem Schirm legen */
-    render() {
+    render(deckung = this.deckung) {
       const u = zeigen.material.uniforms, alt = renderer.autoClear
-      u.bild.value = summe.texture; u.deckung.value = this.deckung
+      u.bild.value = summe.texture; u.deckung.value = deckung
       renderer.autoClear = false; renderer.setRenderTarget(null); zeigen.render(renderer); renderer.autoClear = alt
     },
     dispose() { for (const z of [einzel, summe, neu]) z.dispose(); for (const q of [mischen, zeigen]) { q.material.dispose(); q.dispose() }; licht.dispose() },
