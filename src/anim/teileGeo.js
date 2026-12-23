@@ -25,6 +25,8 @@ export const OBERFLAECHE = {
   dachstein: { color: '#8f3d27', metalness: 0, roughness: 0.82 },
   weiss: { color: '#eceeee', metalness: 0, roughness: 0.45 },
   gitter: { color: '#d0d4d8', metalness: 0.6, roughness: 0.4, opacity: 0.25 },
+  haustuer: { color: '#5b6670', metalness: 0.1, roughness: 0.5 },
+  einstand: { color: '#a08a63', metalness: 0, roughness: 0.9 }, // PU-Recyclingplatte
   glas: { color: '#a9c4cc', metalness: 0.1, roughness: 0.05, opacity: 0.35 },
   dichtband: { color: '#3c3f42', metalness: 0, roughness: 0.9 },
   douglasie: { color: '#b98260', metalness: 0, roughness: 0.75 },
@@ -40,8 +42,8 @@ const ROLLE_OBERFLAECHE = {
   RIN: 'anthrazit', RVB: 'anthrazit', REN: 'anthrazit', RST: 'anthrazit', FAR: 'anthrazit', TBL: 'anthrazit', RHT: 'anthrazit', FRS: 'anthrazit',
   TKM: 'kunststoff', LFR: 'kunststoff', LGT: 'gitter', SKL: 'edelstahl', OSS: 'edelstahl', FKL: 'edelstahl', FLH: 'edelstahl',
   // Fenster/Türen (M3)
-  FEN: 'weiss', FFL: 'weiss', HST: 'weiss', HSF: 'weiss', FGL: 'glas', HSG: 'glas', HTU: 'anthrazit',
-  FMB: 'dichtband', FBD: 'dichtband', DBA: 'dichtband', FSR: 'verzinkt', FKZ: 'kunststoff', TSP: 'kunststoff', FBA: 'alu',
+  FEN: 'weiss', FFL: 'weiss', HST: 'weiss', HSF: 'weiss', FGL: 'glas', HSG: 'glas', HTU: 'haustuer', HTB: 'haustuer', TWV: 'verzinkt', FBK: 'douglasie',
+  FMB: 'dichtband', FBD: 'dichtband', DBA: 'dichtband', FSR: 'verzinkt', FKZ: 'kunststoff', TSP: 'einstand', FBA: 'alu',
   // Fassade (M3): Stülpschalung Douglasie
   FSB: 'douglasie', FLB: 'douglasie', FAL: 'douglasie', FGA: 'douglasie', FEB: 'douglasie', FLA: 'latte',
   MLT: 'latte', // Montagelatten

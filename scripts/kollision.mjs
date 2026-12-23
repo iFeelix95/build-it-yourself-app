@@ -67,7 +67,7 @@ export function kollisionen(buch, haus, familien) {
   const auf = Math.max(0, ...steht.values()), modul = buch.kapitel.flatMap((k) => k.bewegungen || []).map((w) => w.b.modul)[0]
   const ruhend = haus.filter((b) => !eigene.has(b) && !lose(b)), funde = new Map()
   // Der Export führt Holzfaserplatten ohne ihre Ausschnitte: was in einer Fenster- oder Türöffnung bewegt wird, trifft sie nicht
-  const loch = haus.filter((b) => /^(FEN|HTU|HST)$/.test(b.rolle)).map((b) => { const k = koerperVon(b, familien), g = (f, i) => f(...k.flatMap((q) => { const r = q.a.reduce((t, u, n) => t + Math.abs(u[i]) * q.h[n], 0); return [q.m[i] - r, q.m[i] + r] })); return [0, 1, 2].map((i) => [g(Math.min, i) - 40, g(Math.max, i) + 40]) })
+  const loch = [...haus, ...eigene.keys()].filter((b) => /^(FEN|HTU|HST)$/.test(b.rolle)).map((b) => { const k = koerperVon(b, familien), g = (f, i) => f(...k.flatMap((q) => { const r = q.a.reduce((t, u, n) => t + Math.abs(u[i]) * q.h[n], 0); return [q.m[i] - r, q.m[i] + r] })); return [0, 1, 2].map((i) => [g(Math.min, i) - 40, g(Math.max, i) + 40]) })
   const imLoch = (k) => loch.some((l) => { const quer = l[0][1] - l[0][0] < l[1][1] - l[1][0] ? 0 : 1; return [1 - quer, 2].every((i) => k.m[i] > l[i][0] && k.m[i] < l[i][1]) && k.m[quer] > l[quer][0] - 1500 && k.m[quer] < l[quer][1] + 1500 })
   for (const { w, i, s, e } of alle) {
     if (!w.von || w.kipp || w.kippId || lose(w.b)) continue

@@ -5,9 +5,9 @@ import { C } from './roofPlan.js'
 import { ANSICHT, bild, liste, stapel, tabelle } from './bauBild.js'
 import { mitte } from './regieHilfe.js'
 import { lageplan } from './dachPlaene2.js'
-import { fallrohre, fenster, fensterbaenke, giebelplatten, kaesten, lattung, schalung, schrauben } from './huelleRegie.js'
+import { fallrohre, fenster, fensterbaenke, giebelplatten, kaesten, lattung, schalung, schrauben, tuer } from './huelleRegie.js'
 
-const FARBE = { FEN: ['#ffffff', '#4a5157'], FFL: ['#e3edf5', '#2f5f86'], FGL: ['#a9d3e4', '#2f7f9e'], FMB: ['#4b5055', '#15181a'], FKZ: ['#c4632a', '#6d2f10'], FBD: ['#6b5a8a', '#3d3158'] }
+const FARBE = { TUER: ['#cfd6db', '#3b464e'], BLATT: ['#b9c6d0', '#2f4a5f'], TSP: ['#e2d3b0', '#8a7350'], DBA: ['#6b5a8a', '#3d3158'], TWV: ['#d5dade', '#5c666d'], BETON: ['#dcdcd8', '#8d8d88'], FEN: ['#ffffff', '#4a5157'], FFL: ['#e3edf5', '#2f5f86'], FGL: ['#a9d3e4', '#2f7f9e'], FMB: ['#4b5055', '#15181a'], FKZ: ['#c4632a', '#6d2f10'], FBD: ['#6b5a8a', '#3d3158'] }
 
 function fensterBlatt(plan, exp) {
   const L = lageplan(plan, exp), { h } = L, teile = exp.bauteile.filter((b) => b.schritt === plan.step.id), fen = teile.filter((b) => b.rolle === 'FEN' && b.familie && b.familie.orte)
@@ -392,4 +392,77 @@ function fensterbankBlatt(plan, exp) {
   return blatt(o, B.h, plan.step, B.tabs)
 }
 
-export const BLATT_HUELLE = { 'HU.01': bruestungBlatt, 'HU.05': lattungBlatt, 'HU.06': kastenBlatt, 'HU.07': fensterbankBlatt, 'HU.02': fensterBlatt, 'HU.08': schalungBlatt, 'HU.09': schalungBlatt, 'HU.10': schalungBlatt, 'HU.11': schalungBlatt, 'HU.12': fallrohrBlatt }
+/** Haustür (HU.03) und Hebeschiebetür (HU.04) */
+function tuerBlatt(plan, exp) {
+  const teile = exp.bauteile.filter((b) => b.schritt === plan.step.id), f = tuer(teile)
+  if (!f) return null
+  const eins = (v) => cm(Math.round(v)), { h } = lageplan(plan, exp), { W, H, P, Q, hst, boden, profil } = f, o = [], sr = schrauben(f), fuge = 12
+  const an = f.n.findIndex((v) => Math.abs(v) > 0.5), au = 1 - an
+  const INNEN = { p: (q) => { const [u, v, z] = Q(q); return [u, z, v] }, achse: an }, WAAG = { p: (q) => { const [u, v, z] = Q(q); return [u, -v, z] }, achse: 2 }, SENK = { p: (q) => { const [u, v, z] = Q(q); return [v, z, u] }, achse: au }
+  const nah = (b) => { const [u, v] = Q(mitte(b)); return u > -900 && u < W + 900 && Math.abs(v) < 400 }
+  const wand = exp.bauteile.filter((b) => /^W\d+$/.test(b.modul) && b.lage && !/Verbindung/.test(b.bauteilart) && b.rolle !== 'PI' && nah(b))
+  const platte = { teile: { quader: [[...P(-500, 0, boden - 300), ...f.x, ...f.n, 0, 0, 1, W + 1000, 900, 300]] } }
+  const nach = (seite, k) => sr.filter((q) => q.seite === seite).sort((a, b) => a.a[k] - b.a[k]), li = nach('links', 2), ob = nach('oben', 0), un = nach('unten', 0)
+  const nur = (l) => ({ ...f.schrauben, teile: { zyl: l.map((q) => f.schrauben.teile.zyl[q.i]) } })
+  const [kr, kb, ks, kp, kd, kw] = [f.b, f.band, f.schrauben, f.tsp, f.dba, f.twv].map((q) => q.buchstabe), kf = hst ? f.fluegel[0].buchstabe : f.blatt.buchstabe
+  const fluegel = hst ? f.fluegel : [f.blatt], hoch = profil.z1 - boden, name = hst ? 'Hebeschiebetür' : 'Haustür'
+  const alles = (k, c) => {
+    k.zeichne([platte], { schnitt: c, farbe: FARBE.BETON }).zeichne(wand, { schnitt: c }).zeichne([f.tsp], { schnitt: c, farbe: FARBE.TSP }).zeichne([f.dba], { schnitt: c, farbe: FARBE.DBA }).zeichne([f.band], { schnitt: c, farbe: FARBE.FMB })
+    k.zeichne([f.b], { schnitt: c, farbe: FARBE.TUER, rand: 1.8 }).zeichne(f.glas, { schnitt: c, farbe: FARBE.FGL }).zeichne(fluegel, { schnitt: c, farbe: FARBE.BLATT, rand: 1.8 })
+    return k
+  }
+  const B = stapel(o, [
+    ['Übersicht', (y, nr) => {
+      const k = bild(o, exp, { nr, t: `${name}: wo sie sitzt`, sub: 'Grundriss mit der Einbaustelle.', y, ansicht: ANSICHT.oben, f: [h.x0 - 700, h.y0 - 700, h.x1 + 700, h.y1 + 700], w: 700, h: 520, x: 60 })
+      k.zeichne(exp.bauteile.filter((b) => /^W\d+$/.test(b.modul) && b.lage && b.bauteilart === 'Schwelle/Rähm'), { art: 'leise' })
+      linie(o, k.p(P(0, 60, 0)), k.p(P(W, 60, 0)), { farbe: AKZENT, w: 9 }); k.nr(P(W / 2, -420, 0), 1, { fill: AKZENT }); nord(o, k.x1 - 10, k.y0 + 20)
+      const yy = tabelle(o, k.x1 + 50, k.y0 + 10, 'Das brauchst du (cm)', [['Teil', 70], ['Was', 330], ['Maß', 200, 'end']], [
+        [kd, 'Butylband 30 breit', `${cm(W + 24 + 200)} lang`], [kp, 'Einstandsprofil', `${cm(W)} × ${cm(profil.v1 - profil.v0)} × ${cm(hoch)}`], [kw, 'Winkel mit Schrauben', `${f.winkel.length} Stück`],
+        [kr, hst ? 'Rahmen' : 'Haustür, Rahmenmaß', `${cm(W)} × ${cm(H)}`], [kb, 'Multifunktionsband', `${cm(W + 2 * H)} lang`], [ks, 'Rahmenschraube 7,5 × 132', `${sr.length} Stück`]])
+      liste(o, k.x1 + 50, yy + 40, 'Vor dem Auspacken messen', [[`Öffnung ${cm(W + 2 * fuge)} breit`], [`von der Bodenplatte bis zum Sturz ${cm(hoch + H + fuge)}`], ['Bodenplatte an der Tür eben, höchstens 3 mm']], { haken: true })
+      return Math.max(k.y1, yy + 200) + 20
+    }],
+    ['Schwelle', (y, nr) => {
+      const w = f.winkel[0], c = w.u, us = un.reduce((a, b) => (Math.abs(b.a[0] - c) < Math.abs(a.a[0] - c) ? b : a)), g = hst ? 260 : 190
+      const k = bild(o, exp, { nr, t: 'Senkrechter Schnitt durch die Schwelle', sub: 'Außen ist links. Geschnitten durch einen Winkel. Die Schraube der Schwelle (grau) sitzt daneben.', y, ansicht: SENK, f: [-150, boden - 130, 340, g], w: 940, h: 1000, x: 330, oben: 30 })
+      alles(k, c)
+      k.zeichne([f.twv], { nur: null, farbe: FARBE.TWV }).zeichne([nur([us])], { farbe: ['#8d8d88', '#5c5c58'] })
+      k.label(P(c, -105, g - 25), 'außen', { fett: true, farbe: AKZENT }).label(P(c, 300, g - 25), 'innen', { fett: true, farbe: AKZENT })
+      k.mass(P(c, 320, boden), P(c, 320, profil.z1), `${cm(hoch)}`, { ab: -10 }).mass(P(c, 0, profil.z0), P(c, profil.v1, profil.z0), `${cm(profil.v1)}`, { ab: hst ? -210 : -250, seite: -1 }).mass(P(c, us.a[1], us.e[2]), P(c, us.a[1], 0), `${cm2(-us.e[2])} im Profil`, { ab: hst ? -520 : -480 })
+      k.hin(P(c, profil.v1 * 0.3, -110), -260, -20, ['Einstandsprofil,', 'druckfest gedämmt'], { chip: kp }).hin(P(c, -1, boden - 40), -120, 40, ['Butylband 8 cm', 'über die Kante'], { chip: kd }).hin(P(c, profil.v1 + 60, boden + 3), 130, -90, ['Winkel, Betonschraube', '10 × 60'], { chip: kw })
+        .hin(P(c, 20, 15), -170, -60, hst ? 'Rahmen' : 'Türschwelle', { chip: kr }).hin(P(c, hst ? 60 : 50, g - 50), -190, -20, hst ? 'fester Flügel' : 'Türblatt', { chip: kf }).hin(P(c, 230, boden - 80), 60, 60, 'Bodenplatte')
+      if (hst) k.hin(P(c, 145, 30), 190, -70, ['Laufschiene für', 'den Schiebeflügel'])
+      return k.y1 + 60
+    }],
+    ['Schrauben', (y, nr) => {
+      const k = bild(o, exp, { nr, t: `Rahmen von innen, ${hst ? 'ohne Flügel' : 'Türblatt ausgehängt'}`, sub: `Hier sitzen die ${sr.length} Rahmenschrauben und die ${f.winkel.length} Winkel.`, y, ansicht: INNEN, f: [-330, boden - 60, W + 330, H + 230], w: 1000, h: hst ? 900 : 1300, x: 230, oben: 40 })
+      k.zeichne(wand).zeichne([platte], { farbe: FARBE.BETON }).zeichne([f.dba], { farbe: FARBE.DBA }).zeichne([f.tsp], { farbe: FARBE.TSP }).zeichne([f.twv], { farbe: FARBE.TWV }).zeichne([f.band], { farbe: FARBE.FMB }).zeichne([f.b], { farbe: FARBE.TUER, rand: 1.8 }).zeichne([nur(sr)], { art: 'jetzt' })
+      k.mass(P(0, 0, H), P(W, 0, H), cm(W), { ab: 110 }).mass(P(W, 0, 0), P(W, 0, H), cm(H), { ab: hst ? -110 : -170 })
+      const kz = [0, ...li.map((q) => q.a[2]), H], ku = [0, ...un.map((q) => q.a[0]), W], kv = [0, ...f.winkel.map((q) => q.u), W]
+      kz.slice(1).forEach((z, i) => k.mass(P(-fuge, 0, kz[i]), P(-fuge, 0, z), eins(z - kz[i]), { ab: 140 }))
+      ku.slice(1).forEach((u, i) => k.mass(P(ku[i], 0, 0), P(u, 0, 0), eins(u - ku[i]), { ab: 60 }))
+      kv.slice(1).forEach((u, i) => k.mass(P(kv[i], 0, boden), P(u, 0, boden), eins(u - kv[i]), { ab: -60, seite: -1 }))
+      liste(o, k.x1 + 80, k.y0 + 60, 'Reihenfolge', [[`${hst ? 'rechte Seite' : 'Bandseite rechts'}: ${li.length}`], [`linke Seite: ${li.length}`], [`oben in den Sturz: ${ob.length}`], [`unten durch die Schwelle`, `ins Profil: ${un.length}`], ['Beide Diagonalen gleich:', `${cm(Math.hypot(W, H))} cm, höchstens`, '2 mm Unterschied']])
+      return k.y1 + 110
+    }],
+    ['Schnitt seitlich', (y, nr) => {
+      const c = li[1].a[2], breit = hst ? 330 : 210
+      const k = alles(bild(o, exp, { nr, t: 'Waagerechter Schnitt durch die linke Seite', sub: 'Von oben gesehen, außen ist oben im Bild. Geschnitten in Höhe der zweiten Schraube von unten.', y, ansicht: WAAG, f: [-190, -215, breit, 75], w: 900, h: 640, x: 330, oben: 70 }), P(0, 0, c)[2])
+      k.zeichne([nur([li[1]])], { art: 'jetzt' })
+      k.label(P(0, -68, c), 'außen', { dy: -26, fett: true, farbe: AKZENT }).label(P(0, 208, c), 'innen', { fett: true, farbe: AKZENT })
+      k.mass(P(li[1].e[0], 0, c), P(-fuge, 0, c), `${cm2(-li[1].e[0] - fuge)} im Holz`, { ab: hst ? -330 : -400, seite: -1 }).mass(P(-fuge, 0, c), P(0, 0, c), '1,2', { ab: 60 })
+      k.hin(P(-120, 60, c), -70, 70, ['Ständer an', 'der Öffnung']).hin(P(-120, -30, c), -70, -10, 'Holzfaser').hin(P(-6, 72, c), -110, 170, 'Multifunktionsband', { chip: kb }).hin(P(12, 14, c), 60, -130, 'Rahmen', { chip: kr }).hin(P(hst ? 100 : 130, hst ? 65 : 50, c), 120, 190, hst ? 'fester Flügel' : 'Türblatt', { chip: kf })
+      if (!hst) k.hin(P(166, -92, c), 0, -70, 'Stoßgriff')
+      return k.y1 + 40
+    }],
+    ['Kontrolle', (y, nr) => {
+      titel(o, String(nr), M, y + 40, 'Fertig, wenn alles stimmt')
+      const a = liste(o, 90, y + 90, 'Rahmen', [['steht satt auf dem Profil, nichts wackelt'], ['außen bündig mit den Ständern'], ['lotrecht und waagerecht, Diagonalen gleich'], ['Keile sind heraus, Band füllt die Fuge']], { haken: true })
+      liste(o, 820, y + 90, hst ? 'Flügel' : 'Türblatt', hst ? [['Schiebeflügel läuft mit einer Hand'], ['Hebel schließt ohne Druck'], ['unten und oben gleich viel Luft']] : [['bleibt offen in jeder Stellung stehen'], ['Spalt rundum gleich'], ['Riegel fährt leicht aus']], { haken: true })
+      return a + 10
+    }],
+  ])
+  return blatt(o, B.h, plan.step, B.tabs)
+}
+
+export const BLATT_HUELLE = { 'HU.03': tuerBlatt, 'HU.04': tuerBlatt, 'HU.01': bruestungBlatt, 'HU.05': lattungBlatt, 'HU.06': kastenBlatt, 'HU.07': fensterbankBlatt, 'HU.02': fensterBlatt, 'HU.08': schalungBlatt, 'HU.09': schalungBlatt, 'HU.10': schalungBlatt, 'HU.11': schalungBlatt, 'HU.12': fallrohrBlatt }

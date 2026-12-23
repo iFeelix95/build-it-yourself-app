@@ -719,7 +719,7 @@ function eckenUndKaesten(step, teile, h) {
     },
     {
       titel: 'Übrige Öffnungen', dauer: 10, kamera: { pos: P(S.breite + 2200, 7600, 3000), ziel: P(S.breite * 0.55, 0, 1200) }, ohne,
-      text: 'Alle anderen Fenster genauso. An den Türen stehen die Seiten gerade geschnitten auf der Bodenplatte.',
+      text: 'Alle anderen Fenster genauso. An den Türen enden die Seiten unten gerade geschnitten auf Höhe der Wandschwelle.',
       bewegungen: rest.flatMap((q, i) => alle(q, 0.4 + i * je, je * 0.6)),
     },
     {
@@ -815,4 +815,160 @@ function fensterbankMontage(step, teile, h, alle) {
   ] }
 }
 
-export const DREHBUCH_HUELLE = { 'HU.01': bruestungen, 'HU.05': lattungSetzen, 'HU.06': eckenUndKaesten, 'HU.07': fensterbankMontage, 'HU.02': fensterEinsetzen, 'HU.08': stuelpschalung, 'HU.09': stuelpschalung, 'HU.10': stuelpschalung, 'HU.11': stuelpschalung, 'HU.12': fallrohrMontage }
+/** Haustür oder Hebeschiebetür in Koordinaten des Rahmens: u = nach rechts von innen gesehen, v = nach innen, z = ab Unterkante Schwelle */
+export function tuer(teile) {
+  const g = (r) => teile.filter((b) => b.rolle === r), b = g('HTU')[0] || g('HST')[0]
+  if (!b || !b.familie || !b.familie.orte || !g('TWV').length) return null
+  const o = b.familie.orte[0], ur = o.slice(1, 4), x = o.slice(4, 7), n = o.slice(10, 13), [W, H] = o[0].match(/(\d+)x(\d+)$/).slice(1).map(Number)
+  const V = (u, v, z) => summe(mal(x, u), mal(n, v), [0, 0, z]), P = (u, v, z) => summe(ur, V(u, v, z)), Q = (p) => { const d = p.map((q, i) => q - ur[i]); return [d[0] * x[0] + d[1] * x[1], d[0] * n[0] + d[1] * n[1], d[2]] }
+  const lage = (t) => t.teile.quader.map((q, i) => { const p = quaderCorners(q).map(Q), m = (k, h) => h(...p.map((c) => c[k])); return { i, u0: m(0, Math.min), u1: m(0, Math.max), v0: m(1, Math.min), v1: m(1, Math.max), z0: m(2, Math.min), z1: m(2, Math.max) } })
+  const f = { b, W, H, x, n, P, V, Q, lage, hst: b.rolle === 'HST', dba: g('DBA')[0], tsp: g('TSP')[0], twv: g('TWV')[0], band: g('FMB')[0], schrauben: g('FSR')[0], blatt: g('HTB')[0], fluegel: g('HSF'), glas: g('HSG') }
+  f.profil = lage(f.tsp)[0]; f.boden = f.profil.z0 - 2
+  f.winkel = Array.from({ length: f.twv.familie.orte.length / 4 }, (_, i) => ({ i: i * 4, u: Q(f.twv.familie.orte[i * 4].slice(1, 4))[0] })).sort((a, c) => a.u - c.u)
+  return f
+}
+
+function tuerEinsetzen(step, teile, h, alle, exp) {
+  const f = tuer(teile)
+  if (!f || !exp) return null
+  const { P, V, W, H, boden, hst, profil } = f, kr = f.b.buchstabe, kd = f.dba.buchstabe, kp = f.tsp.buchstabe, kw = f.twv.buchstabe, kb = f.band.buchstabe, ks = f.schrauben.buchstabe
+  const waende = exp.module.filter((m) => m.art === 'AW').map((m) => m.id), drinnen = { waende, ohne: aussenAlle }
+  const raum = { pos: P(W / 2 - 600, hst ? 5200 : 3300, 1500), ziel: P(W / 2, 0, hst ? 850 : 900) }, unten = { pos: P(hst ? 300 : -350, 1700, 700), ziel: P(W * (hst ? 0.35 : 0.5), 60, boden + 60) }, aussen = { pos: P(W / 2 + 900, -3600, 1500), ziel: P(W / 2, 0, 900) }
+  const d = f.lage(f.dba), sr = schrauben(f), folge = ['rechts', 'links', 'oben', 'unten'], seiten2 = [...sr].sort((a, b) => folge.indexOf(a.seite) - folge.indexOf(b.seite) || (a.seite === 'rechts' || a.seite === 'links' ? a.a[2] - b.a[2] : a.a[0] - b.a[0])), zahl = (q) => sr.filter((r) => r.seite === q).length
+  const steh = (nr, u, v, zu, z = boden) => ({ nr, pos: P(u, v, z), blick: P(zu[0], zu[1], 0) })
+  const anfang = [
+    {
+      titel: 'Überblick', dauer: 6, kamera: hst ? { pos: P(W / 2 + 2600, -7600, 2600), ziel: P(W / 2, 0, 800) } : { pos: P(W / 2 + 2600, -6400, 2400), ziel: P(W / 2, 0, 800) }, ohne: aussenAlle,
+      text: hst ? `Die Hebeschiebetür (${kr}, ${cm(W)} × ${cm(H)} cm) steht auf einem Einstandsprofil, damit die Schwelle später auf Höhe des Fußbodens liegt. Sie kommt in Teilen: Rahmen und zwei Flügel.` : `Die Haustür (${kr}, ${cm(W)} × ${cm(H)} cm) steht auf einem Einstandsprofil, damit die Schwelle später auf Höhe des Fußbodens liegt. Der Fußbodenaufbau innen kommt erst viel später.`,
+      fahnen: [{ an: P(W / 2, 0, boden + 90), text: 'Schwelle später hier oben', dx: 60, dy: 90 }],
+    },
+    {
+      titel: 'Dichtband auf die Bodenplatte', dauer: 10, kamera: { pos: P(-700, 1500, 900), ziel: P(W * 0.35, 40, boden + 20) }, ...drinnen,
+      text: `Bodenplatte abfegen und grundieren. Butylband (${kd}) 30 cm breit und ${cm(W + 24 + 200)} cm lang: innen 22 cm auf die Platte, außen 8 cm über die Kante nach unten, an beiden Seiten 10 cm an den Ständern hoch. Fest anrollen.`,
+      bewegungen: [[0, V(0, 0, 260)], [1, V(0, -160, 60)], [2, V(160, 0, 60)], [3, V(-160, 0, 60)]].map(([teil, von], i) => ({ b: f.dba, teil, start: 0.5 + i * 1.5, dauer: 1.2, von })),
+      masse: [{ a: P(W * 0.35, 0, d[0].z1 + 2), b: P(W * 0.35, d[0].v1, d[0].z1 + 2), text: '22 cm', dx: 60, ab: 2 }, { a: P(W + 8, d[0].v1 * 0.6, d[0].z1), b: P(W + 8, d[0].v1 * 0.6, d[0].z1 + 100), text: '10 cm', dx: -56, ab: 6.6 }],
+    },
+    {
+      titel: 'Einstandsprofil aufkleben', dauer: 9, kamera: unten, ...drinnen,
+      text: `Druckfestes Dämmprofil (${kp}), ${cm(profil.z1 - profil.z0 + 2)} cm hoch, mit Montagekleber auf das Band setzen, außen bündig mit den Ständern. Links und rechts 12 mm Luft. Waagerecht ausrichten: ${hst ? 'höchstens 1 mm auf der ganzen Länge, darauf läuft später der Flügel' : 'höchstens 1 mm Unterschied'}.`,
+      bewegungen: [{ b: f.tsp, start: 0.6, dauer: 2, von: V(0, 420, 60), stationen: [{ start: 0.6, dauer: 1.4, lage: V(0, 0, 60) }, { start: 2.2, dauer: 0.8, lage: [0, 0, 0] }] }],
+      masse: [{ a: P(W * 0.7, profil.v1, profil.z0), b: P(W * 0.7, profil.v1, profil.z1), text: `${cm(profil.z1 - profil.z0 + 2)} cm`, dx: 60, ab: 3.6 }],
+      fahnen: [{ an: P(W * 0.3, 60, profil.z1), text: 'Oberkante = späterer Fußboden', chip: kp, dx: -30, dy: -90, ab: 4.4 }],
+    },
+    {
+      titel: 'Winkel innen anschrauben', dauer: 3 + f.winkel.length * 1.6, kamera: { pos: P(f.winkel[0].u - 420, 1050, 480), ziel: P(f.winkel[0].u + (hst ? 420 : 200), 100, boden + 30) }, ...drinnen,
+      text: `${f.winkel.length} Winkel (${kw}) halten das Profil. Je zwei Schrauben 5 × 40 ins Profil und eine Betonschraube 10 × 60 in die Bodenplatte: 8 mm vorbohren, 7 cm tief, Loch aussaugen. Alles verschwindet später im Fußboden.`,
+      bewegungen: f.winkel.flatMap((q, i) => [{ b: f.twv, teil: q.i, start: 0.4 + i * 1.5, dauer: 0.6, von: V(0, 220, 0) }, { b: f.twv, teil: q.i + 1, start: 1.05 + i * 1.5, dauer: 0.25, von: V(0, 120, 0) }, { b: f.twv, teil: q.i + 2, start: 1.25 + i * 1.5, dauer: 0.25, von: V(0, 120, 0) }, { b: f.twv, teil: q.i + 3, start: 1.5 + i * 1.5, dauer: 0.35, von: V(0, 0, 160) }]),
+      fahnen: [{ an: P(f.winkel[0].u, profil.v1 + 83, boden + 12), text: 'Betonschraube 10 × 60', chip: kw, dx: -40, dy: 90, ab: 2.2 }],
+    },
+  ]
+  const n0 = anfang.length // Kapitel 4: Tür bereitstellen
+  const bandTeile = (lager, von0) => f.lage(f.band).map((q, i) => { const oben = q.u1 - q.u0 > 200, start = 0.6 + i * 1.5, au = oben ? V(0, 0, 200) : V(q.u0 < 0 ? -200 : 200, 0, 0); return { b: f.band, teil: q.i, start, dauer: 1.1, von: summe(lager, au), stationen: [{ start, dauer: 1.1, lage: lager }, ...von0] } })
+  const schraubKapitel = {
+    titel: 'Rahmen festschrauben', dauer: 2 + seiten2.length * 0.5, kamera: raum, ...drinnen, glas: ['wand'],
+    text: `${sr.length} Rahmenschrauben 7,5 × 132 (${ks}), mit 6 mm vorbohren: zuerst die Bandseite rechts, dann links je ${zahl('rechts')}, oben ${zahl('oben')} in den Sturz, unten ${zahl('unten')} durch die Schwelle ins Einstandsprofil. Nur anlegen, nicht anknallen.`,
+    bewegungen: seiten2.map((q, i) => ({ b: f.schrauben, teil: q.i, start: 0.5 + i * 0.5, dauer: 0.45 })),
+    fahnen: seiten2.map((q, i) => ({ an: P(...q.a), text: String(i + 1), dx: q.seite === 'links' ? 30 : q.seite === 'rechts' ? -30 : 0, dy: q.seite === 'oben' ? 32 : q.seite === 'unten' ? -32 : 0, ab: 0.5 + i * 0.5 })),
+  }
+  const ausrichten = {
+    titel: 'Ausrichten und verkeilen', dauer: 8, kamera: raum, ...drinnen,
+    text: `Rahmen mit Keilen und Wasserwaage lot- und waagerecht stellen, außen bündig mit den Ständern. Beide Diagonalen messen: höchstens 2 mm Unterschied.${hst ? ' Die Laufschiene mit der langen Wasserwaage prüfen.' : ''}`,
+    masse: [{ a: P(0, 90, 0), b: P(W, 90, H), text: `${komma(Math.hypot(W, H))} cm`, ab: 1 }, { a: P(0, 90, H), b: P(W, 90, 0), text: `${komma(Math.hypot(W, H))} cm`, dy: 46, ab: 2.5 }],
+    fahnen: [{ an: P(-6, 60, H * 0.7), text: 'Fuge 12 mm', dx: -80, dy: -30, ab: 4 }],
+  }
+  if (hst) {
+    const lager = V(0, 1500, boden + 40), fest = f.fluegel.find((q) => !/-G$/.test(q.familie.orte[0][0])), lauf = f.fluegel.find((q) => q !== fest), wo = (b) => f.Q(b.familie.orte[0].slice(1, 4))
+    const glas = (b) => f.glas.find((q) => Math.abs(wo(q)[0] - wo(b)[0]) < 5), kf = fest.buchstabe, kg = Math.round((888 * 1908 * 30) / 1e6 + 19)
+    const rahmenWeg = [{ kapitel: n0 + 2, start: 0.6, dauer: 1.6, lage: V(0, 400, 8) }, { kapitel: n0 + 2, start: 2.4, dauer: 1.2, lage: V(0, 0, 8) }, { kapitel: n0 + 2, start: 3.7, dauer: 0.6, lage: [0, 0, 0] }]
+    // Die Flügel müssen herein, solange die Öffnung leer ist; sie warten links und rechts an der Wand
+    const warten = (b) => V(b === fest ? -1800 : 1850, 620, boden - 40)
+    const fluegelWeg = (b, kapitel) => [b, glas(b)].map((q) => ({ b: q, start: 0.4 + (b === fest ? 0 : 0.9), dauer: 1.3, von: summe(warten(b), V(0, 700, 0)), stationen: [{ start: 0.4 + (b === fest ? 0 : 0.9), dauer: 1.3, lage: warten(b) }, { kapitel, start: 0.4, dauer: 1.6, lage: V(0, 620, 8) }, { kapitel, start: 2.3, dauer: 1.5, lage: V(0, 0, 8) }, { kapitel, start: 4, dauer: 0.6, lage: [0, 0, 0] }] }))
+    return { kapitel: [
+      ...anfang,
+      {
+        titel: 'Alles hineintragen', dauer: 7, kamera: raum, ...drinnen,
+        text: `Erst die beiden Flügel (${kf}) mit dem gemieteten Vakuum-Glasheber hineinfahren und an die Wand stellen, je etwa ${kg} kg. Dann den leeren Rahmen (${kr}) zu zweit vor die Öffnung stellen. Danach passt nichts Großes mehr hindurch.`,
+        bewegungen: [...fluegelWeg(fest, n0 + 5), ...fluegelWeg(lauf, n0 + 6), { b: f.b, start: 3, dauer: 1.4, von: summe(lager, V(0, 1200, 0)), stationen: [{ start: 3, dauer: 1.4, lage: lager }, ...rahmenWeg] }],
+        personen: [steh(1, -450, 1600, [W / 2, 1500]), steh(2, W + 450, 1600, [W / 2, 1500])],
+      },
+      {
+        titel: 'Dichtband auf den Rahmen kleben', dauer: 7, kamera: { pos: summe(P(-900, 3400, 1900), V(0, 900, 0)), ziel: summe(P(W * 0.45, 40, H * 0.55), lager) }, ...drinnen,
+        text: `Multifunktionsband (${kb}) links, rechts und oben auf die Außenseite des Rahmens kleben, 1 cm hinter der Außenkante. Unten kommt keines hin, dort dichtet das Butylband.`,
+        bewegungen: bandTeile(lager, rahmenWeg),
+      },
+      {
+        titel: 'Rahmen auf das Profil stellen', dauer: 7, kamera: raum, ...drinnen,
+        text: `Einen Strang Dichtkleber auf das Einstandsprofil ziehen. Rahmen anheben, in die Öffnung schieben und absetzen. Sofort arbeiten, das Band geht schon auf.`,
+        fahnen: [{ an: P(W * 0.3, 190, 0), text: 'Schwelle sitzt satt auf', chip: kr, dx: -60, dy: 80, ab: 4.6 }],
+        personen: [steh(1, -480, 700, [W / 2, 0]), steh(2, W + 480, 700, [W / 2, 0])],
+      },
+      ausrichten,
+      schraubKapitel,
+      {
+        titel: 'Festen Flügel einsetzen', dauer: 8, kamera: raum, ...drinnen,
+        text: `Nie von Hand, immer mit dem Glasheber. Wer keinen mieten will, bestellt das Einhängen beim Kauf mit. Der feste Flügel (${kf}) kommt links in die äußere Spur.`,
+        fahnen: [{ an: P(wo(fest)[0] + 544, 60, H * 0.55), text: 'fester Flügel, äußere Spur', chip: kf, dx: -80, dy: -90, ab: 4.8 }],
+      },
+      {
+        titel: 'Schiebeflügel auf die Schiene heben', dauer: 8, kamera: raum, ...drinnen,
+        text: 'Den Flügel mit dem Hebel oben in die Führung stecken, dann langsam auf die Laufschiene ablassen. Er überdeckt den festen Flügel in der Mitte um 8 cm.',
+        fahnen: [{ an: P(wo(lauf)[0] + 1038, 200, 1000), text: 'Hebel', chip: kf, dx: 80, dy: -50, ab: 4.8 }, { an: P(wo(lauf)[0] + 500, 145, 52), text: 'Laufschiene', dx: 60, dy: 80, ab: 4.8 }],
+      },
+      {
+        titel: 'Kontrolle', dauer: 7, kamera: raum, ...drinnen,
+        text: 'Hebel nach unten: Der Flügel hebt sich und läuft mit einer Hand. Hebel nach oben: Er senkt sich ab und dichtet. Der Spalt ist oben und unten gleich.',
+        fahnen: [{ an: P(W - 6, 82, H * 0.6), text: 'Band liegt an, kein Licht zu sehen', chip: kb, dx: 60, dy: -90 }],
+      },
+    ] }
+  }
+  // Haustür: der Flur ist eng, darum von außen einsetzen
+  const erde = -425, lager = V(0, -1700, erde + 60), innen = V(150, 300, boden - 14), auf = Math.PI / 2, angel = P(W - 25, 104, 0), kt = f.blatt.buchstabe
+  const rahmenWeg = [{ kapitel: n0 + 3, start: 0.6, dauer: 1.6, lage: V(0, -450, 8) }, { kapitel: n0 + 3, start: 2.4, dauer: 1.2, lage: V(0, 0, 8) }, { kapitel: n0 + 3, start: 3.7, dauer: 0.6, lage: [0, 0, 0] }]
+  const blattWeg = [
+    { kapitel: n0 + 1, start: 0.5, dauer: 1.4, lage: lager, winkel: auf }, { kapitel: n0 + 1, start: 2.4, dauer: 0.8, lage: summe(lager, [0, 0, 60]), winkel: auf },
+    { kapitel: n0 + 1, start: 3.4, dauer: 1.6, lage: V(-420, -1250, 10), winkel: auf }, { kapitel: n0 + 1, start: 5.2, dauer: 1.8, lage: V(-420, 300, 10), winkel: auf },
+    { kapitel: n0 + 1, start: 7.1, dauer: 1.2, lage: innen, winkel: auf },
+    { kapitel: n0 + 6, start: 0.4, dauer: 1.6, lage: V(-60, 160, 30), winkel: auf }, { kapitel: n0 + 6, start: 2.3, dauer: 1.2, lage: V(0, 0, 30), winkel: auf },
+    { kapitel: n0 + 6, start: 3.7, dauer: 0.6, lage: [0, 0, 0], winkel: auf }, { kapitel: n0 + 6, start: 5.4, dauer: 1.8, lage: [0, 0, 0], winkel: 0 },
+  ]
+  const hof = { pos: P(W / 2 - 1500, -5600, 1500), ziel: P(W / 2 - 300, -900, 600) }
+  return { kapitel: [
+    ...anfang,
+    {
+      titel: 'Tür vor dem Haus bereitstellen', dauer: 6, kamera: hof, ohne: aussenAlle,
+      text: 'Die Tür zu zweit vor die Öffnung tragen und auf zwei Latten stellen. Mit Türblatt wiegt sie etwa 75 kg. Von außen einsetzen, der Flur ist innen zu eng.',
+      bewegungen: [{ b: f.b, start: 0.3, dauer: 1.2, von: summe(lager, V(0, -900, 0)), stationen: [{ start: 0.3, dauer: 1.2, lage: lager }, ...rahmenWeg] }, { b: f.blatt, start: 0.3, dauer: 1.2, von: summe(lager, V(0, -900, 0)), stationen: [{ start: 0.3, dauer: 1.2, lage: lager }, ...blattWeg], angel }],
+      personen: [steh(1, -450, -1900, [W / 2, -1700], erde), steh(2, W + 450, -1900, [W / 2, -1700], erde)],
+    },
+    {
+      titel: 'Türblatt aushängen und hineintragen', dauer: 9.5, kamera: { pos: P(-2300, -4300, 1500), ziel: P(W / 2 - 200, -900, 600) }, ohne: aussenAlle,
+      text: `Tür öffnen, die Stifte aus den drei Bändern ziehen, Türblatt (${kt}) nach oben abheben. Zu zweit (50 kg) gleich ins Haus tragen und innen anlehnen: Es ist 3 cm höher als der Durchgang im Rahmen und passt später nicht mehr aufrecht hindurch.`,
+      fahnen: [{ an: summe(P(W - 60, 500, H - 300), innen), text: 'wartet innen, auf einer Decke', chip: kt, dx: -80, dy: -90, ab: 8.4 }],
+    },
+    {
+      titel: 'Dichtband auf den Rahmen kleben', dauer: 7, kamera: { pos: summe(P(-1500, -2400, 1500), lager), ziel: summe(P(W * 0.5, 40, H * 0.5), lager) }, ohne: aussenAlle,
+      text: `Multifunktionsband (${kb}) links, rechts und oben auf die Außenseite des Rahmens kleben, 1 cm hinter der Außenkante. Unten kommt keines hin, dort dichtet das Butylband.`,
+      bewegungen: bandTeile(lager, rahmenWeg),
+    },
+    {
+      titel: 'Rahmen auf das Profil stellen', dauer: 7, kamera: aussen, ohne: aussenAlle,
+      text: 'Einen Strang Dichtkleber auf das Einstandsprofil ziehen. Rahmen anheben, in die Öffnung schieben und absetzen. Sofort arbeiten, das Band geht schon auf.',
+      fahnen: [{ an: P(W * 0.3, 0, 10), text: 'Schwelle sitzt satt auf', chip: kr, dx: -60, dy: 80, ab: 4.6 }],
+      personen: [steh(1, -420, -800, [W / 2, 0], erde), steh(2, W + 420, -800, [W / 2, 0], erde)],
+    },
+    ausrichten,
+    schraubKapitel,
+    {
+      titel: 'Türblatt einhängen', dauer: 9, kamera: { pos: P(-900, 3300, 1650), ziel: P(W * 0.6, 200, 950) }, ...drinnen,
+      text: `Keile heraus. Türblatt (${kt}) in offener Stellung zu zweit von oben auf die drei Bänder setzen, Stifte einschieben. Dann schließen.`,
+      fahnen: [180, H / 2, H - 300].map((z, i) => ({ an: P(W - 25, 104, z + 55), text: `Band ${i + 1}`, dx: 80, dy: -20, ab: 5.4 })),
+    },
+    {
+      titel: 'Kontrolle', dauer: 7, kamera: raum, ...drinnen,
+      text: 'Die offene Tür bleibt in jeder Stellung stehen. Beim Schließen streift nichts, der Spalt ist rundum gleich, der Riegel fährt leicht aus. Sonst an den Bändern nachstellen.',
+      fahnen: [{ an: P(W - 6, 82, H * 0.6), text: 'Band liegt an, kein Licht zu sehen', chip: kb, dx: 60, dy: -90 }],
+    },
+  ] }
+}
+
+export const DREHBUCH_HUELLE = { 'HU.01': bruestungen, 'HU.03': tuerEinsetzen, 'HU.04': tuerEinsetzen, 'HU.05': lattungSetzen, 'HU.06': eckenUndKaesten, 'HU.07': fensterbankMontage, 'HU.02': fensterEinsetzen, 'HU.08': stuelpschalung, 'HU.09': stuelpschalung, 'HU.10': stuelpschalung, 'HU.11': stuelpschalung, 'HU.12': fallrohrMontage }
