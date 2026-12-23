@@ -32,7 +32,7 @@ Verbindlich für alle Module (Felix, 21.12.2026). Maßstab ist: Nach dem Schritt
 
 ## Wände (`src/anim/wandRegie.js`, `src/anim/wandPlaene.js`)
 
-- Welche Wände das neue Drehbuch zeigen, steht in `WAND_REGIE` (Pilot: W1). Alle anderen behalten Wand-Szene und Maßblatt.
+- Welche Wände das neue Drehbuch zeigen, steht in `WAND_REGIE` (seit 23.12.2026 alle). Ausbauschritte ohne Drehbuch behalten Wand-Szene und Maßblatt.
 - Beide Dateien rechnen in Wandkoordinaten aus `regieHilfe.wandLokal`: `u` von links nach rechts (von innen gesehen), `s` von der
   Außenkante des Rahmens nach innen, `z` über Unterkante Schwelle. `P(u, s, z)` = stehende Wand, `L(u, s, z)` = liegender Rahmen.
   Keine Maße einer bestimmten Wand in den Code schreiben.

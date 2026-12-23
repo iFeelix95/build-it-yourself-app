@@ -8,6 +8,7 @@ import { normExport } from '../src/data/exportNorm.js'
 import { regie } from '../src/anim/dachRegie.js'
 import { buildRoofPlan, bbox } from '../src/anim/roofPlan.js'
 import { dachBlatt } from '../src/anim/dachPlaene.js'
+import { buildAnrissPlan } from '../src/anim/anrissPlan.js'
 import { alsStab, hatWandRegie, wandRegie } from '../src/anim/wandRegie.js'
 import { wandBlatt } from '../src/anim/wandPlaene.js'
 
@@ -40,15 +41,15 @@ function pruefeBuch(step, buch, teile) {
   }
 }
 
-const alle = exp.bauteile.filter((b) => /^(DE|DA|DH|GW|GO)\./.test(b.schritt || ''))
+const alle = exp.bauteile.filter((b) => /^(DE|DA|DH|GW|GO|BO|WR)\./.test(b.schritt || ''))
 let mitBuch = 0
-for (const step of exp.schritte.filter((s) => /^(DE|DA|DH|GW|GO)\./.test(s.id))) {
+for (const step of exp.schritte.filter((s) => /^(DE|DA|DH|GW|GO|BO|WR)\./.test(s.id))) {
   const teile = alle.filter((b) => b.schritt === step.id)
-  const buch = regie(step, teile, haus, alle)
+  const buch = regie(step, teile, haus, alle, exp)
   if (!buch) continue
   mitBuch++
   pruefeBuch(step, buch, teile)
-  const { svg } = dachBlatt(buildRoofPlan(exp, step.id), exp) || {}
+  const { svg } = dachBlatt((/^(BO|WR)\./.test(step.id) ? buildAnrissPlan : buildRoofPlan)(exp, step.id), exp) || {}
   pruefe(svg && !/NaN|undefined|Infinity/.test(svg), `${step.id}: Zeichnung fehlt oder enthält ungültige Werte`)
   console.log(`ok    ${step.id}: ${buch.kapitel.length} Kapitel, ${teile.length} Bauteile`)
 }
