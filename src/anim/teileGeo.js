@@ -25,6 +25,9 @@ export const OBERFLAECHE = {
   dachstein: { color: '#8f3d27', metalness: 0, roughness: 0.82 },
   weiss: { color: '#eceeee', metalness: 0, roughness: 0.45 },
   gitter: { color: '#d0d4d8', metalness: 0.6, roughness: 0.4, opacity: 0.25 },
+  kg: { color: '#b5602a', metalness: 0, roughness: 0.5 }, // KG-Rohr orange
+  haustuer: { color: '#5b6670', metalness: 0.1, roughness: 0.5 },
+  einstand: { color: '#a08a63', metalness: 0, roughness: 0.9 }, // PU-Recyclingplatte
   glas: { color: '#a9c4cc', metalness: 0.1, roughness: 0.05, opacity: 0.35 },
   dichtband: { color: '#3c3f42', metalness: 0, roughness: 0.9 },
   douglasie: { color: '#b98260', metalness: 0, roughness: 0.75 },
@@ -39,9 +42,11 @@ const ROLLE_OBERFLAECHE = {
   DST: 'dachstein', OGS: 'dachstein', FST: 'dachstein', FES: 'dachstein',
   RIN: 'anthrazit', RVB: 'anthrazit', REN: 'anthrazit', RST: 'anthrazit', FAR: 'anthrazit', TBL: 'anthrazit', RHT: 'anthrazit', FRS: 'anthrazit',
   TKM: 'kunststoff', LFR: 'kunststoff', LGT: 'gitter', SKL: 'edelstahl', OSS: 'edelstahl', FKL: 'edelstahl', FLH: 'edelstahl',
+  // Haustechnik Teil 1: Rohre durch Bodenplatte, Decke und Dach
+  GLR: 'kg', GLB: 'kg', GLA: 'kg', SRR: 'kg', SRB: 'kg', HEF: 'kunststoff', SLR: 'kunststoff', MAN: 'dichtband', DUA: 'kunststoff', DUS: 'kunststoff', DUR: 'dachstein',
   // Fenster/Türen (M3)
-  FEN: 'weiss', FFL: 'weiss', HST: 'weiss', HSF: 'weiss', FGL: 'glas', HSG: 'glas', HTU: 'anthrazit',
-  FMB: 'dichtband', FBD: 'dichtband', DBA: 'dichtband', FSR: 'verzinkt', FKZ: 'kunststoff', TSP: 'kunststoff', FBA: 'alu',
+  FEN: 'weiss', FFL: 'weiss', HST: 'weiss', HSF: 'weiss', FGL: 'glas', HSG: 'glas', HTU: 'haustuer', HTB: 'haustuer', TWV: 'verzinkt', FBK: 'douglasie',
+  FMB: 'dichtband', FBD: 'dichtband', DBA: 'dichtband', FSR: 'verzinkt', FKZ: 'kunststoff', TSP: 'einstand', FBA: 'alu',
   // Fassade (M3): Stülpschalung Douglasie
   FSB: 'douglasie', FLB: 'douglasie', FAL: 'douglasie', FGA: 'douglasie', FEB: 'douglasie', FLA: 'latte',
   MLT: 'latte', // Montagelatten
@@ -57,6 +62,10 @@ export function fixWinding(g, m) {
   if (m.determinant() >= 0) return
   const idx = g.index
   if (idx) for (let i = 0; i < idx.count; i += 3) { const a = idx.getX(i + 1); idx.setX(i + 1, idx.getX(i + 2)); idx.setX(i + 2, a) }
+  else for (const at of Object.values(g.attributes)) {
+    const n = at.itemSize, w = at.array
+    for (let i = 0; i < at.count; i += 3) for (let j = 0; j < n; j++) { const a = (i + 1) * n + j, c = (i + 2) * n + j, t = w[a]; w[a] = w[c]; w[c] = t }
+  }
 }
 
 /**
@@ -115,11 +124,13 @@ export function partsGeometry(b, fein) {
     const ex = Rdir(k.slice(3, 6)).multiplyScalar(Math.max(k[12], 1) * MM)
     const ey = Rdir(k.slice(6, 9)).multiplyScalar(Math.max(k[13], 1) * MM)
     const ez = Rdir(k.slice(9, 12)).multiplyScalar(Math.max(k[14], 1.5) * MM)
-    const g = new THREE.BoxGeometry(1, 1, 1).translate(0.5, 0.5, 0.5)
+    const g = k[15] // schräg gesägt: Umriss statt Rechteck
+      ? new THREE.ExtrudeGeometry(new THREE.Shape(k[15].map(([a, c]) => new THREE.Vector2(a / k[12], c / k[13]))), { depth: 1, bevelEnabled: false })
+      : new THREE.BoxGeometry(1, 1, 1).translate(0.5, 0.5, 0.5)
     const m = new THREE.Matrix4().makeBasis(ex, ey, ez).setPosition(o)
     g.applyMatrix4(m)
     fixWinding(g, m)
-    gs.push(g.toNonIndexed())
+    gs.push(g.index ? g.toNonIndexed() : g)
   }
   if (!gs.length) return null
   for (const g of gs) { g.deleteAttribute('uv') }

@@ -5,7 +5,7 @@
  * geschrieben. Reine Daten ohne Three.js (Test: scripts/test-dach-regie.mjs).
  */
 import { cm } from './stepPlan.js'
-import { cm2, wandLokal } from './regieHilfe.js'
+import { cm2, raender, wandLokal } from './regieHilfe.js'
 
 /** Wände mit Drehbuch: alle (Abnahme 23.12.2026). Voraussetzung ist ein Export mit Unterleghölzern (ULH), siehe hatWandRegie */
 export const WAND_REGIE = /^W\d+$/
@@ -26,7 +26,27 @@ export function wandRegie(step, exp, modul, stab = alsStab) {
   const teile = w0.teile.map(stab)
   const w = { ...w0, teile, rolle: (...r) => teile.filter((b) => r.includes(b.rolle)).map(w0.ort).sort((a, b) => a.u0 - b.u0 || a.z0 - b.z0) }
   const im = teile.filter((b) => b.schritt === step.id)
-  return ohneSichtsperre(f(w, (...r) => w.rolle(...r).filter((q) => im.includes(q.b)), step, exp), w, step, exp)
+  return ohneSichtsperre(ueberStutzen(f(w, (...r) => w.rolle(...r).filter((q) => im.includes(q.b)), step, exp), exp), w, step, exp)
+}
+
+/** Rohrstutzen ragen aus der Bodenplatte: Schwellen werden darüber gehoben, alles andere dahinter angesetzt */
+function ueberStutzen(buch, exp) {
+  const st = exp.bauteile.filter((b) => b.modul === 'BO' && /^(GLR|SRR|HEF)$/.test(b.rolle)).flatMap(raender).filter((q) => q[2][1] > 20 && q[2][0] < 0)
+  if (!buch || !st.length) return buch
+  for (const k of buch.kapitel) for (const w of k.bewegungen || []) {
+    if (!w.von || w.stationen || w.kipp || w.kippId || !(w.b.lage || w.b.teile) || w.b.bauteilart === 'Verbindungsmittel' || Math.hypot(w.von[0], w.von[1]) < 50) continue
+    const trifft = (v) => raender(w.b).some((q) => st.some((s) => [0, 1, 2].every((i) => q[i][0] + v[i] < s[i][1] + 5 && q[i][1] + v[i] > s[i][0] - 5)))
+    if (![0, 0.2, 0.4, 0.6, 0.8, 0.9].some((f) => trifft(w.von.map((c) => c * (1 - f))))) continue
+    if (!/^SW$|Schwelle/.test(w.b.rolle + w.b.bauteilart)) { // Platten und Dämmung passen unter der Decke nicht darüber: zwischen Stutzen und Wand ansetzen
+      let f = 1; while (f > 0.02 && [1, 0.75, 0.5, 0.25].some((g) => trifft(w.von.map((c) => c * f * g)))) f -= 0.02
+      w.von = w.von.map((c) => c * f)
+      continue
+    }
+    const hoch = Math.max(...st.map((q) => q[2][1])) + 30, nah = w.von.map((c) => (c * 20) / Math.hypot(w.von[0], w.von[1]))
+    w.stationen = [{ start: w.start, dauer: w.dauer * 0.6, lage: [nah[0], nah[1], hoch] }, { start: w.start + w.dauer * 0.6, dauer: w.dauer * 0.4, lage: [0, 0, 0] }]
+    w.von = [w.von[0], w.von[1], Math.max(w.von[2], hoch)]
+  }
+  return buch
 }
 
 /** Stehende Wände, die zwischen Kamera und Geschehen liegen, im jeweiligen Kapitel ausblenden (Innenräume sind sonst zugestellt) */

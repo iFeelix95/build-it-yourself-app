@@ -5,6 +5,7 @@
  * - `profil.punkte` gegen den Uhrzeigersinn, erster Punkt = kleinstes y, darunter kleinstes z
  * - achsparallele Quader: Ursprung = kleinste Ecke, Kanten in der Folge x, y, z
  * - schräge Quader: längste Kante zuerst, Richtung mit positiver Hauptkomponente
+ * - schräg gesägte Platten: 16. Eintrag = Umriss [[a, b], …] entlang der ersten beiden Kanten, Dicke = dritte Kante
  * Reihenfolge und Anzahl der Körper bleiben, wie Revit sie liefert.
  */
 const dreh = (q, r) => { // Kanten in der Folge `r`; negative Hauptkomponente = Kante vom anderen Ende aus
@@ -18,6 +19,11 @@ const dreh = (q, r) => { // Kanten in der Folge `r`; negative Hauptkomponente = 
   return [...o, ...achsen, ...mass]
 }
 export function normQuader(q) {
+  if (q[15]) { // schräg gesägte Platte: die Dicke bleibt die dritte Kante, der Umriss dreht mit
+    const n = dreh(q.slice(0, 15), q[13] > q[12] + 0.05 ? [1, 0, 2] : [0, 1, 2]), welt = q[15].map(([a, b]) => [0, 1, 2].map((i) => q[i] + q[3 + i] * a + q[6 + i] * b))
+    const in2D = (p, k) => Math.round([0, 1, 2].reduce((s, i) => s + (p[i] - n[i]) * n[k + i], 0) * 10) / 10
+    return [...n, welt.map((p) => [in2D(p, 3), in2D(p, 6)])]
+  }
   const achse = [0, 1, 2].map((i) => [0, 1, 2].findIndex((j) => Math.abs(q[3 + 3 * i + j]) > 0.9999))
   if (new Set(achse).size === 3 && !achse.includes(-1)) return dreh(q, [0, 1, 2].map((j) => achse.indexOf(j)))
   return dreh(q, [0, 1, 2].sort((a, b) => q[12 + b] - q[12 + a]))

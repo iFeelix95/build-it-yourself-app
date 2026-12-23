@@ -154,3 +154,9 @@ export function wandLokal(exp, modul) {
     rolle: (...r) => teile.filter((b) => r.includes(b.rolle)).map(ort).sort((a, b) => a.u0 - b.u0 || a.z0 - b.z0),
   }
 }
+
+/** Achsparallele Hüllen aller Körper eines Bauteils: je Körper [[x0, x1], [y0, y1], [z0, z1]] */
+export function raender(b) {
+  const l = b.lage, qs = (b.teile && b.teile.quader) || (l ? [[...l.ursprung, ...l.x, ...l.y, ...l.z, b.laenge, b.b, b.h]] : [])
+  return qs.map((q) => [0, 1, 2].map((i) => { const k = [0, 1, 2].map((n) => q[3 + 3 * n + i] * q[12 + n]); return [q[i] + k.reduce((t, v) => t + Math.min(0, v), 0), q[i] + k.reduce((t, v) => t + Math.max(0, v), 0)] }))
+}

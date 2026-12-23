@@ -66,6 +66,9 @@ export function kollisionen(buch, haus, familien) {
   const steht = new Map(); buch.kapitel.forEach((k, i) => (k.kippen || []).forEach((q) => steht.set(q.id, start[i] + q.start + q.dauer)))
   const auf = Math.max(0, ...steht.values()), modul = buch.kapitel.flatMap((k) => k.bewegungen || []).map((w) => w.b.modul)[0]
   const ruhend = haus.filter((b) => !eigene.has(b) && !lose(b)), funde = new Map()
+  // Der Export führt Holzfaserplatten ohne ihre Ausschnitte: was in einer Fenster- oder Türöffnung bewegt wird, trifft sie nicht
+  const loch = [...haus, ...eigene.keys()].filter((b) => /^(FEN|HTU|HST)$/.test(b.rolle)).map((b) => { const k = koerperVon(b, familien), g = (f, i) => f(...k.flatMap((q) => { const r = q.a.reduce((t, u, n) => t + Math.abs(u[i]) * q.h[n], 0); return [q.m[i] - r, q.m[i] + r] })); return [0, 1, 2].map((i) => [g(Math.min, i) - 40, g(Math.max, i) + 40]) })
+  const imLoch = (k) => loch.some((l) => { const quer = l[0][1] - l[0][0] < l[1][1] - l[1][0] ? 0 : 1; return [1 - quer, 2].every((i) => k.m[i] > l[i][0] && k.m[i] < l[i][1]) && k.m[quer] > l[quer][0] - 1500 && k.m[quer] < l[quer][1] + 1500 })
   for (const { w, i, s, e } of alle) {
     if (!w.von || w.kipp || w.kippId || lose(w.b)) continue
     const ks = koerperVon(w.b, familien), teil = w.teil === undefined ? ks : [].concat(w.teil).map((n) => ks[typeof n === 'string' ? +n.slice(1) : n]).filter(Boolean)
@@ -76,7 +79,7 @@ export function kollisionen(buch, haus, familien) {
       if (st.length) { v = w.von; for (const q of st) { const f = sanft((tt - q.s) / (q.e - q.s)); if (f <= 0) break; v = v.map((c, n) => c + (q.v[n] - c) * f); wi += (q.w - wi) * f } } else v = w.von.map((c) => c * (1 - sanft((tt - s) / (e - s))))
       for (const k0 of teil) {
         const k = bewegt(k0, v, wi, w.angel)
-        const gegen = (b) => { for (const g of koerperVon(b, familien)) { const d = tiefe(k, g); if (d > MIN && d > tiefe(k0, g) + MIN) { const key = `${buch.kapitel[Math.max(0, start.findLastIndex((q) => q <= tt))].titel}: ${w.b.id} in ${b.id}`; funde.set(key, Math.max(funde.get(key) || 0, Math.round(d))) } } }
+        const gegen = (b) => { if (b.rolle === 'PA' && imLoch(k)) return; for (const g of koerperVon(b, familien)) { const d = tiefe(k, g); if (d > MIN && d > tiefe(k0, g) + MIN) { const key = `${buch.kapitel[Math.max(0, start.findLastIndex((q) => q <= tt))].titel}: ${w.b.id} in ${b.id}`; funde.set(key, Math.max(funde.get(key) || 0, Math.round(d))) } } }
         for (const b of ruhend) if (!(tt < auf && b.modul === modul)) gegen(b)
         for (const [b, z] of eigene) if (b !== w.b && z.e <= tt && !lose(b) && !(tt < auf && b.modul === modul)) gegen(b)
       }
