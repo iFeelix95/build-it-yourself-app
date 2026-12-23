@@ -365,4 +365,99 @@ function stuelpschalung(step, teile, h, alle) {
   return { kapitel: buch }
 }
 
-export const DREHBUCH_HUELLE = { 'HU.02': fensterEinsetzen, 'HU.08': stuelpschalung, 'HU.09': stuelpschalung, 'HU.10': stuelpschalung, 'HU.11': stuelpschalung }
+/**
+ * Fallrohr in eigenen Koordinaten, von außen gesehen: x = nach rechts ab Rohrachse, r = Abstand vor dem Ständerwerk, z = Höhe.
+ * Teile von oben nach unten: Bogen, Zwischenstück, Bogen, senkrechtes Rohr.
+ */
+export function fallrohre(teile, h) {
+  const mid = (h.y0 + h.y1) / 2
+  return teile.filter((b) => b.rolle === 'FAR' && b.familie && b.familie.orte && b.familie.orte.length === 4).map((b) => {
+    const o = b.familie.orte.map((q) => q.slice(1, 4)), laengs = (n) => b.familie.orte[n].slice(7, 10).map((w) => w * 1000)
+    const aus = o[0][1] > mid ? 1 : -1, v = -aus, wand = aus > 0 ? h.y1 : h.y0, x0 = o[0][0]
+    const sch = teile.find((t) => t.rolle === 'FRS' && t.familie && Math.sign(t.familie.orte[0][2] - mid) === aus)
+    return { b, sch, o, aus, v, x0, seite: aus > 0 ? 'Nord' : 'Süd', P: (x, r, z) => [x0 + v * x, wand + aus * r, z], V: (x, r, z) => [v * x, aus * r, z],
+      kurz: laengs(1), lang: laengs(3), ende: summe(o[3], laengs(3)), r: Math.abs(o[3][1] - wand), z: [...new Set(sch ? sch.familie.orte.map((q) => q[3]) : [])].sort((a, c) => a - c) }
+  }).filter((g) => g.sch).sort((a, c) => a.aus - c.aus)
+}
+
+function fallrohrMontage(step, teile, h) {
+  const G = fallrohre(teile, h)
+  if (!G.length) return null
+  const g = G[0], { P, V, o } = g, k = g.b.buchstabe, ks = g.sch.buchstabe, unterkante = -20
+  const ohne = ['Süd', 'Nord', 'West', 'Ost'], hinten = g.z.map((z) => g.sch.familie.orte.findIndex((q) => q[3] === z && /^FRS/.test(q[0]))), vorn = g.z.map((z) => g.sch.familie.orte.findIndex((q) => q[3] === z && /^FRV/.test(q[0])))
+  const lKurz = Math.hypot(...g.kurz), lLang = Math.hypot(...g.lang), dir = g.kurz.map((q) => q / lKurz), zurueck = (d) => dir.map((q) => q * d)
+  const oben = { pos: P(-1500, 2300, 2050), ziel: P(60, 380, 2380) }, ganz = { pos: P(-2100, 4600, 1500), ziel: P(150, 200, 1330) }, nahSchelle = { pos: P(-560, 640, g.z[0] + 300), ziel: P(10, 150, g.z[0]) }
+  const wer = (nr, x, r) => ({ nr, pos: P(x, r, -250), blick: P(0, g.r, 0).slice(0, 2) })
+  // Bögen und kurzes Rohr werden am Boden verbunden und als Ganzes gerade hochgeschoben: schräg schieben geht nicht, da ist die Wand
+  const park = V(-700, 700, -1500)
+  const nordweg = (q) => [
+    { b: q.sch, teil: q.z.map((z) => q.sch.familie.orte.findIndex((w) => w[3] === z && /^FRS/.test(w[0]))), start: 0.4, dauer: 0.8, von: q.V(0, 260, 0) },
+    ...[0, 1, 2].map((teil) => ({ b: q.b, teil, start: 1.6, dauer: 1.6, von: q.V(0, 120, -160) })),
+    { b: q.b, teil: 3, start: 4.1, dauer: 1, von: q.V(0, 420, -60) },
+    { b: q.sch, teil: q.z.map((z) => q.sch.familie.orte.findIndex((w) => w[3] === z && /^FRV/.test(w[0]))), start: 5.4, dauer: 0.8, von: q.V(0, 260, 0) },
+  ]
+  return { kapitel: [
+    {
+      titel: 'Überblick', dauer: 6, kamera: { pos: P(-6200, 7200, 3000), ziel: P(-1700, 0, 1400) }, ohne,
+      text: `Zwei Fallrohre (${k}): eins an der Südseite rechts, eins an der Nordseite rechts. Jedes besteht aus zwei Bögen und zwei geraden Stücken.`,
+      fahnen: [{ an: o[0], text: 'Stutzen der Rinne', dx: -90, dy: -90 }, { an: P(0, 100, 1000), text: 'hier läuft das Rohr herunter', dx: -120, dy: 60 }],
+    },
+    {
+      titel: 'Achse und Schellen anzeichnen', dauer: 7, kamera: ganz, ohne,
+      text: `Lot vom Stutzen auf die Fassade übertragen: die Achse liegt 20 cm neben der Hausecke des Rahmens, dahinter steht ein Ständer. Zwei Punkte für die Schellen (${ks}) anzeichnen.`,
+      schnur: { a: P(0, 134, 2500), b: P(0, 134, unterkante), ab: 0.4 },
+      masse: [
+        { a: P(120, 134, unterkante), b: P(120, 134, g.z[0]), text: `${cm(g.z[0] - unterkante)} cm`, dx: 50, ab: 1.6 },
+        ...g.z.slice(1).map((z, i) => ({ a: P(120, 134, g.z[i]), b: P(120, 134, z), text: `${cm(z - g.z[i])} cm`, dx: 50, ab: 2.6 + i })),
+      ],
+      fahnen: [{ an: P(0, 134, unterkante), text: 'ab Unterkante Brett messen', dx: -120, dy: 60, ab: 1.6 }],
+    },
+    {
+      titel: 'Hintere Schellenhälften eindrehen', dauer: 8, kamera: nahSchelle, ohne,
+      text: `Mit 8 mm vorbohren. Stockschraube durch Brett und Holzfaser ${komma(275 - g.r, 0)} cm tief in den Ständer drehen, bis die Rohrachse ${cm(g.r - 131)} cm vor der Schalung steht.`,
+      bewegungen: hinten.map((teil, i) => ({ b: g.sch, teil, start: 0.6 + i * 2.6, dauer: 2, von: V(0, 260, 0) })),
+      fahnen: [{ an: P(0, g.r - 60, g.z[0]), text: 'Schelle offen, Laschen waagerecht', chip: ks, dx: 90, dy: 80, ab: 2.8 }],
+    },
+    {
+      titel: 'Rohr zuschneiden', dauer: 6, kamera: ganz, ohne,
+      text: `Ein Rohr von 3 m reicht: ${cm(lKurz)} cm für das Stück zwischen den Bögen und ${cm(lLang)} cm für das senkrechte Rohr. Metallsäge statt Winkelschleifer, sonst rostet die Schnittkante. Grat entfernen.`,
+      fahnen: [{ an: summe(o[1], mal(g.kurz, 0.5)), text: `${cm(lKurz)} cm schräg`, dx: -100, dy: -50, ab: 0.6 }, { an: P(0, g.r, 1000), text: `${cm(lLang)} cm senkrecht`, dx: -120, dy: 30, ab: 1.4 }],
+    },
+    {
+      titel: 'Schrägstück am Boden zusammenstecken', dauer: 9, kamera: { pos: summe(P(-1500, 2300, 2050), park), ziel: summe(P(60, 380, 2380), park) }, ohne,
+      text: `Bogen, kurzes Rohr (${cm(lKurz)} cm), Bogen, jeweils 4 cm überdeckt. Regel für jede Verbindung: Das obere Teil steckt im unteren, dann läuft kein Wasser heraus. Beide Enden stehen parallel.`,
+      bewegungen: [0, 1, 2].map((teil) => ({ b: g.b, teil, start: 0.3 + teil * 1.8, dauer: 1.6, von: summe(park, zurueck(teil * 160 + (teil ? 120 : 0))), stationen: [{ kapitel: 4, start: 0.3 + teil * 1.8, dauer: 1.6, lage: park }, { kapitel: 5, start: 0.4, dauer: 2, lage: [0, 0, -45] }, { kapitel: 5, start: 3.2, dauer: 1.6, lage: [0, 0, 0] }] })),
+      fahnen: [{ an: summe(o[0], [0, 0, 70], park), text: 'Muffe oben', chip: k, dx: -110, dy: -40, ab: 2 }, { an: summe(o[1], mal(g.kurz, 0.5), park), text: 'Rohr', chip: k, dx: 110, dy: 0, ab: 3.8 }, { an: summe(o[2], park), text: 'Auslauf parallel zum Einlauf', chip: k, dx: 110, dy: 60, ab: 5.6 }],
+    },
+    {
+      titel: 'Schrägstück auf den Stutzen schieben', dauer: 8, kamera: oben, ohne,
+      text: 'Fertiges Stück gerade nach oben 4 cm auf den Stutzen schieben, Auslauf zur Wand. Eine Person hält, bis das lange Rohr steht.',
+      fahnen: [{ an: summe(o[0], [0, 0, 70]), text: '4 cm überdeckt', dx: 100, dy: 40, ab: 5 }, { an: o[2], text: 'Auslauf über der Schelle', dx: 110, dy: 40, ab: 5 }],
+    },
+    {
+      titel: 'Senkrechtes Rohr einsetzen', dauer: 8, kamera: ganz, ohne,
+      text: 'Rohr unten ins Standrohr stellen, oben in die offenen Schellen drücken und 4 cm auf den Bogen hochschieben. Das Standrohr im Boden liegt schon.',
+      bewegungen: [{ b: g.b, teil: 3, start: 0.6, dauer: 1.8, von: V(0, 520, -45), stationen: [{ kapitel: 6, start: 0.6, dauer: 1.8, lage: [0, 0, -45] }, { kapitel: 6, start: 3.2, dauer: 1.2, lage: [0, 0, 0] }] }],
+      fahnen: [{ an: summe(o[2], [0, 0, -75]), text: '4 cm auf den Bogen', dx: 120, dy: -30, ab: 4.4 }, { an: P(0, g.r, -60), text: 'ins Standrohr', dx: 110, dy: 30, ab: 2.4 }],
+      personen: [wer(1, -620, 500), wer(2, 700, 700)],
+    },
+    {
+      titel: 'Schellen schließen', dauer: 7, kamera: nahSchelle, ohne,
+      text: 'Vordere Hälften aufsetzen und mit je zwei Schrauben anziehen. Das Rohr sitzt fest, wird aber nicht gequetscht. Mit der Wasserwaage prüfen, ob es lotrecht steht.',
+      bewegungen: vorn.map((teil, i) => ({ b: g.sch, teil, start: 0.6 + i * 2, dauer: 1.4, von: V(0, 220, 0) })),
+      fahnen: [{ an: P(65, g.r + 5, g.z[0]), text: 'je Seite eine Schraube', chip: ks, dx: 90, dy: 70, ab: 2.4 }],
+    },
+    ...(G[1] ? [{
+      titel: 'Zweites Fallrohr', dauer: 8, kamera: { pos: G[1].P(-2100, 4600, 1500), ziel: G[1].P(150, 200, 1330) }, ohne,
+      text: `An der Seite ${G[1].seite} genauso: gleiche Maße, gleiche Reihenfolge.`,
+      bewegungen: nordweg(G[1]),
+    }] : []),
+    {
+      titel: 'Kontrolle', dauer: 7, kamera: ganz, ohne,
+      text: 'Einen Eimer Wasser in die Rinne gießen: Es läuft zum Stutzen, alle Steckstellen bleiben trocken, unten kommt alles im Standrohr an.',
+      fahnen: [{ an: summe(o[0], [0, 0, 60]), text: 'trocken?', dx: -90, dy: -50, ab: 0.8 }, { an: o[2], text: 'trocken?', dx: 100, dy: -30, ab: 1.6 }, { an: P(0, g.r, 1200), text: 'lotrecht', dx: 100, dy: 40, ab: 2.4 }],
+    },
+  ] }
+}
+
+export const DREHBUCH_HUELLE = { 'HU.02': fensterEinsetzen, 'HU.08': stuelpschalung, 'HU.09': stuelpschalung, 'HU.10': stuelpschalung, 'HU.11': stuelpschalung, 'HU.12': fallrohrMontage }

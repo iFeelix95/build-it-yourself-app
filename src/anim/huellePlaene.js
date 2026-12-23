@@ -5,7 +5,7 @@ import { C } from './roofPlan.js'
 import { ANSICHT, bild, liste, stapel, tabelle } from './bauBild.js'
 import { mitte } from './regieHilfe.js'
 import { lageplan } from './dachPlaene2.js'
-import { fenster, schalung, schrauben } from './huelleRegie.js'
+import { fallrohre, fenster, schalung, schrauben } from './huelleRegie.js'
 
 const FARBE = { FEN: ['#ffffff', '#4a5157'], FFL: ['#e3edf5', '#2f5f86'], FGL: ['#a9d3e4', '#2f7f9e'], FMB: ['#4b5055', '#15181a'], FKZ: ['#c4632a', '#6d2f10'], FBD: ['#6b5a8a', '#3d3158'] }
 
@@ -164,4 +164,50 @@ function schalungBlatt(plan, exp) {
 }
 const zahl1 = (q) => Math.round(q).toLocaleString('de-DE')
 
-export const BLATT_HUELLE = { 'HU.02': fensterBlatt, 'HU.08': schalungBlatt, 'HU.09': schalungBlatt, 'HU.10': schalungBlatt, 'HU.11': schalungBlatt }
+function fallrohrBlatt(plan, exp) {
+  const { h } = lageplan(plan, exp), teile = exp.bauteile.filter((b) => b.schritt === plan.step.id), G = fallrohre(teile, h)
+  if (!G.length) return null
+  const g = G[0], { P, o: O } = g, o = [], z = g.z, uk = -20, L = (v) => Math.hypot(...v), kurz = L(g.kurz), lang = L(g.lang)
+  const nah = exp.bauteile.filter((b) => (b.lage || b.teile || b.profil || b.familie) && b.bauteilart !== 'Gerüst' && b.schritt !== plan.step.id && (() => { const m = mitte(b); return Math.abs(m[0] - g.x0) < 6500 && Math.abs(m[1] - P(0, 0, 0)[1]) < 1300 })())
+  const haut = nah.filter((b) => ['FSB', 'FEB', 'FLB', 'RIN', 'RST', 'REN', 'STB', 'FEN', 'FFL', 'FGL', 'HST', 'HSF', 'HSG'].includes(b.rolle)), wand = nah.filter((b) => ['FSB', 'FLA', 'FAL', 'HFU', 'PA', 'DBL', 'RIN', 'RST', 'STB', 'SP', 'BP', 'TP', 'AS', 'BL'].includes(b.rolle) || b.bauteilart === 'Holzfaser')
+  const rohr = [g.b, g.sch], B = stapel(o, [
+    ['Ansicht', (y, nr) => {
+      const k = bild(o, exp, { nr, t: `Fallrohr Seite ${g.seite}, von außen`, sub: 'Alle Höhen ab Unterkante des untersten Bretts. Das zweite Fallrohr hat dieselben Maße.', y, ansicht: g.seite === 'Süd' ? ANSICHT.sued : ANSICHT.nord, f: (() => { const x = (g.seite === 'Süd' ? 1 : -1) * g.x0; return [x - 1500, -330, x + 700, 3000] })(), w: 760, h: 1000, x: 90, oben: 20 })
+      k.zeichne(haut).zeichne(rohr, { farbe: ['#5d6b77', '#26303a'] })
+      k.mass(P(0, 0, uk), P(0, 0, z[0]), cm(z[0] - uk), { ab: 80 })
+      z.slice(1).forEach((q, i) => k.mass(P(0, 0, z[i]), P(0, 0, q), cm(q - z[i]), { ab: 80 }))
+      k.mass(P(0, 0, z[0] + 420), P(200, 0, z[0] + 420), '20', { ab: 0 })
+      k.hin(O[0], -110, -40, 'Stutzen')
+      const yy = tabelle(o, k.x1 + 60, k.y0 + 20, 'Teile für ein Fallrohr', [['Teil', 70], ['Was', 260], ['Länge', 100, 'end'], ['Stück', 90, 'end']], [
+        [g.b.buchstabe, 'Bogen 40°, DN 100', '', '2'], [g.b.buchstabe, 'Rohr schräg', cm(kurz), '1'], [g.b.buchstabe, 'Rohr senkrecht', cm(lang), '1'], [g.sch.buchstabe, 'Schelle mit Stockschraube', '', String(z.length)]])
+      liste(o, k.x1 + 60, yy + 40, 'Merken', [['beide Rohrstücke aus', `einem 3-m-Rohr (${cm(kurz + lang)} cm)`], ['20 cm neben der Rahmenecke', 'steht ein Ständer'], ['Metallsäge, Grat entfernen,', 'Schnittkante streichen']])
+      return k.y1 + 30
+    }],
+    ['Seite', (y, nr) => {
+      const yw = P(0, 0, 0)[1], a = g.aus, m = (r) => a * r + yw, k = bild(o, exp, { nr, t: 'Vom Stutzen zur Wand', sub: 'Schnitt durch die Rohrachse. Außen ist ' + (a < 0 ? 'links' : 'rechts') + '. Das obere Teil steckt immer 4 cm im unteren.', y, ansicht: ANSICHT.quer, f: [Math.min(m(-190), m(900)), 1660, Math.max(m(-190), m(900)), 2960], w: 1000, h: 1000, x: 260, oben: 30 })
+      k.zeichne(wand, { schnitt: g.x0, vm: false }).zeichne(rohr, { farbe: ['#5d6b77', '#26303a'] })
+      const ro = Math.abs(O[0][1] - yw)
+      k.mass(P(0, g.r, 1740), P(0, ro, 1740), cm(ro - g.r), { ab: 0 }).mass(P(0, 131, 1960), P(0, g.r, 1960), cm(g.r - 131), { ab: -40 })
+      k.hin(P(0, ro - 50, O[0][2] + 68), -110, -20, ['Bogen 4 cm über', 'den Stutzen'], { chip: g.b.buchstabe }).hin(summeP(O[1], g.kurz, 0.5), -130, 60, `Rohr ${cm(kurz)} cm`, { chip: g.b.buchstabe }).hin(P(0, g.r + 45, O[2][2] - 75), -140, 50, ['Rohr 4 cm über', 'den Bogen'], { chip: g.b.buchstabe }).hin(P(0, g.r + 52, z[z.length - 1]), -120, 90, 'Schelle', { chip: g.sch.buchstabe })
+      return k.y1 + 30
+    }],
+    ['Schelle', (y, nr) => {
+      const zz = z[0], yw = P(0, 0, 0)[1], x = g.x0, a = g.aus, k = bild(o, exp, { nr, t: 'Schelle von oben', sub: `Waagerechter Schnitt. Die Stockschraube steckt ${cm(275 - g.r)} cm im Ständer.`, y, ansicht: { p: (q) => [g.v * (q[0] - x), a * (q[1] - yw), q[2]], achse: 2 }, f: [-230, -120, 230, 300], w: 900, h: 760, x: 330, oben: 30 })
+      k.zeichne(nah.filter((b) => !['FLP', 'FAL'].includes(b.rolle)), { schnitt: zz, vm: false }).zeichne(rohr, { schnitt: zz, farbe: ['#5d6b77', '#26303a'], vm: false })
+      const q0 = P(0, g.r - 65, zz), q1 = P(0, g.r - 275, zz), A = k.p(q0), E = k.p(q1); linie(o, A, E, { farbe: C.vm, w: 10 * k.s })
+      k.mass(P(90, 0, zz), P(90, 131, zz), '13,1', { ab: -60 }).mass(P(90, 131, zz), P(90, g.r, zz), cm(g.r - 131), { ab: -60 }).mass(P(-30, g.r - 275, zz), P(-30, 0, zz), cm(275 - g.r), { ab: 50 })
+      k.hin(P(-20, -30, zz), -160, 60, 'Ständer').hin(P(-110, 30, zz), -110, 0, 'Holzfaser').hin(P(-65, g.r + 4, zz), -110, -40, ['Laschen mit je', 'einer Schraube'], { chip: g.sch.buchstabe }).hin(P(35, g.r + 35, zz), 130, -40, 'Fallrohr DN 100', { chip: g.b.buchstabe })
+      return k.y1 + 40
+    }],
+    ['Kontrolle', (y, nr) => {
+      titel(o, String(nr), M, y + 40, 'Fertig, wenn alles stimmt')
+      const a = liste(o, 90, y + 90, 'Rohr', [['jedes obere Teil steckt 4 cm im unteren'], ['senkrechtes Rohr steht lotrecht'], ['unten im Standrohr, nicht auf dem Boden']], { haken: true })
+      liste(o, 820, y + 90, 'Schellen und Wasser', [['Schellen fest, Rohr nicht gequetscht'], ['ein Eimer Wasser in der Rinne läuft', 'ohne Tropfen durch']], { haken: true })
+      return a + 10
+    }],
+  ])
+  return blatt(o, B.h, plan.step, B.tabs)
+}
+const summeP = (a, b, f) => a.map((q, i) => q + b[i] * f)
+
+export const BLATT_HUELLE = { 'HU.02': fensterBlatt, 'HU.08': schalungBlatt, 'HU.09': schalungBlatt, 'HU.10': schalungBlatt, 'HU.11': schalungBlatt, 'HU.12': fallrohrBlatt }
