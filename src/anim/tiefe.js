@@ -5,9 +5,10 @@
  */
 export const duenn = (b) => !!b && (Math.min(b.b ?? 99, b.h ?? 99) <= 4 || !!(b.teile && b.teile.zyl && b.teile.zyl.length))
 
-export function vorn(material, stufe = 4) {
+/** Ohne Neigungsanteil: sonst drückt es auch die Schmalseiten eingebetteter Bänder durch die Platte (Punktreihen) */
+export function vorn(material, stufe = 8) {
   material.polygonOffset = true
-  material.polygonOffsetFactor = -1
+  material.polygonOffsetFactor = 0
   material.polygonOffsetUnits = -stufe
   return material
 }

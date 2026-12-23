@@ -321,7 +321,7 @@ export function createRoofScene(container, hooks = {}, source) {
     geos.push(geo)
     const base = (typeof [].concat(stueck)[0] === 'number' && b.teile.zyl && !(b.familie && b.familie.orte)) || (metall && /^NAG/.test(b.material || '')) ? nagelMat : metall ? metallMat(b) : holzMat(b)
     const m = new THREE.Mesh(geo, base)
-    m.castShadow = true; m.receiveShadow = !metall
+    m.castShadow = true; m.receiveShadow = !metall || !!(b.teile.quader && b.teile.quader.length) // Bänder im Schatten sonst hell
     m.userData.part = b
     if (b.bauteilart === 'Gerüst') { m.userData.seite = geruestSeite(b, haus); m.receiveShadow = true; m.castShadow = b.rolle !== 'GRN' }
     m.visible = false
