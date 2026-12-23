@@ -3,6 +3,7 @@ import StepAnimation from '../components/StepAnimation'
 import StepPlan from '../components/StepPlan'
 import { useGuideModule } from '../data/biyExport'
 import { partThumb } from '../anim/partThumb'
+import { merkeStand, schrittKey, setzeErledigt, standVon, useFortschritt } from '../utils/fortschritt'
 
 // ── Data ─────────────────────────────────────────────────────────────────────
 
@@ -11,7 +12,7 @@ const serviceProviders = {
     name: 'VoltWerk Elektroservice',
     region: 'Einsatzgebiet: Hamburg Mitte und Nord',
     description:
-      'Unterstuetzt bei Elektroinstallationen, Leitungsfuehrung und dem fachgerechten Anschluss im Ausbau.',
+      'Unterstützt bei Elektroinstallationen, Leitungsführung und dem fachgerechten Anschluss im Ausbau.',
     days: [
       { day: 'Di, 18.03.', slots: ['08:30 Uhr', '11:00 Uhr', '15:30 Uhr'] },
       { day: 'Do, 20.03.', slots: ['09:15 Uhr', '12:30 Uhr', '16:00 Uhr'] },
@@ -27,11 +28,11 @@ const serviceProviders = {
       { day: 'Fr, 21.03.', slots: ['08:15 Uhr', '11:45 Uhr', '15:15 Uhr'] },
     ],
   },
-  Sanitair: {
-    name: 'KlarRohr Sanitairpartner',
-    region: 'Einsatzgebiet: Hamburg Sued und Harburg',
+  Sanitär: {
+    name: 'KlarRohr Sanitärpartner',
+    region: 'Einsatzgebiet: Hamburg Süd und Harburg',
     description:
-      'Unterstuetzt bei Sanitairleitungen, Wasseranschluessen und der Koordination im Innenausbau.',
+      'Unterstützt bei Sanitärleitungen, Wasseranschlüssen und der Koordination im Innenausbau.',
     days: [
       { day: 'Mo, 17.03.', slots: ['09:00 Uhr', '12:00 Uhr', '16:15 Uhr'] },
       { day: 'Do, 20.03.', slots: ['08:45 Uhr', '13:15 Uhr', '17:00 Uhr'] },
@@ -43,8 +44,8 @@ const productModals = {
   nagelpistole: {
     name: 'Schnurloser Gastacker / Nagelpistole',
     description:
-      'Geeignet fuer die schnelle Befestigung von OSB-Platten und Holzverbindungen im Montageablauf.',
-    price: 'Preis auf Anfrage / tagesweise Miete moeglich',
+      'Geeignet für die schnelle Befestigung von OSB-Platten und Holzverbindungen im Montageablauf.',
+    price: 'Preis auf Anfrage / tagesweise Miete möglich',
     vendor: 'Boels Mietservice',
     link: 'https://www.boels.com/de-de/mieten/schnurloser-gastacker/p/11289',
     rentalPrices: [
@@ -53,9 +54,9 @@ const productModals = {
     ],
   },
   materialC: {
-    name: 'Konstruktionsvollholz fuer Raehm / Schwelle',
+    name: 'Konstruktionsvollholz für Rähm / Schwelle',
     description:
-      'Passendes Konstruktionsholz fuer die tragenden Horizontalhoelzer im W4-Modul.',
+      'Passendes Konstruktionsholz für die tragenden Horizontalhölzer im W4-Modul.',
     price: 'ca. 23,17 EUR pro Stueck',
     vendor: 'HolzLand',
     link: 'https://www.holzland.de/p/konstruktionsvollholz-fichte-nsi-nicht-sichtbarer-einbau-c24/HL1634565/?itemId=7000537361&pmzr=10133',
@@ -64,12 +65,12 @@ const productModals = {
 
 const materialTooltipMeta = {
   A: { dimension: '80 mm x 160 mm' },
-  B: { dimension: 'KVH Staenderprofil' },
-  C: { dimension: 'KVH Raehm / Schwelle' },
+  B: { dimension: 'KVH Ständerprofil' },
+  C: { dimension: 'KVH Rähm / Schwelle' },
   D: { dimension: 'OSB Platte, Wandformat' },
   E: { dimension: '35 mm x 40 mm' },
   F: { dimension: 'Metallverbinder' },
-  G: { dimension: 'Daemmplatte, Gefachformat' },
+  G: { dimension: 'Dämmplatte, Gefachformat' },
 }
 
 // ── SVG Icons ─────────────────────────────────────────────────────────────────
@@ -254,14 +255,14 @@ function StepServiceCard({ onOpen }) {
     <div className="service-card">
       <div className="service-card-copy">
         <span className="service-card-kicker">Service-Option</span>
-        <h4>Unterstuetzung bei Elektro, Heizung oder Sanitair</h4>
+        <h4>Unterstützung bei Elektro, Heizung oder Sanitär</h4>
         <p>
-          Wenn du dir Installationen im Ausbau nicht selbst zutraust, kannst du fuer
+          Wenn du dir Installationen im Ausbau nicht selbst zutraust, kannst du für
           diese Gewerke bei Bedarf Fachfirmen einbinden.
         </p>
       </div>
       <button type="button" className="text-btn service-card-btn" onClick={onOpen}>
-        Handwerker gefaellig?
+        Handwerker gefällig?
       </button>
     </div>
   )
@@ -281,16 +282,16 @@ function ServiceModal({ activeTrade, selectedSlots, onSelectTrade, onSelectSlot,
         aria-modal="true"
         aria-label="Handwerker-Service"
       >
-        <button type="button" className="video-modal-close" onClick={onClose} aria-label="Servicefenster schliessen">
+        <button type="button" className="video-modal-close" onClick={onClose} aria-label="Servicefenster schließen">
           {'\u00d7'}
         </button>
 
         <div className="service-modal-head">
           <div>
             <span className="service-card-kicker">Fiktive Partnerbetriebe</span>
-            <h3>Passende Unterstuetzung fuer den Ausbau</h3>
+            <h3>Passende Unterstützung für den Ausbau</h3>
             <p className="section-copy">
-              Waehle das Gewerk, fuer das du Unterstuetzung brauchst.
+              Wähle das Gewerk, für das du Unterstützung brauchst.
             </p>
           </div>
           <div className="service-chip-row">
@@ -322,7 +323,7 @@ function ServiceModal({ activeTrade, selectedSlots, onSelectTrade, onSelectSlot,
 
         <div className="service-modal-actions">
           <button type="button" className="primary-btn">Termin anfragen</button>
-          <p className="service-demo-note">Dies ist ein Prototyp der spaeteren Servicevermittlung.</p>
+          <p className="service-demo-note">Dies ist ein Prototyp der späteren Servicevermittlung.</p>
         </div>
       </div>
     </div>
@@ -332,13 +333,6 @@ function ServiceModal({ activeTrade, selectedSlots, onSelectTrade, onSelectSlot,
 // ── Product Modal ─────────────────────────────────────────────────────────────
 
 function ProductModal({ product, onClose }) {
-  const bulkSavings = product.rentalPrices
-    ? Math.round(
-        ((parseFloat(product.rentalPrices[0].value) - parseFloat(product.rentalPrices[1].value)) /
-          parseFloat(product.rentalPrices[0].value)) * 100,
-      )
-    : 0
-
   return (
     <div className="video-modal-overlay" onClick={onClose} role="presentation">
       <div
@@ -352,55 +346,16 @@ function ProductModal({ product, onClose }) {
           <button type="button" className="product-modal-close-new" onClick={onClose} aria-label="Produktfenster schließen">
             ×
           </button>
-          <span className="product-context-badge">Für W4 Modul benötigt</span>
           <h3 className="product-title-new">{product.name}</h3>
-          <p className="product-benefit-subtitle">
-            {product.name.includes('Nagelpistole')
-              ? 'Befestigt OSB-Platten schnell und präzise — spart 60% Zeit gegenüber Handschrauben'
-              : product.description}
-          </p>
-          {product.rentalPrices && (
-            <div className="price-highlight-box">
-              <div className="price-highlight-row">
-                <span className="price-label-new">Tagesmiete</span>
-                <span className="price-value-new">{product.rentalPrices[0].value}</span>
-              </div>
-              <div className="price-highlight-row">
-                <span className="price-label-new">Ab 5 Miettagen</span>
-                <span className="price-value-new">
-                  {product.rentalPrices[1].value}
-                  <span className="savings-badge">-{bulkSavings}%</span>
-                </span>
-              </div>
-            </div>
-          )}
+          <p className="product-benefit-subtitle">{product.description}</p>
         </div>
 
         <div className="product-body-section">
-          <div className="bundle-hint-box">
-            <MaterialIcon />
-            <span className="bundle-link"> Werkzeug-Bundle W4</span> — alle Werkzeuge für 89€/Woche
-          </div>
-
-          <div className="benefit-list-new">
-            {[
-              'Spart 60% Zeit bei der OSB-Montage',
-              'Gleichmäßige Befestigung, weniger Nacharbeit',
-              'Weniger Kraftaufwand, rückenschonend',
-            ].map((benefit) => (
-              <div key={benefit} className="benefit-item-new">
-                <div className="benefit-check"><CheckCircleIcon /></div>
-                <span>{benefit}</span>
-              </div>
-            ))}
-          </div>
-
           <div className="vendor-info-box">
             {[
-              { label: 'Anbieter', value: product.vendor },
-              { label: 'Verfügbarkeit', value: 'Sofort lieferbar' },
-              { label: 'Abholung', value: 'Wiesbaden, 2,4 km' },
-            ].map(({ label, value }) => (
+              ['Beispielanbieter', product.vendor],
+              ...(product.rentalPrices ? product.rentalPrices.map((p) => [p.label, p.value]) : [['Preis', product.price]]),
+            ].map(([label, value]) => (
               <div key={label} className="vendor-detail-row">
                 <span className="vendor-label-new">{label}</span>
                 <span className="vendor-value-new">{value}</span>
@@ -410,14 +365,11 @@ function ProductModal({ product, onClose }) {
 
           <div className="product-actions-new">
             <a href={product.link} target="_blank" rel="noopener noreferrer" className="btn-rent-now">
-              Jetzt mieten <ArrowRightIcon />
+              Beim Anbieter ansehen <ArrowRightIcon />
             </a>
-            <button className="btn-add-cart" aria-label="Zum Warenkorb hinzufügen">
-              <CartIcon />
-            </button>
           </div>
 
-          <p className="affiliate-note">Affiliate-Link • BIY erhält Provision ohne Mehrkosten für dich</p>
+          <p className="affiliate-note">Richtpreise zur Orientierung. Es gilt der Preis auf der Seite des Anbieters.</p>
         </div>
       </div>
     </div>
@@ -549,7 +501,7 @@ export default function GuidePage({ module: meta, onBack, onScroll }) {
     return (
       <section className="page-shell">
         <button className="back-btn" onClick={onBack}>
-          <BackArrowIcon /> Zurueck zur Modulauswahl
+          <BackArrowIcon /> Zurück zur Modulauswahl
         </button>
         <div className="gd-no-media" role="alert">
           <span>Die Bauteildaten für {meta.shortTitle || meta.title} konnten nicht geladen werden: {error}</span>
@@ -569,13 +521,17 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
   const [isServiceModalOpen, setIsServiceModalOpen] = useState(false)
   const [activeTrade, setActiveTrade] = useState('Elektro')
   const [selectedServiceSlots, setSelectedServiceSlots] = useState({
-    Elektro: '', Heizung: '', Sanitair: '',
+    Elektro: '', Heizung: '', Sanitär: '',
   })
   const [activeProduct, setActiveProduct] = useState(null)
   // Seitenleiste: Werkzeuge, Materialien, Arbeitsschritte – frei wechselbar (Felix 17.12.)
-  const [view, setView] = useState('materialien')
-  const [currentStepIndex, setCurrentStepIndex] = useState(0)
-  const [completedSteps, setCompletedSteps] = useState(new Set())
+  // Beim erneuten Öffnen geht es dort weiter, wo man aufgehört hat (src/utils/fortschritt.js)
+  const schrittKeys = useMemo(() => (rawModule.steps || []).map((st) => schrittKey(rawModule, st)), [rawModule])
+  const [gemerkt] = useState(() => standVon(rawModule.id))
+  const [view, setView] = useState(['werkzeuge', 'materialien', 'schritte'].includes(gemerkt?.bereich) ? gemerkt.bereich : 'materialien')
+  const [currentStepIndex, setCurrentStepIndex] = useState(() => Math.max(schrittKeys.indexOf(gemerkt?.schritt), 0))
+  const { erledigt } = useFortschritt()
+  const completedSteps = useMemo(() => new Set(schrittKeys.flatMap((k, i) => (erledigt[k] ? [i] : []))), [schrittKeys, erledigt])
   // Reiter je Schritt: „Maße“ ist vorausgewählt (Felix 16.12.), die 3D-Animation startet nur auf Wunsch
   const [activeVisualTab, setActiveVisualTab] = useState('mass')
 
@@ -642,8 +598,25 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
     setView('schritte')
   }
 
+  // Letzte Stelle merken; Dateien aus der Prüfseite (inline) sind nach dem Neuladen nicht mehr da
+  useEffect(() => {
+    if (module.placeholder || module.export?.inline || !actualSteps[currentStepIndex]) return
+    merkeStand(module.id, {
+      bereich: view,
+      schritt: schrittKeys[currentStepIndex],
+      alle: schrittKeys,
+      titel: actualSteps[currentStepIndex].title,
+      no: actualSteps[currentStepIndex].no,
+      modulTitel: module.title,
+    })
+  }, [module, view, currentStepIndex, actualSteps, schrittKeys])
+
+  const istErledigt = completedSteps.has(currentStepIndex)
+
   function handleMarkComplete() {
-    setCompletedSteps((prev) => new Set([...prev, currentStepIndex]))
+    // zweites Tippen nimmt den Haken zurück
+    if (istErledigt) { setzeErledigt(schrittKeys[currentStepIndex], false); return }
+    setzeErledigt(schrittKeys[currentStepIndex], true)
     if (!isLastStep) {
       setCurrentStepIndex((prev) => prev + 1)
     } else {
@@ -656,12 +629,12 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
     return (
       <section className="page-shell">
         <button className="back-btn" onClick={onBack}>
-          <BackArrowIcon /> Zurueck zur Modulauswahl
+          <BackArrowIcon /> Zurück zur Modulauswahl
         </button>
         <div className="placeholder-page">
           <h2>{module.title}</h2>
           <p>{module.description}</p>
-          <p>Dieses Modul ist im Frontend bereits eingeplant und kann als naechstes mit echten Inhalten befuellt werden.</p>
+          <p>Dieses Modul ist im Frontend bereits eingeplant und kann als nächstes mit echten Inhalten befüllt werden.</p>
         </div>
       </section>
     )
@@ -1098,11 +1071,12 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
                 <BackArrowIcon /> Zurück
               </button>
               <button
-                className="gd-btn-complete"
+                className={`gd-btn-complete${istErledigt ? ' is-done' : ''}`}
                 onClick={handleMarkComplete}
-                aria-label={isLastStep ? 'Modul abschließen' : 'Schritt als erledigt markieren und weiter'}
+                aria-pressed={istErledigt}
+                aria-label={istErledigt ? 'Haken zurücknehmen' : isLastStep ? 'Modul abschließen' : 'Schritt als erledigt markieren und weiter'}
               >
-                <CheckCircleIcon /> {isLastStep ? 'Abschließen' : 'Erledigt'}
+                <CheckCircleIcon /> {istErledigt ? 'Ist erledigt' : isLastStep ? 'Abschließen' : 'Erledigt'}
               </button>
               <button
                 className="gd-btn-next"

@@ -52,6 +52,7 @@ export function phaseModulesFromExport(exp, datei) {
       ablaufId: ph.id,
       titel: ph.titel,
       schrittZahl: st.length,
+      schrittIds: st.map((s) => s.id),
       grundriss,
       description: [`${st.length} ${st.length === 1 ? 'Schritt' : 'Schritte'}`, wn.length ? `Wände ${wn.join(', ')}` : null, `${n} Bauteile aus dem Revit-Modell`].filter(Boolean).join(' · '),
       tools: wandWerkzeuge,
@@ -61,13 +62,13 @@ export function phaseModulesFromExport(exp, datei) {
       // Auswahl in der Modulübersicht: jede Wand einzeln (weniger Seiten am Stück)
       wandAuswahl: wn.map((id) => {
         const m = exp.module.find((x) => x.id === id)
-        return { id, art: m && m.art === 'IW' ? 'Innenwand' : 'Außenwand', schritte: st.filter((s) => s.modul === id).length }
+        return { id, art: m && m.art === 'IW' ? 'Innenwand' : 'Außenwand', schritte: st.filter((s) => s.modul === id).length, schrittIds: st.filter((s) => s.modul === id).map((s) => s.id) }
       }),
       // Modulschritte ohne Wand in einem Wand-Bauabschnitt (z. B. WR Aussteifung nach dem Stellen aller Wände): eigene Karte
       zusatz: wn.length ? [...new Set(st.map((s) => s.modul).filter((m) => !/^W\d+$/.test(m)))].map((id) => {
         const m = exp.module.find((x) => x.id === id)
         const titel = (m && m.titel) || id
-        return { id, titel, kurz: titel.split(' ')[0], schritte: st.filter((s) => s.modul === id).length }
+        return { id, titel, kurz: titel.split(' ')[0], schritte: st.filter((s) => s.modul === id).length, schrittIds: st.filter((s) => s.modul === id).map((s) => s.id) }
       }) : [],
     })
   })
@@ -127,6 +128,19 @@ export function moduleForZusatz(mod, id) {
     description: `${z.titel} · ${z.schritte} ${z.schritte === 1 ? 'Schritt' : 'Schritte'}`,
     export: { ...mod.export, waende: [], module: [id] },
   }
+}
+
+/** Modul zu einer ID aus der Adresse („ba02“, „ba02-w1“, „ba02-wr“), mit seinem Platz in der Übersicht */
+export function findModule(modules, id) {
+  for (const m of modules) {
+    if (m.id === id) return { module: m, pfad: { gruppe: m.phase, modul: (m.wandAuswahl || []).length > 1 ? m.id : null } }
+    const pfad = { gruppe: m.phase, modul: m.id }
+    const w = (m.wandAuswahl || []).find((x) => `${m.id}-${x.id.toLowerCase()}` === id)
+    if (w) return { module: moduleForWall(m, w.id), pfad: m.wandAuswahl.length > 1 ? pfad : { ...pfad, modul: null } }
+    const z = (m.zusatz || []).find((x) => `${m.id}-${x.id.toLowerCase()}` === id)
+    if (z) return { module: moduleForZusatz(m, z.id), pfad }
+  }
+  return null
 }
 
 export function mergeModules(hand, fromExport) {
