@@ -39,6 +39,7 @@ export const OBERFLAECHE = {
   wolle: { color: '#d9c25e', metalness: 0, roughness: 1 },
   klebeband: { color: '#2c5f9e', metalness: 0, roughness: 0.55 },
   miete: { color: '#d9822b', metalness: 0.2, roughness: 0.5 },
+  duofix: { color: '#2f6ea3', metalness: 0.2, roughness: 0.5 }, // blau lackierter Rahmen
   gipskarton: { color: '#ece8de', metalness: 0, roughness: 0.95 },
   gipsbad: { color: '#b9cfb2', metalness: 0, roughness: 0.95 }, // imprägniert, Karton grün
   schwarz: { color: '#2b2e31', metalness: 0.5, roughness: 0.5 }, // phosphatierte Schnellbauschraube
@@ -50,7 +51,7 @@ const ROLLE_OBERFLAECHE = {
   RIN: 'anthrazit', RVB: 'anthrazit', REN: 'anthrazit', RST: 'anthrazit', FAR: 'anthrazit', TBL: 'anthrazit', RHT: 'anthrazit', FRS: 'anthrazit',
   TKM: 'kunststoff', LFR: 'kunststoff', LGT: 'gitter', SKL: 'edelstahl', OSS: 'edelstahl', FKL: 'edelstahl', FLH: 'edelstahl',
   // Haustechnik Teil 1: Rohre durch Bodenplatte, Decke und Dach
-  GLR: 'kg', GLB: 'kg', GLA: 'kg', SRR: 'kg', SRB: 'kg', HEF: 'kunststoff', SLR: 'kunststoff', ABR: 'kunststoff', ABF: 'kunststoff', TWR: 'weiss', TWF: 'kunststoff', TWH: 'latte', MAN: 'dichtband', DUA: 'kunststoff', DUS: 'kunststoff', DUR: 'dachstein',
+  GLR: 'kg', GLB: 'kg', GLA: 'kg', SRR: 'kg', SRB: 'kg', HEF: 'kunststoff', SLR: 'kunststoff', ABR: 'kunststoff', ABF: 'kunststoff', TWR: 'weiss', TWF: 'kunststoff', TWH: 'latte', TWZ: 'latte', VWH: 'latte', VWE: 'duofix', VWF: 'kunststoff', DUL: 'kunststoff', DUF: 'kunststoff', MAN: 'dichtband', DUA: 'kunststoff', DUS: 'kunststoff', DUR: 'dachstein',
   // Fenster/Türen (M3)
   FEN: 'weiss', FFL: 'weiss', HST: 'weiss', HSF: 'weiss', FGL: 'glas', HSG: 'glas', HTU: 'haustuer', HTB: 'haustuer', TWV: 'verzinkt', FBK: 'douglasie',
   FMB: 'dichtband', FBD: 'dichtband', DBA: 'dichtband', FSR: 'verzinkt', FKZ: 'kunststoff', TSP: 'einstand', FBA: 'alu',
@@ -62,7 +63,7 @@ const ROLLE_OBERFLAECHE = {
   GRN: 'netz', // Dachfang-Schutzwand
   FLP: 'alu', FLV: 'verzinkt', FEV: 'edelstahl', FSS: 'edelstahl',
 }
-const MATERIAL_OBERFLAECHE = [[/^GKBI/, 'gipsbad'], [/^ISO-.*-ROT$/, 'isorot'], [/^ISO-.*-BLAU$/, 'isoblau'], [/^FF-WW-/, 'messing']]
+const MATERIAL_OBERFLAECHE = [[/^GKBI/, 'gipsbad'], [/^SCH-GK/, 'schwarz'], [/^ISO-.*-ROT$/, 'isorot'], [/^ISO-.*-BLAU$/, 'isoblau'], [/^FF-WW-/, 'messing']]
 export const oberflaeche = (b) => OBERFLAECHE[(MATERIAL_OBERFLAECHE.find(([r]) => r.test(b.material || '')) || [])[1] || ROLLE_OBERFLAECHE[b.rolle] || 'verzinkt']
 
 /** Dreiecke umdrehen, falls eine Lage-Basis gespiegelt ist (sonst wären die Flächen innen) */
@@ -215,6 +216,7 @@ export function familieGeometry(fam, grob = 0, streck = 1) {
     if (k.rohr) { gs.push(...rohrGeometry(k)); continue }
     const shape = rundeKontur(grob ? vereinfacht(k.kontur, grob) : k.kontur, k.radius)
     for (const [x, y, d] of k.loecher || []) shape.holes.push(new THREE.Path().absarc(x, y, d / 2, 0, Math.PI * 2, true))
+    for (const [x0, y0, x1, y1] of k.fenster || []) shape.holes.push(new THREE.Path([[x0, y0], [x0, y1], [x1, y1], [x1, y0]].map((q) => new THREE.Vector2(...q))))
     const g = new THREE.ExtrudeGeometry(shape, { depth: k.dicke, bevelEnabled: false, curveSegments: 10 })
     const x = new THREE.Vector3(...k.x), y = new THREE.Vector3(...k.y), z = x.clone().cross(y)
     g.applyMatrix4(new THREE.Matrix4().makeBasis(x, y, z).setPosition(...k.o))

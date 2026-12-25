@@ -7,6 +7,7 @@ import { ANSICHT, bild, liste, stapel, tabelle } from './bauBild.js'
 import { abwasser } from './modulRegie.js'
 import { cm } from './stepPlan.js'
 import { BLATT_TRINKWASSER } from './trinkwasserPlaene.js'
+import { BLATT_VORWAND } from './vorwandPlaene.js'
 import { AKZENT, M, TEXT, blatt, linie, nummer, titel } from './zeichnen.js'
 
 /** Rahmen für StepPlan.jsx: Schritt + Liste der Bauteile */
@@ -15,7 +16,7 @@ export function buildModulPlan(exp, stepId) {
   if (!step || !MODUL_SZENE.test(step.modul) || !abwasser(exp)) return null
   const gruppen = new Map()
   for (const b of exp.bauteile.filter((q) => q.schritt === stepId).sort((p, q) => p.reihenfolge - q.reihenfolge)) {
-    const rohr = /^(Rohr|Dämmung)$/.test(b.bauteilart) || /^(MSC|TWH)$/.test(b.rolle), key = `${b.buchstabe}|${rohr ? Math.round(b.laenge) : ''}`
+    const rohr = /^(Rohr|Dämmung)$/.test(b.bauteilart) || /^(MSC|TWH|TWZ|VWH)$/.test(b.rolle), key = `${b.buchstabe}|${rohr ? Math.round(b.laenge) : ''}`
     if (!gruppen.has(key)) gruppen.set(key, { letter: b.buchstabe, name: b.name, mass: rohr ? cm(b.laenge) : '', einheit: rohr ? ' cm' : '', stueck: 0, kz: [], art: b.bauteilart })
     const g = gruppen.get(key); g.stueck += b.menge || 1; g.kz.push(b.id)
   }
@@ -175,4 +176,4 @@ function waschtischBlatt(plan, exp) {
   return blatt(o, B.h, plan.step, B.tabs)
 }
 
-export const BLATT_MODUL = { ...BLATT_TRINKWASSER, 'AB.01': anzeichnenBlatt, 'AB.02': strangBlatt, 'AB.03': waschtischBlatt }
+export const BLATT_MODUL = { ...BLATT_TRINKWASSER, ...BLATT_VORWAND, 'AB.01': anzeichnenBlatt, 'AB.02': strangBlatt, 'AB.03': waschtischBlatt }

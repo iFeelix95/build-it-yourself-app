@@ -29,7 +29,7 @@ function duschwandBlatt(plan, exp) {
       return b.y1 + 60
     }],
     ['Bohrbild', (yy, nr) => {
-      const x = st.x, b = bild(o, exp, { nr, t: 'Bohrbild an jedem der drei Ständer', sub: 'Blick von der Dusche zur Technik auf die Seite des Ständers. Links ist die offene Badseite, rechts der Gipskarton der Rückseite.', y: yy, ansicht: ANSICHT.west, f: [-y - 60, 560, -w16.hinten + 60, 800], w: 760, h: 620, x: 260, oben: 60 })
+      const x = st.x, b = bild(o, exp, { nr, t: 'Bohrbild an jedem der vier Ständer', sub: 'Blick von der Dusche zur Technik auf die Seite des Ständers. Links ist die offene Badseite, rechts der Gipskarton der Rückseite.', y: yy, ansicht: ANSICHT.west, f: [-y - 60, 560, -w16.hinten + 60, 800], w: 760, h: 620, x: 260, oben: 60 })
       b.zeichne([st.b], { farbe: ['#e6d3b0', '#8a6a3c'] })
       for (const z of [[w16.hinten, 560, 800], [w16.hinten - 12.5, 560, 800]]) b.schnur([x, z[0], z[1]], [x, z[0], z[2]], { farbe: C.wand, strich: '', w: 2.4 })
       kreis(b, [x, k.wand.y, k.z], [0, 1, 0], LOCH_TW, BLAU); kreis(b, [x, w.wand.y, w.z], [0, 1, 0], LOCH_TW, ROT)
@@ -48,7 +48,7 @@ function duschwandBlatt(plan, exp) {
     }],
     ['Zuschnitt', (yy, nr) => {
       titel(o, String(nr), M, yy + 40, 'Rohre ablängen, dann Dämmschlauch darauf')
-      const name = (b) => (b === b0(b).rohr ? 'durch die drei Ständer' : anfang(b)[2] > b0(b).l.z + 1 ? 'Steigrohr zum Wandwinkel' : 'Stück in der Ecke'), b0 = (b) => { const l = [k, w].find((q) => [q.wand.rohr, ...q.wand.ecke, ...q.wand.steigt].includes(b)); return { l, rohr: l.wand.rohr } }
+      const name = (b) => (b === b0(b).rohr ? 'durch die vier Ständer' : anfang(b)[2] > b0(b).l.z + 1 ? 'Steigrohr zum Wandwinkel' : 'Stück in der Ecke'), b0 = (b) => { const l = [k, w].find((q) => [q.wand.rohr, ...q.wand.ecke, ...q.wand.steigt].includes(b)); return { l, rohr: l.wand.rohr } }
       const teil = (l, art) => [l.wand.rohr, ...l.wand.steigt, ...l.wand.ecke].filter((q) => q.rolle === 'TWR').map((q) => [q.buchstabe, `${art}, ${name(q)}`, cm(q.laenge)])
       const u = tabelle(o, 90, yy + 90, 'Systemrohr d 20', [['Teil', 60], ['Wo', 420], ['cm', 100, 'end']], [...teil(k, 'kalt'), ...teil(w, 'warm')])
       liste(o, 820, yy + 90, 'Fertig, wenn alles stimmt', [['beide Wandwinkel genau auf einer Höhe'], [`Abstand der Anschlüsse ${cm(a.stich)} cm`], ['Rohrenden gerade geschnitten und entgratet'], ['Fachbetrieb hat gepresst und geprüft,', 'schriftlich bestätigt'], ['Fotos mit Maßband gemacht']], { haken: true })

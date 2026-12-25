@@ -267,7 +267,7 @@ export function createRoofScene(container, hooks = {}, source) {
     const lfdOf = new Map(exp.schritte.map((s) => [s.id, s.lfd ?? 0]))
     const byKey = new Map(), gebohrt = []
     for (const b of exp.bauteile) {
-      if (!/^W\d+$/.test(b.modul) || !b.lage || b.bauteilart === 'Verbindungsmittel' || b.bauteilart === 'Zugverankerung' || eigen.has(b.schritt)) continue
+      if (!/^W\d+$/.test(b.modul) || !b.lage || b.bauteilart === 'Verbindungsmittel' || b.bauteilart === 'Zugverankerung' || b.rolle === 'GKP' || eigen.has(b.schritt)) continue // Gipskarton zeichnet gipskarton(), mit Löchern
       if (modulId && ((modulId === 'TW' ? /^(Hilfsmittel|Dämmung)$/ : /^(Hilfsmittel|Ständer|Sturz\/Riegel|Dämmung)$/).test(b.bauteilart) || /^KL[FR]$/.test(b.rolle))) continue // steckt hinter dem Gipskarton, Stützen und Unterleghölzer sind längst weg
       const l0 = modulLoecher.find((q) => q.stab === b)
       if (l0) { gebohrt.push(b); continue }
@@ -308,6 +308,8 @@ export function createRoofScene(container, hooks = {}, source) {
       // schon verlegte Leitungen; was ein Schritt bewegt (Entlüftungsrohr hochschieben), zeigt ab da das Drehbuch
       const bewegt = new Map(), wandHoehe = Math.max(...exp.module.map((m) => m.hoehe || 0)) // Giebel darüber gehört zum weggelassenen Dach
       for (const s of steps) for (const k of modulBuch.get(s.id)?.kapitel || []) for (const w of k.bewegungen || []) if (w.b.modul !== modulId) bewegt.set(w.b, s.lfd)
+      // was ein anderes Modul wieder abnimmt (Stopfen, Kappen), ist danach weg
+      if (modulId) for (const s of exp.schritte) if (s.modul !== modulId && MODUL_SZENE.test(s.modul)) for (const k of (modulRegie(s, exp) || {}).kapitel || []) for (const w of k.weg || []) if (!bewegt.has(w.b)) bewegt.set(w.b, s.lfd)
       for (const b of exp.bauteile) {
         // Fenster, Türen und Fassade gehören zur Wand, vor der sie sitzen, und verschwinden mit ihr
         if (b.modul === 'HU' && b.teile && (b.teile.quader || []).every((q) => { const z = [q[2], q[2] + q[5] * q[12] + q[8] * q[13] + q[11] * q[14]]; return Math.min(...z) < wandHoehe - 100 && Math.max(...z) < wandHoehe + 350 }) && !/^(Verbindungsmittel|Dichtband|Zubehör)$/.test(b.bauteilart)) {

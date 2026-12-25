@@ -29,6 +29,8 @@ export function koerperVon(b, familien) {
   }
   return cache.get(b)
 }
+/** Nur das Unterteil oder das abnehmbare Teil einer Familie (Rohrschelle, Ablaufbogen am Waschtischelement) */
+const haelfte = (b, familien, teil) => { const o = b.familie.orte[0]; return ausFamilie({ koerper: familien[o[0]].koerper.filter((k) => !!k.deckel === (teil === 'deckel')) }, o, /^AB[RF]$/.test(b.rolle)) }
 const radius = (k) => Math.hypot(...k.h)
 
 /** Eindringtiefe zweier Quader in mm (0 = getrennt) */
@@ -76,7 +78,7 @@ export function kollisionen(buch, haus, familien) {
   const imLoch = (k) => loch.some((l) => { const quer = l[0][1] - l[0][0] < l[1][1] - l[1][0] ? 0 : 1; return [1 - quer, 2].every((i) => k.m[i] > l[i][0] && k.m[i] < l[i][1]) && k.m[quer] > l[quer][0] - 1500 && k.m[quer] < l[quer][1] + 1500 })
   for (const { w, i, s, e } of alle) {
     if (!w.von || w.kipp || w.kippId || lose(w.b)) continue
-    const ks = koerperVon(w.b, familien), teil = w.teil === undefined || /^(unten|deckel)$/.test(w.teil) ? ks : [].concat(w.teil).map((n) => ks[typeof n === 'string' ? +n.slice(1) : n]).filter(Boolean)
+    const ks = /^(unten|deckel)$/.test(w.teil) ? haelfte(w.b, familien, w.teil) : koerperVon(w.b, familien), teil = w.teil === undefined || /^(unten|deckel)$/.test(w.teil) ? ks : [].concat(w.teil).map((n) => ks[typeof n === 'string' ? +n.slice(1) : n]).filter(Boolean)
     const st = (w.stationen || []).map((q) => ({ s: start[q.kapitel ?? i] + q.start, e: start[q.kapitel ?? i] + q.start + q.dauer, v: q.lage, w: q.winkel || 0 }))
     const zeiten = [[s, e], ...st.map((q) => [q.s, q.e])].flatMap(([a, b]) => [0.05, 0.15, 0.3, 0.5, 0.75, 1].map((f) => a + f * (b - a)))
     for (const tt of zeiten) {

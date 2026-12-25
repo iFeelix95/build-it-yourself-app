@@ -190,6 +190,10 @@ export const catalog = {
   FP: { name: 'Dämmschlauch 4 mm blau (kalt)', preis: 1.2, einheit: 'lfm', richtpreis: true },
   FQ: { name: 'Holzbauschraube 6×100', preis: 0.25, richtpreis: true },
   FR: { name: 'Winkelschraube 5×40', preis: 0.08, richtpreis: true },
+  // Vorwand Bad (Modul VO)
+  FS: { name: 'Sechskantschraube 8×50', preis: 0.2, richtpreis: true },
+  FT: { name: 'Schnellbauschraube 3,9×45 Grobgewinde', preis: 0.016, richtpreis: true },
+  FU: { name: 'Übergang d 16 auf Gewinde 1/2″', preis: 9.0, richtpreis: true },
   EP: { name: 'Türblatt mit Beschlag (in der Haustür)', preis: 0, richtpreis: true },
   EQ: { name: 'Winkel 105 mit 2 Schrauben und Betonschraube', preis: 3.2, richtpreis: true },
   EO: { name: 'Brett 30/100 für die Hausecke', preis: 2, einheit: 'lfm', richtpreis: true },
@@ -206,7 +210,7 @@ export function formatMaterial(code) {
   switch (gruppe) {
     case 'KVH': return `KVH ${typ} ${m} mm`
     case 'OSB': return `OSB/${typ} ${m} mm${code.endsWith('-NF') ? ' Nut und Feder' : ''}`
-    case 'SCH': return `${{ VG: 'Vollgewinde', TG: 'Teilgewinde', SP: 'Holzschraube', TK: 'Tellerkopf', HB: 'Holzbauschraube', WK: 'Winkelschraube', FA: 'Edelstahl-Fassadenschraube', FR: 'Fensterrahmenschraube', ED: 'Edelstahlschraube', GK: 'Schnellbauschraube' }[typ] || 'Schraube'} ${m} mm`
+    case 'SCH': return `${{ VG: 'Vollgewinde', TG: 'Teilgewinde', SP: 'Holzschraube', TK: 'Tellerkopf', HB: 'Holzbauschraube', WK: 'Winkelschraube', FA: 'Edelstahl-Fassadenschraube', FR: 'Fensterrahmenschraube', ED: 'Edelstahlschraube', GK: 'Schnellbauschraube', SK: 'Sechskantschraube' }[typ] || 'Schraube'} ${m} mm`
     case 'HFU': return `Holzfaserplatte ${typ}${m ? ' ' + m : ''} mm`.replace('  ', ' ')
     case 'DAE': return `${typ === 'MW' ? 'Mineralwolle' : 'Dämmung'} ${m} mm`
     case 'ZUG': return 'Zuganker verzinkt'

@@ -6,7 +6,7 @@ import { box } from './regieHilfe.js'
 import { cm } from './stepPlan.js'
 
 export const LOCH_TW = 35 // mm, Durchgang für Rohr d 20 mit Dämmschlauch d 28
-const NAH = (p, von) => ({ pos: [0, 1, 2].map((i) => p[i] + von[i]), ziel: p })
+export const NAH = (p, von) => ({ pos: [0, 1, 2].map((i) => p[i] + von[i]), ziel: p })
 
 /** Alles, was Drehbuch und Zeichnung brauchen; a = abwasser(exp) (Wandflächen, Rohplatte). null ohne Trinkwasser im Export */
 export function trinkwasser(exp, a) {
@@ -34,19 +34,21 @@ export function trinkwasser(exp, a) {
     }
   }
   const w16 = exp.bauteile.filter((b) => b.modul === 'W16' && b.lage && b.bauteilart === 'Ständer').map((b) => ({ b, ...box(b) }))
+  // Zusatzständer für die Fliesen: steht erst seit diesem Schritt, gebohrt wird er mit den anderen
+  const zusatz = teile.find((b) => b.rolle === 'TWZ'), zx = o(zusatz)[0], extra = { b: zusatz, neu: true, lo: [zx - 30, w16[0].lo[1], o(zusatz)[2]], hi: [zx + 30, w16[0].hi[1], ende(zusatz)[2]] }
   const kalt = strang(zK, wandwinkel[1]), warm = strang(zW, wandwinkel[0]), holz = teile.find((b) => b.rolle === 'TWH')
   const [x0, x1] = [o(kalt.wand.rohr)[0], ende(kalt.wand.rohr)[0]].sort((p, q) => p - q)
   return {
-    ...a, teile, o, typ, ende, kalt, warm, holz, holzSchrauben: von('TW.01', (b) => typ(b) === 'SCH-HB-6x100').sort((p, q) => o(p)[0] - o(q)[0]), hoehe: o(wandwinkel[0])[2], stich: o(wandwinkel[0])[0] - o(wandwinkel[1])[0],
-    w16: { staender: w16, vorn: w16[0].hi[1], hinten: w16[0].lo[1], bohr: w16.filter((q) => q.lo[0] > x0 && q.hi[0] < x1).sort((p, q) => p.lo[0] - q.lo[0]) },
+    ...a, teile, o, typ, ende, kalt, warm, holz, zusatz, ...Object.fromEntries([['holzSchrauben', (z) => Math.abs(z - o(holz)[2]) < 100], ['zusatzSchrauben', (z) => Math.abs(z - o(holz)[2]) >= 100]].map(([n, f]) => [n, von('TW.01', (b) => typ(b) === 'SCH-HB-6x100' && f(o(b)[2])).sort((p, q) => o(p)[0] - o(q)[0])])), hoehe: o(wandwinkel[0])[2], stich: o(wandwinkel[0])[0] - o(wandwinkel[1])[0],
+    w16: { staender: w16, vorn: w16[0].hi[1], hinten: w16[0].lo[1], bohr: [...w16, extra].map((q) => ({ ...q, x: (q.lo[0] + q.hi[0]) / 2 })).filter((q) => q.lo[0] > x0 && q.hi[0] < x1).sort((p, q) => p.lo[0] - q.lo[0]) },
   }
 }
 
-const kreis = (p, u, v, d, ab, n = 24) => Array.from({ length: n }, (_, i) => {
+export const kreis = (p, u, v, d, ab, n = 24) => Array.from({ length: n }, (_, i) => {
   const q = (j) => p.map((c, k) => c + (u[k] * Math.cos(j / n * 2 * Math.PI) + v[k] * Math.sin(j / n * 2 * Math.PI)) * d / 2)
   return { a: q(i), b: q(i + 1), breit: 4, rund: true, ab }
 })
-const strich = (a, b, ab = 0, breit = 4) => ({ a, b, breit, rund: true, ab })
+export const strich = (a, b, ab = 0, breit = 4) => ({ a, b, breit, rund: true, ab })
 
 /**
  * Langes Rohr durch die Bohrungen fädeln: rest = so weit fehlt es noch. Vor der ersten Bohrung (xE) biegt es sich zum Raum.
@@ -87,18 +89,25 @@ function duschwand(a) {
     },
     {
       titel: 'Was ihr vorhabt', dauer: 7, kamera: front, schnitt: S,
-      text: 'Links in der Ecke kommen zwei Rohre aus der Wand, dort schließt ihr später die Leitung aus der Technik an. Sie laufen durch drei Ständer bis zur Dusche und dort nach oben zum Thermostat.',
+      text: 'Links in der Ecke kommen zwei Rohre aus der Wand, dort schließt ihr später die Leitung aus der Technik an. Sie laufen durch vier Ständer bis zur Dusche und dort nach oben zum Thermostat.',
       schnur: [k, w].flatMap((l, i) => [strich([xR, yv + 4, l.z], [o(l.wand.winkel)[0], yv + 4, l.z], 0.8 + i, 7), strich([o(l.wand.winkel)[0], yv + 4, l.z], [o(l.wand.winkel)[0], yv + 4, hoehe], 1.4 + i, 7)]),
       fahnen: [{ an: [xR, yv, k.z], text: 'aus der Technik', dx: -20, dy: 110, ab: 0.6 }, { an: [xL + 75, yv, hoehe], text: 'Thermostat der Dusche', dx: 60, dy: -90, ab: 1.6 }],
     },
     {
-      titel: 'Zwei Höhen an drei Ständern anzeichnen', dauer: 8, kamera: front, schnitt: S,
-      text: `Mit dem Laser oder der Wasserwaage zwei Striche: kalt ${a.ueber(k.z)} cm und warm ${a.ueber(w.z)} cm über der Rohplatte. Kalt liegt oben. Es sind nur die drei Ständer zwischen Ecke und Dusche.`,
+      titel: 'Zuerst ein zusätzlicher Ständer', dauer: 9, kamera: { pos: [xL + 900, yv + 3000, 1900], ziel: [st[0].x, yv - 60, 1250] }, schnitt: S,
+      text: `Hinter der Dusche kommen Fliesen. Dort dürfen die Ständer höchstens 50 cm auseinanderstehen. Darum diesen Ständer (${nr(a.zusatz)}, ${cm(a.zusatz.laenge)} cm) dazustellen, ${cm(st[1].x - st[0].x)} cm neben den nächsten, Mitte zu Mitte. Oben und unten je zwei Schrauben (${nr(a.zusatzSchrauben[0])}) schräg.`,
+      bewegungen: [{ b: a.zusatz, start: 0.6, dauer: 1.8, von: [0, 520, 0] }, ...a.zusatzSchrauben.map((b, i) => { const q = b.familie.orte[0]; return { b, start: 3.6 + i * 0.9, dauer: 0.9, von: [4, 5, 6].map((n) => q[n] * 110) } })],
+      masse: [{ a: [st[0].x, yv, 1500], b: [st[1].x, yv, 1500], text: `${cm(st[1].x - st[0].x)} cm`, dy: -24, ab: 2.4 }],
+      fahnen: [{ an: [st[0].x, yv, 1900], text: 'zusätzlicher Ständer 6 × 10 cm', chip: nr(a.zusatz), dx: 70, dy: -70, ab: 2 }],
+    },
+    {
+      titel: 'Zwei Höhen an vier Ständern anzeichnen', dauer: 8, kamera: front, schnitt: S,
+      text: `Mit dem Laser oder der Wasserwaage zwei Striche: kalt ${a.ueber(k.z)} cm und warm ${a.ueber(w.z)} cm über der Rohplatte. Kalt liegt oben. Es sind die vier Ständer zwischen Ecke und Dusche, der neue gehört dazu.`,
       schnur: st.flatMap((q, i) => [marke(q, k, 0.8 + i * 0.6), marke(q, w, 3 + i * 0.6)]),
       masse: [{ a: [st[1].x + 140, yv, boden], b: [st[1].x + 140, yv, k.z], text: `kalt ${a.ueber(k.z)} cm`, dx: -78, ab: 1.4 }, { a: [st[1].x - 140, yv, boden], b: [st[1].x - 140, yv, w.z], text: `warm ${a.ueber(w.z)} cm`, dx: 82, ab: 3.6 }],
     },
     {
-      titel: 'Sechs Löcher bohren', dauer: 11, kamera: { pos: [st[1].lo[0] - 620, yv + 700, 1080], ziel: [st[1].x, yv - 45, 685] }, schnitt: S, bohren: [5, 7],
+      titel: 'Acht Löcher bohren', dauer: 11, kamera: { pos: [st[1].lo[0] - 620, yv + 700, 1080], ziel: [st[1].x, yv - 45, 685] }, schnitt: S, bohren: [5, 7],
       text: `Jeder Ständer bekommt zwei Löcher mit ${LOCH_TW} mm. Von der offenen Seite gemessen sitzt kalt ${cm(yv - k.wand.y)} cm und warm ${cm(yv - w.wand.y)} cm tief. Der Versatz ist wichtig: Sonst trifft das warme Rohr später auf das kalte.`,
       schnur: [...alle, ...loecherAn(st[1], 0.6)],
       masse: [{ a: [st[1].lo[0], yv, k.z + 60], b: [st[1].lo[0], k.wand.y, k.z + 60], text: `kalt ${cm(yv - k.wand.y)} cm`, dy: -34, ab: 1.4 }, { a: [st[1].lo[0], yv, w.z - 60], b: [st[1].lo[0], w.wand.y, w.z - 60], text: `warm ${cm(yv - w.wand.y)} cm`, dy: 34, ab: 2.6 }],
@@ -111,10 +120,10 @@ function duschwand(a) {
       fahnen: [{ an: [hq.hi[0] - 120, hq.hi[1], hoehe], text: 'Querholz 6 × 10 cm', chip: nr(holz), dx: -60, dy: -110, ab: 2.2 }, { an: o(a.holzSchrauben[3]), text: 'schräg in den Ständer', chip: nr(a.holzSchrauben[3]), dx: 60, dy: 120, ab: 6.4 }],
     },
     ...[[k, 'k'], [w, 'w']].flatMap(([l, art], i) => {
-      const kap = 5 + i * 3, iso = nr(l.wand.iso), r = l.wand.rohr
+      const kap = 6 + i * 3, iso = nr(l.wand.iso), r = l.wand.rohr
       return [
         {
-          titel: `Rohr ${F[art]} durch die drei Ständer fädeln`, dauer: 7.5, kamera: { pos: [xm + 500, yv + 2900, 2250], ziel: [xm - 60, yv + 200, 700] }, schnitt: S,
+          titel: `Rohr ${F[art]} durch die vier Ständer fädeln`, dauer: 7.5, kamera: { pos: [xm + 500, yv + 2900, 2250], ziel: [xm - 60, yv + 200, 700] }, schnitt: S,
           text: `Das Rohr (${nr(r)}, ${cm(r.laenge)} cm) steckt schon im ${art === 'k' ? 'blauen' : 'roten'} Dämmschlauch (${iso}). Von der Dusche aus durch die Löcher schieben und dabei leicht zum Raum hin biegen. Ein paar Zentimeter vor dem Ende anhalten.`,
           bewegungen: lang(l, kap),
           fahnen: [{ an: [st[0].lo[0], l.wand.y, l.z], text: 'hier hinein', dx: 30, dy: 110, ab: 0.4 }],
@@ -142,7 +151,7 @@ function duschwand(a) {
     },
     {
       titel: 'Kontrolle vor dem Schließen', dauer: 7, kamera: front, schnitt: S,
-      text: `Beide Wandwinkel gleich hoch, ${cm(a.stich)} cm auseinander. Dämmschläuche ohne Lücke. Die Rohrhöhen auf dem Boden notieren: Zwischen ${a.ueber(w.z - 40)} und ${a.ueber(k.z + 40)} cm darf auf den drei Ständern keine Gipskartonschraube sitzen.`,
+      text: `Beide Wandwinkel gleich hoch, ${cm(a.stich)} cm auseinander. Dämmschläuche ohne Lücke. Die Rohrhöhen auf dem Boden notieren: Zwischen ${a.ueber(w.z - 40)} und ${a.ueber(k.z + 40)} cm darf auf den vier Ständern keine Gipskartonschraube sitzen.`,
       schnur: st.flatMap((q) => [w.z - 40, k.z + 40].map((z) => strich([q.lo[0], yv + 3, z], [q.hi[0], yv + 3, z], 1.5, 6))),
       fahnen: [{ an: [st[1].x, yv, (k.z + w.z) / 2], text: 'hier keine Schrauben', dx: 0, dy: 110, ab: 1.5 }],
     },
@@ -256,7 +265,7 @@ export function trinkwasserRegie(step, exp, a0) {
   for (const q of kapitel) q.farbig = frueher
   const kap = kapitel.find((q) => q.bohren), L = [a.kalt, a.warm]
   const loecher = step.id === 'TW.01'
-    ? [...a.w16.bohr.flatMap((q) => L.map((l, i) => ({ stab: q.b, p: [q.lo[0], l.wand.y, l.z], d: LOCH_TW, kapitel: kap, ab: kap.bohren[i] }))), ...L.map((l) => ({ wand: 'W16', p: [a.o(a.kalt.bogen)[0], a.y0, l.z], d: LOCH_TW, vorn: true }))]
+    ? [...a.w16.bohr.filter((q) => !q.neu).flatMap((q) => L.map((l, i) => ({ stab: q.b, p: [q.lo[0], l.wand.y, l.z], d: LOCH_TW, kapitel: kap, ab: kap.bohren[i] }))), ...L.map((l) => ({ wand: 'W16', p: [a.o(a.kalt.bogen)[0], a.y0, l.z], d: LOCH_TW, vorn: true }))]
     : L.map((l, i) => ({ wand: 'W18', p: l.loch, d: LOCH_TW, kapitel: kap, ab: kap.bohren[i] }))
   return { kapitel, loecher }
 }
