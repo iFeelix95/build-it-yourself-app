@@ -28,6 +28,7 @@ import { gipskarton } from './gipskarton'
 import { familieImHaus, fixWinding, MM, oberflaeche, partsGeometry, R, Rdir } from './teileGeo'
 import { geruestSeite, regie } from './dachRegie'
 import { alsStab, wandRegie, wandSchritte } from './wandRegie'
+import { GK_SCHRITT } from './gkRegie'
 import { plattenUmriss } from './regieHilfe'
 import { createOverlay } from './overlay'
 import { createPerson } from './person'
@@ -186,6 +187,8 @@ export function createRoofScene(container, hooks = {}, source) {
   // Ausbau-Modul (modulRegie.js): spielt in einem Raum, Wände und Leitungen ringsum sind Umgebung
   const modulId = MODUL_SZENE.test(source.modul || '') ? source.modul : null
   const steps = wandId ? wandSchritte(exp, wandId) : modulId ? modulSchritte(exp, modulId) : roofSteps(exp)
+  // Ausbau: das Haus steht schon, Fenster, Fassade und fertiger Gipskarton gehören ins Bild
+  const ausbau = !!modulId || (!!wandId && steps.some((s) => GK_SCHRITT.test(s.vorlage)))
   const modulBuch = new Map(modulId ? steps.map((s) => [s.id, modulRegie(s, exp)]) : [])
   const W = container.clientWidth || 640, H = container.clientHeight || 400
 
@@ -254,7 +257,7 @@ export function createRoofScene(container, hooks = {}, source) {
 
   // Wände als fertiger Kontext (ohne Schrauben), je Material und Wand-Schritt zusammengefasst. Sichtbar erst, wenn ihr
   // Schritt vor dem aktuellen liegt (lfd): bei der Bodenplatte noch keine Wände, beim Dach noch keine OSB innen
-  const gkMat = new THREE.MeshStandardMaterial({ color: '#f3f1ea', roughness: 0.95, emissive: '#f3f1ea', emissiveIntensity: 0.1 }), modulLoecher = [...modulBuch.values()].flatMap((q) => (q && q.loecher) || [])
+  const gkMat = new THREE.MeshStandardMaterial({ color: '#f3f1ea', roughness: 0.95, emissive: '#f3f1ea', emissiveIntensity: 0.1 }), gkBadMat = new THREE.MeshStandardMaterial({ color: '#b9cfb2', roughness: 0.95 }), modulLoecher = [...modulBuch.values()].flatMap((q) => (q && q.loecher) || [])
   const wandKontext = [], wolleMat = new THREE.MeshStandardMaterial({ color: '#d3cbb0', roughness: 1 })
   {
     const eigen = new Set(steps.map((s) => s.id))
@@ -295,7 +298,7 @@ export function createRoofScene(container, hooks = {}, source) {
       if (!byKey.has(key)) byKey.set(key, { mat, lfd, modul: b.modul, an, echt: true, list: [] })
       byKey.get(key).list.push(pg.geo)
     }
-    if (modulId) {
+    if (ausbau) {
       const seiteVon = (id) => { const m = exp.module.find((q) => q.id === id); return m && m.aussen ? `Seite ${m.aussen}` : id } // Fassade läuft über mehrere Wände
       // schon verlegte Leitungen; was ein Schritt bewegt (Entlüftungsrohr hochschieben), zeigt ab da das Drehbuch
       const bewegt = new Map(), wandHoehe = Math.max(...exp.module.map((m) => m.hoehe || 0)) // Giebel darüber gehört zum weggelassenen Dach
@@ -308,13 +311,14 @@ export function createRoofScene(container, hooks = {}, source) {
           if (!byKey.has(key)) byKey.set(key, { mat, lfd: lfdOf.get(b.schritt) ?? 0, modul: 'HU', an, echt: true, list: [] })
           byKey.get(key).list.push(g)
         }
-        if (!/^(GLR|GLB|SLR|MAN)$/.test(b.rolle)) continue
+        if (!modulId || !/^(GLR|GLB|SLR|MAN)$/.test(b.rolle)) continue
         const g = familieImHaus(b, exp)
         if (g) byKey.set(b.id, { mat: metallMat(b), lfd: lfdOf.get(b.schritt) ?? 0, bis: bewegt.get(b), modul: b.modul, an: null, echt: true, list: [g] })
       }
     }
     // Gipskarton: fertige Wandflächen mit Türen und Fenstern, an der Wand des Moduls mit den gebohrten Löchern
-    if (modulId) for (const p of gipskarton(exp)) {
+    if (ausbau) for (const p of gipskarton(exp)) {
+      if (p.modul === wandId) continue // eigene Platten zeigt das Drehbuch
       const s = new THREE.Shape([[0, 0], [p.l, 0], [p.l, p.h], [0, p.h]].map(([x, y]) => new THREE.Vector2(x * MM, y * MM)))
       const pfad = (q) => s.holes.push(new THREE.Path(q.map(([x, y]) => new THREE.Vector2(x * MM, y * MM))))
       for (const q of p.oeffnungen) { const z0 = Math.max(1, q.z0); pfad([[q.u0, z0], [q.u0, q.z1], [q.u1, q.z1], [q.u1, z0]]) }
@@ -322,13 +326,14 @@ export function createRoofScene(container, hooks = {}, source) {
       const platte = (form, extra) => {
         const g = new THREE.ExtrudeGeometry(form, { depth: p.dicke * MM, bevelEnabled: false, curveSegments: 24 }), m4 = basis(p.o)
         g.applyMatrix4(m4); fixWinding(g, m4); g.deleteAttribute('uv')
-        const m = new THREE.Mesh(g.index ? g.toNonIndexed() : g, gkMat)
+        const m = new THREE.Mesh(g.index ? g.toNonIndexed() : g, /^GKBI/.test(p.material || '') ? gkBadMat : gkMat)
         m.castShadow = m.receiveShadow = true
         m.userData = { lfd: lfdOf.get(p.schritt) ?? 0, modul: p.modul, bis: Infinity, farbe: true, ...extra }
         scene.add(m); geos.push(m.geometry); wandKontext.push(m)
       }
       for (const l of modulLoecher.filter((q) => q.wand === p.modul)) {
-        const uu = (l.p[0] - p.o[0]) * p.u[0] + (l.p[1] - p.o[1]) * p.u[1], kreis = (r) => new THREE.Path().absarc(uu * MM, l.p[2] * MM, r * MM, 0, Math.PI * 2, true)
+        const uu = (l.p[0] - p.o[0]) * p.u[0] + (l.p[1] - p.o[1]) * p.u[1], kreis = (r) => new THREE.Path().absarc(uu * MM, (l.p[2] - p.o[2]) * MM, r * MM, 0, Math.PI * 2, true)
+        if (uu < 0 || uu > p.l) continue // Loch sitzt in der Nachbarplatte
         s.holes.push(kreis(l.d / 2))
         platte(new THREE.Shape(kreis(l.d / 2 + 0.3).getPoints(48)), { stopfen: l }) // Gipskarton im Loch, bis gebohrt ist
       }
@@ -381,6 +386,10 @@ export function createRoofScene(container, hooks = {}, source) {
       geo = fam && pg ? mergeGeometries([fam, pg.geo], false) : fam || pg.geo
       if (pg) { drive = pg.drive; len = pg.len }
     } else geo = b.profil ? profileGeometry(b, rand) : boxGeometry(b, rand)
+    if (b.rolle === 'GKS') { // Kopf sitzt 0,3 mm im Karton und wäre ohne Bohrung in der Platte unsichtbar: für das Bild 1 mm vorziehen
+      const [x, y, z] = b.familie.orte[0].slice(4, 7)
+      geo.translate(x * MM, z * MM, -y * MM)
+    }
     geos.push(geo)
     const base = (typeof [].concat(stueck)[0] === 'number' && b.teile.zyl && !(b.familie && b.familie.orte)) || (metall && /^NAG/.test(b.material || '')) ? nagelMat : metall ? metallMat(b) : holzMat(b)
     const m = new THREE.Mesh(geo, base)
@@ -388,7 +397,7 @@ export function createRoofScene(container, hooks = {}, source) {
     m.userData.part = b
     if (b.bauteilart === 'Gerüst') { m.userData.seite = geruestSeite(b, haus); m.receiveShadow = true; m.castShadow = b.rolle !== 'GRN' }
     m.visible = false
-    if ((b.bauteilart === 'Beplankung' && b.profil) || b.rolle === 'FSB') { // Plattenkanten nachziehen, sonst verschwimmen die Fugen
+    if ((b.bauteilart === 'Beplankung' && b.profil) || /^(FSB|GKP)$/.test(b.rolle)) { // Plattenkanten nachziehen, sonst verschwimmen die Fugen
       const eg = new THREE.EdgesGeometry(geo, 30)
       geos.push(eg)
       m.add(new THREE.LineSegments(eg, kantenMat))
@@ -853,7 +862,7 @@ export function createRoofScene(container, hooks = {}, source) {
       for (const g of geos) g.dispose()
       for (const tr of tracks) if (tr.live) tr.live.dispose()
       for (const m of mats.values()) m.dispose()
-      betonMat.dispose(); wolleMat.dispose(); gkMat.dispose(); ground.geometry.dispose(); ground.material.dispose()
+      betonMat.dispose(); wolleMat.dispose(); gkMat.dispose(); gkBadMat.dispose(); ground.geometry.dispose(); ground.material.dispose()
       zoneGeo.dispose(); zone.material.dispose(); zoneEdges.geometry.dispose(); zoneEdges.material.dispose()
       rissMat.dispose(); kantenMat.dispose(); nagelMat.dispose(); schnurMat.dispose(); grauMat.dispose(); grauDuenn.dispose(); gitterMat.dispose(); glasMat.dispose(); seilMat.dispose()
       for (const g of personen) { g.traverse((o) => o.geometry && o.geometry.dispose()); g.userData.mats.forEach((m) => m.dispose()) }

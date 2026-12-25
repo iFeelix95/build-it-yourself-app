@@ -36,9 +36,13 @@ export const OBERFLAECHE = {
   wolle: { color: '#d9c25e', metalness: 0, roughness: 1 },
   klebeband: { color: '#2c5f9e', metalness: 0, roughness: 0.55 },
   miete: { color: '#d9822b', metalness: 0.2, roughness: 0.5 },
+  gipskarton: { color: '#ece8de', metalness: 0, roughness: 0.95 },
+  gipsbad: { color: '#b9cfb2', metalness: 0, roughness: 0.95 }, // imprägniert, Karton grün
+  schwarz: { color: '#2b2e31', metalness: 0.5, roughness: 0.5 }, // phosphatierte Schnellbauschraube
   netz: { color: '#5f7f9a', metalness: 0.2, roughness: 0.6 },
 }
 const ROLLE_OBERFLAECHE = {
+  GKP: 'gipskarton', GKS: 'schwarz',
   DST: 'dachstein', OGS: 'dachstein', FST: 'dachstein', FES: 'dachstein',
   RIN: 'anthrazit', RVB: 'anthrazit', REN: 'anthrazit', RST: 'anthrazit', FAR: 'anthrazit', TBL: 'anthrazit', RHT: 'anthrazit', FRS: 'anthrazit',
   TKM: 'kunststoff', LFR: 'kunststoff', LGT: 'gitter', SKL: 'edelstahl', OSS: 'edelstahl', FKL: 'edelstahl', FLH: 'edelstahl',
@@ -55,7 +59,7 @@ const ROLLE_OBERFLAECHE = {
   GRN: 'netz', // Dachfang-Schutzwand
   FLP: 'alu', FLV: 'verzinkt', FEV: 'edelstahl', FSS: 'edelstahl',
 }
-export const oberflaeche = (b) => OBERFLAECHE[ROLLE_OBERFLAECHE[b.rolle] || 'verzinkt']
+export const oberflaeche = (b) => OBERFLAECHE[/^GKBI/.test(b.material || '') ? 'gipsbad' : ROLLE_OBERFLAECHE[b.rolle] || 'verzinkt']
 
 /** Dreiecke umdrehen, falls eine Lage-Basis gespiegelt ist (sonst wären die Flächen innen) */
 export function fixWinding(g, m) {

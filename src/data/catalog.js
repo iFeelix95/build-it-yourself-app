@@ -173,6 +173,8 @@ export const catalog = {
   EZ: { name: 'Rohrschelle DN 50 mit Stockschraube', preis: 4.0, richtpreis: true },
   FA: { name: 'Rohrschelle DN 70 für die Montageschiene', preis: 5.0, richtpreis: true },
   FB: { name: 'Montageschiene mit 2 Schrauben', preis: 8.0, richtpreis: true },
+  FE: { name: 'Gipskartonplatte 12,5 imprägniert (Bad)', preis: 6.2, einheit: 'm2', richtpreis: true },
+  FF: { name: 'Schnellbauschraube 3,9×35 Grobgewinde', preis: 0.014, richtpreis: true },
   FC: { name: 'Rohrschelle DN 90 für die Montageschiene', preis: 6.0, richtpreis: true },
   FD: { name: 'Rohrschelle DN 50 für die Montageschiene', preis: 4.0, richtpreis: true },
   EP: { name: 'Türblatt mit Beschlag (in der Haustür)', preis: 0, richtpreis: true },
@@ -191,7 +193,7 @@ export function formatMaterial(code) {
   switch (gruppe) {
     case 'KVH': return `KVH ${typ} ${m} mm`
     case 'OSB': return `OSB/${typ} ${m} mm${code.endsWith('-NF') ? ' Nut und Feder' : ''}`
-    case 'SCH': return `${{ VG: 'Vollgewinde', TG: 'Teilgewinde', SP: 'Holzschraube', TK: 'Tellerkopf', HB: 'Holzbauschraube', FA: 'Edelstahl-Fassadenschraube', FR: 'Fensterrahmenschraube', ED: 'Edelstahlschraube' }[typ] || 'Schraube'} ${m} mm`
+    case 'SCH': return `${{ VG: 'Vollgewinde', TG: 'Teilgewinde', SP: 'Holzschraube', TK: 'Tellerkopf', HB: 'Holzbauschraube', FA: 'Edelstahl-Fassadenschraube', FR: 'Fensterrahmenschraube', ED: 'Edelstahlschraube', GK: 'Schnellbauschraube' }[typ] || 'Schraube'} ${m} mm`
     case 'HFU': return `Holzfaserplatte ${typ}${m ? ' ' + m : ''} mm`.replace('  ', ' ')
     case 'DAE': return `${typ === 'MW' ? 'Mineralwolle' : 'Dämmung'} ${m} mm`
     case 'ZUG': return 'Zuganker verzinkt'
@@ -214,7 +216,7 @@ export function formatMaterial(code) {
     case 'KLB': return `Klebeband ${typ} mm`
     case 'UDB': return 'Unterdeckbahn diffusionsoffen'
     case 'WRB': return `Windrispenband ${m} mm`
-    case 'GKB': return `Gipskarton GKB ${typ.replace('.', ',')} mm`
+    case 'GKB': case 'GKBI': return `Gipskarton ${code.split('-')[0]} ${typ.replace('.', ',')} mm`
     case 'MSC': return `Montageschiene ${typ}/21, verzinkt`
     case 'RSC': return `Rohrschelle für d ${typ} mit Gummieinlage`
     case 'GEB': if (typ === 'WC' && mass === 'AS') return `Geberit Anschlussstück d ${code.split('-')[3]}, ${Number(code.split('-')[4]) / 10} cm`.replace('.', ',')

@@ -1,16 +1,21 @@
 /**
- * Gipskarton an den Wänden, solange er noch kein eigenes Bauteil im Revit-Modell ist: Flächen aus Wandachse, Wandtyp und
- * Öffnungen des Exports. Ohne Plattenfugen, weil die Aufteilung noch nicht geplant ist. Alles in Revit-mm.
+ * Gipskarton an den Wänden als Umgebung. Stehen die Platten einer Wand als Bauteile im Export (GKP), kommen sie von dort,
+ * sonst Flächen aus Wandachse, Wandtyp und Öffnungen, ohne Plattenfugen. Alles in Revit-mm.
  * Innenwand (IW): beide Seiten auf dem Rahmen. Außenwand (AW): innen auf OSB und Installationsebene.
  */
 const DICKE = 12.5
 const AUFBAU_AW = 15 + 40 // OSB innen + Lattung der Installationsebene
 
-/** @returns {{modul: string, schritt: string, o: number[], u: number[], n: number[], l: number, h: number, dicke: number, oeffnungen: {u0:number,u1:number,z0:number,z1:number}[]}[]} o = Anfang der Platte auf der Unterlage, n = zum Raum */
+/** @returns {{modul: string, schritt: string, material?: string, o: number[], u: number[], n: number[], l: number, h: number, dicke: number, oeffnungen: {u0:number,u1:number,z0:number,z1:number}[]}[]} o = Anfang der Platte auf der Unterlage, n = zum Raum */
 export function gipskarton(exp) {
-  const da = new Set(exp.schritte.map((s) => s.id)), out = []
+  const da = new Set(exp.schritte.map((s) => s.id)), out = [], echt = new Set()
+  for (const b of exp.bauteile) if (b.rolle === 'GKP') {
+    const q = b.familie.orte[0].slice(1) // Einfügepunkt Rückseite; x = Breite, y = Höhe (auch kopfüber), z = Sichtseite
+    echt.add(b.modul)
+    out.push({ modul: b.modul, schritt: b.schritt, material: b.material, u: q.slice(3, 6), n: q.slice(9, 12), l: b.h, h: b.laenge, dicke: b.b, o: [q[0], q[1], Math.min(q[2], q[2] + q[8] * b.laenge)], oeffnungen: [] })
+  }
   for (const m of exp.module) {
-    if (!/^W\d+$/.test(m.id) || !m.achse || !da.has(`${m.id}.11`)) continue
+    if (!/^W\d+$/.test(m.id) || !m.achse || echt.has(m.id) || !da.has(`${m.id}.11`)) continue
     const { start: a, ende: e } = m.achse, l0 = Math.hypot(e[0] - a[0], e[1] - a[1]), u = [(e[0] - a[0]) / l0, (e[1] - a[1]) / l0, 0]
     // Rahmenflächen aus den Schwellen, nicht aus der Achse (die liegt bei Außenwänden in der Mitte des ganzen Aufbaus)
     const quer = (p) => p[0] * -u[1] + p[1] * u[0], q0 = quer(a)

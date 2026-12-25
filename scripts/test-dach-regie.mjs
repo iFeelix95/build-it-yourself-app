@@ -11,6 +11,7 @@ import { dachBlatt } from '../src/anim/dachPlaene.js'
 import { buildAnrissPlan } from '../src/anim/anrissPlan.js'
 import { alsStab, hatWandRegie, wandRegie } from '../src/anim/wandRegie.js'
 import { wandBlatt } from '../src/anim/wandPlaene.js'
+import { raender } from '../src/anim/regieHilfe.js'
 import { modulRegie } from '../src/anim/modulRegie.js'
 import { buildModulPlan } from '../src/anim/modulPlaene.js'
 import { MODUL_SZENE } from '../src/anim/roofPlan.js'
@@ -28,8 +29,10 @@ const ecken = exp.bauteile.filter((b) => /^W\d+$/.test(b.modul) && b.lage && b.b
 const haus = bbox(ecken)
 const lfd = new Map(exp.schritte.map((s) => [s.id, s.lfd ?? 0]))
 /** Steckt ein bewegtes Teil unterwegs in etwas, das schon steht? */
-function pruefeWeg(step, buch, st = (b) => b) {
-  const steht = exp.bauteile.filter((b) => b.schritt && lfd.get(b.schritt) < step.lfd).map(st)
+function pruefeWeg(step, buch, st = (b) => b, loecher = []) {
+  // Gipskartonplatten mit gebohrtem Loch: der Körpervergleich kennt das Loch nicht
+  const gebohrt = (b) => b.rolle === 'GKP' && raender(b).some((r) => loecher.some((l) => l.wand === b.modul && [0, 1, 2].every((i) => l.p[i] > r[i][0] - 130 && l.p[i] < r[i][1] + 130)))
+  const steht = exp.bauteile.filter((b) => b.schritt && lfd.get(b.schritt) < step.lfd && !gebohrt(b)).map(st)
   for (const f of kollisionen(buch, steht, exp.familien)) pruefe(false, `${step.id} ${f}`)
 }
 
@@ -77,12 +80,13 @@ for (const step of exp.schritte.filter((s) => hatWandRegie(exp, s))) {
   pruefe(svg && !/NaN|undefined|Infinity/.test(svg), `${step.id}: Zeichnung fehlt oder enthält ungültige Werte`)
   console.log(`ok    ${step.id}: ${buch.kapitel.length} Kapitel, ${teile.length} Bauteile`)
 }
+const modulLoecher = exp.schritte.filter((s) => MODUL_SZENE.test(s.modul)).flatMap((s) => (modulRegie(s, exp) || {}).loecher || [])
 for (const step of exp.schritte.filter((s) => MODUL_SZENE.test(s.modul))) {
   const teile = exp.bauteile.filter((b) => b.schritt === step.id), buch = modulRegie(step, exp), plan = buildModulPlan(exp, step.id)
   pruefe(buch && plan, `${step.id}: Drehbuch oder Zeichnung fehlt`)
   if (!buch || !plan) continue
   mitBuch++
-  pruefeBuch(step, buch, teile); pruefeWeg(step, buch)
+  pruefeBuch(step, buch, teile); pruefeWeg(step, buch, undefined, modulLoecher)
   const { svg } = dachBlatt(plan, exp) || {}
   pruefe(svg && !/NaN|undefined|Infinity/.test(svg + JSON.stringify(buch)), `${step.id}: ungültige Werte in Zeichnung oder Drehbuch`)
   console.log(`ok    ${step.id}: ${buch.kapitel.length} Kapitel, ${teile.length} Bauteile`)
