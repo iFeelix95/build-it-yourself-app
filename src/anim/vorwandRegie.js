@@ -208,7 +208,7 @@ function elemente(a) {
     },
     {
       titel: 'Das Waschtischelement vorbereiten', dauer: 9, schnitt: S, kamera: { pos: [vorn + VOR - 1700, wtY + 250, 1500], ziel: [vorn + VOR + 150, wtY - 130, 480] },
-      text: `Gleiches Prinzip, nur ohne Spülkasten (${nr(wt)}). Den schwarzen Ablaufbogen in der Mitte abnehmen, sonst stößt er beim Einschieben an das Rohr.`,
+      text: `Gleiches Prinzip, nur ohne Spülkasten (${nr(wt)}). Den schwarzen Ablaufbogen in der Mitte abnehmen, sonst stößt er beim Einschieben an das Rohr. Die Schiene mit den Messingwinkeln 4 cm höher setzen als ab Werk.`,
       bewegungen: [...element(wt, { kapitel: 7, start: 0.8 }, { kapitel: 8, start: 0.8 }),
         { b: wt, teil: 'deckel', start: 0.2, dauer: 1, von: [VOR - 500, 0, fuss], stationen: [{ start: 0.2, dauer: 1, lage: [VOR, 0, fuss] }, { start: 4.4, dauer: 0.7, lage: [VOR - 260, 0, fuss] }, { start: 5.1, dauer: 1, lage: [VOR + 330, -470, -470] }, { kapitel: 9, start: 0.4, dauer: 1.2, lage: [-320, 0, 45] }, { kapitel: 9, start: 1.8, dauer: 1.1, lage: [0, 0, 45] }, { kapitel: 9, start: 3.1, dauer: 0.8, lage: [0, 0, 0] }] }],
       fahnen: [{ an: am(wtY, 0, -60, 800, fuss), text: 'hier hängt der Waschtisch', dx: -150, dy: -90, ab: 1.6 }, { an: am(wtY, -28, -76, 632, fuss), text: 'Wasser, warm und kalt', dx: 170, dy: -70, ab: 2.8 }, { an: am(wtY, 330, -470, 50), text: 'Ablaufbogen beiseitelegen', dx: 90, dy: 60, ab: 6.2 }],
