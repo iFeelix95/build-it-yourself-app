@@ -38,10 +38,6 @@ const loch = (x, [, y, z], d, ab, n = 28) => Array.from({ length: n }, (_, i) =>
 const strich = (a, b, ab = 0) => ({ a, b, breit: 5, rund: true, ab })
 /** Bleistiftstriche auf dem Gipskarton über den Ständern */
 const staenderStriche = (a, x, z0, z1, ab = 0) => a.staender.map((q) => (q.lo[1] + q.hi[1]) / 2).filter((y) => y > a.y0 + 40 && y < a.y1 - 80).map((y) => ({ ...strich([x, y, z0], [x, y, z1], ab), breit: 3 }))
-const kasten = (x, y, z0, br, ho, ab) => {
-  const e = [[-1, 0], [1, 0], [1, 1], [-1, 1]].map(([s, t]) => [x, y + s * br / 2, z0 + t * ho])
-  return e.map((p, i) => ({ a: p, b: e[(i + 1) % 4], breit: 14, rund: true, ab }))
-}
 const WAND = ['W18'] // steht immer; alle anderen Wände bleiben nur weg, wenn sie zwischen Kamera und Arbeit stehen (roofScene.imWeg)
 
 function kameras(a) {
@@ -56,7 +52,7 @@ function kameras(a) {
   }
 }
 
-/* ── AB.01 Anzeichnen, Elemente, Löcher ── */
+/* ── AB.01 Anzeichnen, Löcher (die Geberit-Elemente kommen erst nach den Rohren, sonst sind die Schellen verdeckt) ── */
 function anzeichnen(a) {
   const K = kameras(a), { xB, xT, y0, y1, boden, ff, lochWc: wc, lochWt: wt } = a, m = ff + 1000, wtA = a.wt[1], xb = xB - 3, xt = xT + 3
   const neben = a.staender.map((q) => q.lo[1] - (wt[1] + 35)).filter((d) => d > -30).sort((p, q) => p - q)[0]
@@ -70,7 +66,7 @@ function anzeichnen(a) {
     },
     {
       titel: 'Was ihr vorhabt', dauer: 5, kamera: K.bad, schnitt: WAND,
-      text: 'Ihr zeichnet an, stellt die Elemente für WC und Waschtisch auf und bohrt zwei Löcher durch die Wand. Die Rohre kommen vor die fertige Wand, deshalb ist der Gipskarton schon dran.',
+      text: 'Ihr zeichnet an und bohrt zwei Löcher durch die Wand. Die Rohre kommen vor die fertige Wand, deshalb ist der Gipskarton schon dran. Die Elemente für WC und Waschtisch stellt ihr erst nach den Rohren auf, sonst kommt ihr nicht mehr an die Schellen.',
       fahnen: [{ an: [xb, wc[1], 900], text: 'hier das WC', dx: 60, dy: -90 }, { an: [xb, wtA, 1000], text: 'hier der Waschtisch', dx: -40, dy: -110 }],
       personen: [{ nr: 1, pos: [xB - 900, wc[1] - 350, boden], blick: [xB, wc[1]] }, { nr: 2, pos: [xB - 900, y1 - 500, boden], blick: [xB, wtA] }],
     },
@@ -89,13 +85,6 @@ function anzeichnen(a) {
       fahnen: [{ an: [xb, y0, 1420], text: 'hier anlegen: fertige Querwand', dx: 60, dy: -80, ab: 1 }],
     },
     {
-      titel: 'Elemente aufstellen', dauer: 8, kamera: K.bad, schnitt: WAND,
-      text: 'Beide Elemente mittig auf ihre Achse stellen, die Füße mit dem Meterriss auf die Höhe des fertigen Fußbodens einstellen und nach der Herstelleranleitung verschrauben. Zu sehen ist nur der Umriss, die Elemente selbst fehlen noch im Modell.',
-      schnur: [...meter(), ...achsen(), ...kasten(xb - 4, wc[1], ff, 500, 1120, 0.8), ...kasten(xb - 4, wtA, ff, 500, 1120, 1.6)],
-      fahnen: [{ an: [xb, wc[1] - 250, 1150], text: 'WC-Element, 50 × 112 cm', dx: 20, dy: -90, ab: 1.4 }, { an: [xb, wtA + 250, 1150], text: 'Waschtischelement, 50 × 112 cm', dx: 0, dy: -110, ab: 2.2 }],
-      personen: [{ nr: 1, pos: [xB - 1000, wc[1] - 500, boden], blick: [xB, wc[1]] }, { nr: 2, pos: [xB - 900, wtA + 600, boden], blick: [xB, wtA] }],
-    },
-    {
       titel: 'Löcher anzeichnen und bohren', dauer: 11, kamera: { pos: [xT + 1900, wt[1] + 900, 1150], ziel: [xT, (wc[1] + wt[1]) / 2 - 180, 480] }, schnitt: WAND,
       text: `Für das WC ein Loch von ${LOCH_WC} mm, für den Waschtisch eins von ${LOCH_WT} mm. Beide gehen durch den Gipskarton auf beiden Seiten und zwischen den Ständern hindurch, das kleine ${Math.round(neben / 10)} cm neben dem nächsten.`,
       schnur: [...loch(xt, wc, LOCH_WC, 1), ...loch(xt, wt, LOCH_WT, 4), ...staenderStriche(a, xt, boden + 60, 1000)], bohren: [7, 8.4],
@@ -107,7 +96,7 @@ function anzeichnen(a) {
     },
     {
       titel: 'Kontrolle', dauer: 5, kamera: K.technik, schnitt: WAND,
-      text: 'Meterriss auf beiden Seiten gleich hoch, beide Löcher frei von Ständern, Elemente im Lot. In den Löchern darf die Dämmung nicht herausfallen, sonst zurückstopfen.',
+      text: 'Meterriss auf beiden Seiten gleich hoch, beide Achsen im Lot, beide Löcher frei von Ständern. In den Löchern darf die Dämmung nicht herausfallen, sonst zurückstopfen.',
       schnur: meter(),
       fahnen: [{ an: [xt, wc[1], wc[2]], text: 'WC', dx: 70, dy: 60 }, { an: [xt, wt[1], wt[2]], text: 'Waschtisch', dx: -90, dy: -60 }],
     },
@@ -192,7 +181,7 @@ function strangUndWc(a) {
     },
     {
       titel: 'Anschlussstück von der Badseite', dauer: 7, schnitt: WAND, kamera: { pos: [xB - 1150, wc[1] + 700, 850], ziel: [xB - 60, wc[1], wc[2] - 60] },
-      text: `Das gerade Anschlussstück (${nr('ABF05')}, ${L('ABF05')} cm) vom Bad durch das Loch in die Muffe schieben, vorne im WC-Element festklemmen. So sind die Bögen auf beiden Seiten gehalten. Den Schutzdeckel bis zur Montage des WC darauf lassen.`,
+      text: `Das gerade Anschlussstück (${nr('ABF05')}, ${L('ABF05')} cm) vom Bad durch das Loch in die Muffe schieben. Es bleibt vorerst lose, das WC-Element klemmt es später fest. Den Schutzdeckel bis zur Montage des WC darauf lassen.`,
       bewegungen: [{ b: T('ABF05'), start: 0.8, dauer: 2.6, von: [-520, 0, 0] }],
       schnur: loch(xB - 3, wc, LOCH_WC, 0),
       masse: [{ a: [wc[0], wc[1], boden], b: [wc[0], wc[1], wc[2]], text: `${a.ueber(wc[2])} cm`, dx: 46, ab: 4 }],
@@ -258,8 +247,8 @@ function waschtisch(a) {
       fahnen: [{ an: [sch[1][0] - 25, sch[1][1], sch[1][2]], text: 'hält das Rohr vor dem Bogen', chip: nr('RSC05'), dx: 60, dy: 100, ab: 7.2 }],
     },
     {
-      titel: 'Anschluss an das Waschtischelement', dauer: 7.5, schnitt: WAND, kamera: K.nahBad([wt[0], wt[1] - 40, wt[2] + 10], 850, 0.7, 0.65),
-      text: `Bogen 45° (${nr('ABF10')}) und zuletzt Bogen 87,5° (${nr('ABF09')}) aufstecken. Seine Muffe zeigt nach oben und nimmt das Rohr vom Waschtischelement auf. Das Element hält die Leitung an diesem Ende.`,
+      titel: 'Ende der Leitung am Waschtisch', dauer: 7.5, schnitt: WAND, kamera: K.nahBad([wt[0], wt[1] - 40, wt[2] + 10], 850, 0.7, 0.65),
+      text: `Bogen 45° (${nr('ABF10')}) und zuletzt Bogen 87,5° (${nr('ABF09')}) aufstecken. Seine Muffe zeigt nach oben. Hier schließt ihr später das Waschtischelement an.`,
       bewegungen: [weg('ABF10', 0.6, [0, 240, 0], 1.4), weg('ABF09', 2.8, [-170, 170, 0], 1.4)],
       fahnen: [{ an: ort('ABF10'), text: 'Bogen 45°', chip: nr('ABF10'), dx: -90, dy: 90, ab: 2 }, { an: [wt[0], wt[1], wt[2] + 60], text: 'hierhin kommt der Anschluss vom Waschtisch', chip: nr('ABF09'), dx: -20, dy: -110, ab: 4.4 }],
     },
