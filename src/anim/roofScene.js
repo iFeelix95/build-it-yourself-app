@@ -26,7 +26,7 @@ import { dachSchritte, MODUL_SZENE, modulSchritte } from './roofPlan'
 import { modulRegie } from './modulRegie'
 import { gipskarton } from './gipskarton'
 import { box as wandBox } from './regieHilfe'
-import { familieImHaus, fixWinding, MM, oberflaeche, partsGeometry, R, Rdir } from './teileGeo'
+import { HALB, familieImHaus, fixWinding, MM, oberflaeche, partsGeometry, R, Rdir } from './teileGeo'
 import { geruestSeite, regie } from './dachRegie'
 import { alsStab, wandRegie, wandSchritte } from './wandRegie'
 import { GK_SCHRITT } from './gkRegie'
@@ -236,10 +236,11 @@ export function createRoofScene(container, hooks = {}, source) {
   }
   const metallMat = (b) => {
     const o = oberflaeche(b)
-    const key = `m|${o.color}|${duenn(b)}`
+    const key = `m|${o.bunt ? 'bunt' : o.color}|${duenn(b)}`
     if (!mats.has(key)) {
       // ohne Umgebungslicht (alter Look) wirkt Metall schwarz: dann weniger metallisch
       const m = new THREE.MeshStandardMaterial({ color: o.color, roughness: o.roughness, metalness: look ? o.metalness : Math.min(o.metalness, 0.45) })
+      if (o.bunt) m.vertexColors = true
       if (duenn(b)) vorn(m)
       if (o.opacity != null) { m.transparent = true; m.opacity = o.opacity; m.depthWrite = false; m.userData.opacity = o.opacity }
       mats.set(key, m)
@@ -385,7 +386,7 @@ export function createRoofScene(container, hooks = {}, source) {
     let geo, drive = null, len = 0
     const metall = !!b.teile
     if (metall) {
-      const zyl = b.teile.zyl || [], reihe = b.familie && b.familie.orte, halb = stueck === 'unten' || stueck === 'deckel' ? stueck : null, nur = stueck == null || stueck === 'blech' || halb ? null : [].concat(stueck)
+      const zyl = b.teile.zyl || [], reihe = b.familie && b.familie.orte, halb = HALB.test(stueck) ? stueck : null, nur = stueck == null || stueck === 'blech' || halb ? null : [].concat(stueck)
       // Nummern zählen Einzelteile der Reihe (Steine, Halter), sonst Schrauben/Nägel, sonst Körper (Klammern, Gitter)
       const koerper = nur && typeof nur[0] === 'string' ? nur.filter((i) => typeof i === 'string').map((i) => b.teile.quader[+i.slice(1)]) : null
       const t = koerper ? { quader: koerper, zyl: nur.filter((i) => typeof i === 'number').map((i) => zyl[i]) } : stueck === 'blech' ? { quader: b.teile.quader } : nur ? (zyl.length ? { zyl: nur.map((i) => zyl[i]) } : { quader: nur.map((i) => b.teile.quader[i]) }) : b.teile

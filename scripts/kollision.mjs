@@ -2,6 +2,7 @@
  * Bewegte Bauteile gegen das Haus prüfen: Startlage, Weg und Zwischenplätze dürfen in keinem anderen Bauteil stecken.
  * Körper = Quader des Exports, Vergleich über Trennachsen (SAT). Einheiten Revit-mm.
  */
+import { HALB, stueckKoerper } from '../src/anim/teileGeo.js'
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 const kreuz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 const plus = (a, b, f = 1) => a.map((v, i) => v + b[i] * f)
@@ -16,9 +17,12 @@ function ausFamilie(fam, o, mitRohr) {
     const h = Math.abs(x[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1], y0 = kreuz(h, x), y = y0.map((c) => c / Math.hypot(...y0)), z = kreuz(x, y), s = k.d * 0.75
     return koerper(plus(plus(a, y, -s / 2), z, -s / 2), x, y, z, n, s, s)
   }))
-  return [...rohre, ...fam.koerper.filter((k) => k.kontur).map((k) => {
+  return [...rohre, ...fam.koerper.filter((k) => k.kontur).flatMap((k) => {
     const [u0, u1, v0, v1] = [0, 1].flatMap((i) => [Math.min, Math.max].map((f) => f(...k.kontur.map((q) => q[i]))))
-    return koerper(plus(o.slice(1, 4), dir(plus(plus(k.o, k.x, u0), k.y, v0))), dir(k.x), dir(k.y), dir(kreuz(k.x, k.y)), u1 - u0, v1 - v0, k.dicke)
+    const teil = (a, b, c, e) => koerper(plus(o.slice(1, 4), dir(plus(plus(k.o, k.x, a), k.y, c))), dir(k.x), dir(k.y), dir(kreuz(k.x, k.y)), b - a, e - c, k.dicke)
+    const l = k.deckel === undefined && (k.loecher || []).length === 1 && k.loecher[0][2] > 100 && k.loecher[0] // Halter um das Abflussstück: Ring aus vier Stücken
+    if (l) { const r = l[2] / 2; return [teil(u0, Math.max(u0, l[0] - r), v0, v1), teil(Math.min(u1, l[0] + r), u1, v0, v1), teil(u0, u1, v0, l[1] - r), teil(u0, u1, l[1] + r, v1)] }
+    return [teil(u0, u1, v0, v1)]
   })]
 }
 export function koerperVon(b, familien) {
@@ -30,7 +34,7 @@ export function koerperVon(b, familien) {
   return cache.get(b)
 }
 /** Nur das Unterteil oder das abnehmbare Teil einer Familie (Rohrschelle, Ablaufbogen am Waschtischelement) */
-const haelfte = (b, familien, teil) => { const o = b.familie.orte[0]; return ausFamilie({ koerper: familien[o[0]].koerper.filter((k) => !!k.deckel === (teil === 'deckel')) }, o, /^AB[RF]$/.test(b.rolle)) }
+const haelfte = (b, familien, teil) => { const o = b.familie.orte[0]; return ausFamilie({ koerper: stueckKoerper(familien[o[0]], teil) }, o, /^AB[RF]$/.test(b.rolle)) }
 const radius = (k) => Math.hypot(...k.h)
 
 /** Eindringtiefe zweier Quader in mm (0 = getrennt) */
@@ -78,7 +82,7 @@ export function kollisionen(buch, haus, familien) {
   const imLoch = (k) => loch.some((l) => { const quer = l[0][1] - l[0][0] < l[1][1] - l[1][0] ? 0 : 1; return [1 - quer, 2].every((i) => k.m[i] > l[i][0] && k.m[i] < l[i][1]) && k.m[quer] > l[quer][0] - 1500 && k.m[quer] < l[quer][1] + 1500 })
   for (const { w, i, s, e } of alle) {
     if (!w.von || w.kipp || w.kippId || lose(w.b)) continue
-    const ks = /^(unten|deckel)$/.test(w.teil) ? haelfte(w.b, familien, w.teil) : koerperVon(w.b, familien), teil = w.teil === undefined || /^(unten|deckel)$/.test(w.teil) ? ks : [].concat(w.teil).map((n) => ks[typeof n === 'string' ? +n.slice(1) : n]).filter(Boolean)
+    const ks = HALB.test(w.teil) ? haelfte(w.b, familien, w.teil) : koerperVon(w.b, familien), teil = w.teil === undefined || HALB.test(w.teil) ? ks : [].concat(w.teil).map((n) => ks[typeof n === 'string' ? +n.slice(1) : n]).filter(Boolean)
     const st = (w.stationen || []).map((q) => ({ s: start[q.kapitel ?? i] + q.start, e: start[q.kapitel ?? i] + q.start + q.dauer, v: q.lage, w: q.winkel || 0 }))
     const zeiten = [[s, e], ...st.map((q) => [q.s, q.e])].flatMap(([a, b]) => [0.05, 0.15, 0.3, 0.5, 0.75, 1].map((f) => a + f * (b - a)))
     for (const tt of zeiten) {

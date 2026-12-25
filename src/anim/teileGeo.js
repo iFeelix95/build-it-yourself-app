@@ -26,6 +26,8 @@ export const OBERFLAECHE = {
   messing: { color: '#c9a24a', metalness: 0.75, roughness: 0.35 },
   isorot: { color: '#c23b2e', metalness: 0, roughness: 0.75 },
   isoblau: { color: '#2f6fb5', metalness: 0, roughness: 0.75 },
+  grau: { color: '#8d959b', metalness: 0, roughness: 0.55 }, // Spülkasten
+  bunt: { color: '#ffffff', metalness: 0.15, roughness: 0.5, bunt: true }, // Farbe je Körper (vertexColors)
   weiss: { color: '#eceeee', metalness: 0, roughness: 0.45 },
   gitter: { color: '#d0d4d8', metalness: 0.6, roughness: 0.4, opacity: 0.25 },
   kg: { color: '#b5602a', metalness: 0, roughness: 0.5 }, // KG-Rohr orange
@@ -51,7 +53,7 @@ const ROLLE_OBERFLAECHE = {
   RIN: 'anthrazit', RVB: 'anthrazit', REN: 'anthrazit', RST: 'anthrazit', FAR: 'anthrazit', TBL: 'anthrazit', RHT: 'anthrazit', FRS: 'anthrazit',
   TKM: 'kunststoff', LFR: 'kunststoff', LGT: 'gitter', SKL: 'edelstahl', OSS: 'edelstahl', FKL: 'edelstahl', FLH: 'edelstahl',
   // Haustechnik Teil 1: Rohre durch Bodenplatte, Decke und Dach
-  GLR: 'kg', GLB: 'kg', GLA: 'kg', SRR: 'kg', SRB: 'kg', HEF: 'kunststoff', SLR: 'kunststoff', ABR: 'kunststoff', ABF: 'kunststoff', TWR: 'weiss', TWF: 'kunststoff', TWH: 'latte', TWZ: 'latte', VWH: 'latte', VWE: 'duofix', VWF: 'kunststoff', DUL: 'kunststoff', DUF: 'kunststoff', MAN: 'dichtband', DUA: 'kunststoff', DUS: 'kunststoff', DUR: 'dachstein',
+  GLR: 'kg', GLB: 'kg', GLA: 'kg', SRR: 'kg', SRB: 'kg', HEF: 'kunststoff', SLR: 'kunststoff', ABR: 'kunststoff', ABF: 'kunststoff', TWR: 'weiss', TWF: 'kunststoff', TWH: 'latte', TWZ: 'latte', VWH: 'latte', VWE: 'bunt', VWF: 'kunststoff', DUL: 'kunststoff', DUF: 'kunststoff', MAN: 'dichtband', DUA: 'kunststoff', DUS: 'kunststoff', DUR: 'dachstein',
   // Fenster/Türen (M3)
   FEN: 'weiss', FFL: 'weiss', HST: 'weiss', HSF: 'weiss', FGL: 'glas', HSG: 'glas', HTU: 'haustuer', HTB: 'haustuer', TWV: 'verzinkt', FBK: 'douglasie',
   FMB: 'dichtband', FBD: 'dichtband', DBA: 'dichtband', FSR: 'verzinkt', FKZ: 'kunststoff', TSP: 'einstand', FBA: 'alu',
@@ -63,8 +65,11 @@ const ROLLE_OBERFLAECHE = {
   GRN: 'netz', // Dachfang-Schutzwand
   FLP: 'alu', FLV: 'verzinkt', FEV: 'edelstahl', FSS: 'edelstahl',
 }
-const MATERIAL_OBERFLAECHE = [[/^GKBI/, 'gipsbad'], [/^SCH-GK/, 'schwarz'], [/^ISO-.*-ROT$/, 'isorot'], [/^ISO-.*-BLAU$/, 'isoblau'], [/^FF-WW-/, 'messing']]
+const MATERIAL_OBERFLAECHE = [[/^GKBI/, 'gipsbad'], [/^SCH-GK/, 'schwarz'], [/^ISO-.*-ROT$/, 'isorot'], [/^ISO-.*-BLAU$/, 'isoblau'], [/^FF-(WW|UEB|UEW)-/, 'messing']]
 export const oberflaeche = (b) => OBERFLAECHE[(MATERIAL_OBERFLAECHE.find(([r]) => r.test(b.material || '')) || [])[1] || ROLLE_OBERFLAECHE[b.rolle] || 'verzinkt']
+
+/** Revit-Material einzelner Körper einer Familie (Geberit-Elemente: Rahmen, Spülkasten, Rohre, Schrauben) */
+const KOERPER_FARBE = { 'HSB Duofix blau': 'duofix', 'HSB Kunststoff grau': 'grau', 'HSB Kunststoff weiß': 'weiss', 'HSB Kunststoff schwarz': 'kunststoff', 'HSB Stahl verzinkt': 'verzinkt', 'HSB Messing': 'messing' }
 
 /** Dreiecke umdrehen, falls eine Lage-Basis gespiegelt ist (sonst wären die Flächen innen) */
 export function fixWinding(g, m) {
@@ -209,8 +214,10 @@ function rohrGeometry({ rohr, d, wand, radius = 0 }) {
  * Revit-Familie entsteht, mit Löchern, Rippen und Rundungen. Rückgabe in m, Achsen der Familie (x, y, z).
  */
 export function familieGeometry(fam, grob = 0, streck = 1) {
-  const gs = []
+  const gs = [], bunt = fam.koerper.some((q) => q.material), farben = []
   for (const q of fam.koerper) {
+    if (bunt) while (farben.length < gs.length) farben.push(farben.naechste)
+    farben.naechste = q.material || fam.material
     // Körper mit `fest` (Rohrmuffe) behält sein Maß, wenn das Rohr auf Länge gestreckt wird
     const k = q.fest && q.rohr && streck !== 1 ? { ...q, rohr: q.rohr.map(([x, y, z]) => [x, y / streck, z]) } : q
     if (k.rohr) { gs.push(...rohrGeometry(k)); continue }
@@ -223,6 +230,14 @@ export function familieGeometry(fam, grob = 0, streck = 1) {
     g.deleteAttribute('uv')
     gs.push(g.index ? g.toNonIndexed() : g)
   }
+  if (bunt) {
+    while (farben.length < gs.length) farben.push(farben.naechste)
+    gs.forEach((g, i) => {
+      const c = new THREE.Color(OBERFLAECHE[KOERPER_FARBE[farben[i]] || 'duofix'].color), n = g.attributes.position.count, w = new Float32Array(n * 3)
+      for (let j = 0; j < n; j++) c.toArray(w, j * 3)
+      g.setAttribute('color', new THREE.BufferAttribute(w, 3))
+    })
+  }
   const g = mergeGeometries(gs, false)
   g.scale(MM, MM, MM)
   g.computeVertexNormals()
@@ -232,8 +247,11 @@ export function familieGeometry(fam, grob = 0, streck = 1) {
 /**
  * Familie an ihrer Stelle im Haus: `bauteil.familie` = {typ, ursprung, x, y, z} oder für Reihen gleicher Teile (Dachsteine,
  * Rinnenhalter) {typ, orte: [[typ, ursprung(3), x(3), y(3), z(3)], …]}. `nur` = Nummern der Einzelteile.
- * `halb` = nur das Unterteil ('unten') oder das abnehmbare Vorderteil ('deckel') einer Rohrschelle.
+ * `halb` = nur das Unterteil ('unten') oder ein abnehmbares Teil: 'deckel' (Vorderteil der Rohrschelle) oder das benannte
+ * Stück (`deckel: 'fuss'` am Geberit-Element).
  */
+export const HALB = /^(unten|deckel|fuss|schraube|bolzen)$/
+export const stueckKoerper = (fam, halb) => fam.koerper.filter((k) => (halb === 'unten' ? !k.deckel : halb === 'deckel' ? k.deckel === true : k.deckel === halb))
 const vorlagen = new WeakMap()
 export function familieImHaus(b, exp, nur, halb) {
   const f = b.familie
@@ -244,7 +262,7 @@ export function familieImHaus(b, exp, nur, halb) {
   for (const o of orte) {
     const ganz = exp.familien[o[0]]
     if (!ganz) return null
-    const fam = halb ? { koerper: ganz.koerper.filter((k) => !!k.deckel === (halb === 'deckel')) } : ganz
+    const fam = halb ? { material: ganz.material, koerper: stueckKoerper(ganz, halb) } : ganz
     if (!vorlagen.has(fam)) vorlagen.set(fam, {})
     const streck = fam.koerper.some((k) => k.fest) ? Math.hypot(...o.slice(7, 10)) : 1
     const v = vorlagen.get(fam), key = `${viele ? 'grob' : 'fein'}${streck === 1 ? '' : streck}`

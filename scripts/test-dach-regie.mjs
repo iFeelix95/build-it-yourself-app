@@ -50,7 +50,7 @@ function pruefeBuch(step, buch, teile) {
   for (const b of teile) {
     const s = stuecke.get(b) || []
     const reihe = b.familie && b.familie.orte, zyl = (b.teile && b.teile.zyl) || [], quader = (b.teile && b.teile.quader) || []
-    const soll = s.includes('ganz') ? 1 : s.includes('unten') ? 2 : reihe ? reihe.length : !zyl.length ? quader.length : s.some((x) => /^q/.test(x)) ? zyl.length + quader.length : zyl.length + (quader.length ? 1 : 0)
+    const soll = s.includes('ganz') ? 1 : s.includes('unten') ? 1 + new Set(exp.familien[reihe[0][0]].koerper.map((k) => k.deckel).filter(Boolean)).size : reihe ? reihe.length : !zyl.length ? quader.length : s.some((x) => /^q/.test(x)) ? zyl.length + quader.length : zyl.length + (quader.length ? 1 : 0)
     pruefe(s.length === soll && new Set(s).size === s.length, `${step.id}: ${b.id} ${s.length} von ${soll} Stücken gezeigt`)
   }
 }

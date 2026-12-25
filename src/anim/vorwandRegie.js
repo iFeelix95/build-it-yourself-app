@@ -157,47 +157,91 @@ function gestell(a) {
 
 /* ── VO.02 Geberit-Elemente ── */
 function elemente(a) {
-  const { wc, wt, vorn, xB, y0, y1, boden, ff, o } = a, nr = (b) => b.buchstabe, ym = (y0 + y1) / 2, m = ff + 1000, wcY = o(wc)[1], wtY = o(wt)[1]
-  const bad = { pos: [xB - 3000, ym + 700, 2000], ziel: [xB - 60, ym - 60, 700] }, vor = (y) => ({ pos: [vorn - 1750, y + 900, 1500], ziel: [vorn, y, 640] })
-  const wtU = a.uebergang.filter((b) => Math.abs(o(b)[1] - wtY) < 200), wcU = a.uebergang.filter((b) => !wtU.includes(b)), kappe = (u) => a.kappen.slice().sort((p, q) => Math.hypot(...o(p).map((c, i) => c - o(u)[i])) - Math.hypot(...o(q).map((c, i) => c - o(u)[i])))[0]
+  const { wc, wt, vorn, xB, y0, y1, boden, ff, o } = a, nr = (b) => b.buchstabe, ym = (y0 + y1) / 2, m = ff + 1000, wcY = o(wc)[1], wtY = o(wt)[1], fuss = boden - ff, VOR = -1000
+  const bad = { pos: [xB - 3000, ym + 700, 2000], ziel: [xB - 60, ym - 60, 700] }, nah = (y) => ({ pos: [vorn - 1550, y + 800, 1450], ziel: [vorn, y, 680] })
+  const frei = (y) => ({ pos: [vorn + VOR - 1550, y + 1150, 1500], ziel: [vorn + VOR + 150, y + 60, 600] }), unten = (y) => ({ pos: [vorn - 800, y + 520, 820], ziel: [vorn, y, 330] })
+  const wtU = a.uebergang.filter((b) => Math.abs(o(b)[1] - wtY) < 200), wcU = a.uebergang.filter((b) => !wtU.includes(b)), weit = (p, q) => Math.hypot(...o(p).map((c, i) => c - o(q)[i])), kappe = (u) => a.kappen.slice().sort((p, q) => weit(p, u) - weit(q, u))[0]
   const meter = strich([vorn - 2, y0, m], [vorn - 2, y1, m]), schr = (e) => a.element.filter((b) => Math.abs(o(b)[1] - o(e)[1]) < 300)
-  const ab = (b, start) => ({ b, start: 0, dauer: 0.05, von: [0, 0, 0], stationen: [{ start: 0, dauer: 0.05, lage: [0, 0, 0] }, { start, dauer: 0.5, lage: a.achse(b, 1).map((c) => 0 * c) }, { start: start + 0.1, dauer: 0.9, lage: [-260, 0, 0] }] })
-  const us = [...wtU, ...wcU]
+  /** Punkt am Element, solange es frei im Raum steht (h über dem fertigen Fußboden am eingebauten Element) */
+  const am = (y, x, dy, h, tief = 0) => [vorn + VOR + x, y + dy, ff + h + tief]
+  /** Rahmen und Füße stehen erst frei im Raum, dann hebt sich der Rahmen aus den Füßen, dann geht alles ins Feld */
+  const element = (b, hoch, rein) => [
+    { b, teil: 'unten', start: 0.2, dauer: 1, von: [VOR - 500, 0, fuss], stationen: [{ start: 0.2, dauer: 1, lage: [VOR, 0, fuss] }, { ...hoch, dauer: 1.8, lage: [VOR, 0, 0] }, { ...rein, dauer: 2.8, lage: [0, 0, 0] }] },
+    { b, teil: 'fuss', start: 0.2, dauer: 1, von: [VOR - 500, 0, 0], stationen: [{ start: 0.2, dauer: 1, lage: [VOR, 0, 0] }, { ...rein, dauer: 2.8, lage: [0, 0, 0] }] },
+  ]
+  const kappeAb = (u, start, lage) => ({ b: kappe(u), start: 0, dauer: 0.05, von: [0, 0, 0], stationen: [{ start, dauer: 0.9, lage }] })
   return [
     {
       titel: 'Was ihr vorhabt', dauer: 6, schnitt: S, kamera: bad, schnur: [{ ...meter, ab: 0.8 }],
-      text: `Zwei blaue Geberit-Elemente kommen in die breiten Felder: links das für den Waschtisch, rechts das für das WC. Beide sind fertige Bauteile. Den Meterriss auf die Ständer übertragen, er liegt 1 m über dem fertigen Fußboden.`,
+      text: 'In die breiten Felder kommen zwei fertige Elemente von Geberit: links für den Waschtisch, rechts für das WC. Übertragt zuerst den Meterriss auf die Ständer. Er liegt 1 m über dem fertigen Fußboden.',
       fahnen: [{ an: [vorn, wcY, 750], text: 'WC-Element', dx: 60, dy: 60 }, { an: [vorn, wtY, 750], text: 'Waschtischelement', dx: -50, dy: 60 }, { an: [vorn, ym - 20, m], text: 'Meterriss', dx: 0, dy: -110, ab: 1 }],
     },
     {
-      titel: 'WC-Element einschieben', dauer: 9, schnitt: S, kamera: vor(wcY), schnur: [meter],
-      text: `Die Füße ${cm(ff - boden)} cm ausziehen. So passt die Marke am Rahmen auf den Meterriss, und das WC hängt später richtig. Das Element (${nr(wc)}) von vorn einschieben: Der Halter unten schiebt sich über das Abflussstück. Vorn bündig mit den Ständern.`,
-      bewegungen: [{ b: wc, start: 0.8, dauer: 3, von: [-700, 0, 0] }],
-      masse: [{ a: [vorn, wcY - 215, boden], b: [vorn, wcY - 215, ff], text: `${a.ueber(ff)} cm`, dx: 52, ab: 4.2 }],
-      fahnen: [{ an: [vorn, wcY, o(a.T('ABF05'))[2]], text: 'Halter umgreift das Abflussstück', dx: -120, dy: 90, ab: 4 }],
+      titel: 'Das WC-Element kennenlernen', dauer: 11, schnitt: S, kamera: frei(wcY),
+      text: `Das Element (${nr(wc)}) kommt fertig montiert aus dem Karton. Der blaue Stahlrahmen trägt später das WC. Darin sitzt der Spülkasten. Der weiße Schaumklotz hält die Öffnung für die Spültaste frei und bleibt drin.`,
+      bewegungen: element(wc, { kapitel: 2, start: 0.8 }, { kapitel: 3, start: 0.8 }),
+      fahnen: [{ an: am(wcY, 0, 230, 600, fuss), text: 'Stahlrahmen', dx: -120, dy: -20, ab: 1.6 }, { an: am(wcY, 25, -130, 800, fuss), text: 'Spülkasten', dx: 130, dy: -10, ab: 2.8 }, { an: am(wcY, -60, 0, 1000, fuss), text: 'Schaumklotz, hier kommt die Spültaste hin', dx: -90, dy: -110, ab: 4 }, { an: am(wcY, 32, 0, 560, fuss), text: 'Spülrohr', dx: 150, dy: 20, ab: 5.4 }, { an: am(wcY, 0, 40, 200, fuss), text: 'Halter für den Abfluss', dx: -150, dy: 50, ab: 6.8 }],
     },
     {
-      titel: 'Vier Schrauben in die Ständer', dauer: 7.5, schnitt: S, kamera: vor(wcY),
-      text: `Rahmen lotrecht ausrichten. Rechts und links je zwei Sechskantschrauben 8 × 50 (${nr(a.element[0])}) durch den Rahmen in die Ständer. Die Füße mit den Schrauben aus dem Karton in die Rohplatte schrauben.`,
-      bewegungen: drehen(a, schr(wc), 0.8, 4, 80), fahnen: [{ an: o(schr(wc)[1]), text: 'Schraube 8 × 50', chip: nr(a.element[0]), dx: 80, dy: -70, ab: 2.4 }],
+      titel: 'Füße ausziehen', dauer: 7, schnitt: S, kamera: { pos: [vorn + VOR - 1150, wcY + 800, 820], ziel: [vorn + VOR, wcY, 330] },
+      text: `Der Rahmen steht jetzt noch zu tief. Klemmung an den Füßen lösen, Rahmen ${cm(ff - boden)} cm anheben und wieder festklemmen. So hoch wird später der Fußboden mit Dämmung, Estrich und Fliesen.`,
+      masse: [{ a: am(wcY, 0, -270, 0, fuss), b: am(wcY, 0, -270, 0), text: `${cm(ff - boden)} cm`, dx: 50, ab: 2.8 }],
+      fahnen: [{ an: am(wcY, 20, 231, -90), text: 'verzinkter Fuß, ausgezogen', dx: -120, dy: 50, ab: 3 }],
     },
     {
-      titel: 'Waschtischelement einschieben', dauer: 8, schnitt: S, kamera: vor(wtY), schnur: [meter],
-      text: `Zuerst den Ablaufbogen in der Mitte abnehmen, sonst stößt er an das Rohr. Dann das Element (${nr(wt)}) genauso einschieben, Füße ${cm(ff - boden)} cm ausgezogen, und mit vier Schrauben befestigen.`,
-      bewegungen: [{ b: wt, teil: 'unten', start: 0.8, dauer: 2.4, von: [-700, 0, 0] }, ...drehen(a, schr(wt), 3.8, 3.2, 80)],
+      titel: 'WC-Element einschieben', dauer: 8.5, schnitt: S, kamera: nah(wcY), schnur: [meter],
+      text: 'Zu zweit von vorn in das Feld schieben. Der Halter unten schiebt sich dabei über das schwarze Abflussstück. Der Rahmen steht vorn bündig mit den Ständern, seine Marke liegt auf dem Meterriss.',
+      fahnen: [{ an: [vorn, wcY, o(a.T('ABF05'))[2]], text: 'Halter umgreift das Abflussstück', dx: -130, dy: 60, ab: 4 }],
     },
     {
-      titel: 'Ablaufbogen einstecken', dauer: 7, schnitt: S, kamera: { pos: [vorn - 900, wtY + 620, 1150], ziel: [vorn + 20, wtY, 640] },
-      text: 'Den Ablaufbogen von oben in die Muffe des Abwasserrohrs stecken und im Halter festklemmen. Er schaut vorn aus der Wand, dort kommt später der Siphon an. Bis dahin bleibt der Schutzdeckel darauf.',
-      bewegungen: [{ b: wt, teil: 'deckel', start: 0.8, dauer: 1.6, von: [-300, 0, 45], stationen: [{ start: 0.8, dauer: 1.6, lage: [0, 0, 45] }, { start: 2.8, dauer: 1, lage: [0, 0, 0] }] }],
-      fahnen: [{ an: [vorn - 38, wtY, ff + 520], text: 'Ablauf Waschtisch', dx: 110, dy: 70, ab: 3.8 }],
+      titel: 'Rahmen und Füße festschrauben', dauer: 9, schnitt: S, kamera: { pos: [vorn - 1900, wcY + 1000, 1300], ziel: [vorn, wcY, 520] },
+      text: `Rahmen mit der Wasserwaage lotrecht stellen. Je zwei Sechskantschrauben 8 × 50 (${nr(a.element[0])}) links und rechts durch den Rahmen in die Ständer. Dann beide Füße mit den Schrauben aus dem Karton in die Rohplatte.`,
+      bewegungen: [...drehen(a, schr(wc), 0.8, 3.2, 80), { b: wc, teil: 'schraube', start: 5, dauer: 1.6, von: [0, 0, 110] }],
+      fahnen: [{ an: o(schr(wc)[1]), text: 'Schraube 8 × 50', chip: nr(a.element[0]), dx: 80, dy: -70, ab: 2.4 }, { an: [vorn + 26, wcY + 195, boden + 14], text: 'Fuß im Beton', dx: -150, dy: -90, ab: 6 }],
     },
     {
-      titel: 'Wasser anschließen: Fachbetrieb', dauer: 10, schnitt: S, kamera: vor((wcY + wtY) / 2),
-      text: `Jetzt kommt der Fachbetrieb wieder. Er nimmt die drei Kappen ab und presst je einen Übergang (${nr(us[0])}) auf: zwei für Warm und Kalt am Waschtisch, einen für den Spülkasten. Danach prüft er noch einmal auf Dichtheit.`,
-      bewegungen: [...us.map((u, i) => ab(kappe(u), 0.8 + i * 0.6)), ...us.map((b, i) => ({ b, start: 3.4 + i * 1.4, dauer: 1.1, von: [-240, 0, 0] }))],
-      weg: us.map((u, i) => ({ b: kappe(u), start: 1.9 + i * 0.6 })),
-      fahnen: [{ an: o(wtU[0]), text: 'Warm und Kalt', chip: nr(wtU[0]), dx: -70, dy: 110, ab: 4.6 }, { an: o(wcU[0]), text: 'Spülkasten', chip: nr(wcU[0]), dx: 90, dy: -100, ab: 7 }],
+      titel: 'Gewindestangen für das WC', dauer: 7, schnitt: S, kamera: unten(wcY),
+      text: 'Die zwei Gewindestangen M12 liegen im Karton. In die beiden Gewinde im Rahmen eindrehen, bis beide 10 cm herausschauen. Daran hängt später das WC. Der weiße Stopfen im Spülrohr bleibt drin, damit kein Schmutz hineinfällt.',
+      bewegungen: [{ b: wc, teil: 'bolzen', start: 0.8, dauer: 2.4, von: [-220, 0, 0] }],
+      masse: [{ a: [vorn, wcY - 130, ff + 330], b: [vorn - 100, wcY - 130, ff + 330], text: '10 cm', dy: 34, ab: 3.6 }],
+      fahnen: [{ an: [vorn - 90, wcY + 90, ff + 330], text: 'Gewindestange', dx: -80, dy: -90, ab: 3 }, { an: [vorn - 12, wcY, ff + 345], text: 'Schutzstopfen', dx: 60, dy: -120, ab: 4.2 }],
+    },
+    {
+      titel: 'Das Waschtischelement vorbereiten', dauer: 9, schnitt: S, kamera: { pos: [vorn + VOR - 1700, wtY + 250, 1500], ziel: [vorn + VOR + 150, wtY - 130, 480] },
+      text: `Gleiches Prinzip, nur ohne Spülkasten (${nr(wt)}). Den schwarzen Ablaufbogen in der Mitte abnehmen, sonst stößt er beim Einschieben an das Rohr.`,
+      bewegungen: [...element(wt, { kapitel: 7, start: 0.8 }, { kapitel: 8, start: 0.8 }),
+        { b: wt, teil: 'deckel', start: 0.2, dauer: 1, von: [VOR - 500, 0, fuss], stationen: [{ start: 0.2, dauer: 1, lage: [VOR, 0, fuss] }, { start: 4.4, dauer: 0.7, lage: [VOR - 260, 0, fuss] }, { start: 5.1, dauer: 1, lage: [VOR + 330, -470, -470] }, { kapitel: 9, start: 0.4, dauer: 1.2, lage: [-320, 0, 45] }, { kapitel: 9, start: 1.8, dauer: 1.1, lage: [0, 0, 45] }, { kapitel: 9, start: 3.1, dauer: 0.8, lage: [0, 0, 0] }] }],
+      fahnen: [{ an: am(wtY, 0, -60, 800, fuss), text: 'hier hängt der Waschtisch', dx: -150, dy: -90, ab: 1.6 }, { an: am(wtY, -28, -76, 632, fuss), text: 'Wasser, warm und kalt', dx: 170, dy: -70, ab: 2.8 }, { an: am(wtY, 330, -470, 50), text: 'Ablaufbogen beiseitelegen', dx: 90, dy: 60, ab: 6.2 }],
+    },
+    {
+      titel: 'Auch hier die Füße ausziehen', dauer: 5.5, schnitt: S, kamera: { pos: [vorn + VOR - 1700, wtY + 250, 1500], ziel: [vorn + VOR + 150, wtY - 130, 480] },
+      text: `Klemmung lösen, Rahmen ${cm(ff - boden)} cm anheben, wieder festklemmen. Beide Elemente stehen dann genau gleich hoch.`,
+      masse: [{ a: am(wtY, 0, -270, 0, fuss), b: am(wtY, 0, -270, 0), text: `${cm(ff - boden)} cm`, dx: 50, ab: 2.8 }],
+    },
+    {
+      titel: 'Einschieben und festschrauben', dauer: 10, schnitt: S, kamera: nah(wtY), schnur: [meter],
+      text: `Einschieben, bis der Rahmen vorn bündig ist, und lotrecht stellen. Wieder vier Schrauben 8 × 50 (${nr(a.element[0])}) in die Ständer und die Füße in die Rohplatte.`,
+      bewegungen: [...drehen(a, schr(wt), 4.2, 2.6, 80), { b: wt, teil: 'schraube', start: 7.2, dauer: 1.5, von: [0, 0, 110] }],
+    },
+    {
+      titel: 'Ablaufbogen und Gewindestangen', dauer: 9, schnitt: S, kamera: { pos: [vorn - 800, wtY + 560, 1150], ziel: [vorn + 10, wtY, 790] },
+      text: 'Den Ablaufbogen von oben in die Muffe des Abwasserrohrs stecken und im Halter festklemmen. Der weiße Schutzdeckel bleibt darauf, bis der Waschtisch kommt. Dann die zwei Gewindestangen für den Waschtisch eindrehen.',
+      bewegungen: [{ b: wt, teil: 'bolzen', start: 5, dauer: 2, von: [-240, 0, 0] }],
+      fahnen: [{ an: [vorn - 44, wtY, ff + 520], text: 'Ablauf mit Schutzdeckel', dx: 110, dy: 70, ab: 4 }, { an: [vorn - 110, wtY - 75, ff + 800], text: 'Gewindestange', dx: 80, dy: -90, ab: 7 }],
+    },
+    {
+      titel: 'Wasser am Waschtisch: Fachbetrieb', dauer: 9, schnitt: S, kamera: { pos: [vorn - 700, wtY + 480, 980], ziel: [vorn + 20, wtY, 780] },
+      text: `Jetzt kommt der Fachbetrieb wieder. Er nimmt die Kappen von Warm und Kalt ab und presst je einen Übergang (${nr(wtU[0])}) auf. Der verbindet das Rohr mit dem Messingwinkel im Element.`,
+      bewegungen: [...wtU.map((u, i) => kappeAb(u, 0.8 + i * 0.7, [-260, 0, 0])), ...wtU.map((b, i) => ({ b, start: 3.4 + i * 1.6, dauer: 1.2, von: [-240, 0, 0] }))],
+      weg: wtU.map((u, i) => ({ b: kappe(u), start: 1.8 + i * 0.7 })),
+      fahnen: [{ an: o(wtU[0]), text: 'Übergang', chip: nr(wtU[0]), dx: -90, dy: 100, ab: 5 }],
+    },
+    {
+      titel: 'Wasser am Spülkasten: Fachbetrieb', dauer: 9.5, schnitt: ['W16', 'W13'], kamera: { pos: [vorn + 1000, wcY + 620, ff + 1420], ziel: [vorn + 120, wcY - 20, ff + 930] },
+      text: `Blick von hinten, die Wand ist für das Bild ausgeblendet. Der Anschluss sitzt oben in der Mitte des Spülkastens. Der Fachbetrieb arbeitet von oben, denn dort fehlt die Ablage noch: Kappe ab, Winkel (${nr(wcU[0])}) aufpressen und verschrauben. Danach prüft er alles auf Dichtheit.`,
+      bewegungen: [...wcU.map((u) => kappeAb(u, 0.8, [0, 0, 300])), ...wcU.map((b) => ({ b, start: 3.2, dauer: 1.8, von: [0, 0, 300] }))],
+      weg: wcU.map((u) => ({ b: kappe(u), start: 1.8 })),
+      fahnen: [{ an: [o(wcU[0])[0], wcY, o(wcU[0])[2] + 40], text: 'Winkel zum Spülkasten', chip: nr(wcU[0]), dx: 110, dy: -80, ab: 5 }],
     },
     {
       titel: 'Kontrolle', dauer: 6.5, schnitt: S, kamera: bad, schnur: [meter],

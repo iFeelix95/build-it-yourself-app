@@ -85,7 +85,7 @@ function elementBlatt(plan, exp) {
     }],
     ['Anschlüsse', (y, nr) => {
       titel(o, String(nr), M, y + 40, 'Was wo ankommt')
-      const u = tabelle(o, 90, y + 95, 'Mitte der Anschlüsse', [['Was', 330], ['ab Querwand', 160, 'end'], ['über Rohplatte', 180, 'end']], [['WC-Abfluss', `${a.ab(wcY)} cm`, `${a.ueber(zW)} cm`], ['Abfluss Waschtisch', `${a.ab(wtY)} cm`, `${a.ueber(zT)} cm`], ...a.uebergang.slice().sort((p, q) => a.o(p)[1] - a.o(q)[1]).map((b, i) => [['Wasser Spülkasten', 'Wasser Waschtisch rechts', 'Wasser Waschtisch links'][i], `${a.ab(a.o(b)[1])} cm`, `${a.ueber(a.o(b)[2])} cm`])])
+      const u = tabelle(o, 90, y + 95, 'Mitte der Anschlüsse', [['Was', 330], ['ab Querwand', 160, 'end'], ['über Rohplatte', 180, 'end']], [['WC-Abfluss', `${a.ab(wcY)} cm`, `${a.ueber(zW)} cm`], ['Abfluss Waschtisch', `${a.ab(wtY)} cm`, `${a.ueber(zT)} cm`], ...a.uebergang.slice().sort((p, q) => a.o(p)[1] - a.o(q)[1]).map((b, i) => [['Wasser Spülkasten, hinten', 'Wasser Waschtisch rechts', 'Wasser Waschtisch links'][i], `${a.ab(a.o(b)[1])} cm`, `${a.ueber(a.o(b)[2] + (/UEW$/.test(a.typ(b)) ? 30 : 0))} cm`])])
       liste(o, 880, y + 95, 'Merken', [[`Füße ${cm(ff - boden)} cm ausziehen`], ['Rahmen vorn bündig mit den Ständern'], ['Ablaufbogen des Waschtischs', 'erst nach dem Einschieben stecken'], ['Wasser schließt nur der Fachbetrieb an']])
       return u + 40
     }],
