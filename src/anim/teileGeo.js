@@ -43,7 +43,7 @@ const ROLLE_OBERFLAECHE = {
   RIN: 'anthrazit', RVB: 'anthrazit', REN: 'anthrazit', RST: 'anthrazit', FAR: 'anthrazit', TBL: 'anthrazit', RHT: 'anthrazit', FRS: 'anthrazit',
   TKM: 'kunststoff', LFR: 'kunststoff', LGT: 'gitter', SKL: 'edelstahl', OSS: 'edelstahl', FKL: 'edelstahl', FLH: 'edelstahl',
   // Haustechnik Teil 1: Rohre durch Bodenplatte, Decke und Dach
-  GLR: 'kg', GLB: 'kg', GLA: 'kg', SRR: 'kg', SRB: 'kg', HEF: 'kunststoff', SLR: 'kunststoff', MAN: 'dichtband', DUA: 'kunststoff', DUS: 'kunststoff', DUR: 'dachstein',
+  GLR: 'kg', GLB: 'kg', GLA: 'kg', SRR: 'kg', SRB: 'kg', HEF: 'kunststoff', SLR: 'kunststoff', ABR: 'kunststoff', ABF: 'kunststoff', MAN: 'dichtband', DUA: 'kunststoff', DUS: 'kunststoff', DUR: 'dachstein',
   // Fenster/Türen (M3)
   FEN: 'weiss', FFL: 'weiss', HST: 'weiss', HSF: 'weiss', FGL: 'glas', HSG: 'glas', HTU: 'haustuer', HTB: 'haustuer', TWV: 'verzinkt', FBK: 'douglasie',
   FMB: 'dichtband', FBD: 'dichtband', DBA: 'dichtband', FSR: 'verzinkt', FKZ: 'kunststoff', TSP: 'einstand', FBA: 'alu',
@@ -181,6 +181,11 @@ function rohrGeometry({ rohr, d, wand, radius = 0 }) {
     pfad.add(new THREE.LineCurve3(von, e)); pfad.add(new THREE.QuadraticBezierCurve3(e, p[i], f)); von = f
   }
   const n = radius ? 90 : 1, out = [new THREE.TubeGeometry(pfad, n, d / 2, 28, false)]
+  if (wand) { // Innenseite, sonst schaut man durch offene Muffen hindurch
+    const g = new THREE.TubeGeometry(pfad, n, d / 2 - wand, 28, false), i = g.index
+    for (let j = 0; j < i.count; j += 3) { const a = i.getX(j + 1); i.setX(j + 1, i.getX(j + 2)); i.setX(j + 2, a) }
+    out.push(g)
+  }
   const enden = [[p[0], p[1]], [p[p.length - 1], p[p.length - 2]]]
   for (const [q, innen] of enden) {
     const g = wand ? new THREE.RingGeometry(d / 2 - wand, d / 2, 28) : new THREE.CircleGeometry(d / 2, 28)
@@ -194,9 +199,11 @@ function rohrGeometry({ rohr, d, wand, radius = 0 }) {
  * Bauteilfamilie (biy-revit-tools rules/familien.json, im Export unter `familien`): dieselbe Beschreibung, aus der die
  * Revit-Familie entsteht, mit Löchern, Rippen und Rundungen. Rückgabe in m, Achsen der Familie (x, y, z).
  */
-export function familieGeometry(fam, grob = 0) {
+export function familieGeometry(fam, grob = 0, streck = 1) {
   const gs = []
-  for (const k of fam.koerper) {
+  for (const q of fam.koerper) {
+    // Körper mit `fest` (Rohrmuffe) behält sein Maß, wenn das Rohr auf Länge gestreckt wird
+    const k = q.fest && q.rohr && streck !== 1 ? { ...q, rohr: q.rohr.map(([x, y, z]) => [x, y / streck, z]) } : q
     if (k.rohr) { gs.push(...rohrGeometry(k)); continue }
     const shape = rundeKontur(grob ? vereinfacht(k.kontur, grob) : k.kontur, k.radius)
     for (const [x, y, d] of k.loecher || []) shape.holes.push(new THREE.Path().absarc(x, y, d / 2, 0, Math.PI * 2, true))
@@ -215,20 +222,23 @@ export function familieGeometry(fam, grob = 0) {
 /**
  * Familie an ihrer Stelle im Haus: `bauteil.familie` = {typ, ursprung, x, y, z} oder für Reihen gleicher Teile (Dachsteine,
  * Rinnenhalter) {typ, orte: [[typ, ursprung(3), x(3), y(3), z(3)], …]}. `nur` = Nummern der Einzelteile.
+ * `halb` = nur das Unterteil ('unten') oder das abnehmbare Vorderteil ('deckel') einer Rohrschelle.
  */
 const vorlagen = new WeakMap()
-export function familieImHaus(b, exp, nur) {
+export function familieImHaus(b, exp, nur, halb) {
   const f = b.familie
   if (!f || !exp.familien) return null
   const viele = f.orte && f.orte.length > 12
   const orte = f.orte ? f.orte.filter((_, i) => !nur || nur.includes(i)) : [[f.typ, ...f.ursprung, ...f.x, ...f.y, ...f.z]]
   const gs = []
   for (const o of orte) {
-    const fam = exp.familien[o[0]]
-    if (!fam) return null
+    const ganz = exp.familien[o[0]]
+    if (!ganz) return null
+    const fam = halb ? { koerper: ganz.koerper.filter((k) => !!k.deckel === (halb === 'deckel')) } : ganz
     if (!vorlagen.has(fam)) vorlagen.set(fam, {})
-    const v = vorlagen.get(fam), key = viele ? 'grob' : 'fein'
-    if (!v[key]) v[key] = familieGeometry(fam, viele ? 1.2 : 0)
+    const streck = fam.koerper.some((k) => k.fest) ? Math.hypot(...o.slice(7, 10)) : 1
+    const v = vorlagen.get(fam), key = `${viele ? 'grob' : 'fein'}${streck === 1 ? '' : streck}`
+    if (!v[key]) v[key] = familieGeometry(fam, viele ? 1.2 : 0, streck)
     const g = v[key].clone()
     g.applyMatrix4(new THREE.Matrix4().makeBasis(Rdir(o.slice(4, 7)), Rdir(o.slice(7, 10)), Rdir(o.slice(10, 13))).setPosition(R(o.slice(1, 4))))
     gs.push(g)

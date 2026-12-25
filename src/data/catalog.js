@@ -160,6 +160,21 @@ export const catalog = {
   EG: { name: 'Anschlussring Unterdach (im Bausatz)', preis: 0, richtpreis: true },
   EH: { name: 'Anschlussschlauch (im Bausatz)', preis: 0, richtpreis: true },
   EI: { name: 'Luftdichte Rohrmanschette', preis: 9.0, richtpreis: true },
+  EJ: { name: 'WC-Anschlussstück DN 90 gerade', preis: 18.0, richtpreis: true },
+  // Abwasser Bad und Technik (Modul AB)
+  ER: { name: 'Abwasserrohr DN 100', preis: 16.0, einheit: 'lfm', richtpreis: true },
+  ES: { name: 'Bogen DN 90, 45°', preis: 7.0, richtpreis: true },
+  ET: { name: 'Bogen DN 50, 45°', preis: 3.0, richtpreis: true },
+  EU: { name: 'Abzweig DN 100/50 (für die Dusche)', preis: 13.0, richtpreis: true },
+  EV: { name: 'Bogenabzweig DN 100/90 (für das WC)', preis: 22.0, richtpreis: true },
+  EW: { name: 'Abzweig DN 90/50, 45° (für den Waschtisch)', preis: 12.0, richtpreis: true },
+  EX: { name: 'Reduktion DN 100/70', preis: 8.0, richtpreis: true },
+  EY: { name: 'Muffenstopfen DN 50', preis: 2.0, richtpreis: true },
+  EZ: { name: 'Rohrschelle DN 50 mit Stockschraube', preis: 4.0, richtpreis: true },
+  FA: { name: 'Rohrschelle DN 70 für die Montageschiene', preis: 5.0, richtpreis: true },
+  FB: { name: 'Montageschiene mit 2 Schrauben', preis: 8.0, richtpreis: true },
+  FC: { name: 'Rohrschelle DN 90 für die Montageschiene', preis: 6.0, richtpreis: true },
+  FD: { name: 'Rohrschelle DN 50 für die Montageschiene', preis: 4.0, richtpreis: true },
   EP: { name: 'Türblatt mit Beschlag (in der Haustür)', preis: 0, richtpreis: true },
   EQ: { name: 'Winkel 105 mit 2 Schrauben und Betonschraube', preis: 3.2, richtpreis: true },
   EO: { name: 'Brett 30/100 für die Hausecke', preis: 2, einheit: 'lfm', richtpreis: true },
@@ -200,11 +215,22 @@ export function formatMaterial(code) {
     case 'UDB': return 'Unterdeckbahn diffusionsoffen'
     case 'WRB': return `Windrispenband ${m} mm`
     case 'GKB': return `Gipskarton GKB ${typ.replace('.', ',')} mm`
-    case 'GEB': return `Geberit ${code.split('-').slice(1).join(' ').replace(/(\d+)$/, '$1 cm')}`
-    case 'PP': return code.includes('-BOGEN-') || code.includes('-ABZW-') ? silentFt(code) : `Silent-PP ${code.split('-')[2].replace('d', 'd ')} mm`
+    case 'MSC': return `Montageschiene ${typ}/21, verzinkt`
+    case 'RSC': return `Rohrschelle für d ${typ} mit Gummieinlage`
+    case 'GEB': if (typ === 'WC' && mass === 'AS') return `Geberit Anschlussstück d ${code.split('-')[3]}, ${Number(code.split('-')[4]) / 10} cm`.replace('.', ',')
+      return `Geberit ${code.split('-').slice(1).join(' ').replace(/(\d+)$/, '$1 cm')}`
+    case 'PP': if (/^PP-SILENT-\d+-[A-Z]/.test(code)) return silentTeil(code)
+      return code.includes('-BOGEN-') || code.includes('-ABZW-') ? silentFt(code) : `Silent-PP ${code.split('-')[2].replace('d', 'd ')} mm`
     case 'ML': return /-(BOGEN|ABZW)-/.test(code) ? `FlowFit ${code.split('-')[1] === 'BOGEN' ? 'Bogen' : 'T-Stück'} ${code.split('-')[2].replace('d', 'd ')}${code.split('-')[3] ? ' · ' + code.split('-')[3] + '°' : ''}` : `Systemrohr ML ${code.split('-')[1].replace('d', 'd ')} mm`
     default: return code
   }
+}
+
+/** Formteile aus rules/codes.json (Modul AB): PP-SILENT-110-A50 = Abzweig d 110/50 */
+function silentTeil(code) {
+  const [, , d, teil] = code.split('-'), [, art, zahl] = teil.match(/^([A-Z]+)(\d*)$/) || [, teil, '']
+  const name = { A: 'Abzweig', BA: 'Bogenabzweig', B: 'Bogen', R: 'Reduktion', ST: 'Muffenstopfen' }[art] || 'Formteil'
+  return `Silent-PP ${name} d ${d}${art === 'B' ? ` · ${zahl}°` : zahl ? `/${zahl}` : ''}`
 }
 
 function silentFt(code) {

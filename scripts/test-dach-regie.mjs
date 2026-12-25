@@ -11,6 +11,9 @@ import { dachBlatt } from '../src/anim/dachPlaene.js'
 import { buildAnrissPlan } from '../src/anim/anrissPlan.js'
 import { alsStab, hatWandRegie, wandRegie } from '../src/anim/wandRegie.js'
 import { wandBlatt } from '../src/anim/wandPlaene.js'
+import { modulRegie } from '../src/anim/modulRegie.js'
+import { buildModulPlan } from '../src/anim/modulPlaene.js'
+import { MODUL_SZENE } from '../src/anim/roofPlan.js'
 import { kollisionen } from './kollision.mjs'
 
 const datei = process.argv[2] || new URL('../public/data/project-automation/biy-export.json', import.meta.url)
@@ -44,7 +47,7 @@ function pruefeBuch(step, buch, teile) {
   for (const b of teile) {
     const s = stuecke.get(b) || []
     const reihe = b.familie && b.familie.orte, zyl = (b.teile && b.teile.zyl) || [], quader = (b.teile && b.teile.quader) || []
-    const soll = s.includes('ganz') ? 1 : reihe ? reihe.length : !zyl.length ? quader.length : s.some((x) => /^q/.test(x)) ? zyl.length + quader.length : zyl.length + (quader.length ? 1 : 0)
+    const soll = s.includes('ganz') ? 1 : s.includes('unten') ? 2 : reihe ? reihe.length : !zyl.length ? quader.length : s.some((x) => /^q/.test(x)) ? zyl.length + quader.length : zyl.length + (quader.length ? 1 : 0)
     pruefe(s.length === soll && new Set(s).size === s.length, `${step.id}: ${b.id} ${s.length} von ${soll} Stücken gezeigt`)
   }
 }
@@ -72,6 +75,16 @@ for (const step of exp.schritte.filter((s) => hatWandRegie(exp, s))) {
   pruefe(!/NaN|undefined|Infinity/.test(JSON.stringify(buch, (k, v) => (typeof v === 'number' && !Number.isFinite(v) ? 'NaN' : v))), `${step.id}: ungültige Werte im Drehbuch`)
   const { svg } = wandBlatt(step, exp, step.modul) || {}
   pruefe(svg && !/NaN|undefined|Infinity/.test(svg), `${step.id}: Zeichnung fehlt oder enthält ungültige Werte`)
+  console.log(`ok    ${step.id}: ${buch.kapitel.length} Kapitel, ${teile.length} Bauteile`)
+}
+for (const step of exp.schritte.filter((s) => MODUL_SZENE.test(s.modul))) {
+  const teile = exp.bauteile.filter((b) => b.schritt === step.id), buch = modulRegie(step, exp), plan = buildModulPlan(exp, step.id)
+  pruefe(buch && plan, `${step.id}: Drehbuch oder Zeichnung fehlt`)
+  if (!buch || !plan) continue
+  mitBuch++
+  pruefeBuch(step, buch, teile); pruefeWeg(step, buch)
+  const { svg } = dachBlatt(plan, exp) || {}
+  pruefe(svg && !/NaN|undefined|Infinity/.test(svg + JSON.stringify(buch)), `${step.id}: ungültige Werte in Zeichnung oder Drehbuch`)
   console.log(`ok    ${step.id}: ${buch.kapitel.length} Kapitel, ${teile.length} Bauteile`)
 }
 if (!mitBuch) console.log('Hinweis: Export ohne Gerüst und Bauteilfamilien, kein Drehbuch aktiv')

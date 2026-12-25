@@ -10,7 +10,7 @@
  *   bewegungen: [{ b, teil?, start, dauer, von?, lager?, hub? }]
  *     teil   'blech' | Nummer | [Nummern] | 'q3' (Körper Nr. 3, wenn es daneben Nägel gibt): nur ein Stück, sonst das ganze Bauteil
  *     stationen [{ kapitel?, start, dauer, lage, winkel? }] nach dem Erscheinen (bei `von`) der Reihe nach angefahrene Versätze, der letzte
- *            muss 0 sein; angel = Drehpunkt für winkel (Fensterflügel, rad um die Hochachse)
+ *            muss 0 sein; angel = Drehpunkt für winkel (Fensterflügel, rad um die Hochachse), winkel0 = Winkel beim Erscheinen
  *     von    Versatz, aus dem das Teil kommt; lager = Versatz, an dem es vorher sichtbar liegt; kran = {start, dauer, hoehe}
  */
 import { cm } from './stepPlan.js'

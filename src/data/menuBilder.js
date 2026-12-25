@@ -53,6 +53,7 @@ const ABSCHNITT_BILD = {
   gk_seite1: ['/menu/gk1.jpg'],
   daemmung_innen: ['/menu/daemmungiw.jpg'],
   schliessen: ['/menu/schliessen.jpg'],
+  vorwand_bad: ['/menu/leitungen.jpg', '30% center'],
 }
 
 /** Kartenbild je von Hand gepflegtem Modul (id) */

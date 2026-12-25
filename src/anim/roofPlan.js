@@ -40,6 +40,10 @@ export function dachSchritte(exp) {
     .filter((id) => { const s = byId.get(id); return s && !/^W\d+$/.test(s.modul) })
 }
 
+/** Ausbau-Module, die in einem Raum statt am ganzen Haus gezeigt werden (modulRegie.js, modulPlaene.js) */
+export const MODUL_SZENE = /^AB$/
+export const modulSchritte = (exp, modul) => (exp.schritte || []).filter((s) => s.modul === modul).sort((a, b) => a.nr - b.nr)
+
 /** Ecken eines `lage`-Quaders (mm, Welt) */
 function boxCorners(b) {
   const { ursprung: o, x, y, z } = b.lage
