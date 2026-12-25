@@ -31,7 +31,7 @@ const lfd = new Map(exp.schritte.map((s) => [s.id, s.lfd ?? 0]))
 /** Steckt ein bewegtes Teil unterwegs in etwas, das schon steht? */
 function pruefeWeg(step, buch, st = (b) => b, loecher = []) {
   // Gipskartonplatten mit gebohrtem Loch: der Körpervergleich kennt das Loch nicht
-  const gebohrt = (b) => b.rolle === 'GKP' && raender(b).some((r) => loecher.some((l) => l.wand === b.modul && [0, 1, 2].every((i) => l.p[i] > r[i][0] - 130 && l.p[i] < r[i][1] + 130)))
+  const gebohrt = (b) => loecher.some((l) => l.stab === b) || b.rolle === 'GKP' && raender(b).some((r) => loecher.some((l) => l.wand === b.modul && [0, 1, 2].every((i) => l.p[i] > r[i][0] - 130 && l.p[i] < r[i][1] + 130)))
   const steht = exp.bauteile.filter((b) => b.schritt && lfd.get(b.schritt) < step.lfd && !gebohrt(b)).map(st)
   for (const f of kollisionen(buch, steht, exp.familien)) pruefe(false, `${step.id} ${f}`)
 }

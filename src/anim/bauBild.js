@@ -102,7 +102,8 @@ const METALL = ['#8d9ba7', '#36424d'], FARBE = {
   jetzt: { DST: ['#cf6f4d', '#6d2614'], OGS: ['#b9573a', '#6d2614'], FST: ['#cf6f4d', '#6d2614'], FES: ['#b9573a', '#6d2614'], HFT: ['#c9a25c', C.jetztRand], UDP: ['#d9b36a', C.jetztRand],
     RIN: METALL, RVB: ['#5d6b77', '#26303a'], REN: ['#5d6b77', '#26303a'], RST: ['#5d6b77', '#26303a'], RHT: ['#4a78a8', '#1d3f63'], TBL: ['#4a78a8', '#1d3f63'], LGT: ['#4a78a8', '#1d3f63'], TKM: ['#444', '#111'], LFR: ['#4a78a8', '#1d3f63'], FLH: ['#4a78a8', '#1d3f63'], WRB: ['#4a78a8', '#1d3f63'], WV: METALL, MSC: METALL, RSC: METALL },
 }
-export const farbeVon = (b, art) => (art === 'jetzt' ? FARBE.jetzt[b.rolle] || [C.jetzt, C.jetztRand] : art === 'leise' ? ['#ece7df', '#c4bbae'] : /^W\d/.test(b.modul) ? ['#cfc7bb', C.wand] : [C.vorher, C.vorherRand])
+const TRINK = { 'ISO-20-4-BLAU': ['#7fa9d8', '#1d5fa8'], 'ISO-20-4-ROT': ['#e08a7d', '#a92f22'], 'FF-WW-20-RP12': ['#e2c06a', '#7d5f17'], 'KVH-C24-60x100': ['#e6d3b0', '#8a6a3c'], 'RSC-20': METALL }
+export const farbeVon = (b, art) => (b.modul === 'TW' && !/^SCH/.test(b.material) ? TRINK[b.material] || (b.rolle === 'TWR' ? ['#ffffff', '#6d6d6d'] : ['#4a4f54', '#15181a']) : art === 'jetzt' ? FARBE.jetzt[b.rolle] || [C.jetzt, C.jetztRand] : art === 'leise' ? ['#ece7df', '#c4bbae'] : /^W\d/.test(b.modul) ? ['#cfc7bb', C.wand] : [C.vorher, C.vorherRand])
 
 let clipNr = 0
 /**

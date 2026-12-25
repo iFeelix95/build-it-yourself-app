@@ -25,6 +25,7 @@ import { createLook, lookFor, tileFor, boxUV, rnd } from './look'
 import { dachSchritte, MODUL_SZENE, modulSchritte } from './roofPlan'
 import { modulRegie } from './modulRegie'
 import { gipskarton } from './gipskarton'
+import { box as wandBox } from './regieHilfe'
 import { familieImHaus, fixWinding, MM, oberflaeche, partsGeometry, R, Rdir } from './teileGeo'
 import { geruestSeite, regie } from './dachRegie'
 import { alsStab, wandRegie, wandSchritte } from './wandRegie'
@@ -258,14 +259,18 @@ export function createRoofScene(container, hooks = {}, source) {
   // Wände als fertiger Kontext (ohne Schrauben), je Material und Wand-Schritt zusammengefasst. Sichtbar erst, wenn ihr
   // Schritt vor dem aktuellen liegt (lfd): bei der Bodenplatte noch keine Wände, beim Dach noch keine OSB innen
   const gkMat = new THREE.MeshStandardMaterial({ color: '#f3f1ea', roughness: 0.95, emissive: '#f3f1ea', emissiveIntensity: 0.1 }), gkBadMat = new THREE.MeshStandardMaterial({ color: '#b9cfb2', roughness: 0.95 }), modulLoecher = [...modulBuch.values()].flatMap((q) => (q && q.loecher) || [])
+  // Löcher und Leitungen der anderen Ausbau-Module, soweit sie im Ablauf schon da sind
+  if (modulId) for (const s of exp.schritte) if (s.modul !== modulId && MODUL_SZENE.test(s.modul)) modulLoecher.push(...((modulRegie(s, exp) || {}).loecher || []).map((q) => ({ ...q, abLfd: s.lfd })))
   const wandKontext = [], wolleMat = new THREE.MeshStandardMaterial({ color: '#d3cbb0', roughness: 1 })
   {
     const eigen = new Set(steps.map((s) => s.id))
     const lfdOf = new Map(exp.schritte.map((s) => [s.id, s.lfd ?? 0]))
-    const byKey = new Map()
+    const byKey = new Map(), gebohrt = []
     for (const b of exp.bauteile) {
       if (!/^W\d+$/.test(b.modul) || !b.lage || b.bauteilart === 'Verbindungsmittel' || b.bauteilart === 'Zugverankerung' || eigen.has(b.schritt)) continue
-      if (modulId && (/^(Hilfsmittel|Ständer|Sturz\/Riegel|Dämmung)$/.test(b.bauteilart) || /^KL[FR]$/.test(b.rolle))) continue // steckt hinter dem Gipskarton, Stützen und Unterleghölzer sind längst weg
+      if (modulId && ((modulId === 'TW' ? /^(Hilfsmittel|Dämmung)$/ : /^(Hilfsmittel|Ständer|Sturz\/Riegel|Dämmung)$/).test(b.bauteilart) || /^KL[FR]$/.test(b.rolle))) continue // steckt hinter dem Gipskarton, Stützen und Unterleghölzer sind längst weg
+      const l0 = modulLoecher.find((q) => q.stab === b)
+      if (l0) { gebohrt.push(b); continue }
       const wolle = modulId && b.bauteilart === 'Dämmung' // behält ihre Farbe, sonst sind die Ständer nicht zu erkennen
       const mat = wolle ? wolleMat : holzMat(b)
       const lfd = lfdOf.get(b.schritt) ?? 0
@@ -311,13 +316,15 @@ export function createRoofScene(container, hooks = {}, source) {
           if (!byKey.has(key)) byKey.set(key, { mat, lfd: lfdOf.get(b.schritt) ?? 0, modul: 'HU', an, echt: true, list: [] })
           byKey.get(key).list.push(g)
         }
-        if (!modulId || !/^(GLR|GLB|SLR|MAN)$/.test(b.rolle)) continue
+        if (!modulId || !(/^(GLR|GLB|SLR|MAN)$/.test(b.rolle) || (MODUL_SZENE.test(b.modul) && b.modul !== modulId))) continue
         const g = familieImHaus(b, exp)
         if (g) byKey.set(b.id, { mat: metallMat(b), lfd: lfdOf.get(b.schritt) ?? 0, bis: bewegt.get(b), modul: b.modul, an: null, echt: true, list: [g] })
       }
     }
     // Gipskarton: fertige Wandflächen mit Türen und Fenstern, an der Wand des Moduls mit den gebohrten Löchern
-    if (ausbau) for (const p of gipskarton(exp)) {
+    // Ständer mit Bohrungen genauso, als Platte quer zum Loch
+    const balken = gebohrt.map((b) => { const q = wandBox(b); return { stab: b, modul: b.modul, schritt: b.schritt, mat: holzMat(b), o: q.lo, u: [0, 1, 0], n: [1, 0, 0], l: q.hi[1] - q.lo[1], h: q.hi[2] - q.lo[2], dicke: q.hi[0] - q.lo[0], oeffnungen: [] } })
+    if (ausbau) for (const p of [...balken, ...gipskarton(exp)]) {
       if (p.modul === wandId) continue // eigene Platten zeigt das Drehbuch
       const s = new THREE.Shape([[0, 0], [p.l, 0], [p.l, p.h], [0, p.h]].map(([x, y]) => new THREE.Vector2(x * MM, y * MM)))
       const pfad = (q) => s.holes.push(new THREE.Path(q.map(([x, y]) => new THREE.Vector2(x * MM, y * MM))))
@@ -325,13 +332,13 @@ export function createRoofScene(container, hooks = {}, source) {
       const basis = (o) => new THREE.Matrix4().makeBasis(Rdir(p.u), new THREE.Vector3(0, 1, 0), Rdir(p.n)).setPosition(R(o))
       const platte = (form, extra) => {
         const g = new THREE.ExtrudeGeometry(form, { depth: p.dicke * MM, bevelEnabled: false, curveSegments: 24 }), m4 = basis(p.o)
-        g.applyMatrix4(m4); fixWinding(g, m4); g.deleteAttribute('uv')
-        const m = new THREE.Mesh(g.index ? g.toNonIndexed() : g, /^GKBI/.test(p.material || '') ? gkBadMat : gkMat)
+        g.applyMatrix4(m4); fixWinding(g, m4); if (!p.mat) g.deleteAttribute('uv')
+        const m = new THREE.Mesh(g.index ? g.toNonIndexed() : g, p.mat || (/^GKBI/.test(p.material || '') ? gkBadMat : gkMat))
         m.castShadow = m.receiveShadow = true
         m.userData = { lfd: lfdOf.get(p.schritt) ?? 0, modul: p.modul, bis: Infinity, farbe: true, ...extra }
         scene.add(m); geos.push(m.geometry); wandKontext.push(m)
       }
-      for (const l of modulLoecher.filter((q) => q.wand === p.modul)) {
+      for (const l of modulLoecher.filter((q) => (p.stab ? q.stab === p.stab : q.wand === p.modul && (!q.vorn || Math.abs((q.p[0] - p.o[0]) * p.n[0] + (q.p[1] - p.o[1]) * p.n[1]) < 30))) /* vorn: nur durch die Platte, an der das Loch liegt */) {
         const uu = (l.p[0] - p.o[0]) * p.u[0] + (l.p[1] - p.o[1]) * p.u[1], kreis = (r) => new THREE.Path().absarc(uu * MM, (l.p[2] - p.o[2]) * MM, r * MM, 0, Math.PI * 2, true)
         if (uu < 0 || uu > p.l) continue // Loch sitzt in der Nachbarplatte
         s.holes.push(kreis(l.d / 2))
@@ -415,6 +422,23 @@ export function createRoofScene(container, hooks = {}, source) {
   const weg = [] // temporäre Teile (Montagelatten): ab hier abgebaut
   const mm3 = (v) => new THREE.Vector3(v[0] * MM, v[2] * MM, -v[1] * MM)
 
+  /** Biegsames Rohr: solange es sich biegt, folgt ein fein geteilter Schlauch der Achse f(s, wert) aus dem Drehbuch, danach zeigt es wieder die Familie */
+  function biegsam(m, b, k) {
+    const q = b.familie.orte[0], fam = exp.familien[q[0]].koerper[0], l = Math.hypot(...q.slice(7, 10)) * 1000, n = 80, weich = new THREE.CylinderGeometry(fam.d / 2, fam.d / 2, l, 18, n)
+    // s zählt ab dem Rohrende, an dem die Achse im Drehbuch beginnt
+    const pos = weich.attributes.position, s = [], quer = []
+    for (let i = 0; i < pos.count; i++) { s.push(l / 2 - pos.getY(i)); quer.push([pos.getX(i), pos.getZ(i)]) }
+    geos.push(weich)
+    return { ...k, fertig: m.geometry, weich, biege(wert) {
+      for (let i = 0; i < pos.count; i++) {
+        const p = k.f(s[i], wert), v = k.f(s[i] + 1, wert), r = R(p), t = R(v).sub(r).normalize(), oben = new THREE.Vector3(0, 1, 0), seit = oben.clone().cross(t).normalize()
+        r.addScaledVector(seit, quer[i][0] * MM).addScaledVector(oben, quer[i][1] * MM)
+        pos.setXYZ(i, r.x, r.y, r.z)
+      }
+      pos.needsUpdate = true; weich.computeVertexNormals(); weich.computeBoundingSphere()
+    } }
+  }
+
   /** Schritt mit Drehbuch (dachRegie.js): ein Teilschritt je Kapitel, Kamera steht im Kapitel fest */
   function kapitelBauen(buch, st, teile, t0) {
     const start = []
@@ -442,6 +466,7 @@ export function createRoofScene(container, hooks = {}, source) {
           // Stationen: Teil wandert nacheinander über mehrere Plätze (Fenster ausgepackt, Flügel ausgehängt, eingehängt)
           stationen: w.stationen ? w.stationen.map((q) => ({ s: start[q.kapitel ?? i] + q.start, e: start[q.kapitel ?? i] + q.start + q.dauer, v: mm3(q.lage), w: q.winkel || 0 })) : null,
           angel: w.angel ? mm3(w.angel) : null, winkel0: w.winkel0 || 0,
+          kurve: w.kurve ? biegsam(tm.m, w.b, { f: w.kurve.f, stationen: w.kurve.stationen.map((q) => ({ s: start[q.kapitel ?? i] + q.start, e: start[q.kapitel ?? i] + q.start + q.dauer, von: q.von, bis: q.bis })) }) : null,
           kipp: w.kipp ? { s: start[w.kipp.kapitel ?? i] + w.kipp.start, e: start[w.kipp.kapitel ?? i] + w.kipp.start + w.kipp.dauer, p: mm3([w.kipp.x, 0, w.kipp.z]), sgn: w.kipp.sgn || 1 } : null,
           kran: w.kran ? { s: start[w.kran.kapitel] + w.kran.start, e: start[w.kran.kapitel] + w.kran.start + w.kran.dauer, h: w.kran.hoehe * MM } : null,
         })
@@ -670,7 +695,7 @@ export function createRoofScene(container, hooks = {}, source) {
     }
     return weg
   }
-  for (const q of modulLoecher) { const ph = phases.find((f) => f.kap === q.kapitel); q.t = ph ? ph.t0 + q.ab : 0; q.lfd = ph ? ph.step.lfd : 0 }
+  for (const q of modulLoecher) { const ph = phases.find((f) => f.kap === q.kapitel); q.t = ph ? ph.t0 + q.ab : q.abLfd ? Infinity : 0; q.lfd = ph ? ph.step.lfd : q.abLfd || 0 }
   const ACHSE_Y = new THREE.Vector3(0, 0, 1) // Revit y quer zum First (Vorzeichen: Spitze kippt nach +x)
   for (const tr of tracks) { const w = weg.find((q) => q.b === tr.m.userData.part && (!q.teil || q.teil.includes(tr.teil))); tr.weg = w ? w.s : Infinity }
   const HOCHACHSE = new THREE.Vector3(0, 1, 0)
@@ -709,6 +734,14 @@ export function createRoofScene(container, hooks = {}, source) {
           m.quaternion.setFromAxisAngle(HOCHACHSE, w)
           m.position.add(tr.angel).sub(tr.angel.clone().applyQuaternion(m.quaternion))
         }
+      }
+      if (tr.kurve) {
+        let wert = tr.kurve.stationen[0].von
+        for (const q of tr.kurve.stationen) { const f = ease((tt - q.s) / (q.e - q.s)); if (f <= 0) break; wert = q.von + (q.bis - q.von) * f }
+        m.position.set(0, 0, 0)
+        if (wert !== tr.kurve.wert && wert !== 0) tr.kurve.biege(wert)
+        tr.kurve.wert = wert
+        m.geometry = wert === 0 ? tr.kurve.fertig : tr.kurve.weich
       }
       if (tr.kipp) {
         const w = -tr.kipp.sgn * (Math.PI / 2) * (1 - ease((tt - tr.kipp.s) / (tr.kipp.e - tr.kipp.s)))

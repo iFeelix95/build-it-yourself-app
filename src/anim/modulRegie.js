@@ -1,9 +1,10 @@
 /**
  * Drehbuch der Ausbau-Module, die in einem Raum spielen (roofPlan.MODUL_SZENE). Kapitelfelder wie in dachRegie.js.
- * AB = Abwasser an der Wand zwischen Bad und Technik. Alle Punkte in Revit-mm, Lage und Längen aus den Bauteilen.
+ * AB = Abwasser an der Wand zwischen Bad und Technik, TW = Trinkwasser (trinkwasserRegie.js). Alle Punkte in Revit-mm, Lage und Längen aus den Bauteilen.
  */
 import { box } from './regieHilfe.js'
 import { cm } from './stepPlan.js'
+import { trinkwasserRegie } from './trinkwasserRegie.js'
 
 const GK = 12.5 // Gipskarton auf beiden Seiten der Innenwand (gipskarton.js, noch keine Bauteile im Modell)
 const LOCH_WC = 125, LOCH_WT = 70 // WC: die Muffe d 99 schwenkt mit dem Strang hinein und braucht dabei 12 mm Luft
@@ -264,9 +265,10 @@ const DREHBUCH = { 'AB.01': anzeichnen, 'AB.02': strangUndWc, 'AB.03': waschtisc
 
 /** @returns {{kapitel: object[]}|null} */
 export function modulRegie(step, exp) {
+  if (step.modul === 'TW') return trinkwasserRegie(step, exp, abwasser(exp))
   const f = DREHBUCH[step.id], a = f && abwasser(exp)
   if (!a) return null
-  const kapitel = f(a), frueher = a.teile.filter((b) => b.schritt < step.id)
+  const kapitel = f(a), frueher = exp.bauteile.filter((b) => b.modul === 'TW' || (b.modul === 'AB' && b.schritt < step.id))
   for (const q of kapitel) q.farbig = frueher // schwarze Rohre bleiben schwarz, hellgrau gehen sie vor dem Gipskarton unter
   const k = kapitel.find((q) => q.bohren)
   return { kapitel, loecher: k ? [[a.lochWc, LOCH_WC], [a.lochWt, LOCH_WT]].map(([p, d], i) => ({ wand: 'W18', p, d, kapitel: k, ab: k.bohren[i] })) : [] }

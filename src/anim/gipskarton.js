@@ -4,6 +4,8 @@
  * Innenwand (IW): beide Seiten auf dem Rahmen. Außenwand (AW): innen auf OSB und Installationsebene.
  */
 const DICKE = 12.5
+/** Seite 2 zeigt immer ins Bad (hsb_gipskarton): sie bleibt offen, bis die Leitungen in der Wand geprüft sind */
+const BADSEITE = { W15: [1, 0], W16: [0, 1], W18: [-1, 0] }
 const AUFBAU_AW = 15 + 40 // OSB innen + Lattung der Installationsebene
 
 /** @returns {{modul: string, schritt: string, material?: string, o: number[], u: number[], n: number[], l: number, h: number, dicke: number, oeffnungen: {u0:number,u1:number,z0:number,z1:number}[]}[]} o = Anfang der Platte auf der Unterlage, n = zum Raum */
@@ -29,8 +31,9 @@ export function gipskarton(exp) {
     const v0 = m.art === 'IW' ? durch('Anfang') : 0, v1 = m.art === 'IW' ? durch('Ende') : 0
     for (const seite of m.art === 'IW' ? [1, -1] : [-aussen]) {
       const rand = (seite > 0 ? Math.max(...s) : Math.min(...s)) + (m.art === 'AW' ? seite * AUFBAU_AW : 0) - q0, n = [-u[1] * seite, u[0] * seite, 0]
+      const bad = BADSEITE[m.id], erste = m.art === 'IW' && da.has(`${m.id}.09`) && (bad ? n[0] * bad[0] + n[1] * bad[1] < 0 : seite > 0)
       out.push({
-        modul: m.id, schritt: `${m.id}.11`, u, n, l: l0 + v0 + v1, h: m.hoehe, dicke: DICKE,
+        modul: m.id, schritt: `${m.id}.${erste ? '09' : '11'}`, u, n, l: l0 + v0 + v1, h: m.hoehe, dicke: DICKE,
         o: [a[0] - u[0] * v0 + -u[1] * rand, a[1] - u[1] * v0 + u[0] * rand, 0],
         oeffnungen: (m.oeffnungen || []).map((q) => ({ u0: q.u0 + v0, u1: q.u1 + v0, z0: q.zs, z1: q.zh })),
       })
