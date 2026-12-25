@@ -23,6 +23,11 @@ export const OBERFLAECHE = {
   anthrazit: { color: '#3a3e42', metalness: 0.3, roughness: 0.5 },
   kunststoff: { color: '#1d1e20', metalness: 0, roughness: 0.6 },
   dachstein: { color: '#8f3d27', metalness: 0, roughness: 0.82 },
+  messing: { color: '#c9a24a', metalness: 0.75, roughness: 0.35 },
+  isorot: { color: '#c23b2e', metalness: 0, roughness: 0.75 },
+  isoblau: { color: '#2f6fb5', metalness: 0, roughness: 0.75 },
+  grau: { color: '#8d959b', metalness: 0, roughness: 0.55 }, // Spülkasten
+  bunt: { color: '#ffffff', metalness: 0.15, roughness: 0.5, bunt: true }, // Farbe je Körper (vertexColors)
   weiss: { color: '#eceeee', metalness: 0, roughness: 0.45 },
   gitter: { color: '#d0d4d8', metalness: 0.6, roughness: 0.4, opacity: 0.25 },
   kg: { color: '#b5602a', metalness: 0, roughness: 0.5 }, // KG-Rohr orange
@@ -36,14 +41,19 @@ export const OBERFLAECHE = {
   wolle: { color: '#d9c25e', metalness: 0, roughness: 1 },
   klebeband: { color: '#2c5f9e', metalness: 0, roughness: 0.55 },
   miete: { color: '#d9822b', metalness: 0.2, roughness: 0.5 },
+  duofix: { color: '#2f6ea3', metalness: 0.2, roughness: 0.5 }, // blau lackierter Rahmen
+  gipskarton: { color: '#ece8de', metalness: 0, roughness: 0.95 },
+  gipsbad: { color: '#b9cfb2', metalness: 0, roughness: 0.95 }, // imprägniert, Karton grün
+  schwarz: { color: '#2b2e31', metalness: 0.5, roughness: 0.5 }, // phosphatierte Schnellbauschraube
   netz: { color: '#5f7f9a', metalness: 0.2, roughness: 0.6 },
 }
 const ROLLE_OBERFLAECHE = {
+  GKP: 'gipskarton', GKS: 'schwarz',
   DST: 'dachstein', OGS: 'dachstein', FST: 'dachstein', FES: 'dachstein',
   RIN: 'anthrazit', RVB: 'anthrazit', REN: 'anthrazit', RST: 'anthrazit', FAR: 'anthrazit', TBL: 'anthrazit', RHT: 'anthrazit', FRS: 'anthrazit',
   TKM: 'kunststoff', LFR: 'kunststoff', LGT: 'gitter', SKL: 'edelstahl', OSS: 'edelstahl', FKL: 'edelstahl', FLH: 'edelstahl',
   // Haustechnik Teil 1: Rohre durch Bodenplatte, Decke und Dach
-  GLR: 'kg', GLB: 'kg', GLA: 'kg', SRR: 'kg', SRB: 'kg', HEF: 'kunststoff', SLR: 'kunststoff', MAN: 'dichtband', DUA: 'kunststoff', DUS: 'kunststoff', DUR: 'dachstein',
+  GLR: 'kg', GLB: 'kg', GLA: 'kg', SRR: 'kg', SRB: 'kg', HEF: 'kunststoff', SLR: 'kunststoff', ABR: 'kunststoff', ABF: 'kunststoff', TWR: 'weiss', TWF: 'kunststoff', TWH: 'latte', TWZ: 'latte', VWH: 'latte', VWE: 'bunt', VWF: 'kunststoff', DUL: 'kunststoff', DUF: 'kunststoff', MAN: 'dichtband', DUA: 'kunststoff', DUS: 'kunststoff', DUR: 'dachstein',
   // Fenster/Türen (M3)
   FEN: 'weiss', FFL: 'weiss', HST: 'weiss', HSF: 'weiss', FGL: 'glas', HSG: 'glas', HTU: 'haustuer', HTB: 'haustuer', TWV: 'verzinkt', FBK: 'douglasie',
   FMB: 'dichtband', FBD: 'dichtband', DBA: 'dichtband', FSR: 'verzinkt', FKZ: 'kunststoff', TSP: 'einstand', FBA: 'alu',
@@ -55,7 +65,11 @@ const ROLLE_OBERFLAECHE = {
   GRN: 'netz', // Dachfang-Schutzwand
   FLP: 'alu', FLV: 'verzinkt', FEV: 'edelstahl', FSS: 'edelstahl',
 }
-export const oberflaeche = (b) => OBERFLAECHE[ROLLE_OBERFLAECHE[b.rolle] || 'verzinkt']
+const MATERIAL_OBERFLAECHE = [[/^GKBI/, 'gipsbad'], [/^SCH-GK/, 'schwarz'], [/^ISO-.*-ROT$/, 'isorot'], [/^ISO-.*-BLAU$/, 'isoblau'], [/^FF-(WW|UEB|UEW)-/, 'messing']]
+export const oberflaeche = (b) => OBERFLAECHE[(MATERIAL_OBERFLAECHE.find(([r]) => r.test(b.material || '')) || [])[1] || ROLLE_OBERFLAECHE[b.rolle] || 'verzinkt']
+
+/** Revit-Material einzelner Körper einer Familie (Geberit-Elemente: Rahmen, Spülkasten, Rohre, Schrauben) */
+const KOERPER_FARBE = { 'HSB Duofix blau': 'duofix', 'HSB Kunststoff grau': 'grau', 'HSB Kunststoff weiß': 'weiss', 'HSB Kunststoff schwarz': 'kunststoff', 'HSB Stahl verzinkt': 'verzinkt', 'HSB Messing': 'messing' }
 
 /** Dreiecke umdrehen, falls eine Lage-Basis gespiegelt ist (sonst wären die Flächen innen) */
 export function fixWinding(g, m) {
@@ -181,6 +195,11 @@ function rohrGeometry({ rohr, d, wand, radius = 0 }) {
     pfad.add(new THREE.LineCurve3(von, e)); pfad.add(new THREE.QuadraticBezierCurve3(e, p[i], f)); von = f
   }
   const n = radius ? 90 : 1, out = [new THREE.TubeGeometry(pfad, n, d / 2, 28, false)]
+  if (wand) { // Innenseite, sonst schaut man durch offene Muffen hindurch
+    const g = new THREE.TubeGeometry(pfad, n, d / 2 - wand, 28, false), i = g.index
+    for (let j = 0; j < i.count; j += 3) { const a = i.getX(j + 1); i.setX(j + 1, i.getX(j + 2)); i.setX(j + 2, a) }
+    out.push(g)
+  }
   const enden = [[p[0], p[1]], [p[p.length - 1], p[p.length - 2]]]
   for (const [q, innen] of enden) {
     const g = wand ? new THREE.RingGeometry(d / 2 - wand, d / 2, 28) : new THREE.CircleGeometry(d / 2, 28)
@@ -194,17 +213,30 @@ function rohrGeometry({ rohr, d, wand, radius = 0 }) {
  * Bauteilfamilie (biy-revit-tools rules/familien.json, im Export unter `familien`): dieselbe Beschreibung, aus der die
  * Revit-Familie entsteht, mit Löchern, Rippen und Rundungen. Rückgabe in m, Achsen der Familie (x, y, z).
  */
-export function familieGeometry(fam, grob = 0) {
-  const gs = []
-  for (const k of fam.koerper) {
+export function familieGeometry(fam, grob = 0, streck = 1) {
+  const gs = [], bunt = fam.koerper.some((q) => q.material), farben = []
+  for (const q of fam.koerper) {
+    if (bunt) while (farben.length < gs.length) farben.push(farben.naechste)
+    farben.naechste = q.material || fam.material
+    // Körper mit `fest` (Rohrmuffe) behält sein Maß, wenn das Rohr auf Länge gestreckt wird
+    const k = q.fest && q.rohr && streck !== 1 ? { ...q, rohr: q.rohr.map(([x, y, z]) => [x, y / streck, z]) } : q
     if (k.rohr) { gs.push(...rohrGeometry(k)); continue }
     const shape = rundeKontur(grob ? vereinfacht(k.kontur, grob) : k.kontur, k.radius)
     for (const [x, y, d] of k.loecher || []) shape.holes.push(new THREE.Path().absarc(x, y, d / 2, 0, Math.PI * 2, true))
+    for (const [x0, y0, x1, y1] of k.fenster || []) shape.holes.push(new THREE.Path([[x0, y0], [x0, y1], [x1, y1], [x1, y0]].map((q) => new THREE.Vector2(...q))))
     const g = new THREE.ExtrudeGeometry(shape, { depth: k.dicke, bevelEnabled: false, curveSegments: 10 })
     const x = new THREE.Vector3(...k.x), y = new THREE.Vector3(...k.y), z = x.clone().cross(y)
     g.applyMatrix4(new THREE.Matrix4().makeBasis(x, y, z).setPosition(...k.o))
     g.deleteAttribute('uv')
     gs.push(g.index ? g.toNonIndexed() : g)
+  }
+  if (bunt) {
+    while (farben.length < gs.length) farben.push(farben.naechste)
+    gs.forEach((g, i) => {
+      const c = new THREE.Color(OBERFLAECHE[KOERPER_FARBE[farben[i]] || 'duofix'].color), n = g.attributes.position.count, w = new Float32Array(n * 3)
+      for (let j = 0; j < n; j++) c.toArray(w, j * 3)
+      g.setAttribute('color', new THREE.BufferAttribute(w, 3))
+    })
   }
   const g = mergeGeometries(gs, false)
   g.scale(MM, MM, MM)
@@ -215,20 +247,26 @@ export function familieGeometry(fam, grob = 0) {
 /**
  * Familie an ihrer Stelle im Haus: `bauteil.familie` = {typ, ursprung, x, y, z} oder für Reihen gleicher Teile (Dachsteine,
  * Rinnenhalter) {typ, orte: [[typ, ursprung(3), x(3), y(3), z(3)], …]}. `nur` = Nummern der Einzelteile.
+ * `halb` = nur das Unterteil ('unten') oder ein abnehmbares Teil: 'deckel' (Vorderteil der Rohrschelle) oder das benannte
+ * Stück (`deckel: 'fuss'` am Geberit-Element).
  */
+export const HALB = /^(unten|deckel|fuss|schraube|bolzen)$/
+export const stueckKoerper = (fam, halb) => fam.koerper.filter((k) => (halb === 'unten' ? !k.deckel : halb === 'deckel' ? k.deckel === true : k.deckel === halb))
 const vorlagen = new WeakMap()
-export function familieImHaus(b, exp, nur) {
+export function familieImHaus(b, exp, nur, halb) {
   const f = b.familie
   if (!f || !exp.familien) return null
   const viele = f.orte && f.orte.length > 12
   const orte = f.orte ? f.orte.filter((_, i) => !nur || nur.includes(i)) : [[f.typ, ...f.ursprung, ...f.x, ...f.y, ...f.z]]
   const gs = []
   for (const o of orte) {
-    const fam = exp.familien[o[0]]
-    if (!fam) return null
+    const ganz = exp.familien[o[0]]
+    if (!ganz) return null
+    const fam = halb ? { material: ganz.material, koerper: stueckKoerper(ganz, halb) } : ganz
     if (!vorlagen.has(fam)) vorlagen.set(fam, {})
-    const v = vorlagen.get(fam), key = viele ? 'grob' : 'fein'
-    if (!v[key]) v[key] = familieGeometry(fam, viele ? 1.2 : 0)
+    const streck = fam.koerper.some((k) => k.fest) ? Math.hypot(...o.slice(7, 10)) : 1
+    const v = vorlagen.get(fam), key = `${viele ? 'grob' : 'fein'}${streck === 1 ? '' : streck}`
+    if (!v[key]) v[key] = familieGeometry(fam, viele ? 1.2 : 0, streck)
     const g = v[key].clone()
     g.applyMatrix4(new THREE.Matrix4().makeBasis(Rdir(o.slice(4, 7)), Rdir(o.slice(7, 10)), Rdir(o.slice(10, 13))).setPosition(R(o.slice(1, 4))))
     gs.push(g)

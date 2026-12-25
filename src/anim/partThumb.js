@@ -54,6 +54,8 @@ function stift(add, mat, d, L, m) {
   return add(g, m)
 }
 
+const flaeche = (b) => { const { bunt, ...o } = oberflaeche(b); return new THREE.MeshStandardMaterial({ ...o, vertexColors: !!bunt, side: THREE.DoubleSide }) }
+
 /** Kurzform des Bauteils für die Kachel: lange Hölzer gekürzt, Platten in Proportion verkleinert */
 function buildObject(b) {
   const art = b.bauteilart || '', mat = b.material || ''
@@ -63,7 +65,7 @@ function buildObject(b) {
 
   const stahl = () => new THREE.MeshStandardMaterial({ color: 0xc3c9ce, metalness: 0.35, roughness: 0.38, side: THREE.DoubleSide })
   if (b.familie && b.familie.koerper) { // Bauteilfamilie: echtes Lochbild
-    add(familieGeometry(b.familie), art === 'Winkelverbinder' ? stahl() : new THREE.MeshStandardMaterial({ ...oberflaeche(b), side: THREE.DoubleSide }))
+    add(familieGeometry(b.familie), art === 'Winkelverbinder' ? stahl() : flaeche(b))
     grp.children[0].rotation.x = -Math.PI / 2 // z der Familie nach oben
     grp.rotation.set(0.5, -0.75, 0)
     return { grp, disp }
@@ -80,7 +82,7 @@ function buildObject(b) {
     const sz = pg ? pg.geo.boundingBox.getSize(new THREE.Vector3()).toArray().sort((x, y) => y - x) : [1, 0]
     if (pg && (sz[1] > sz[0] * 0.1 || art === 'Gerüst')) { // ganze Reihen (Halter, Klammern) wären nur Punkte
       pg.geo.center()
-      add(pg.geo, new THREE.MeshStandardMaterial({ ...oberflaeche(b), side: THREE.DoubleSide }))
+      add(pg.geo, flaeche(b))
       grp.rotation.set(0.45, -0.6, 0)
       return { grp, disp }
     }

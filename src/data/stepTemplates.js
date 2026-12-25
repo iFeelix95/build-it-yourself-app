@@ -265,20 +265,20 @@ export const stepTemplatesV4 = {
   'wand.gk_seite1': {
     focus: 'Innenausbau',
     time: '30 min bei 2 Personen',
-    text: 'Nach der Abnahme der Leitungen wird die erste Seite der Innenwand mit {n:Beplankung} Gipskartonplatten geschlossen.',
-    notes: ['Die Montagediagonale sitzt auf der anderen Seite und bleibt noch.'],
+    text: 'Die erste Seite der Innenwand bekommt {n:Beplankung} stehende Gipskartonplatten. Die andere Seite bleibt offen, von dort kommen Leitungen und Dämmung hinein.',
+    notes: ['Platten flach und trocken lagern, nicht an die Wand lehnen.', 'Keine Schraube ins Rähm: Die Decke biegt sich später ein wenig durch.'],
   },
   'wand.daemmung_hohlraum': {
     focus: 'Schallschutz',
     time: '20 min bei 1 Person',
-    text: 'Von der offenen Seite wird Mineralwolle in den Hohlraum gesetzt, um die Leitungen herum.',
+    text: 'Wenn die Leitungen abgenommen sind, wird von der offenen Seite Mineralwolle in den Hohlraum geklemmt. Sie dämmt den Schall zwischen den Räumen.',
     notes: ['Dosen und Leitungen nicht eindrücken.'],
   },
   'wand.schliessen': {
     focus: 'Abschluss',
     time: '30 min bei 2 Personen',
-    text: 'Zum Schluss wird die Wand mit {n:Beplankung} Gipskarton geschlossen. Bei Innenwänden vorher die Montagediagonale abnehmen.',
-    notes: ['Nur nach abgenommener Rohinstallation.'],
+    text: 'Zum Schluss wird die Wand mit {n:Beplankung} Gipskartonplatten geschlossen.',
+    notes: ['Nur nach abgenommener Rohinstallation.', 'Gespachtelt wird erst, wenn der Estrich trocken ist.'],
   },
 }
 

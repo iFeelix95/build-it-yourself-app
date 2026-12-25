@@ -8,6 +8,7 @@ import { C } from './roofPlan.js'
 import { bild, liste, stapel, tabelle } from './bauBild.js'
 import { wandLokal } from './regieHilfe.js'
 import { alsStab, hatWandRegie } from './wandRegie.js'
+import { plattenVon, wandSeite } from './gkRegie.js'
 
 const WOLLE = ['#ecdf8e', '#a8973c'], HFU = ['#a9764a', '#5b3a1f'], OSBF = ['#e3bf85', C.jetztRand], BAND = ['#4a86c5', '#1d3f63'], STAHL = ['#8d9ba7', '#36424d'], BETON = '#dcd8d2'
 const STAENDER = ['ES', 'AS', 'ST', 'KS'], HOLZ = [...STAENDER, 'BP', 'TP', 'TR', 'HD', 'SL', 'CT', 'CB', 'QR']
@@ -344,7 +345,76 @@ function osbInnen(w, step, exp) {
   ])
 }
 
-const BLATT = { 'wand.vormontage': vormontage, 'wand.aufrichten': aufrichten, 'wand.befestigen': befestigen, 'wand.wetterschutz': holzfaser, 'wand.daemmung_klemmfilz': daemmung, 'wand.osb_innen': osbInnen }
+/* ── Innenwand 09 und 11: Gipskarton ── */
+const GK = (b) => (/^GKBI/.test(b.material) ? ['#c3d8bb', '#4d6b45'] : ['#f0ece2', '#8b8478'])
+function gipskarton(w, step, exp) {
+  const { P, V, b, lang, tief, H } = w, o = [], g = plattenVon(w, step), { S, folge, staender, dicke, vorn } = g, X = g.X, e = folge[0], uk = e.z0, ok = e.z1
+  const ansicht = vorn ? V.innen : V.aussen, rand = (x0, z0, x1, z1) => (vorn ? [x0, z0, x1, z1] : [x0 - lang, z0, x1 - lang, z1])
+  const holz = w.bis(...HOLZ), pl = folge.map((q) => q.b), farbe = GK(e.b), alt = w.bis('GKP').filter((q) => q.b.schritt !== step.id), wolle = w.bis('DGF'), alle = folge.reduce((a, q) => a + q.s.b.familie.orte.length, 0), roh = -15
+  const okff = 175 // Oberkante Fertigfußboden über Unterkante Schwelle (tga-plan)
+  return fertig(step, o, [
+    ['Verlegeplan', (y, nr) => {
+      const k = bild(o, exp, { nr, t: `${w.modul}, ${g.seite2 ? 'zweite' : 'erste'} Seite: ${folge.length} Platten stehend`, sub: 'So steht ihr davor. Die Nummern sind die Reihenfolge, gestrichelt sind die Ständer dahinter.', y, ansicht, f: rand(-60, -40, lang + 60, H + 40), w: 860, h: 780, x: 150 })
+      k.zeichne(b(holz)).zeichne(pl, { farbe }).zeichne(folge.map((q) => q.s.b), { farbe: ['#36424d', '#36424d'], kreise: true })
+      staender.forEach((q) => { k.schnur(S(q.x0, dicke, uk), S(q.x0, dicke, ok), { farbe: '#a79c90', w: 1.4, strich: '7 7' }); k.schnur(S(q.x1, dicke, uk), S(q.x1, dicke, ok), { farbe: '#a79c90', w: 1.4, strich: '7 7' }) })
+      folge.forEach((q) => { k.nr(S(q.x + (q.br > 700 ? 150 : 0), dicke, 1400), q.nr, { r: 20, fill: q.nr === 1 ? AKZENT : undefined }); k.mass(S(q.x0, dicke, H), S(q.x1, dicke, H), cm2(q.br), { ab: 30, g: 17 }) })
+      k.mass(S(0, dicke, uk), S(0, dicke, ok), cm(ok - uk), { ab: 30 })
+      const ax = [0, ...staender.slice(1, -1).map((q) => q.x), lang]; for (let i = 1; i < ax.length; i++) k.mass(S(ax[i - 1], dicke, 0), S(ax[i], dicke, 0), cm2(ax[i] - ax[i - 1]), { ab: -30, seite: -1, g: 16 })
+      const t = tabelle(o, k.x1 + 80, k.y0 + 20, 'Zuschnitt', [['Platte', 90], ['Teil', 70], ['Breite', 130, 'end'], ['Höhe', 120, 'end']], folge.map((q) => [String(q.nr), q.b.buchstabe, `${cm2(q.br)} cm`, `${cm(ok - uk)} cm`]), { g: 19, zh: 32 })
+      liste(o, k.x1 + 86, t + 50, 'Regeln', [`${alle} Schrauben 3,9 × 35 (${e.s.b.buchstabe})`, ['Stöße sitzen genau auf der', 'Ständermitte'], ['Schnittkanten kommen in die', 'Raumecken, nie an den Stoß'], ...(g.seite2 ? [['Stöße liegen auf anderen Ständern', 'als auf der ersten Seite']] : []), ['Platten nicht in der Höhe kürzen']])
+      return k.y1 + 70
+    }],
+    ['Schnitte', (y, nr) => {
+      const q = folge.find((f) => Math.abs((e.x0 < 5 ? e.x1 : e.x0) - (e.x0 < 5 ? f.x0 : f.x1)) < 2) || e, x = e.x0 < 5 ? e.x1 : e.x0, zh = e.reihen[0].find((k0) => k0.p[2] > 900).p[2], U = X(x)
+      const k = bild(o, exp, { nr, t: 'Stoß auf dem Ständer', sub: `Waagerecht geschnitten, ${vorn ? 'ihr steht unten' : 'ihr steht oben'}. Maße in cm.`, y, ansicht: V.oben, f: vorn ? [U - 110, -tief - 45, U + 110, 30] : [U - 110, -tief - 18, U + 110, 45], w: 640, h: 520, x: 110 })
+      k.zeichne(b(alt), { schnitt: zh, farbe: alt.length ? GK(alt[0].b) : farbe }).zeichne(b(wolle), { schnitt: zh, farbe: WOLLE }).zeichne(b(holz), { schnitt: zh, farbe: ['#ecd0a0', C.jetztRand] }).zeichne(pl, { schnitt: zh, farbe }).zeichne([e.s.b, q.s.b], { schnitt: zh, farbe: ['#36424d', '#1d252c'], tol: 12 })
+      const st = staender.find((f) => Math.abs(f.x - x) < 3), xs = [e, q].map((f) => f.reihen.map((r) => r[0].p[0]).sort((a, c) => Math.abs(a - x) - Math.abs(c - x))[0])
+      k.mass(S(st.x0, -tief, zh), S(st.x1, -tief, zh), `${cm(st.x1 - st.x0)}  Ständer`, { ab: vorn ? 26 : -64, seite: vorn ? 1 : -1 })
+      k.mass(S(xs[0], dicke, zh), S(x, dicke, zh), cm(Math.abs(x - xs[0])), { ab: vorn ? -34 : 34, seite: vorn ? -1 : 1 }).mass(S(x, dicke, zh), S(xs[1], dicke, zh), cm(Math.abs(xs[1] - x)), { ab: vorn ? -34 : 34, seite: vorn ? -1 : 1 })
+      k.label(P(U - 70, tief / 2, zh), wolle.length && g.seite2 ? 'Mineralwolle' : 'offenes Feld', { g: 17 }).label(P(U, tief / 2, zh), 'Ständer', { g: 17 })
+      const fx = 940, zu = X(lang * 0.3), fo = neben(o, exp, { t: 'Unterkante auf Klötzen', sub: vorn ? 'Senkrecht geschnitten, ihr steht rechts.' : 'Senkrecht geschnitten, ihr steht links.', tx: fx, y, ansicht: V.quer, f: vorn ? [-30, -90, tief + 150, 330] : [-150, -90, tief + 30, 330], w: 440, h: 620, x: fx, oben: 60 }), a = { schnitt: -zu }
+      flaeche(o, fo, [P(zu, -150, roh), P(zu, tief + 150, roh), P(zu, tief + 150, -90), P(zu, -150, -90)], BETON, '#8f8a83', 1.6)
+      fo.zeichne(w.umfeld('QMB'), { ...a, farbe: ['#b7b2aa', '#77726a'] }).zeichne(b(w.bis('BP')), { ...a, farbe: ['#ecd0a0', C.jetztRand] }).zeichne(b(wolle), { ...a, farbe: WOLLE }).zeichne(b(alt), { ...a, farbe: alt.length ? GK(alt[0].b) : farbe }).zeichne(pl, { ...a, farbe })
+      fo.schnur(S(X(zu), dicke, okff), S(X(zu), 145, okff), { w: 2.4 }).label(S(X(zu), 85, okff), 'später Fußboden', { dy: -14, g: 16, farbe: '#1d5fa8' })
+      fo.mass(S(X(zu), 42, roh), S(X(zu), 42, uk), cm(uk - roh), { ab: 0 })
+      fo.label(P(zu, tief / 2, 40), 'Schwelle', { g: 16 }).label(P(zu, tief / 2, 120), 'Schwelle', { g: 16 }).label(P(zu, tief / 2, -60), 'Bodenplatte', { g: 16 })
+      return Math.max(k.y1, fo.y1) + 60
+    }],
+    ['Schrauben', (y, nr) => {
+      const q = [...folge].sort((p, r) => r.br - p.br)[0], k = bild(o, exp, { nr, t: `Schrauben in Platte ${q.nr}`, sub: 'Gezeigt ist das untere Stück. Nach oben geht es genauso weiter.', y, ansicht, f: rand(q.x0 - 20, uk - 20, q.x1 + 20, uk + 900), w: 820, h: 640, x: 170 })
+      k.zeichne([q.b], { farbe }).zeichne([q.s.b], { farbe: ['#36424d', '#1d252c'], kreise: true })
+      staender.filter((f) => f.x > q.x0 - 5 && f.x < q.x1 + 5).forEach((f) => k.schnur(S(f.x, dicke, uk), S(f.x, dicke, uk + 900), { farbe: '#a79c90', w: 1.6, strich: '9 7' }))
+      const l = q.reihen[0]; k.mass(S(q.x0, dicke, uk), S(q.x0, dicke, l[0].p[2]), cm(l[0].p[2] - uk), { ab: 30 }).mass(S(q.x0, dicke, l[0].p[2]), S(q.x0, dicke, l[1].p[2]), cm(l[1].p[2] - l[0].p[2]), { ab: 30 }).mass(S(q.x0, dicke, l[1].p[2]), S(q.x0, dicke, l[2].p[2]), cm(l[2].p[2] - l[1].p[2]), { ab: 30 })
+      const xs = q.reihen.map((r) => r[0].p[0]); for (let i = 1; i < xs.length; i++) k.mass(S(xs[i - 1], dicke, uk), S(xs[i], dicke, uk), cm(xs[i] - xs[i - 1]), { ab: -30, seite: -1, g: 16 })
+      liste(o, k.x1 + 100, k.y0 + 30, 'Fertig, wenn', [`je Ständer ${l.length} Schrauben, höchstens 25 cm Abstand`, 'von der Plattenmitte nach außen geschraubt', ['kein Kopf steht vor und kein', 'Karton ist gerissen'], 'keine Schraube im Rähm', 'keine Lücke am Stoß', 'Klötze wieder herausgezogen', ...(g.seite2 ? [['noch nicht gespachtelt: erst muss', 'der Estrich trocken sein']] : [['andere Seite offen gelassen']])], { haken: true })
+      return k.y1 + 60
+    }],
+  ])
+}
+
+/* ── Innenwand 10: Mineralwolle im Hohlraum ── */
+function hohlraum(w, step, exp) {
+  const { P, V, im, b, lang, tief, H } = w, o = [], erste = w.bis('GKP')[0], vorn = !erste || erste.s0 < tief / 2, S = wandSeite(w, vorn), f = im('DGF').map(S.lage).sort((p, q) => p.x - q.x), holz = w.bis(...HOLZ), gk = w.bis('GKP')
+  return fertig(step, o, [
+    ['Plan', (y, nr) => {
+      const k = bild(o, exp, { nr, t: `${w.modul}, offene Seite: ${f.length} Felder`, sub: 'Nummern wie in der Zuschnittliste.', y, ansicht: vorn ? V.innen : V.aussen, f: vorn ? [-60, -40, lang + 60, H + 40] : [-lang - 60, -40, 60, H + 40], w: 860, h: 760, x: 120 })
+      k.zeichne(b(f), { farbe: WOLLE }).zeichne(b(holz))
+      f.forEach((q, i) => { k.nr(S.S(q.x, 0, q.z0 + (q.z1 - q.z0) * 0.5), i + 1, { r: 18 }); k.mass(S.S(q.x0, 0, 0), S.S(q.x1, 0, 0), cm(q.br), { ab: -28, seite: -1, g: 16 }) })
+      const e = tabelle(o, k.x1 + 80, k.y0 + 20, 'Mineralwolle zuschneiden', [['Feld', 70], ['Feld lichte', 190, 'end'], ['Zuschnitt', 200, 'end']], f.map((q, i) => [String(i + 1), `${cm(q.br)} × ${cm(q.z1 - q.z0)}`, `${cm(q.br + 10)} × ${cm(q.z1 - q.z0 + 10)}`]), { g: 19, zh: 32 })
+      text(o, k.x1 + 86, e + 24, `alles ${cm(tief)} cm dick, 1 cm Übermaß ist eingerechnet`, { g: 17 })
+      return k.y1 + 70
+    }],
+    ['Schnitt', (y, nr) => {
+      const zh = 1200, k = bild(o, exp, { nr, t: 'Waagerechter Schnitt: so sitzt die Wolle', sub: `Sie füllt das Feld ganz und liegt hinten am Gipskarton an. Ihr steht ${vorn ? 'unten' : 'oben'}.`, y, ansicht: V.oben, f: [-40, -tief - 50, Math.min(lang, 1500), 50], w: 1380, h: 340, x: 110 })
+      k.zeichne(b(f), { schnitt: zh, farbe: WOLLE }).zeichne(b(holz), { schnitt: zh, farbe: ['#dfb778', C.jetztRand] }).zeichne(b(gk), { schnitt: zh, farbe: gk.length ? GK(gk[0].b) : WOLLE })
+      k.mass(P(0, 0, zh), P(0, tief, zh), cm(tief), { ab: 26 })
+      return liste(o, 110, k.y1 + 90, 'Prüfen, bevor die Wand zugeht', ['Leitungen fotografiert und abgenommen', 'kein Spalt an Ständern, Schwelle und Rähm', 'nichts steht über, nichts ist gestaucht', 'Wolle ist trocken'], { haken: true }) + 10
+    }],
+  ])
+}
+
+const BLATT = {
+  'wand.gk_seite1': gipskarton, 'wand.schliessen': gipskarton, 'wand.daemmung_hohlraum': hohlraum, 'wand.vormontage': vormontage, 'wand.aufrichten': aufrichten, 'wand.befestigen': befestigen, 'wand.wetterschutz': holzfaser, 'wand.daemmung_klemmfilz': daemmung, 'wand.osb_innen': osbInnen }
 
 /** Zeichenblatt eines Wandschritts oder null (dann zeichnet planSvg) */
 export function wandBlatt({ id }, exp, modul) {

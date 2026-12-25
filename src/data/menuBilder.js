@@ -47,12 +47,14 @@ const ABSCHNITT_BILD = {
   dach: ['/landing/haus-fertig-1200.jpg', '42% center'], // ältere Exporte: Decke und Dach in einem Abschnitt
   huelle: ['/landing/haus-fertig-1200.jpg', '75% center'],
   leitungen: ['/menu/leitungen.jpg'],
+  leitungen_iw: ['/menu/leitungen.jpg'],
   daemmung_aw: ['/menu/daemmung.jpg'],
   luftdicht: ['/menu/luftdicht.jpg'],
   installationsebene: ['/menu/install.jpg'],
   gk_seite1: ['/menu/gk1.jpg'],
   daemmung_innen: ['/menu/daemmungiw.jpg'],
   schliessen: ['/menu/schliessen.jpg'],
+  vorwand_bad: ['/menu/leitungen.jpg', '30% center'],
 }
 
 /** Kartenbild je von Hand gepflegtem Modul (id) */

@@ -6,6 +6,7 @@
  */
 import { cm } from './stepPlan.js'
 import { cm2, raender, wandLokal } from './regieHilfe.js'
+import { GK_SCHRITT, gipskartonSeite, hohlraum } from './gkRegie.js'
 
 /** Wände mit Drehbuch: alle (Abnahme 23.12.2026). Voraussetzung ist ein Export mit Unterleghölzern (ULH), siehe hatWandRegie */
 export const WAND_REGIE = /^W\d+$/
@@ -17,8 +18,10 @@ export function alsStab(b) {
   return { ...b, teile: { zyl: [[...o, ...o.map((v, i) => v + x[i] * b.laenge), b.b]] }, lage: undefined }
 }
 
-export const wandSchritte = (exp, modul) => exp.schritte.filter((s) => s.modul === modul && BUCH[s.vorlage]).sort((a, b) => (a.lfd ?? 0) - (b.lfd ?? 0))
-export const hatWandRegie = (exp, s) => WAND_REGIE.test(s.modul) && !!BUCH[s.vorlage] && exp.bauteile.some((b) => b.modul === s.modul && b.rolle === 'ULH')
+/** Gipskarton-Schritte nur dort, wo die Platten schon als Bauteile im Modell stehen */
+const geplant = (exp, s) => !!BUCH[s.vorlage] && (!GK_SCHRITT.test(s.vorlage) || exp.bauteile.some((b) => b.modul === s.modul && b.rolle === 'GKP'))
+export const wandSchritte = (exp, modul) => exp.schritte.filter((s) => s.modul === modul && geplant(exp, s)).sort((a, b) => (a.lfd ?? 0) - (b.lfd ?? 0))
+export const hatWandRegie = (exp, s) => WAND_REGIE.test(s.modul) && geplant(exp, s) && exp.bauteile.some((b) => b.modul === s.modul && b.rolle === 'ULH')
 
 export function wandRegie(step, exp, modul, stab = alsStab) {
   const f = BUCH[step.vorlage], w0 = f && wandLokal(exp, modul)
@@ -278,6 +281,9 @@ function aufrichten(w, im, step) {
   const seite = { pos: P(-5200, 3900, 2200), ziel: P(lang * 0.4, 1300, 1000) }
   const b1 = sb[0], z1 = b1.b.teile.zyl[0], q1 = w.Q(z1), kapS = bp[0].u0 + 0
   const hinten = stw[0].s0 < -300, boden = w.aw ? GEL : OK, fuss = (q) => (hinten ? q.s0 + 100 : q.s1 - 80)
+  // Sägeschnitt unten in der Schwelle (Export: aussparungen), nur an der Wand vor der Dusche
+  const mitKerbe = bp.map((q) => q.b).find((b) => b.lage && b.aussparungen && b.aussparungen.length), ks = mitKerbe && mitKerbe.aussparungen[0]
+  const kerbe = ks && { ...ks, an: mitKerbe.lage.ursprung.map((c, i) => c + mitKerbe.lage.x[i] * (ks.u0 + ks.u1) / 2 + mitKerbe.lage.y[i] * ks.v1 + mitKerbe.lage.z[i] * mitKerbe.h) }
   const a0 = anb.b.teile.quader.map((_, i) => i)
   const kap = [{
     titel: 'Überblick', dauer: 5, kamera: seite, farbig: alt,
@@ -285,9 +291,9 @@ function aufrichten(w, im, step) {
     fahnen: [{ an: P(Math.min(lang * 0.3, bp[0].u1 - 40), tief / 2, 0), text: 'Platz der unteren Schwelle', dx: -90, dy: 100 }, { an: L(lang * 0.5, 0, H), text: 'Hier wird angehoben', dx: 60, dy: -90 }],
   }, {
     titel: 'Untere Schwelle legen', dauer: 6, kamera: { pos: P(-1200, -1500, 950), ziel: P(420, 90, 20) }, farbig: alt,
-    text: `Die untere Schwelle (${bp[0].b.buchstabe}) auf Sperrbahn und Ausgleichsklötze an die Risslinie legen. Sie liegt auf jedem Klotz satt auf.`,
+    text: `Die untere Schwelle (${bp[0].b.buchstabe}) auf Sperrbahn und Ausgleichsklötze an die Risslinie legen. Sie liegt auf jedem Klotz satt auf.${kerbe ? ` Vorher die Aussparung für das Duschrohr sägen: ${cm(kerbe.u1 - kerbe.u0)} cm breit, ${cm(kerbe.v1)} cm hoch, ${cm(kerbe.u0)} cm vom Ende.` : ''}`,
     bewegungen: bp.map((q, i) => ({ b: q.b, start: 0.5 + i * 1.1, dauer: 1.1, von: richt(0, -500, 250) })),
-    fahnen: [{ an: P(Math.min(420, bp[0].u1 - 20), tief + 15, -2), text: 'Sperrbahn', dx: 150, dy: -40, ab: 1.8 }, { an: P(40, 45, -9), text: 'Ausgleichsklotz unter jedem Ständer', dx: -70, dy: 100, ab: 1.8 }],
+    fahnen: [{ an: P(Math.min(420, bp[0].u1 - 20), tief + 15, -2), text: 'Sperrbahn', dx: 150, dy: -40, ab: 1.8 }, { an: P(40, 45, -9), text: 'Ausgleichsklotz unter jedem Ständer', dx: -70, dy: 100, ab: 1.8 }, ...(kerbe ? [{ an: kerbe.an, text: 'Aussparung für das Duschrohr', dx: -190, dy: 50, ab: 2.4 }] : [])],
   }, {
     titel: 'Betonschraube versenken', dauer: 8, kamera: { pos: P(q1[0] + 420, -520, 360), ziel: P(q1[0] + 20, tief / 2, 0) }, farbig: alt,
     text: `Mit dem 30er Forstnerbohrer 1,2 cm tief ansenken, durch die Schwelle in den Beton bohren, Loch ausblasen, Betonschraube (${b1.b.buchstabe}) eindrehen. Ihr Kopf darf nicht herausstehen, sonst liegt der Rahmen darauf.`,
@@ -604,4 +610,5 @@ function osbInnen(w, im) {
 const BUCH = {
   'wand.vormontage': vormontage, 'wand.aufrichten': aufrichten, 'wand.befestigen': befestigen, 'wand.wetterschutz': holzfaser,
   'wand.daemmung_klemmfilz': daemmung, 'wand.osb_innen': osbInnen,
+  'wand.gk_seite1': gipskartonSeite, 'wand.daemmung_hohlraum': hohlraum, 'wand.schliessen': gipskartonSeite,
 }

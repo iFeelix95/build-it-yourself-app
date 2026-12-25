@@ -6,6 +6,7 @@ import { blattBild, dachBlatt } from '../anim/dachPlaene'
 import { wandBlatt } from '../anim/wandPlaene'
 import { buildFacadePlan, facadeSvg } from '../anim/facadePlan'
 import { buildAnrissPlan, anrissSvg } from '../anim/anrissPlan'
+import { buildModulPlan } from '../anim/modulPlaene'
 import { wallGeometry } from '../data/biyExport'
 
 /**
@@ -19,6 +20,7 @@ export default function StepPlan({ source, stepId, Zoom, label, typ = 'wand' }) 
       if (typ === 'vorwand') return buildVorwandPlan(source.exp, stepId)
       if (typ === 'dach') return buildRoofPlan(source.exp, stepId)
       if (typ === 'fassade') return buildFacadePlan(source.exp, stepId)
+      if (typ === 'modul') return buildModulPlan(source.exp, stepId)
       if (typ === 'anriss') return buildAnrissPlan(source.exp, stepId)
       return buildStepPlan(source.exp, stepId, { geometry: wallGeometry })
     } catch (e) {
@@ -29,7 +31,7 @@ export default function StepPlan({ source, stepId, Zoom, label, typ = 'wand' }) 
   // Schritte mit eigenem Zeichenblatt: mehrere Bilder (Plan, Details), eins davon groß
   const blatt = useMemo(() => {
     try {
-      return plan && (plan.typ === 'dach' || plan.typ === 'anriss') ? dachBlatt(plan, source.exp) : plan && typ === 'wand' ? wandBlatt(plan.step, source.exp, source.modul) : null
+      return plan && ['dach', 'anriss', 'modul'].includes(plan.typ) ? dachBlatt(plan, source.exp) : plan && typ === 'wand' ? wandBlatt(plan.step, source.exp, source.modul) : null
     } catch (e) { // älterer Export ohne die neuen Bauteile: einfache Maßzeichnung statt leerer Seite
       console.error(e)
       return null
@@ -38,7 +40,7 @@ export default function StepPlan({ source, stepId, Zoom, label, typ = 'wand' }) 
   const [bild, setBild] = useState(0)
   useEffect(() => { setBild(0) }, [stepId])
   const nr = blatt ? Math.min(bild, blatt.bilder.length - 1) : 0
-  const svg = useMemo(() => (blatt ? blattBild(blatt, nr) : plan ? (plan.typ === 'vorwand' ? vorwandSvg(plan) : plan.typ === 'dach' ? roofSvg(plan) : plan.typ === 'fassade' ? facadeSvg(plan) : plan.typ === 'anriss' ? anrissSvg(plan) : planSvg(plan)) : null), [plan, blatt, nr])
+  const svg = useMemo(() => (blatt ? blattBild(blatt, nr) : plan && plan.typ !== 'modul' ? (plan.typ === 'vorwand' ? vorwandSvg(plan) : plan.typ === 'dach' ? roofSvg(plan) : plan.typ === 'fassade' ? facadeSvg(plan) : plan.typ === 'anriss' ? anrissSvg(plan) : planSvg(plan)) : null), [plan, blatt, nr])
   const src = svg ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) : null
   const vb = svg ? svg.match(/viewBox="[\d.]+ [\d.]+ ([\d.]+) ([\d.]+)"/) : null
   // Vollbild wie bei der Animation (ohne Fullscreen-API, z. B. iPhone: als Overlay)
@@ -79,7 +81,7 @@ export default function StepPlan({ source, stepId, Zoom, label, typ = 'wand' }) 
           {full ? '✕' : '⛶'}
         </button>
         <button type="button" className="sp-more" onClick={() => infoRef.current && infoRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-          {plan.typ === 'dach' || plan.typ === 'fassade' ? 'Maße, Verbinder und Zuschnitt ↓' : 'Anreißen und Zuschnitt ↓'}
+          {['dach', 'fassade', 'modul'].includes(plan.typ) ? 'Maße, Verbinder und Zuschnitt ↓' : 'Anreißen und Zuschnitt ↓'}
         </button>
       </div>
       <div className="sp-info" ref={infoRef}>

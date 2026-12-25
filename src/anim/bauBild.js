@@ -13,6 +13,19 @@ const kreuz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 /** Quader als Prisma; `achse` = Koordinate, entlang der extrudiert wird, wenn möglich (für saubere Schnitte) */
 const prisma = (o, e, i) => { const [a, b] = [0, 1, 2].filter((k) => k !== i).map((k) => e[k]); return { basis: [o, plus(o, a), plus(plus(o, a), b), plus(o, b)], dir: e[i] } }
 
+/** Rohrachse mit ausgerundeten Ecken */
+function bogen(p, radius) {
+  if (!radius || p.length < 3) return p
+  const out = [p[0]]
+  for (let i = 1; i < p.length - 1; i++) {
+    const v = [p[i - 1], p[i + 1]].map((q) => plus(q, p[i], -1)), l = v.map((q) => Math.hypot(...q)), [a, b] = v.map((q, j) => q.map((c) => c / l[j]))
+    const t = Math.min(radius * Math.tan((Math.PI - Math.acos(a[0] * b[0] + a[1] * b[1] + a[2] * b[2])) / 2), l[0] * 0.98, l[1] * 0.49)
+    const e = plus(p[i], a, t), f = plus(p[i], b, t)
+    for (let j = 0; j <= 8; j++) { const s = j / 8; out.push([0, 1, 2].map((n) => (1 - s) ** 2 * e[n] + 2 * s * (1 - s) * p[i][n] + s * s * f[n])) }
+  }
+  return [...out, p[p.length - 1]]
+}
+
 /** Körper eines Bauteils in Revit-mm: Prismen {basis, dir}, Stäbe {a, b, d}. `nur` = Nummern der Einzelteile */
 export function koerper(b, exp, { nur = null, achse = 0 } = {}) {
   if (b.profil) { const { von, bis, punkte } = b.profil; return [{ basis: punkte.map((p) => [von, p[0], p[1]]), dir: [bis - von, 0, 0] }] }
@@ -29,7 +42,12 @@ export function koerper(b, exp, { nur = null, achse = 0 } = {}) {
       const f = exp.familien[o[0]], ax = [o.slice(4, 7), o.slice(7, 10), o.slice(10, 13)]
       const richt = (v) => [0, 1, 2].map((i) => ax[0][i] * v[0] + ax[1][i] * v[1] + ax[2][i] * v[2]), w = (p) => plus(o.slice(1, 4), richt(p))
       for (const k of f.koerper) {
-        if (k.rohr) { for (let i = 1; i < k.rohr.length; i++) out.push({ a: w(k.rohr[i - 1]), b: w(k.rohr[i]), d: k.d, n }); continue }
+        if (k.rohr) {
+          const l = k.fest ? Math.hypot(...ax[1]) : 1, r = bogen(k.rohr, k.radius).map((q) => [q[0], q[1] / l, q[2]]) // feste Muffe streckt nicht mit
+          if (r.length > 2) { out.push({ pfad: r.map(w), a: w(r[0]), b: w(r[r.length - 1]), d: k.d, n }); continue }
+          for (let i = 1; i < r.length; i++) out.push({ a: w(r[i - 1]), b: w(r[i]), d: k.d, n })
+          continue
+        }
         out.push({ basis: k.kontur.map(([x, y]) => w(plus(plus(k.o, k.x, x), k.y, y))), dir: richt(kreuz(k.x, k.y).map((v) => v * k.dicke)), n })
       }
     })
@@ -82,9 +100,10 @@ function schnitt(k, p, c) {
 /** Farben je Materialgruppe: was in diesem Schritt dazukommt ist kräftig, alles andere blass */
 const METALL = ['#8d9ba7', '#36424d'], FARBE = {
   jetzt: { DST: ['#cf6f4d', '#6d2614'], OGS: ['#b9573a', '#6d2614'], FST: ['#cf6f4d', '#6d2614'], FES: ['#b9573a', '#6d2614'], HFT: ['#c9a25c', C.jetztRand], UDP: ['#d9b36a', C.jetztRand],
-    RIN: METALL, RVB: ['#5d6b77', '#26303a'], REN: ['#5d6b77', '#26303a'], RST: ['#5d6b77', '#26303a'], RHT: ['#4a78a8', '#1d3f63'], TBL: ['#4a78a8', '#1d3f63'], LGT: ['#4a78a8', '#1d3f63'], TKM: ['#444', '#111'], LFR: ['#4a78a8', '#1d3f63'], FLH: ['#4a78a8', '#1d3f63'], WRB: ['#4a78a8', '#1d3f63'], WV: METALL },
+    RIN: METALL, RVB: ['#5d6b77', '#26303a'], REN: ['#5d6b77', '#26303a'], RST: ['#5d6b77', '#26303a'], RHT: ['#4a78a8', '#1d3f63'], TBL: ['#4a78a8', '#1d3f63'], LGT: ['#4a78a8', '#1d3f63'], TKM: ['#444', '#111'], LFR: ['#4a78a8', '#1d3f63'], FLH: ['#4a78a8', '#1d3f63'], WRB: ['#4a78a8', '#1d3f63'], WV: METALL, MSC: METALL, RSC: METALL },
 }
-export const farbeVon = (b, art) => (art === 'jetzt' ? FARBE.jetzt[b.rolle] || [C.jetzt, C.jetztRand] : art === 'leise' ? ['#ece7df', '#c4bbae'] : /^W\d/.test(b.modul) ? ['#cfc7bb', C.wand] : [C.vorher, C.vorherRand])
+const TRINK = { 'ISO-20-4-BLAU': ['#7fa9d8', '#1d5fa8'], 'ISO-20-4-ROT': ['#e08a7d', '#a92f22'], 'FF-WW-20-RP12': ['#e2c06a', '#7d5f17'], 'KVH-C24-60x100': ['#e6d3b0', '#8a6a3c'], 'RSC-20': METALL, 'KVH-C24-60x80': ['#e6d3b0', '#8a6a3c'], 'GEB-DUOFIX-WC-112': ['#7fa9d8', '#1d4f86'], 'GEB-DUOFIX-WT-112': ['#7fa9d8', '#1d4f86'], 'GKBI-12.5': ['#cfe0c9', '#6f8f66'], 'RSC-50': METALL }
+export const farbeVon = (b, art) => (/^(TW|DU|VO)$/.test(b.modul) && !/^SCH/.test(b.material) ? TRINK[b.material] || (b.rolle === 'TWR' ? ['#ffffff', '#6d6d6d'] : ['#4a4f54', '#15181a']) : art === 'jetzt' ? FARBE.jetzt[b.rolle] || [C.jetzt, C.jetztRand] : art === 'leise' ? ['#ece7df', '#c4bbae'] : /^W\d/.test(b.modul) ? ['#cfc7bb', C.wand] : [C.vorher, C.vorherRand])
 
 let clipNr = 0
 /**
@@ -101,7 +120,7 @@ export function bild(o, exp, { nr, t, sub, y, x = M + 60, oben = 60, ansicht, f,
   const k = {
     ...r, s, p, auf, halo,
     /** Bauteile zeichnen: art 'jetzt' | 'vorher' | 'leise'; schnitt = Tiefe der Schnittebene (sonst Ansicht); farbe überschreibt */
-    zeichne(teile, { art = 'vorher', schnitt: c = null, nur = null, farbe = null, rand = 1.6, deck = 1, strich = '', vm = true, tol = 45 } = {}) {
+    zeichne(teile, { art = 'vorher', schnitt: c = null, nur = null, farbe = null, rand = 1.6, deck = 1, strich = '', vm = true, tol = 45, kreise = false } = {}) {
       const liste = []
       for (const b of teile) for (const q of koerper(b, exp, { nur, achse: ansicht.achse === 2 ? 0 : ansicht.achse })) {
         const [fi, ra] = farbe ? [].concat(farbe, C.jetztRand) : farbeVon(b, art)
@@ -111,6 +130,12 @@ export function bild(o, exp, { nr, t, sub, y, x = M + 60, oben = 60, ansicht, f,
           if (c != null && (Math.min(A[2], B[2]) > c + tol || Math.max(A[2], B[2]) < c - tol)) continue
           const l = Math.hypot(a[0] - e[0], a[1] - e[1]), d = Math.max(q.d * s, 2.4), rot = q.vm && b.bauteilart !== 'Gerüst' && q.d <= 20 // dicker = Rohr, kein Verbinder
           liste.push([1e6 + Math.max(A[2], B[2]), (z) => {
+            if (q.pfad) { // Bogen: ein Zug, sonst zerfällt die Rundung in Streifen
+              const zug = (farbe, w) => z.push(`<polyline points="${q.pfad.map((v) => p(v).map((c) => c.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${farbe}" stroke-width="${w.toFixed(1)}" stroke-linejoin="round"/>`)
+              zug(ra, d); if (d > 5) zug(fi, d - 3)
+              return
+            }
+            if (!rot && kreise && l <= 1) { kreis(z, a[0], a[1], d / 2, fi, ra, 1.6); return } // Rohr von vorn
             if (!rot) { if (l > 1) linie(z, a, e, { farbe: ra, w: d }); if (l > 1 && d > 5) linie(z, a, e, { farbe: fi, w: d - 3 }); return }
             const m = art === 'jetzt' ? C.vm : '#a79c90'
             if (l < 1.6 * d) { kreis(z, a[0], a[1], Math.max(d * 0.9, 4.5), m, '#fff', 1); return }
