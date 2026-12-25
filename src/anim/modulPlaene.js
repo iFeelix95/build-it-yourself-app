@@ -47,7 +47,7 @@ function anzeichnenBlatt(plan, exp) {
   const kante = (k, x, z0, z1) => k.schnur([x, a.y0, z0], [x, a.y0, z1], { farbe: C.linie, w: 3, strich: '' })
   const B = stapel(o, [
     ['Badseite', (y, nr) => {
-      const k = wandAnsicht(y, nr, 'Wand vom Bad aus: Achsen und Elemente', 'Waagerechte Maße ab der fertigen Querwand (rechts), Höhen ab der Rohplatte. Die Ständer liegen hinter dem Gipskarton und sind hell gezeichnet.', 'west', [-a.y1 - 60, a.boden - 60, -a.y0 + 60, 1620], { x: 180, oben: 90 })
+      const k = wandAnsicht(y, nr, 'Wand vom Bad aus: Meterriss und Achsen', 'Waagerechte Maße ab der fertigen Querwand (rechts), Höhen ab der Rohplatte. Die Ständer liegen hinter dem Gipskarton und sind hell gezeichnet.', 'west', [-a.y1 - 60, a.boden - 60, -a.y0 + 60, 1620], { x: 180, oben: 90 })
       const x = a.xB
       kante(k, x, a.boden, 1600)
       k.schnur([x, a.y0, m], [x, a.y1, m], { w: 3 }).label([x, a.y0 + 330, m], 'Meterriss', { dy: -18, farbe: UMRISS, fett: true })
@@ -58,7 +58,7 @@ function anzeichnenBlatt(plan, exp) {
       k.label([x, wc, 1360], 'WC', { fett: true, g: 22 }).label([x, wt, 1360], 'Waschtisch', { fett: true, g: 22 })
       k.mass([x, a.y0, 1540], [x, wc, 1540], a.ab(wc), { ab: 0 }).mass([x, a.y0, 1590], [x, wt, 1590], a.ab(wt), { ab: 34 })
       k.mass([x, a.y1 - 60, a.boden], [x, a.y1 - 60, a.ff], a.ueber(a.ff), { ab: 60 }).mass([x, a.y1 - 60, a.boden], [x, a.y1 - 60, m], a.ueber(m), { ab: 130 })
-      k.hin([x, a.y0 + 60, a.ff], 60, -40, ['fertiger', 'Fußboden']).hin([x, a.y0 + 120, a.boden], 60, 30, 'Rohplatte').hin([x, wc - 250, 900], 160, -70, ['Umriss der', 'Elemente', '50 × 112 cm'])
+      k.hin([x, a.y0 + 60, a.ff], 60, -40, ['fertiger', 'Fußboden']).hin([x, a.y0 + 120, a.boden], 60, 30, 'Rohplatte').hin([x, wc - 250, 900], 160, -70, ['hier stehen', 'später die', 'Elemente'])
       return k.y1 + 70
     }],
     ['Bohrlöcher', (y, nr) => {
@@ -74,7 +74,7 @@ function anzeichnenBlatt(plan, exp) {
     }],
     ['Kontrolle', (y, nr) => {
       titel(o, String(nr), M, y + 40, 'Fertig, wenn alles stimmt')
-      const u = liste(o, 90, y + 90, 'Anzeichnen', [['Meterriss auf beiden Seiten gleich hoch'], ['Ständer auf beiden Seiten angezeichnet'], [`Achsen bei ${a.ab(wc)} und ${a.ab(wt)} cm`], ['Elemente im Lot, Füße fest']], { haken: true })
+      const u = liste(o, 90, y + 90, 'Anzeichnen', [['Meterriss auf beiden Seiten gleich hoch'], ['Ständer auf beiden Seiten angezeichnet'], [`Achsen bei ${a.ab(wc)} und ${a.ab(wt)} cm`], ['beide Achsen im Lot']], { haken: true })
       liste(o, 820, y + 90, 'Löcher', [['kein Ständer angebohrt'], ['Kanten glatt, Dämmung nicht herausgezogen'], ['Rohr geht mit etwas Luft hindurch']], { haken: true })
       return u + 10
     }],
@@ -135,7 +135,7 @@ function strangBlatt(plan, exp) {
     ['Kontrolle', (y, nr) => {
       titel(o, String(nr), M, y + 40, 'Fertig, wenn alles stimmt')
       const u = liste(o, 90, y + 90, 'Strang', [['steht im Lot, alle drei Schellen fest'], ['jede Muffe sitzt am Strich'], [`Stopfen (${T('ABF02').buchstabe}) am Anschluss für die Dusche`]], { haken: true })
-      liste(o, 820, y + 90, 'WC', [['1,5 % Gefälle zum Strang (1,5 cm je Meter)'], ['Anschlussstück im Element festgeklemmt'], ['Schutzdeckel aufgesetzt']], { haken: true })
+      liste(o, 820, y + 90, 'WC', [['1,5 % Gefälle zum Strang (1,5 cm je Meter)'], ['Anschlussstück bis zum Anschlag gesteckt'], ['Schutzdeckel aufgesetzt']], { haken: true })
       return u + 10
     }],
   ])
