@@ -26,7 +26,7 @@ import { dachSchritte, MODUL_SZENE, modulSchritte } from './roofPlan'
 import { modulRegie } from './modulRegie'
 import { gipskarton } from './gipskarton'
 import { box as wandBox } from './regieHilfe'
-import { HALB, familieImHaus, fixWinding, MM, oberflaeche, partsGeometry, R, Rdir } from './teileGeo'
+import { HALB, familieImHaus, fixWinding, MM, oberflaeche, partsGeometry, R, Rdir, ohneNaht } from './teileGeo'
 import { geruestSeite, regie } from './dachRegie'
 import { alsStab, wandRegie, wandSchritte } from './wandRegie'
 import { GK_SCHRITT } from './gkRegie'
@@ -409,6 +409,7 @@ export function createRoofScene(container, hooks = {}, source) {
     m.visible = false
     if ((b.bauteilart === 'Beplankung' && b.profil) || /^(FSB|GKP)$/.test(b.rolle)) { // Plattenkanten nachziehen, sonst verschwimmen die Fugen
       const eg = new THREE.EdgesGeometry(geo, 30)
+      if (b.rolle === 'GKP' && exp.familien[b.familie?.typ]?.koerper.length > 1) eg.setAttribute('position', new THREE.Float32BufferAttribute(ohneNaht([...eg.attributes.position.array]), 3))
       geos.push(eg)
       m.add(new THREE.LineSegments(eg, kantenMat))
     }

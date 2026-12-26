@@ -48,7 +48,7 @@ export const OBERFLAECHE = {
   netz: { color: '#5f7f9a', metalness: 0.2, roughness: 0.6 },
 }
 const ROLLE_OBERFLAECHE = {
-  GKP: 'gipskarton', GKS: 'schwarz',
+  GKP: 'gipskarton', GKS: 'schwarz', GKL: 'latte', GKZ: 'latte',
   DST: 'dachstein', OGS: 'dachstein', FST: 'dachstein', FES: 'dachstein',
   RIN: 'anthrazit', RVB: 'anthrazit', REN: 'anthrazit', RST: 'anthrazit', FAR: 'anthrazit', TBL: 'anthrazit', RHT: 'anthrazit', FRS: 'anthrazit',
   TKM: 'kunststoff', LFR: 'kunststoff', LGT: 'gitter', SKL: 'edelstahl', OSS: 'edelstahl', FKL: 'edelstahl', FLH: 'edelstahl',
@@ -70,6 +70,26 @@ export const oberflaeche = (b) => OBERFLAECHE[(MATERIAL_OBERFLAECHE.find(([r]) =
 
 /** Revit-Material einzelner Körper einer Familie (Geberit-Elemente: Rahmen, Spülkasten, Rohre, Schrauben) */
 const KOERPER_FARBE = { 'HSB Duofix blau': 'duofix', 'HSB Kunststoff grau': 'grau', 'HSB Kunststoff weiß': 'weiss', 'HSB Kunststoff schwarz': 'kunststoff', 'HSB Stahl verzinkt': 'verzinkt', 'HSB Messing': 'messing' }
+
+/**
+ * Kanten einer Platte aus zwei Körpern (Türausschnitt) ohne die Naht dazwischen, die sonst wie eine Fuge aussieht.
+ * p = Punktpaare aus EdgesGeometry; auf Höhe der Naht bleibt nur der Rand der Türöffnung übrig.
+ */
+export function ohneNaht(p) {
+  const ext = [0, 1, 2].map((i) => { let lo = Infinity, hi = -Infinity; for (let k = i; k < p.length; k += 3) { lo = Math.min(lo, p[k]); hi = Math.max(hi, p[k]) } return [lo, hi] })
+  const folge = [0, 1, 2].sort((a, b) => ext[b][1] - ext[b][0] - ext[a][1] + ext[a][0]), [h, l, t] = folge, eps = (ext[h][1] - ext[h][0]) * 1e-3
+  const raus = [], naht = []
+  for (let k = 0; k < p.length; k += 6) {
+    const z = p[k + h], flach = Math.abs(z - p[k + 3 + h]) < eps && z > ext[h][0] + eps && z < ext[h][1] - eps
+    if (flach) naht.push([Math.min(p[k + l], p[k + 3 + l]), Math.max(p[k + l], p[k + 3 + l]), z]); else for (let i = 0; i < 6; i++) raus.push(p[k + i])
+  }
+  const [A, B] = ext[l], z = naht.length ? naht[0][2] : 0, unten = [] // Beine der Platte: senkrechte Kanten, die unten beginnen und an der Naht enden
+  for (let k = 0; k < p.length; k += 6) if (Math.min(p[k + h], p[k + 3 + h]) < ext[h][0] + eps && Math.abs(Math.max(p[k + h], p[k + 3 + h]) - z) < eps) unten.push(p[k + l])
+  const innen = unten.filter((x) => x > A + eps && x < B - eps).sort((a, b) => a - b), links = unten.some((x) => x < A + eps), rechts = unten.some((x) => x > B - eps)
+  const von = links ? innen[0] : A, bis = rechts ? innen[innen.length - 1] : B // Türöffnung zwischen den Beinen oder bis zum Plattenrand
+  if (bis > von) for (const tiefe of ext[t]) { const a = [0, 0, 0], b = [0, 0, 0]; a[h] = b[h] = z; a[t] = b[t] = tiefe; a[l] = von; b[l] = bis; raus.push(...a, ...b) }
+  return raus
+}
 
 /** Dreiecke umdrehen, falls eine Lage-Basis gespiegelt ist (sonst wären die Flächen innen) */
 export function fixWinding(g, m) {
