@@ -195,6 +195,11 @@ export const catalog = {
   FT: { name: 'Schnellbauschraube 3,9×45 Grobgewinde', preis: 0.016, richtpreis: true },
   FU: { name: 'Übergang d 16 auf Gewinde 1/2″', preis: 9.0, richtpreis: true },
   FV: { name: 'Übergangswinkel d 16 auf Gewinde 1/2″', preis: 12.0, richtpreis: true },
+  // Elektro in den Wänden
+  FW: { name: 'Mantelleitung NYM-J 5×1,5', preis: 1.2, einheit: 'lfm', richtpreis: true },
+  FX: { name: 'Mantelleitung NYM-J 3×1,5', preis: 0.75, einheit: 'lfm', richtpreis: true },
+  FY: { name: 'Kabelschelle 8–12 mm mit Schraube 3,5×25', preis: 0.35, richtpreis: true },
+  FZ: { name: 'Gerätedose für Hohlwand, tief', preis: 1.6, richtpreis: true },
   EP: { name: 'Türblatt mit Beschlag (in der Haustür)', preis: 0, richtpreis: true },
   EQ: { name: 'Winkel 105 mit 2 Schrauben und Betonschraube', preis: 3.2, richtpreis: true },
   EO: { name: 'Brett 30/100 für die Hausecke', preis: 2, einheit: 'lfm', richtpreis: true },
@@ -235,6 +240,9 @@ export function formatMaterial(code) {
     case 'UDB': return 'Unterdeckbahn diffusionsoffen'
     case 'WRB': return `Windrispenband ${m} mm`
     case 'GKB': case 'GKBI': return `Gipskarton ${code.split('-')[0]} ${typ.replace('.', ',')} mm`
+    case 'NYM': return `NYM-J ${code.split('-').pop().replace('x', ' × ').replace('.', ',')} mm²`
+    case 'KSL': return `Kunststoff halogenfrei, für Kabel ${typ} bis ${mass} mm`
+    case 'DOS': return `Loch ${mass} mm, ${code.split('-')[3]} mm tief`
     case 'ISO': return `Dämmschlauch ${mass} mm für Rohr d ${typ}, ${code.endsWith('ROT') ? 'rot' : 'blau'}`
     case 'FF': return `FlowFit ${{ T: 'T-Stück', K: 'Kupplung', KAP: 'Verschlusskappe', WW: 'Anschlusswinkel' }[typ] || typ} d ${code.split('-').slice(2).filter((q) => /^\d/.test(q)).join('/')}${typ === 'WW' ? ' · Rp 1/2' : ''}`
     case 'MSC': return `Montageschiene ${typ}/21, verzinkt`

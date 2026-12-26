@@ -248,7 +248,7 @@ export function fillText(text, { teile, raster, modul, vars = {} }) {
 }
 
 function zuschnittText(p) {
-  if (!p.zuschnitte || !p.zuschnitte.length) return null
+  if (!p.zuschnitte || !p.zuschnitte.length || /^(KSL|DOS)-/.test(p.material || '')) return null // Schellen und Dosen werden nicht zugeschnitten
   const mm = (v) => String(Math.round(v))
   return p.zuschnitte.map((z) => `${z.stueck} × ${mm(z.laenge)}${z.b ? ` × ${mm(z.b)}` : ''} mm`).join(', ')
 }

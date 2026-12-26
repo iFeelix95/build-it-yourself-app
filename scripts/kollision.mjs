@@ -62,7 +62,7 @@ function bewegt(k, v, w, angel) {
 
 const sanft = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3)
 const BEFESTIGT = /^(Verbindungsmittel|Zugverankerung|Gerüst|Mörtel|Hilfsmittel)$/ // Hilfsmittel (Stützen, Unterleghölzer) werden umgestellt und stehen nicht fest
-const WEICH = /^(KLF|KLR|WRW|SPB|LBS|RSC|MAN)$/ // Klebeband, Folie, dünne Bleche und Manschetten geben nach, Rohrschellen klappen auf
+const WEICH = /^(KLF|KLR|WRW|SPB|LBS|RSC|MAN|ELK)$/ // Kabel, Klebeband, Folie, dünne Bleche und Manschetten geben nach, Rohrschellen klappen auf
 const MIN = 12 // mm: darunter ist es Anliegen, Dichtband oder Maßtoleranz
 
 /** Alle Stellen eines Drehbuchs, an denen ein bewegtes Teil in einem schon vorhandenen steckt */

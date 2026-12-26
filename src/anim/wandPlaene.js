@@ -3,12 +3,13 @@
  * Schritt. Alle Bilder schneidet bauBild.js aus den Bauteilen des Exports. Von innen gesehen: links = Wandanfang.
  */
 import { cm } from './stepPlan.js'
-import { AKZENT, M, blatt, cm2, legende, linie, poly, text, titel } from './zeichnen.js'
+import { AKZENT, M, blatt, cm2, kreis, legende, linie, poly, rect, text, titel } from './zeichnen.js'
 import { C } from './roofPlan.js'
 import { bild, liste, stapel, tabelle } from './bauBild.js'
 import { wandLokal } from './regieHilfe.js'
 import { alsStab, hatWandRegie } from './wandRegie.js'
 import { plattenVon, wandSeite } from './gkRegie.js'
+import { leitungenVon } from './elektroRegie.js'
 
 const WOLLE = ['#ecdf8e', '#a8973c'], HFU = ['#a9764a', '#5b3a1f'], OSBF = ['#e3bf85', C.jetztRand], BAND = ['#4a86c5', '#1d3f63'], STAHL = ['#8d9ba7', '#36424d'], BETON = '#dcd8d2'
 const STAENDER = ['ES', 'AS', 'ST', 'KS'], HOLZ = [...STAENDER, 'BP', 'TP', 'TR', 'HD', 'SL', 'CT', 'CB', 'QR']
@@ -356,11 +357,14 @@ function gipskarton(w, step, exp) {
   const ganz = (k, liste) => { for (const q of liste) if (q.tuer) for (const [c, d] of [[q.x0, q.tuer.x0], [q.tuer.x1, q.x1]]) if (d - c > 5) k.schnur(S(c + 5 / k.s, dicke, uk + q.tuer.h), S(d - 5 / k.s, dicke, uk + q.tuer.h), { farbe: GK(q.b)[0], w: 5, strich: '0' }); return k }
   const auflage = [...staender, ...zusatz].sort((p, q) => p.x - q.x), tueren = folge.filter((q) => q.tuer), xl = Math.min(0, ...folge.map((q) => q.x0)), xr = Math.max(lang, ...folge.map((q) => q.x1))
   const okff = 175 // Oberkante Fertigfußboden über Unterkante Schwelle (tga-plan)
+  // Ansichten zeigen gebohrte Platten als glatte Tafel: die Stufe der abgeflachten Kante sähe aus wie eine Fuge
+  const tafel = (q) => (q.dosen.length ? { ...q.b, familie: undefined } : q.b)
+  const loecher = (k, q) => { for (const d of q.dosen) { const m = k.p(S(d.m[0], dicke, d.m[2])); kreis(o, m[0], m[1], 34 * k.s, C.papier, AKZENT, 2.4) } }
   const kanten = [...new Set(folge.flatMap((q) => [q.x0, q.x1]).map((x) => Math.round(x * 10) / 10))].sort((p, q) => p - q)
   return fertig(step, o, [
     ['Verlegeplan', (y, nr) => {
       const breit = lang > 5000, k = bild(o, exp, { nr, t: `${w.modul}, ${g.seite2 ? 'zweite' : 'erste'} Seite: ${folge.length} Platten stehend`, sub: 'So steht ihr davor. Die Nummern sind die Reihenfolge, gestrichelt sind die Hölzer dahinter.', y, ansicht, f: rand(xl - 60, -40, xr + 60, H + 40), w: breit ? 1360 : 860, h: 780, x: 150 })
-      k.zeichne(b(holz)); sorten(k, pl); ganz(k, folge).zeichne(folge.map((q) => q.s.b), { farbe: ['#36424d', '#36424d'], kreise: true })
+      k.zeichne(b(holz)); sorten(k, folge.map(tafel)); ganz(k, folge).zeichne(folge.map((q) => q.s.b), { farbe: ['#36424d', '#36424d'], kreise: true }); folge.forEach((q) => loecher(k, q))
       auflage.forEach((q) => { for (const x of [q.x0, q.x1]) k.schnur(S(x, dicke, uk), S(x, dicke, ok), { farbe: '#a79c90', w: 1.4, strich: '7 7' }) })
       folge.forEach((q) => { const nx = q.tuer ? ((q.tuer.x0 - q.x0 > q.x1 - q.tuer.x1 ? q.x0 + q.tuer.x0 : q.x1 + q.tuer.x1) / 2) : q.x + (q.br > 700 ? 150 : 0); k.nr(S(nx, dicke, 1400), q.nr, { r: 20, fill: q.nr === 1 ? AKZENT : undefined }) })
       for (let i = 1; i < kanten.length; i++) if (folge.some((q) => Math.abs(q.x0 - kanten[i - 1]) < 1 && Math.abs(q.x1 - kanten[i]) < 1)) k.mass(S(kanten[i - 1], dicke, H), S(kanten[i], dicke, H), cm2(kanten[i] - kanten[i - 1]), { ab: 30, g: 17 })
@@ -402,6 +406,21 @@ function gipskarton(w, step, exp) {
       text(o, 120, unten + 90, 'Der Rand sitzt bündig mit dem Holz der Öffnung, die Türzarge verdeckt ihn später.', { g: 18 })
       return unten + 110
     }]] : []),
+    ...(folge.some((q) => q.dosen.length) ? [['Dosenlöcher', (y, nr) => {
+      titel(o, String(nr), M, y + 40, 'Dosenlöcher, Durchmesser 6,8 cm', 'Von vorn gesehen, so wie die Platte später steht. Maße von der Plattenkante bis zur Lochmitte, vor dem Aufstellen sägen.')
+      let x = 130, unten = 0
+      for (const q of folge.filter((f) => f.dosen.length)) {
+        const xs = q.dosen.map((d) => d.m[0]), z = q.dosen[0].m[2], anL = xs[0] - q.x0 < q.x1 - xs[2], kante = anL ? q.x0 : q.x1, von = anL ? q.x0 : Math.min(...xs) - 180, bis = anL ? Math.max(...xs) + 180 : q.x1
+        const k = neben(o, exp, { t: `Platte ${q.nr}, ${anL ? 'linke' : 'rechte'} untere Ecke`, tx: x, y: y + 95, ansicht, f: rand(von, uk, bis, z + 200), w: 420, h: 900, x, oben: 150 }), nah = anL ? xs : [...xs].reverse()
+        sorten(k, [tafel(q)]); loecher(k, q)
+        for (const c of xs) { const m = k.p(S(c, dicke, z)); linie(o, [m[0] - 9, m[1]], [m[0] + 9, m[1]], { farbe: AKZENT, w: 1.6 }); linie(o, [m[0], m[1] - 9], [m[0], m[1] + 9], { farbe: AKZENT, w: 1.6 }) }
+        nah.forEach((c, i) => k.mass(S(anL ? kante : c, dicke, z + 200), S(anL ? c : kante, dicke, z + 200), cm1(Math.abs(c - kante)), { ab: 26 + i * 34, g: 17 }))
+        k.mass(S(kante, dicke, uk), S(kante, dicke, z), cm(z - uk), { ab: anL ? 26 : -26 })
+        x = k.x1 + 190; unten = k.y1
+      }
+      liste(o, x - 60, y + 240, 'So geht es', [['Kreuz anzeichnen, dann mit der', 'Lochsäge 68 mm bohren'], ['von der Sichtseite her, ohne Druck:', 'So reißt der Karton nicht aus'], ['Kabel kommen durch das Loch', 'neben dem Ständer'], ['Rand der Dose liegt auf dem Karton']])
+      return unten + 40
+    }]] : []),
     ['Schnitte', (y, nr) => {
       const paar = g.paare.find((q) => !q.kurz && (q.l === e || q.r === e)) || g.paare.find((q) => !q.kurz) || g.paare[0]
       let y1 = y, fx = 110
@@ -425,7 +444,7 @@ function gipskarton(w, step, exp) {
     }],
     ['Schrauben', (y, nr) => {
       const q = [...folge].sort((p, r) => !!p.tuer - !!r.tuer || r.br - p.br)[0], k = bild(o, exp, { nr, t: `Schrauben in Platte ${q.nr}`, sub: 'Gezeigt ist das untere Stück. Nach oben geht es genauso weiter.', y, ansicht, f: rand(q.x0 - 20, uk - 20, q.x1 + 20, uk + 900), w: 820, h: 640, x: 170 })
-      sorten(k, [q.b]).zeichne([q.s.b], { farbe: ['#36424d', '#1d252c'], kreise: true })
+      sorten(k, [tafel(q)]).zeichne([q.s.b], { farbe: ['#36424d', '#1d252c'], kreise: true })
       auflage.filter((f) => f.x > q.x0 - 5 && f.x < q.x1 + 5).forEach((f) => k.schnur(S(f.x, dicke, uk), S(f.x, dicke, uk + 900), { farbe: '#a79c90', w: 1.6, strich: '9 7' }))
       const l = q.voll[0]; k.mass(S(q.x0, dicke, uk), S(q.x0, dicke, l[0].p[2]), cm(l[0].p[2] - uk), { ab: 30 }).mass(S(q.x0, dicke, l[0].p[2]), S(q.x0, dicke, l[1].p[2]), cm(l[1].p[2] - l[0].p[2]), { ab: 30 }).mass(S(q.x0, dicke, l[1].p[2]), S(q.x0, dicke, l[2].p[2]), cm(l[2].p[2] - l[1].p[2]), { ab: 30 })
       const xs = q.voll.map((r) => r[0].p[0]); for (let i = 1; i < xs.length; i++) k.mass(S(xs[i - 1], dicke, uk), S(xs[i], dicke, uk), cm(xs[i] - xs[i - 1]), { ab: -30, seite: -1, g: 16 })
@@ -456,7 +475,64 @@ function hohlraum(w, step, exp) {
   ])
 }
 
+/* ── Innenwand 05: Elektroleitungen ── */
+const KABEL = [['#5b93cf', '#1d5fa8'], ['#e08a55', '#a94713'], ['#74b080', '#2b6e3a']], NYLON = ['#7d868c', '#2f363b']
+function leitungen(w, step, exp) {
+  const { P, V, b, lang, tief, H } = w, o = [], g = leitungenVon(w, step, exp), { S, X, vorn, kabel, schellen, kerben, plaetze } = g, roh = -15
+  const ansicht = vorn ? V.innen : V.aussen, rand = (x0, z0, x1, z1) => (vorn ? [x0, z0, x1, z1] : [x0 - lang, z0, x1 - lang, z1]), holz = w.bis(...HOLZ, 'GKL', 'GKZ'), gk = w.bis('GKP'), fk = (k) => KABEL[kabel.indexOf(k) % KABEL.length]
+  const oben = schellen.filter((q) => q.oben).sort((p, q) => p.p[0] - q.p[0]), hoch = (z) => cm(z - roh), male = (k, liste = kabel) => { for (const c of liste) k.zeichne([c.b], { farbe: fk(c) }); return k }
+  const spalten = plaetze.map((q) => ({ q, s: schellen.filter((c) => !c.oben && Math.abs(c.p[0] - q.x) < 260).sort((c, d) => d.p[2] - c.p[2]) }))
+  const wohin = (k) => [k.at(0), k.at(k.l)].map((p) => { const t = g.T(p), q = plaetze.find((e) => Math.abs(e.x - t[0]) < 200 && Math.abs(e.z - t[2]) < 200); return q ? q.name : t[0] < lang / 2 ? 'Ecke links' : 'Ecke rechts' }).join(' bis ')
+  return fertig(step, o, [
+    ['Verlegeplan', (y, nr) => {
+      const k = bild(o, exp, { nr, t: `${w.modul}, offene Seite: ${kabel.length} Kabel, ${schellen.length} Schellen`, sub: 'So steht ihr davor. Die Schellen am Rähm sind von links nach rechts nummeriert.', y, ansicht, f: rand(-60, -40, lang + 60, H + 40), w: 1000, h: 800, x: 130, oben: 90 })
+      k.zeichne(b(holz)); male(k).zeichne(schellen.map((q) => q.b), { farbe: NYLON, vm: false })
+      oben.forEach((q, i) => { k.nr(S(q.p[0], 0, 2600 - (i % 2) * 90), i + 1, { r: 11 }) })
+      for (const q of plaetze) { for (const x of q.xs) { const c = k.p(S(x, 0, q.z)); kreis(o, c[0], c[1], 34 * k.s, 'none', AKZENT, 2.4) } k.label(S(q.x, 0, q.z - 120), q.name, { g: 18, fett: true }).label(S(q.x, 0, q.z - 210), `Mitte ${cm2(q.x)} cm ab links`, { g: 16 }) }
+      k.mass(S(plaetze[0].x + 420, 0, roh), S(plaetze[0].x + 420, 0, plaetze[0].z), `${hoch(plaetze[0].z)}  ab Rohplatte`, { ab: 0 })
+      kabel.forEach((c, i) => { const s = c.at(c.l * [0.5, 0.52, 0.42][i % 3]), t = g.T(s); k.label(S(t[0], 0, t[2]), c.name, { dx: t[2] > 2650 ? 0 : i % 2 ? 26 : 26, dy: t[2] > 2650 ? -24 : 0, g: 18, farbe: fk(c)[1], fett: true }) })
+      const t = tabelle(o, k.x1 + 60, k.y0 + 10, 'Kabel', [['', 50], ['Teil', 60], ['Adern', 80, 'end'], ['Länge', 100, 'end']], kabel.map((c) => [c.name, c.b.buchstabe, String(c.adern), `${cm(Math.round(c.l / 10) * 10)} cm`]), { g: 19, zh: 32 })
+      const u = liste(o, k.x1 + 66, t + 40, 'Wege', kabel.map((c) => { const [a, z] = wohin(c).split(' bis '); return [`${c.name}: ${a}`, `bis ${z}`] }))
+      kabel.forEach((c, i) => linie(o, [k.x1 + 94, k.y0 + 10 + 36 + 32 * (i + 1) + 4], [k.x1 + 108, k.y0 + 10 + 36 + 32 * (i + 1) + 4], { farbe: fk(c)[1], w: 6 }))
+      liste(o, k.x1 + 66, u + 30, 'Beim Zuschneiden', [['je Kabel 20 cm zugeben, erst', 'nach dem Einlegen kürzen']])
+      return k.y1 + 70
+    }],
+    ['Schellen', (y, nr) => {
+      titel(o, String(nr), M, y + 40, 'Wo die Schellen sitzen', `Mitte der Schelle. Oben am Rähm ${cm(H - g.T(oben[0].m)[2])} cm unter dessen Oberkante, gemessen ab dem linken Rahmenende.`)
+      const n = Math.ceil(oben.length / 2), zeilen = (l, ab) => l.map((q, i) => [String(ab + i + 1), `${cm2(Math.round(q.p[0]))} cm`, q.k.name]), sp = [['Nr.', 70], ['ab links', 150, 'end'], ['Kabel', 90, 'end']]
+      const a = tabelle(o, 110, y + 130, 'Am Rähm', sp, zeilen(oben.slice(0, n), 0), { g: 19, zh: 32 }), c = tabelle(o, 470, y + 130, '', sp, zeilen(oben.slice(n), n), { g: 19, zh: 32 })
+      const e = spalten.map(({ q, s }, i) => tabelle(o, 860 + i * 350, y + 130, `Ständer, ${q.name}`, [['Höhe ab Rohplatte', 200, 'end'], ['Kabel', 100, 'end']], s.map((d) => [`${hoch(d.p[2])} cm`, d.k.name]), { g: 19, zh: 32 }))
+      return Math.max(a, c, ...e) + 30
+    }],
+    ['Kerbe', (y, nr) => {
+      const q = kerben[0], k = bild(o, exp, { nr, t: 'Kerbe am Rähm, Ansicht', sub: 'Zweimal gleich, immer direkt neben dem Ständer. Maße in cm.', y, ansicht, f: rand(q.x0 - 130, q.z0 - 130, q.x1 + 130, H + 25), w: 560, h: 560, x: 130 })
+      k.zeichne(b(holz), { farbe: ['#ecd0a0', C.jetztRand] })
+      { const a = k.p(S(q.x0, 0, q.z1)), c = k.p(S(q.x1, 0, q.z0)); rect(o, Math.min(a[0], c[0]), Math.min(a[1], c[1]), Math.max(a[0], c[0]), Math.max(a[1], c[1]), '#b98a4e', C.jetztRand, 1.6) }
+      k.mass(S(q.x0, 0, q.z1), S(q.x1, 0, q.z1), cm(q.x1 - q.x0), { ab: 16 }).mass(S(q.x0 < g.staender[1].x ? q.x0 : q.x1, 0, q.z0), S(q.x0 < g.staender[1].x ? q.x0 : q.x1, 0, q.z1), cm(q.z1 - q.z0), { ab: q.x0 < g.staender[1].x ? 30 : -30 }).label(S(q.x - 95, 0, H - 40), 'Rähm', { g: 17 })
+      const st = g.staender.slice().sort((c, d) => Math.abs(c.x - q.x) - Math.abs(d.x - q.x))[0]; k.label(S(st.x, 0, q.z0 - 70), 'Ständer', { g: 17 }); kerben.forEach((c, i) => text(o, 130, k.y1 + 40 + i * 28, `Kerbe ${i + 1}: ${cm1(c.x0)} bis ${cm1(c.x1)} cm ab links`, { g: 17 }))
+      const u = X(q.x), n = neben(o, exp, { t: 'Schnitt durch die Kerbe', sub: `So kommt das Kabel ins Feld. ${vorn ? 'Ihr steht rechts.' : 'Ihr steht links.'}`, tx: 880, y, ansicht: V.quer, f: vorn ? [-40, q.z0 - 130, tief + 60, H + 25] : [-60, q.z0 - 130, tief + 40, H + 25], w: 560, h: 560, x: 880, oben: 60 }), c = { schnitt: -u }
+      n.zeichne(b(gk), { ...c, farbe: gk.length ? GK(gk[0].b) : WOLLE }).zeichne(b(w.rolle('TP')), { ...c, farbe: ['#ecd0a0', C.jetztRand] })
+      const k1 = kabel[0], zug = k1.p.map((p) => g.T(p)).filter((p) => Math.abs(p[0] - q.x) < 60 && p[2] > q.z0 - 140).map((p) => n.p(P(u, vorn ? tief + p[1] : -p[1], p[2])).map((v) => v.toFixed(1)).join(','))
+      for (const [f, d] of [[fk(k1)[1], k1.d * n.s], [fk(k1)[0], k1.d * n.s - 4]]) o.push(`<polyline points="${zug.join(' ')}" fill="none" stroke="${f}" stroke-width="${d.toFixed(1)}" stroke-linejoin="round"/>`)
+      const auf = (t) => (vorn ? tief + t : -t)
+      n.mass(P(u, auf(-q.tief), q.z0), P(u, auf(0), q.z0), cm(q.tief), { ab: -110, seite: -1 }).label(P(u, auf(-65), H - 45), 'Rähm', { g: 17 })
+      return Math.max(k.y1, n.y1) + 80
+    }],
+    ['Am Ständer', (y, nr) => {
+      const q = kerben[0], st = g.staender.slice().sort((c, d) => Math.abs(c.x - q.x) - Math.abs(d.x - q.x))[0], s = spalten[0].s, zh = (s[1].p[2] + s[2].p[2]) / 2, U = X(q.x), tiefen = [...new Set(s.map((c) => c.p[1]))].sort((c, d) => d - c)
+      const k = bild(o, exp, { nr, t: 'Zwei Kabel an der Ständerseite', sub: `Waagerecht geschnitten, ${vorn ? 'ihr steht unten' : 'ihr steht oben'}. Maße in cm bis Kabelmitte.`, y, ansicht: V.oben, f: vorn ? [U - 90, -tief - 40, U + 90, 30] : [U - 90, -tief - 30, U + 90, 40], w: 640, h: 560, x: 110 })
+      k.zeichne(b(gk), { schnitt: zh, farbe: gk.length ? GK(gk[0].b) : WOLLE }).zeichne(b(holz), { schnitt: zh, farbe: ['#ecd0a0', C.jetztRand] })
+      for (const t of tiefen) { const c = s.find((d) => d.p[1] === t), m = k.p(S(c.p[0], t, zh)), an = k.p(S(c.p[0] + (st.x < q.x ? -9 : 9), t, zh)); rect(o, Math.min(m[0], an[0]), m[1] - 11 * k.s, Math.max(m[0], an[0]) + 0, m[1] + 11 * k.s, NYLON[0], NYLON[1], 1.4); kreis(o, m[0], m[1], (c.k.d / 2) * k.s, fk(c.k)[0], fk(c.k)[1], 2) }
+      const xm = s[0].p[0] + (st.x < q.x ? 26 : -26); k.mass(S(xm, 0, zh), S(xm, tiefen[0], zh), cm(-tiefen[0]), { ab: 0 }).mass(S(xm, tiefen[0], zh), S(xm, tiefen[1] ?? tiefen[0] - 1, zh), cm(tiefen[0] - (tiefen[1] ?? tiefen[0])), { ab: 0 })
+      k.label(S(st.x, -tief / 2, zh), 'Ständer', { g: 17 })
+      liste(o, 880, k.y0 + 20, 'Fertig, wenn', ['jede Schelle hörbar eingerastet ist', ['kein Kabel auf einer Holzkante', 'aufliegt oder geknickt ist'], ['kein Kabel näher als 6 cm an der', 'Ständervorderkante liegt: Bis dort', 'reichen die Gipskartonschrauben nicht'], ['jedes Ende beschriftet ist', `(${kabel.map((c) => c.name).join(', ')})`], 'alles mit Zollstock fotografiert ist', ['der Elektrobetrieb zugestimmt hat']], { haken: true })
+      return k.y1 + 60
+    }],
+  ])
+}
+
 const BLATT = {
+  'wand.leitungen': leitungen,
   'wand.gk_seite1': gipskarton, 'wand.schliessen': gipskarton, 'wand.daemmung_hohlraum': hohlraum, 'wand.vormontage': vormontage, 'wand.aufrichten': aufrichten, 'wand.befestigen': befestigen, 'wand.wetterschutz': holzfaser, 'wand.daemmung_klemmfilz': daemmung, 'wand.osb_innen': osbInnen }
 
 /** Zeichenblatt eines Wandschritts oder null (dann zeichnet planSvg) */

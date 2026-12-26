@@ -160,3 +160,37 @@ export function raender(b) {
   const l = b.lage, qs = (b.teile && b.teile.quader) || (l ? [[...l.ursprung, ...l.x, ...l.y, ...l.z, b.laenge, b.b, b.h]] : [])
   return qs.map((q) => [0, 1, 2].map((i) => { const k = [0, 1, 2].map((n) => q[3 + 3 * n + i] * q[12 + n]); return [q[i] + k.reduce((t, v) => t + Math.min(0, v), 0), q[i] + k.reduce((t, v) => t + Math.max(0, v), 0)] }))
 }
+
+/**
+ * Mineralwolle mit den Nischen, die ihr für die Dosen der offenen Wandseite herausschneidet: wie ein Holz mit Kerben beschrieben.
+ * null, wenn in diesem Feld keine Dose sitzt. Platz = Dose plus 5 mm ringsum.
+ */
+export function wolleNischen(b, exp) {
+  const q = b.rolle === 'DGF' && b.teile && (b.teile.quader || []).length === 1 && b.teile.quader[0]
+  if (!q) return null
+  const e = [0, 1, 2].map((i) => q.slice(3 + 3 * i, 6 + 3 * i)), tief = exp.bauteile.filter((d) => d.rolle === 'ELD' && d.modul === b.modul).map((d) => {
+    const o = d.familie.orte[0], r = d.b / 2 + 5, z = o.slice(10, 13), k = [0, 1, 2].map((i) => {
+      const m = [0, 1, 2].reduce((s, j) => s + (o[1 + j] - q[j]) * e[i][j], 0), v = [0, 1, 2].reduce((s, j) => s + z[j] * e[i][j], 0)
+      return Math.abs(v) > 0.9 ? [m - (v > 0 ? d.laenge + 5 : 0), m + (v > 0 ? 0 : d.laenge + 5)] : [m - r, m + r]
+    })
+    return k.map(([a, c], i) => [Math.max(0, a), Math.min(q[12 + i], c)])
+  }).filter((k) => k.every(([a, c]) => c - a > 5))
+  if (!tief.length) return null
+  const f = (i, n) => (n ? Math.max : Math.min)(...tief.map((k) => k[i][n]))
+  return { ...b, teile: undefined, lage: { ursprung: q.slice(0, 3), x: e[0], y: e[1], z: e[2] }, laenge: q[12], b: q[13], h: q[14], kerben: [{ u0: f(0, 0), u1: f(0, 1), v0: f(1, 0), v1: f(1, 1), w0: f(2, 0), w1: f(2, 1) }] }
+}
+
+/** Holz mit Kerben (`kerben` = [{ u0, u1, v0, v1, w0, w1 }] in seinen eigenen Achsen, immer an einer Kante) als Quaderstücke [u0, u1, v0, v1, w0, w1] */
+export function kerbStuecke(b) {
+  const out = []; let u = 0
+  for (const k of [...b.kerben].sort((p, q) => p.u0 - q.u0)) {
+    if (k.u0 > u) out.push([u, k.u0, 0, b.b, 0, b.h])
+    if (k.v0 > 0) out.push([k.u0, k.u1, 0, k.v0, 0, b.h])
+    if (k.v1 < b.b) out.push([k.u0, k.u1, k.v1, b.b, 0, b.h])
+    if (k.w0 > 0) out.push([k.u0, k.u1, k.v0, k.v1, 0, k.w0])
+    if (k.w1 < b.h) out.push([k.u0, k.u1, k.v0, k.v1, k.w1, b.h])
+    u = k.u1
+  }
+  if (u < b.laenge) out.push([u, b.laenge, 0, b.b, 0, b.h])
+  return out
+}
