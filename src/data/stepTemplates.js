@@ -239,7 +239,7 @@ export const stepTemplatesV4 = {
     focus: 'Leitungen',
     time: 'Fachbetrieb',
     text:
-      'Jetzt, solange beide Seiten offen sind, werden in den Innenwänden Elektro und dünne Rohre verlegt. Dicke Abwasserrohre (DN 90/100) gehören nicht hierhin, sondern in die Vorwand im Bad und in die Bodenplatte.',
+      'Eine Seite der Innenwände ist schon beplankt. Von der offenen Seite werden jetzt Elektro und dünne Rohre verlegt. Dicke Abwasserrohre (DN 90/100) gehören nicht hierhin, sondern in die Vorwand im Bad und in die Bodenplatte.',
     notes: ['In 100-mm-Ständer passen Elektro und DN 50, kein DN 90.', 'Leitungslage fotografieren (mit Maßband).'],
   },
   'wand.daemmung_klemmfilz': {

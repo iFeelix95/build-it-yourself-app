@@ -797,14 +797,14 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
                   <li key={st.id || i}>
                     <button
                       type="button"
-                      className={`gd-side-step${current ? ' is-current' : ''}${done ? ' is-done' : ''}`}
+                      className={`gd-side-step${current ? ' is-current' : ''}${done ? ' is-done' : ''}${st.fehlt ? ' is-offen' : ''}`}
                       onClick={() => openStep(i)}
                       aria-current={current ? 'step' : undefined}
                       title={st.title}
                     >
                       <span className="gd-side-step-no">{done ? <CheckCircleIcon size={14} /> : st.no}</span>
                       <span className="gd-side-step-text">
-                        <span className="gd-side-step-focus">{st.focus}</span>
+                        <span className="gd-side-step-focus">{st.fehlt ? (st.stand === 'offen' ? 'Folgt' : 'In Arbeit') : st.focus}</span>
                         <span className="gd-side-step-title">{sideTitle(st.title)}</span>
                       </span>
                     </button>
@@ -1005,14 +1005,22 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
                   <h2 id={`gd-step-title-${currentStepIndex}`} className="gd-step-title">
                     {currentStep.title}
                   </h2>
-                  <span className="gd-time-badge">
+                  {currentStep.time !== '–' && <span className="gd-time-badge">
                     <ClockIcon /> {currentStep.time}
-                  </span>
+                  </span>}
                 </div>
               </div>
 
+              {/* Baustand der Anleitung: sagen, was an diesem Schritt noch fehlt (src/data/baustand.js) */}
+              {currentStep.fehlt && (
+                <div className="bs-fehlt" role="note">
+                  <strong>{currentStep.stand === 'offen' ? 'Dieser Schritt ist noch nicht ausgearbeitet.' : 'An diesem Schritt fehlt noch etwas.'}</strong>
+                  <span>{currentStep.stand === 'offen' ? 'Hier kommt' : 'Fehlt'}: {currentStep.fehlt}</span>
+                </div>
+              )}
+
               {/* Instruction Text */}
-              <p className="gd-step-text">{currentStep.text}</p>
+              {currentStep.text && <p className="gd-step-text">{currentStep.text}</p>}
 
               {/* Handgriffe (Dach: steps.json montage.handgriffe) – Arbeitsanweisung Schritt für Schritt, zu zweit */}
               {currentStep.handgriffe && currentStep.handgriffe.length > 0 && (
@@ -1099,7 +1107,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
               )}
 
               {/* Notes / Hinweise */}
-              <div className="gd-notes-box" aria-label="Hinweise zur Ausführung">
+              {currentStep.notes.length > 0 && <div className="gd-notes-box" aria-label="Hinweise zur Ausführung">
                 <div className="gd-notes-header">
                   <TipIcon />
                   <strong>Hinweise zur Ausführung</strong>
@@ -1109,7 +1117,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
                     <li key={note}>{note}</li>
                   ))}
                 </ul>
-              </div>
+              </div>}
 
               {/* Service Card */}
               {showServiceCard && (
@@ -1229,7 +1237,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
               )}
               {visualTab === 'photo' && !currentStep.image && (
                 <div className="gd-no-media" role="status">
-                  <span>{module.beispiel ? 'Beispielschritt: noch nicht im Revit-Modell, 3D-Ansicht folgt' : 'Kein Foto für diesen Schritt'}</span>
+                  <span>{module.beispiel ? 'Beispielschritt: noch nicht im Revit-Modell, 3D-Ansicht folgt' : currentStep.fehlt ? 'Zeichnung und Animation folgen' : 'Kein Foto für diesen Schritt'}</span>
                 </div>
               )}
             </div>
@@ -1237,7 +1245,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
             {/* Visual Footer */}
             <div className="gd-visual-footer">
               <span className="gd-vf-caption">Schritt {currentStep.no} — {currentStep.title}</span>
-              <span className="gd-vf-sub">{visualTab === 'mass' ? 'Maßzeichnung aus dem Revit-Modell' : visualTab === 'anim' ? 'Interaktive 3D-Ansicht' : 'Schritt-Foto'}</span>
+              <span className="gd-vf-sub">{visualTab === 'mass' ? 'Maßzeichnung aus dem Revit-Modell' : visualTab === 'anim' ? 'Interaktive 3D-Ansicht' : currentStep.image ? 'Schritt-Foto' : ''}</span>
             </div>
           </section>
 

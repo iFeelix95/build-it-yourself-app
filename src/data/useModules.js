@@ -9,6 +9,7 @@
  */
 import { useEffect, useState } from 'react'
 import { loadExport, SZENE_DACH } from './biyExport'
+import { GEPLANT, standVonSchritten } from './baustand'
 import { modules as handModules, PROJEKT_EXPORT, wandWerkzeuge } from './modules'
 
 /** Bauabschnitte (ablauf[].id), die in der Übersicht unter „Rohbau“ stehen; alle übrigen unter „Hülle & Ausbau“ */
@@ -38,6 +39,14 @@ export function phaseModulesFromExport(exp, datei) {
     if (!st.length) return
     const n = exp.bauteile.filter((b) => st.some((s) => s.id === b.schritt)).length
     const wn = [...new Set(st.map((s) => s.modul).filter((m) => set.has(m)))]
+    const phase = ROHBAU_ABSCHNITTE.includes(ph.id) ? 'tragwerk' : DACH_ABSCHNITTE.includes(ph.id) ? 'decken-dach' : 'ausbau'
+    const stand = (ids) => standVonSchritten(exp, ids, ph.id)
+    // Abschnitte, die im Bauablauf noch fehlen, an ihrem späteren Platz zeigen
+    GEPLANT.filter((g) => g.vor === ph.id && !exp.schritte.some((s) => s.modul === g.da)).forEach((g) => out.push({
+      id: g.id, title: g.titel, shortTitle: g.titel, titel: g.titel, category: 'Bauablauf', duration: '–', locked: false,
+      phase, ablaufId: g.id, geplant: true, description: g.text, steps: [], materials: [], tools: [],
+      baustand: { stand: 'offen', fertig: 0, gesamt: 0, gruende: [{ text: g.text, paket: g.paket }], punkte: [] },
+    }))
     out.push({
       id: 'ba' + String(i + 1).padStart(2, '0'),
       title: `Bauabschnitt ${i + 1} – ${ph.titel}`,
@@ -48,10 +57,12 @@ export function phaseModulesFromExport(exp, datei) {
       locked: false,
       price: '89',
       // Gruppe in der Modulübersicht: Rohbau (Wände stellen, Holzfaser außen), danach Hülle & Ausbau
-      phase: ROHBAU_ABSCHNITTE.includes(ph.id) ? 'tragwerk' : DACH_ABSCHNITTE.includes(ph.id) ? 'decken-dach' : 'ausbau',
+      phase,
       ablaufId: ph.id,
       titel: ph.titel,
       schrittZahl: st.length,
+      // Baustand der Anleitung (fertig / in Arbeit / folgt), nicht der Baufortschritt des Kunden
+      baustand: stand(st.map((s) => s.id)),
       schrittIds: st.map((s) => s.id),
       grundriss,
       description: [`${st.length} ${st.length === 1 ? 'Schritt' : 'Schritte'}`, wn.length ? `Wände ${wn.join(', ')}` : null, `${n} Bauteile aus dem Revit-Modell`].filter(Boolean).join(' · '),
@@ -62,13 +73,14 @@ export function phaseModulesFromExport(exp, datei) {
       // Auswahl in der Modulübersicht: jede Wand einzeln (weniger Seiten am Stück)
       wandAuswahl: wn.map((id) => {
         const m = exp.module.find((x) => x.id === id)
-        return { id, art: m && m.art === 'IW' ? 'Innenwand' : 'Außenwand', schritte: st.filter((s) => s.modul === id).length, schrittIds: st.filter((s) => s.modul === id).map((s) => s.id) }
+        return { id, art: m && m.art === 'IW' ? 'Innenwand' : 'Außenwand', schritte: st.filter((s) => s.modul === id).length, schrittIds: st.filter((s) => s.modul === id).map((s) => s.id), baustand: stand(st.filter((s) => s.modul === id).map((s) => s.id)) }
       }),
       // Modulschritte ohne Wand in einem Wand-Bauabschnitt (z. B. WR Aussteifung nach dem Stellen aller Wände): eigene Karte
       zusatz: wn.length ? [...new Set(st.map((s) => s.modul).filter((m) => !/^W\d+$/.test(m)))].map((id) => {
         const m = exp.module.find((x) => x.id === id)
         const titel = (m && m.titel) || id
-        return { id, titel, kurz: titel.split(' ')[0], schritte: st.filter((s) => s.modul === id).length, schrittIds: st.filter((s) => s.modul === id).map((s) => s.id) }
+        const ids = st.filter((s) => s.modul === id).map((s) => s.id)
+        return { id, titel, kurz: id === 'TG' ? 'Haustechnik' : titel.split(' ')[0], schritte: ids.length, schrittIds: ids, baustand: stand(ids) }
       }) : [],
     })
   })
@@ -147,10 +159,10 @@ export function mergeModules(hand, fromExport) {
   // Wände aus dem Export: alte Modul-IDs (w4) und Wände der Bauabschnitte (W4 in „Rohbau“) ersetzen Platzhalter
   const have = new Set([...fromExport.map((m) => m.id), ...fromExport.flatMap((m) => (m.wandAuswahl || []).map((w) => w.id.toLowerCase()))])
   const dach = fromExport.some((m) => m.phase === 'decken-dach')
-  const keep = hand.filter((m) => !(m.platzhalter && have.has(m.platzhalter.toLowerCase())) && !(dach && m.placeholder && m.phase === 'decken-dach'))
-  const abschnitte = fromExport.filter((m) => m.bauabschnitt) // Reihenfolge = Bauablauf, nicht umsortieren
+  const keep = hand.filter((m) => !m.archiv && !(m.platzhalter && have.has(m.platzhalter.toLowerCase())) && !(dach && m.placeholder && m.phase === 'decken-dach'))
+  const abschnitte = fromExport.filter((m) => m.bauabschnitt || m.geplant) // Reihenfolge = Bauablauf, nicht umsortieren
   const walls = [...abschnitte,
-    ...[...fromExport.filter((m) => !m.bauabschnitt), ...keep.filter((m) => m.phase === 'tragwerk')].sort((a, b) => nr(a.id) - nr(b.id))]
+    ...[...fromExport.filter((m) => !m.bauabschnitt && !m.geplant), ...keep.filter((m) => m.phase === 'tragwerk')].sort((a, b) => nr(a.id) - nr(b.id))]
   const rest = keep.filter((m) => m.phase !== 'tragwerk')
   return [...walls, ...rest].map((m, i) => ({ ...m, step: String(i + 1).padStart(2, '0') }))
 }
