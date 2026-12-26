@@ -3,6 +3,7 @@
  *
  * Aufbau: vier gepinnte Scroll-Bühnen, danach drei normale Bänder.
  *   1 Hero: Holzrahmen des Bungalows (Parallax), Wortmarke hebt sich ab
+ *   Trailer: 48 Sekunden mit Ton und festen Untertiteln, startet erst auf Klick
  *   2 Rahmen: Rohbau öffnet sich aus einem kleinen Ausschnitt zur vollen Fläche
  *   3 Iris: fertiges Haus erscheint in einem wachsenden Kreis
  *   4 Bauablauf: echte Wand W1 aus dem Revit-Export, die 3D-Szene folgt dem Scrollen
@@ -19,6 +20,7 @@ import W1Stage from './W1Stage'
 /* ── Inhalte ── */
 
 const NAV = [
+  { href: '#trailer', label: 'Trailer' },
   { href: '#ablauf', label: 'Ablauf' },
   { href: '#pakete', label: 'Pakete' },
   { href: '#faq', label: 'Fragen' },
@@ -128,6 +130,30 @@ function Strap({ children, className = '', ...rest }) {
 /** Kennzeichnung der Bilder: Visualisierung aus dem Modell, kein Foto */
 function PlaceholderTag({ children }) {
   return <span className="sl-tag sl-mono">{children}</span>
+}
+
+/** Trailer: lädt erst beim Klick auf Abspielen, das Handy bekommt die kleinere Datei */
+function Trailer() {
+  const ref = useRef(null)
+  const [an, setAn] = useState(false)
+  function start() {
+    setAn(true)
+    ref.current.play().catch(() => {}) // sonst bleiben die normalen Bedienelemente
+    ref.current.focus()
+  }
+  return (
+    <div className="sl-film">
+      <video ref={ref} controls={an} tabIndex={an ? 0 : -1} playsInline preload="none" poster={asset('/landing/trailer-poster.jpg')} aria-label="Trailer: vom ersten Bauteil bis zum fertigen Haus, mit Untertiteln" onPlay={() => setAn(true)}>
+        <source src={asset('/landing/trailer-720.mp4')} type="video/mp4" media="(max-width: 900px)" />
+        <source src={asset('/landing/trailer-1080.mp4')} type="video/mp4" />
+      </video>
+      {!an && (
+        <button type="button" className="sl-film-play" onClick={start} aria-label="Trailer abspielen, 48 Sekunden, mit Ton">
+          <span className="sl-film-knopf" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12Z" /></svg></span>
+        </button>
+      )}
+    </div>
+  )
 }
 
 /* ── Seite ── */
@@ -255,17 +281,29 @@ export default function ScrollLanding() {
                 <Words parts={['Durchgeplanter Bungalow, Material mit Bauteilbuchstaben und eine 3D-Anleitung, die dich Wand für Wand durch den Bau führt.']} start={4} />
               </p>
               <div className="sl-hero-actions">
-                <a className="sl-btn" href="#ablauf" data-rev style={{ '--d': 2 }}>So funktioniert es</a>
-                <a className="sl-btn sl-btn--ghost" href={asset('/app.html')} data-rev style={{ '--d': 3 }}>App öffnen</a>
+                <a className="sl-btn" href="#trailer" data-rev style={{ '--d': 2 }}>Trailer ansehen</a>
+                <a className="sl-btn sl-btn--ghost" href="#ablauf" data-rev style={{ '--d': 3 }}>So funktioniert es</a>
+                <a className="sl-btn sl-btn--ghost" href={asset('/app.html')} data-rev style={{ '--d': 4 }}>App öffnen</a>
               </div>
               <ul className="sl-straps" aria-label="Eckdaten">
                 {['Eurocode 5', 'C24-Vollholz', 'Raster 62,5 cm', 'Holzrahmenbau'].map((s, i) => (
-                  <li key={s} className="sl-mono" data-rev style={{ '--d': i + 4 }}>{s}</li>
+                  <li key={s} className="sl-mono" data-rev style={{ '--d': i + 5 }}>{s}</li>
                 ))}
               </ul>
             </div>
             <PlaceholderTag>Visualisierung aus dem Revit-Modell · Foto folgt</PlaceholderTag>
             <span className="sl-scrollhint sl-mono" aria-hidden="true">Scrollen</span>
+          </div>
+        </section>
+
+        {/* ── Trailer ── */}
+        <section id="trailer" className="sl-band sl-band--dark sl-trailer" aria-labelledby="sl-h-trailer">
+          <div className="sl-wrap">
+            <h2 id="sl-h-trailer" className="sl-display sl-h2" data-rev>
+              <Words parts={['Dein Haus in', { em: '48 Sekunden.' }]} />
+            </h2>
+            <Trailer />
+            <p className="sl-trailer-note sl-mono">Mit Ton und Untertiteln · Bilder computergeneriert</p>
           </div>
         </section>
 
