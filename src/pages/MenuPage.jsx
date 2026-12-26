@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { moduleForWall, moduleForZusatz, useModules } from '../data/useModules'
+import { STAND_TEXT } from '../data/baustand'
 import { GRUPPEN, modulBild } from '../data/menuBilder'
 import HoverRevealCards from '../components/ui/HoverRevealCards'
 import WallPlan from '../components/WallPlan'
@@ -222,7 +223,7 @@ function Breadcrumb({ items }) {
 // bei Bauabschnitten mit mehreren Wänden die Wandauswahl (Grundriss je Wand) oder „alle Wände am Stück“.
 // Der Pfad liegt in App.jsx, damit „Zurück“ aus der Anleitung wieder an derselben Stelle landet.
 
-export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfadProp }) {
+export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfadProp, onBaustand }) {
   const isDemoMode = typeof window !== 'undefined' && window.location.search.includes('demo=true')
 
   const { modules } = useModules()
@@ -244,9 +245,17 @@ export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfa
     const n = zaehle(ids, erledigt)
     return n ? `${n} von ${zahl} erledigt` : plural(zahl, 'Schritt', 'Schritte')
   }
+  // Etikett einer Karte: selbst gebaut, sonst der Baustand der Anleitung (fertig ausgearbeitet, in Arbeit, folgt)
+  const etikett = (x, ids) => (fertig(ids) ? { badge: 'Gebaut' } : x.baustand ? {
+    badge: STAND_TEXT[x.baustand.stand],
+    stand: x.baustand.stand,
+    disabled: x.baustand.stand === 'offen',
+  } : {})
+  const fehltText = (b) => (b && b.gruende.length ? `${b.stand === 'offen' ? 'Kommt' : 'Fehlt'}: ${b.gruende[0].text}${b.gruende.length > 1 ? ' und mehr' : ''}` : null)
   const weiter = zuletzt && stand[zuletzt] ? findModule(modules, zuletzt) : null
-  const completedCount = modules.filter((m) => fertig(idsVon(m))).length
-  const totalCount = modules.length
+  const zaehlbar = modules.filter((m) => !m.placeholder && !m.geplant)
+  const completedCount = zaehlbar.filter((m) => fertig(idsVon(m))).length
+  const totalCount = zaehlbar.length
 
   function isUnlocked(mod) {
     return isDemoMode || unlockedModules.includes(mod.id) || !mod.locked
@@ -283,13 +292,16 @@ export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfa
   const gruppenKarten = gruppen.map((g) => {
     const schritte = g.module.reduce((n, m) => n + (m.schrittZahl || 0), 0)
     const offen = g.module.every((m) => m.placeholder)
+    const mitStand = g.module.filter((m) => m.baustand)
+    const ausgearbeitet = mitStand.filter((m) => m.baustand.stand === 'fertig').length
     return {
       id: g.phase,
       kicker: g.nr,
       subtitle: g.subtitle,
       title: g.title,
       meta: [plural(g.module.length, 'Abschnitt', 'Abschnitte'), schritte ? plural(schritte, 'Schritt', 'Schritte') : null].filter(Boolean).join(' · '),
-      badge: offen ? 'folgt' : null,
+      badge: offen ? 'folgt' : !mitStand.length ? null : ausgearbeitet === mitStand.length ? STAND_TEXT.fertig : `${ausgearbeitet} von ${mitStand.length} fertig`,
+      stand: mitStand.length ? (ausgearbeitet === mitStand.length ? 'fertig' : 'teilweise') : undefined,
       imageUrl: g.bild,
       imagePosition: g.bildPos,
       action: 'Ansehen',
@@ -303,13 +315,15 @@ export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfa
     return {
       id: m.id,
       kicker: m.bauabschnitt ? nummer(m) : null,
-      subtitle: m.bauabschnitt ? `Bauabschnitt ${nummer(m)}` : (m.category || 'Modul'),
+      subtitle: m.bauabschnitt ? `Bauabschnitt ${nummer(m)}` : m.geplant ? 'Kommt noch dazu' : (m.category || 'Modul'),
       title: m.titel || m.shortTitle,
       meta: m.bauabschnitt
         ? [schrittText(idsVon(m), m.schrittZahl), waende ? plural(waende, 'Wand', 'Wände') : null].filter(Boolean).join(' · ')
         : (m.placeholder ? 'In Vorbereitung' : m.duration && m.duration !== '–' ? m.duration : null),
-      badge: fertig(idsVon(m)) ? 'Fertig' : m.placeholder ? 'folgt' : m.beispiel || /Beispiel/.test(m.title) ? 'Beispiel' : null,
-      price: m.price || '89',
+      badge: m.placeholder ? 'folgt' : m.beispiel || /Beispiel/.test(m.title) ? 'Beispiel' : null,
+      ...(m.placeholder || m.beispiel ? {} : etikett(m, idsVon(m))),
+      hinweis: fehltText(m.baustand),
+      price: m.baustand?.stand === 'offen' ? null : m.price || '89',
       locked: !unlocked,
       action: waende > 1 ? 'Wand wählen' : 'Starten',
       ...modulBild(m),
@@ -322,10 +336,12 @@ export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfa
     subtitle: w.art,
     title: w.id,
     meta: schrittText(w.schrittIds, w.schritte),
-    badge: fertig(w.schrittIds) ? 'Fertig' : null,
+    ...etikett(w, w.schrittIds),
     visual: <WallPlan grundriss={modul.grundriss} aktiv={w.id} />,
     action: 'Öffnen',
   }))
+  // Rohbau: Aussteifung, wenn alle Wände stehen. In den anderen Abschnitten: Decke und Haustechnik
+  const zusatzTitel = modul?.ablaufId === 'rohbau_waende' ? 'Nach dem Stellen aller Wände' : 'Decke und Haustechnik'
   const openWall = (item) => onOpenModule(moduleForWall(modul, item.id))
 
   let kopf
@@ -339,6 +355,12 @@ export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfa
           {plural(modul.schrittZahl, 'Schritt', 'Schritte')} in {plural(modul.wandAuswahl.length, 'Wand', 'Wänden')}.
           Wähle eine Wand für die Anleitung Schritt für Schritt – oder arbeite alle Wände am Stück ab.
         </p>
+        {modul.baustand?.gruende.length > 0 && (
+          <div className="bs-fehlt" role="note">
+            <strong>Hier fehlt noch:</strong>
+            <ul>{modul.baustand.gruende.map((g) => <li key={g.text}>{g.text}</li>)}</ul>
+          </div>
+        )}
         <div className="mx-actions">
           <button type="button" className="mx-btn" onClick={() => onOpenModule(moduleForWall(modul, ''))}>
             Alle Wände am Stück <ArrowIcon />
@@ -364,11 +386,16 @@ export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfa
         <p className="mn-subtitle">
           Gewerk für Gewerk durchs ganze Haus. Wähle eine Etappe, dann den Bauabschnitt und die Wand.
         </p>
+        {onBaustand && modules.some((m) => m.baustand) && (
+          <button type="button" className="bs-link" onClick={onBaustand}>
+            Baustand ansehen: Was ist fertig, was fehlt noch? <ArrowIcon />
+          </button>
+        )}
         <div className="mn-progress-row" >
-          <div className="mn-progress-bar" role="progressbar" aria-label="Fertige Abschnitte" aria-valuenow={completedCount} aria-valuemin={0} aria-valuemax={totalCount}>
+          <div className="mn-progress-bar" role="progressbar" aria-label="Gebaute Abschnitte" aria-valuenow={completedCount} aria-valuemin={0} aria-valuemax={totalCount}>
             <div className="mn-progress-fill" style={{ width: `${(completedCount / totalCount) * 100}%` }} />
           </div>
-          <span className="mn-progress-label">{completedCount} von {totalCount} Abschnitten fertig</span>
+          <span className="mn-progress-label">{completedCount} von {totalCount} Abschnitten gebaut</span>
         </div>
         {weiter && (isDemoMode || !weiter.module.locked) && (
           <button type="button" className="mx-weiter" onClick={() => onOpenModule(weiter.module)}>
@@ -438,17 +465,17 @@ export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfa
 
         {modul && (modul.zusatz || []).length > 0 && (
           <div className="mx-section">
-            <h2 className="mx-section-title">Nach dem Stellen aller Wände <span>{modul.zusatz.length}</span></h2>
+            <h2 className="mx-section-title">{zusatzTitel} <span>{modul.zusatz.length}</span></h2>
             <HoverRevealCards
               size="sm"
               className="hr-grid--plan"
-              label="Nach dem Stellen aller Wände"
+              label={zusatzTitel}
               items={modul.zusatz.map((z) => ({
                 id: z.id,
                 subtitle: 'Ganzes Haus',
                 title: z.kurz,
                 meta: schrittText(z.schrittIds, z.schritte),
-                badge: fertig(z.schrittIds) ? 'Fertig' : null,
+                ...etikett(z, z.schrittIds),
                 visual: <WallPlan grundriss={modul.grundriss} aktiv="*" />,
                 action: 'Starten',
               }))}

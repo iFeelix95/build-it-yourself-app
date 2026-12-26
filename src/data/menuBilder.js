@@ -56,6 +56,10 @@ const ABSCHNITT_BILD = {
   schliessen: ['/menu/schliessen.jpg'],
   schliessen_aw: ['/menu/schliessen.jpg'],
   vorwand_bad: ['/menu/leitungen.jpg', '30% center'],
+  schliessen_aw: ['/menu/schliessen.jpg'],
+  'plan-boden': ['/menu/install.jpg'],
+  'plan-oberflaechen': ['/menu/gk1.jpg'],
+  fertigstellung: ['/menu/schliessen.jpg'],
 }
 
 /** Kartenbild je von Hand gepflegtem Modul (id) */

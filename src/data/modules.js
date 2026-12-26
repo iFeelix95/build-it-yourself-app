@@ -87,6 +87,8 @@ export const modules = [
   // Showcase-Bad: Vorwand mit WC und Waschtisch, komplett aus Revit (HSB → Bad → Vorwand anleiten → exports/biy-bad-export.json)
   {
     id: 'vw1',
+    // Übungsraum, abgelöst vom Bad im Bungalow (Abschnitt vorwand_bad); bleibt als Vorlage für die Endmontage, erscheint nicht in der Übersicht
+    archiv: true,
     title: 'Vorwand Bad – WC und Waschtisch',
     shortTitle: 'VW1 – Vorwand Bad',
     category: 'Sanitär',

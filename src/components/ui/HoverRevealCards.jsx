@@ -5,9 +5,10 @@
  * Portiert vom Tailwind/shadcn-Vorbild „HoverRevealCards“ (21st.dev) auf das eigene CSS der App
  * (Klassen `hr-*` in styles.css) – kein Tailwind/TypeScript nötig.
  *
- * items: { id, title, subtitle, imageUrl?, visual?, imagePosition?, imageFit?, action?, kicker?, meta?, badge?, price?, locked?, disabled? }
+ * items: { id, title, subtitle, imageUrl?, visual?, imagePosition?, imageFit?, action?, kicker?, meta?, badge?, stand?, hinweis?, price?, locked?, disabled? }
  *  - imageUrl: Hintergrundbild (cover). visual: eigenes React-Element statt Bild (z. B. Grundriss-SVG)
  *  - kicker: große Ordnungszahl oben links, badge: kleines Etikett oben rechts
+ *  - stand: Baustand der Anleitung (fertig/teilweise/offen), färbt das Etikett. hinweis: was noch fehlt
  *  - meta: Zeile unter dem Titel, price: Preis rechts unten, locked: Schloss + „Freischalten“
  * onSelect(item): Klick oder Enter/Leertaste.
  */
@@ -39,7 +40,7 @@ export default function HoverRevealCards({ items, onSelect, className = '', card
             className={`hr-card${item.locked ? ' hr-card--locked' : ''}${item.disabled ? ' hr-card--disabled' : ''} ${cardClassName}`.trim()}
             onClick={() => !item.disabled && onSelect && onSelect(item)}
             aria-disabled={item.disabled || undefined}
-            aria-label={[item.subtitle, item.title, item.meta, item.locked ? 'gesperrt' : null].filter(Boolean).join(', ')}
+            aria-label={[item.subtitle, item.title, item.badge, item.meta, item.hinweis, item.locked ? 'gesperrt' : null].filter(Boolean).join(', ')}
           >
             {item.visual
               ? <span className="hr-visual" aria-hidden="true">{item.visual}</span>
@@ -48,7 +49,7 @@ export default function HoverRevealCards({ items, onSelect, className = '', card
 
             {item.kicker && <span className="hr-kicker" aria-hidden="true">{item.kicker}</span>}
             {(item.badge || item.locked) && (
-              <span className={`hr-badge${item.locked ? ' hr-badge--locked' : ''}`} aria-hidden="true">
+              <span className={`hr-badge${item.locked ? ' hr-badge--locked' : item.stand ? ` bs-stand bs-stand--${item.stand}` : ''}`} aria-hidden="true">
                 {item.locked && <LockGlyph />}{item.badge}
               </span>
             )}
@@ -57,12 +58,13 @@ export default function HoverRevealCards({ items, onSelect, className = '', card
               <span className="hr-subtitle">{item.subtitle}</span>
               <span className="hr-title">{item.title}</span>
               {item.meta && <span className="hr-meta">{item.meta}</span>}
+              {item.hinweis && <span className="hr-hinweis">{item.hinweis}</span>}
               <span className="hr-foot">
                 {item.price && <span className="hr-price">€ {item.price}</span>}
-                <span className="hr-go">
+                {!item.disabled && <span className="hr-go">
                   {item.locked ? 'Freischalten' : (item.action || 'Öffnen')}
                   <ArrowGlyph />
-                </span>
+                </span>}
               </span>
             </span>
           </button>

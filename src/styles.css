@@ -6654,3 +6654,64 @@ th {
   line-height: 1.45;
 }
 .product-hinweis { margin: 0 0 14px; font-size: 14px; line-height: 1.45; color: #F5EFE6; }
+
+/* ── Baustand der Anleitung (src/data/baustand.js): fertig, in Arbeit, folgt ───────────── */
+.bs-stand {
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; white-space: nowrap;
+  font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; background: #F7F3EE; color: #2C1A0E;
+}
+.bs-stand::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #3F8A4A; flex: none; }
+.bs-stand--teilweise::before { background: #D9861A; }
+.bs-stand--offen::before { background: transparent; border: 2px solid #8A7561; }
+.hr-hinweis { font-size: 13px; line-height: 1.4; color: #F2D3A6; }
+.hr-card--disabled .hr-image { filter: grayscale(.8) brightness(.75); }
+.hr-card--disabled .hr-foot { display: none; }
+
+.bs-link {
+  margin-top: 18px; min-height: 44px; padding: 0; display: inline-flex; align-items: center; gap: 8px; border: 0; background: none;
+  font: inherit; font-weight: 700; color: #7D4E10; text-align: left; text-decoration: underline; text-underline-offset: 4px; cursor: pointer;
+}
+.bs-link:focus-visible, .bs-zeile:focus-visible { outline: 3px solid #2C1A0E; outline-offset: 2px; }
+
+.bs-fehlt { margin: 14px 0; padding: 12px 16px; max-width: 640px; border-radius: 10px; background: #F6E4C8; color: #3D2410; font-size: 15px; line-height: 1.5; text-align: left; }
+.bs-fehlt strong, .bs-fehlt span { display: block; }
+.bs-fehlt ul { margin: 4px 0 0; padding-left: 1.2em; }
+
+.bs-page .mn-subtitle { max-width: 68ch; }
+.bs-summe { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px 28px; }
+.bs-summe li { display: flex; align-items: center; gap: 10px; }
+.bs-summe strong { font-size: 28px; font-variant-numeric: tabular-nums; }
+.bs-etappe { margin-top: 40px; }
+.bs-etappe h2 { margin: 0 0 10px; font-size: 22px; }
+.bs-liste { list-style: none; margin: 0; padding: 0; border-top: 1px solid #DDCDB8; }
+.bs-liste li { border-bottom: 1px solid #DDCDB8; }
+.bs-zeile {
+  width: 100%; padding: 14px 8px; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 4px 14px; align-items: start;
+  border: 0; background: none; color: #2C1A0E; font: inherit; text-align: left;
+}
+button.bs-zeile { cursor: pointer; }
+button.bs-zeile:hover { background: #F3E8D8; }
+.bs-nr { padding-top: 2px; font-size: 14px; color: #6B533C; font-variant-numeric: tabular-nums; }
+.bs-text { display: grid; gap: 3px; font-size: 15px; line-height: 1.45; color: #5C4632; }
+.bs-text strong { font-size: 17px; color: #2C1A0E; }
+.bs-rechts { display: grid; justify-items: end; gap: 4px; }
+.bs-rechts small { font-size: 13px; color: #6B533C; }
+.bs-liste .bs-stand, .bs-summe .bs-stand { background: #EFE3D2; }
+.bs-pakete, .bs-raus { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; line-height: 1.5; max-width: 72ch; }
+.bs-pakete strong, .bs-raus strong { margin-right: 6px; }
+.gd-side-step.is-offen .gd-side-step-title { opacity: .7; }
+
+@media (max-width: 640px) {
+  .bs-zeile { grid-template-columns: 28px minmax(0, 1fr); padding: 14px 0; }
+  .bs-rechts { grid-column: 2; grid-row: 1; display: flex; flex-wrap: wrap; align-items: center; justify-self: start; }
+  .bs-text { grid-column: 2; }
+}
+
+/* Etikett über dem Grundriss: Zeichnung darunter anfangen lassen */
+.hr-grid--plan.hr-grid--sm .hr-card { height: 278px; }
+.hr-grid--plan .hr-visual { padding-top: 54px; }
+.hr-grid--sm .hr-badge { top: 12px; right: 12px; }
+@media (max-width: 560px) {
+  .hr-grid--plan.hr-grid--sm .hr-card { height: 240px; }
+  .topbar .text-btn--baustand { display: none; }
+}
