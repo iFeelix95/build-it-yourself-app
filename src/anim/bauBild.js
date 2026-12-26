@@ -108,8 +108,9 @@ const METALL = ['#8d9ba7', '#36424d'], FARBE = {
 }
 const TRINK = { 'ISO-20-4-BLAU': ['#7fa9d8', '#1d5fa8'], 'ISO-20-4-ROT': ['#e08a7d', '#a92f22'], 'FF-WW-20-RP12': ['#e2c06a', '#7d5f17'], 'KVH-C24-60x100': ['#e6d3b0', '#8a6a3c'], 'RSC-20': METALL, 'KVH-C24-60x80': ['#e6d3b0', '#8a6a3c'], 'GEB-DUOFIX-WC-112': ['#7fa9d8', '#1d4f86'], 'GEB-DUOFIX-WT-112': ['#7fa9d8', '#1d4f86'], 'GKBI-12.5': ['#cfe0c9', '#6f8f66'], 'RSC-50': METALL, 'ISO-16-9-BLAU': ['#7fa9d8', '#1d5fa8'], 'ISO-16-9-ROT': ['#e08a7d', '#a92f22'], 'FF-WW-16-RP12': ['#e2c06a', '#7d5f17'], 'MBL-625-120': ['#c3ccd4', '#36424d'],
   'ISO-25-4-BLAU': ['#7fa9d8', '#1d5fa8'], 'LAT-40-60': ['#e6d3b0', '#8a6a3c'], 'MPL-OSB22-750-1300': ['#e6d3b0', '#8a6a3c'], 'RSC-16': METALL, 'RSC-25': METALL, 'KH-16': ['#e2c06a', '#7d5f17'], 'KH-20': ['#e2c06a', '#7d5f17'], 'KH-25': ['#e2c06a', '#7d5f17'],
-  'AH-POLAR': ['#e2c06a', '#7d5f17'], 'WZA-PLATZ': ['#d8d2c8', '#8b8072'], 'SYR-DRUFI-DFR': ['#e2c06a', '#7d5f17'], 'GAV-12': ['#e2c06a', '#7d5f17'], 'SIPH-WM-40': ['#ffffff', '#6d6d6d'], 'TRI-50': ['#ffffff', '#6d6d6d'] }
-export const farbeVon = (b, art) => (/^(TW|KW|TE|DU|VO)$/.test(b.modul) && !/^SCH/.test(b.material) ? TRINK[b.material] || (/^(TWR|KWR|TVR)$/.test(b.rolle) ? ['#ffffff', '#6d6d6d'] : ['#4a4f54', '#15181a']) : art === 'jetzt' ? FARBE.jetzt[b.rolle] || [C.jetzt, C.jetztRand] : art === 'leise' ? ['#ece7df', '#c4bbae'] : /^W\d/.test(b.modul) ? ['#cfc7bb', C.wand] : [C.vorher, C.vorherRand])
+  'AH-POLAR': ['#e2c06a', '#7d5f17'], 'WZA-PLATZ': ['#d8d2c8', '#8b8072'], 'SYR-DRUFI-DFR': ['#e2c06a', '#7d5f17'], 'GAV-12': ['#e2c06a', '#7d5f17'], 'SIPH-WM-40': ['#ffffff', '#6d6d6d'], 'TRI-50': ['#ffffff', '#6d6d6d'],
+  'GEB-DUOFIX-R-90120': ['#7fa9d8', '#1d4f86'], 'GEB-FUSS-R-L': METALL, 'GEB-SCHAL-R': ['#c9cdd0', '#5d6469'], 'GEB-ABL-CF30-L': ['#ffffff', '#4b4b4b'] }
+export const farbeVon = (b, art) => (/^(TW|KW|TE|DU|VO|FB)$/.test(b.modul) && !/^SCH/.test(b.material) ? TRINK[b.material] || (/^(TWR|KWR|TVR)$/.test(b.rolle) ? ['#ffffff', '#6d6d6d'] : ['#4a4f54', '#15181a']) : art === 'jetzt' ? FARBE.jetzt[b.rolle] || [C.jetzt, C.jetztRand] : art === 'leise' ? ['#ece7df', '#c4bbae'] : /^W\d/.test(b.modul) ? ['#cfc7bb', C.wand] : [C.vorher, C.vorherRand])
 
 let clipNr = 0
 /**

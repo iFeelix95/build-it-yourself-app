@@ -48,7 +48,7 @@ function duschrohr(a) {
     },
     {
       titel: 'Rohrachse anreißen', dauer: 7, schnitt: OFFEN, kamera: bad,
-      text: `Auf der Rohplatte ${a.ab(y)} cm neben der fertigen Querwand einen geraden Strich ziehen, von der Wand zur Technik bis zur Mitte der Dusche. Er trifft genau die Aussparung unten in der Wand.`,
+      text: `Auf der Rohplatte ${a.ab(y)} cm neben der fertigen Querwand einen geraden Strich ziehen, von der Wand zur Technik bis unter die Dusche. Er trifft genau die Aussparung unten in der Wand.`,
       schnur: [{ ...riss, ab: 0.8 }],
       masse: [{ a: bod(x0 + 320, y0), b: bod(x0 + 320), text: `${a.ab(y)} cm`, dx: 56, ab: 1.8 }, { a: bod(x0, y + 160), b: bod(xB, y + 160), text: `${cm(xB - x0)} cm`, dy: 26, ab: 3 }],
     },

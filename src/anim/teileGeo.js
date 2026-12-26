@@ -47,6 +47,11 @@ export const OBERFLAECHE = {
   gipsbad: { color: '#b9cfb2', metalness: 0, roughness: 0.95 }, // imprägniert, Karton grün
   schwarz: { color: '#2b2e31', metalness: 0.5, roughness: 0.5 }, // phosphatierte Schnellbauschraube
   netz: { color: '#5f7f9a', metalness: 0.2, roughness: 0.6 },
+  eps: { color: '#f1f2ef', metalness: 0, roughness: 1 },
+  schuettung: { color: '#b9a98c', metalness: 0, roughness: 1 },
+  schaum: { color: '#7fb0d6', metalness: 0, roughness: 0.9 },
+  noppen: { color: '#5a626a', metalness: 0, roughness: 0.55 },
+  heizrohr: { color: '#e9682a', metalness: 0, roughness: 0.45 }, // in echt weiß, zur Unterscheidung kräftig
   kabel: { color: '#8f999f', metalness: 0, roughness: 0.6 }, // Mantelleitung NYM, grau
   dose: { color: '#e07b1f', metalness: 0, roughness: 0.55 }, // Hohlwanddose, orange
 }
@@ -58,6 +63,7 @@ const ROLLE_OBERFLAECHE = {
   // Haustechnik Teil 1: Rohre durch Bodenplatte, Decke und Dach
   GLR: 'kg', GLB: 'kg', GLA: 'kg', SRR: 'kg', SRB: 'kg', HEF: 'kunststoff', SLR: 'kunststoff', ABR: 'kunststoff', ABF: 'kunststoff', TWR: 'weiss', TWF: 'kunststoff', TWH: 'latte', TWZ: 'latte', VWH: 'latte', VWE: 'bunt', VWF: 'kunststoff', DUL: 'kunststoff', DUF: 'kunststoff', MAN: 'dichtband', DUA: 'kunststoff', DUS: 'kunststoff', DUR: 'dachstein',
   KWR: 'weiss', KWF: 'kunststoff', THL: 'latte', THP: 'osb', TAM: 'dichtband', TAA: 'bunt', TLR: 'kunststoff', TLF: 'bunt', TVA: 'bunt', TVR: 'weiss', TVF: 'kunststoff', // Küche und Technikraum
+  FBF: 'verzinkt', FBQ: 'duofix', FBU: 'grau', FBV: 'grau', FBE: 'eps', FBG: 'schuettung', FBR: 'schaum', FBN: 'noppen', FBS: 'kunststoff', FBH: 'heizrohr', // Fußbodenaufbau
   // Fenster/Türen (M3)
   FEN: 'weiss', FFL: 'weiss', HST: 'weiss', HSF: 'weiss', FGL: 'glas', HSG: 'glas', HTU: 'haustuer', HTB: 'haustuer', TWV: 'verzinkt', FBK: 'douglasie',
   FMB: 'dichtband', FBD: 'dichtband', DBA: 'dichtband', FSR: 'verzinkt', FKZ: 'kunststoff', TSP: 'einstand', FBA: 'alu',

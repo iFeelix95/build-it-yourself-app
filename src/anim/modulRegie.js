@@ -4,6 +4,7 @@
  */
 import { box } from './regieHilfe.js'
 import { cm } from './stepPlan.js'
+import { fussbodenRegie } from './fussbodenRegie.js'
 import { kuecheRegie } from './kuecheRegie.js'
 import { technikRegie } from './technikRegie.js'
 import { trinkwasserRegie } from './trinkwasserRegie.js'
@@ -301,6 +302,7 @@ const DREHBUCH = { 'AB.01': anzeichnen, 'AB.02': strangUndWc, 'AB.03': waschtisc
 export function modulRegie(step, exp) {
   if (step.modul === 'TW') return trinkwasserRegie(step, exp, abwasser(exp))
   if (step.modul === 'KW') return kuecheRegie(step, exp, abwasser(exp))
+  if (step.modul === 'FB') return fussbodenRegie(step, exp, abwasser(exp))
   if (step.modul === 'TE') return technikRegie(step, exp, abwasser(exp))
   if (/^(DU|VO)$/.test(step.modul)) return vorwandRegie(step, exp, abwasser(exp))
   const f = DREHBUCH[step.id], a = f && abwasser(exp)
