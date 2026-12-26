@@ -37,6 +37,7 @@ export const OBERFLAECHE = {
   dichtband: { color: '#3c3f42', metalness: 0, roughness: 0.9 },
   douglasie: { color: '#b98260', metalness: 0, roughness: 0.75 },
   latte: { color: '#cfb38c', metalness: 0, roughness: 0.85 },
+  osb: { color: '#c79f63', metalness: 0, roughness: 0.9 },
   moertel: { color: '#8f8f8a', metalness: 0, roughness: 0.95 },
   wolle: { color: '#d9c25e', metalness: 0, roughness: 1 },
   klebeband: { color: '#2c5f9e', metalness: 0, roughness: 0.55 },
@@ -56,6 +57,7 @@ const ROLLE_OBERFLAECHE = {
   TKM: 'kunststoff', LFR: 'kunststoff', LGT: 'gitter', SKL: 'edelstahl', OSS: 'edelstahl', FKL: 'edelstahl', FLH: 'edelstahl',
   // Haustechnik Teil 1: Rohre durch Bodenplatte, Decke und Dach
   GLR: 'kg', GLB: 'kg', GLA: 'kg', SRR: 'kg', SRB: 'kg', HEF: 'kunststoff', SLR: 'kunststoff', ABR: 'kunststoff', ABF: 'kunststoff', TWR: 'weiss', TWF: 'kunststoff', TWH: 'latte', TWZ: 'latte', VWH: 'latte', VWE: 'bunt', VWF: 'kunststoff', DUL: 'kunststoff', DUF: 'kunststoff', MAN: 'dichtband', DUA: 'kunststoff', DUS: 'kunststoff', DUR: 'dachstein',
+  KWR: 'weiss', KWF: 'kunststoff', THL: 'latte', THP: 'osb', TAM: 'dichtband', TAA: 'bunt', TLR: 'kunststoff', TLF: 'bunt', TVA: 'bunt', TVR: 'weiss', TVF: 'kunststoff', // Küche und Technikraum
   // Fenster/Türen (M3)
   FEN: 'weiss', FFL: 'weiss', HST: 'weiss', HSF: 'weiss', FGL: 'glas', HSG: 'glas', HTU: 'haustuer', HTB: 'haustuer', TWV: 'verzinkt', FBK: 'douglasie',
   FMB: 'dichtband', FBD: 'dichtband', DBA: 'dichtband', FSR: 'verzinkt', FKZ: 'kunststoff', TSP: 'einstand', FBA: 'alu',
@@ -68,11 +70,11 @@ const ROLLE_OBERFLAECHE = {
   ELK: 'kabel', ELH: 'bunt', ELD: 'bunt', // Elektro in den Wänden
   FLP: 'alu', FLV: 'verzinkt', FEV: 'edelstahl', FSS: 'edelstahl',
 }
-const MATERIAL_OBERFLAECHE = [[/^GKBI/, 'gipsbad'], [/^SCH-GK/, 'schwarz'], [/^ISO-.*-ROT$/, 'isorot'], [/^ISO-.*-BLAU$/, 'isoblau'], [/^FF-(WW|UEB|UEW)-/, 'messing']]
+const MATERIAL_OBERFLAECHE = [[/^GKBI/, 'gipsbad'], [/^SCH-GK/, 'schwarz'], [/^ISO-.*-ROT$/, 'isorot'], [/^ISO-.*-BLAU$/, 'isoblau'], [/^FF-(WW|UEB|UEW|UE)-|^MAP-/, 'messing']]
 export const oberflaeche = (b) => OBERFLAECHE[(MATERIAL_OBERFLAECHE.find(([r]) => r.test(b.material || '')) || [])[1] || ROLLE_OBERFLAECHE[b.rolle] || 'verzinkt']
 
 /** Revit-Material einzelner Körper einer Familie (Geberit-Elemente: Rahmen, Spülkasten, Rohre, Schrauben) */
-const KOERPER_FARBE = { 'HSB Duofix blau': 'duofix', 'HSB Kunststoff grau': 'grau', 'HSB Kunststoff weiß': 'weiss', 'HSB Kunststoff schwarz': 'kunststoff', 'HSB Stahl verzinkt': 'verzinkt', 'HSB Messing': 'messing', 'HSB Kunststoff orange': 'dose' }
+const KOERPER_FARBE = { 'HSB Duofix blau': 'duofix', 'HSB Kunststoff grau': 'grau', 'HSB Kunststoff weiß': 'weiss', 'HSB Kunststoff schwarz': 'kunststoff', 'HSB Stahl verzinkt': 'verzinkt', 'HSB Messing': 'messing', 'HSB Kunststoff orange': 'dose', 'HSB Alu': 'alu', 'HSB Dämmschlauch blau': 'isoblau', 'HSB Dämmschlauch rot': 'isorot' }
 
 /**
  * Kanten einer Platte aus zwei Körpern (Türausschnitt) ohne die Naht dazwischen, die sonst wie eine Fuge aussieht.

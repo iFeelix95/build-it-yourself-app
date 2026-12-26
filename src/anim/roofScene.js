@@ -318,11 +318,12 @@ export function createRoofScene(container, hooks = {}, source) {
       byKey.get(key).list.push(pg.geo)
     }
     // An der offenen Außenwand zeigen Klebeband und Nagelreihen, wo die Ständer stehen
-    if (modulId === 'KW') for (const b of exp.bauteile) {
-      if (b.modul !== 'W4' || !/^(KLF|OSN)$/.test(b.rolle) || !b.teile) continue
+    const offen = { KW: ['W4'], TE: ['W1', 'W13'] }[modulId]
+    if (offen) for (const b of exp.bauteile) {
+      if (!offen.includes(b.modul) || !/^(KLF|OSN)$/.test(b.rolle) || !b.teile) continue
       const pg = partsGeometry(b, false)
       if (!pg) continue
-      if (b.rolle === 'KLF') pg.geo.translate(1.5 * MM, 0, 0) // das Band wird gedrückt, das Montageblech liegt darüber
+      if (b.rolle === 'KLF') pg.geo.translate(...(modulId === 'KW' ? [1.5 * MM, 0, 0] : [0, 0, -1.5 * MM])) // das Band wird gedrückt, Blech oder Latte liegt darüber
       byKey.set(b.id, { mat: metallMat(b), lfd: lfdOf.get(b.schritt) ?? 0, modul: b.modul, echt: true, list: [pg.geo] })
     }
     if (ausbau) {
@@ -648,7 +649,7 @@ export function createRoofScene(container, hooks = {}, source) {
 
   // Bleistiftrisse, Kranseile und Figuren: Hilfen der Anleitung, keine Bauteile
   const rissMat = new THREE.MeshBasicMaterial({ color: '#1f2a33' })
-  const schnurMat = new THREE.MeshBasicMaterial({ color: '#1d5fa8' })
+  const schnurMat = new THREE.MeshBasicMaterial({ color: '#1d5fa8' }), lochMat = new THREE.MeshBasicMaterial({ color: '#2b2018' })
   const leiterMat = new THREE.MeshStandardMaterial({ color: '#c9ced2', metalness: 0.6, roughness: 0.4 })
   const seilMat = new THREE.MeshBasicMaterial({ color: '#2a2a2a' })
   const seilGeo = new THREE.CylinderGeometry(0.012, 0.012, 1, 6).translate(0, 0.5, 0)
@@ -669,7 +670,7 @@ export function createRoofScene(container, hooks = {}, source) {
       }
     }
     for (const q of [].concat(k.schnur || [])) {
-      const a = R(q.a), b = R(q.b), m = new THREE.Mesh(new THREE.BoxGeometry(a.distanceTo(b), q.rund ? q.breit * MM : 0.0015, (q.breit || 4) * MM), schnurMat)
+      const a = R(q.a), b = R(q.b), m = new THREE.Mesh(new THREE.BoxGeometry(a.distanceTo(b), q.rund ? q.breit * MM : 0.0015, (q.breit || 4) * MM), q.dunkel ? lochMat : schnurMat)
       geos.push(m.geometry)
       m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), b.clone().sub(a).normalize()); m.visible = false
       scene.add(m); risse.push({ m, s: ph.t0 + (q.ab || 0), step: ph.step, e: q.nur === false ? Infinity : ph.t1 })
@@ -972,7 +973,7 @@ export function createRoofScene(container, hooks = {}, source) {
       for (const m of mats.values()) m.dispose()
       betonMat.dispose(); wolleMat.dispose(); gkMat.dispose(); gkBadMat.dispose(); ground.geometry.dispose(); ground.material.dispose()
       zoneGeo.dispose(); zone.material.dispose(); zoneEdges.geometry.dispose(); zoneEdges.material.dispose()
-      rissMat.dispose(); kantenMat.dispose(); nagelMat.dispose(); schnurMat.dispose(); grauMat.dispose(); grauDuenn.dispose(); gitterMat.dispose(); glasMat.dispose(); seilMat.dispose()
+      rissMat.dispose(); kantenMat.dispose(); nagelMat.dispose(); schnurMat.dispose(); lochMat.dispose(); grauMat.dispose(); grauDuenn.dispose(); gitterMat.dispose(); glasMat.dispose(); seilMat.dispose()
       for (const g of personen) { g.traverse((o) => o.geometry && o.geometry.dispose()); g.userData.mats.forEach((m) => m.dispose()) }
       overlay.dispose()
       if (look) look.dispose()

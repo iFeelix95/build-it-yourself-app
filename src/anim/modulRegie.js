@@ -1,10 +1,11 @@
 /**
  * Drehbuch der Ausbau-Module, die in einem Raum spielen (roofPlan.MODUL_SZENE). Kapitelfelder wie in dachRegie.js.
- * AB = Abwasser an der Wand zwischen Bad und Technik, TW = Trinkwasser (trinkwasserRegie.js), KW = Wasser an der Spüle (kuecheRegie.js). Alle Punkte in Revit-mm, Lage und Längen aus den Bauteilen.
+ * AB = Abwasser an der Wand zwischen Bad und Technik, TW = Trinkwasser (trinkwasserRegie.js), KW = Wasser an der Spüle (kuecheRegie.js), TE = Technikraum (technikRegie.js). Alle Punkte in Revit-mm, Lage und Längen aus den Bauteilen.
  */
 import { box } from './regieHilfe.js'
 import { cm } from './stepPlan.js'
 import { kuecheRegie } from './kuecheRegie.js'
+import { technikRegie } from './technikRegie.js'
 import { trinkwasserRegie } from './trinkwasserRegie.js'
 import { vorwandRegie } from './vorwandRegie.js'
 
@@ -13,9 +14,17 @@ const LOCH_WC = 125, LOCH_WT = 70 // WC: die Muffe d 99 schwenkt mit dem Strang 
 /** Fertigfußboden über Unterkante Schwelle: Fußbodenaufbau aus dem Hauslayout, steht nicht im Export */
 const FUSSBODEN = 175
 
+/**
+ * Mit dem Ablauf aus dem Technikraum (Abzweig DN 70/50 im Strang) bekommen die Teile dahinter im Export neue Nummern.
+ * Drehbuch und Zeichnung reden weiter von den alten, die fünf neuen Teile heißen hier N-…
+ */
+const NEU = { 'N-MSC': 'MSC04', 'N-RSC': 'RSC03', 'N-ABF': 'ABF05', 'N-STOPFEN': 'ABF06', 'N-ABR': 'ABR02' }
+const AB_VERSATZ = { ABF: [5, 2], RSC: [3, 1], ABR: [2, 1] }
+const nummer = (id) => { const v = AB_VERSATZ[id.slice(0, 3)], n = +id.slice(3); return NEU[id] || (v && n >= v[0] ? id.slice(0, 3) + String(n + v[1]).padStart(2, '0') : id) }
+
 /** Alles, was Drehbuch und Zeichnung des Abwassers brauchen; null, wenn der Export es noch nicht enthält */
 export function abwasser(exp) {
-  const teile = exp.bauteile.filter((b) => b.modul === 'AB' && b.familie && b.familie.orte), T = (id) => teile.find((b) => b.id === `AB-${id}`)
+  const teile = exp.bauteile.filter((b) => b.modul === 'AB' && b.familie && b.familie.orte), technik = teile.some((b) => b.familie.orte[0][0] === 'PP-SILENT-75-A50'), T = (id) => teile.find((b) => b.id === `AB-${technik ? nummer(id) : id}`)
   const ort = (id) => T(id).familie.orte[0].slice(1, 4)
   const wand = (id) => exp.bauteile.filter((b) => b.modul === id && b.rolle === 'BP' && b.lage).map(box)
   const w = wand('W18'), q = wand('W16'), vent = exp.bauteile.find((b) => b.rolle === 'SLR' && b.familie && b.familie.orte), platte = (exp.decken || []).find((d) => d.art === 'bodenplatte')
@@ -24,7 +33,7 @@ export function abwasser(exp) {
   const mm = (id) => [ort(id)[0] + T(id).familie.orte[0][7] / 2, ort(id)[1], ort(id)[2] + T(id).familie.orte[0][9] / 2] // Mitte eines Rohrs durch die Wand
   const staender = exp.bauteile.filter((b) => b.modul === 'W18' && b.lage && b.bauteilart === 'Ständer').map((b) => ({ b, ...box(b) }))
   return {
-    teile, T, ort, vent, boden, ff: FUSSBODEN, staender,
+    teile, T, ort, vent, technik, boden, ff: FUSSBODEN, staender,
     xB: w[0].lo[0] - GK, xT: w[0].hi[0] + GK, // Oberfläche der Wand im Bad und in der Technik
     y0, y1: Math.max(...w.map((b) => b.hi[1])), // fertige Querwand (hier wird angelegt) und Nordende
     strang: ort('ABF03'), wc: ort('ABF05'), wt: ort('ABF09'), lochWc: ort('ABF05'), lochWt: mm('ABR05'),
@@ -112,35 +121,35 @@ const gedreht = ([x, y, z]) => [x * Math.cos(DREH) - y * Math.sin(DREH), x * Mat
 
 function strangUndWc(a) {
   const K = kameras(a), { T, ort, strang: s, xT, xB, boden, ff, wc } = a, nr = (id) => T(id).buchstabe, L = (id) => cm(T(id).laenge)
-  const angel = [s[0], s[1], 0], kDreh = 8
+  const N = a.technik, angel = [s[0], s[1], 0], kDreh = N ? 9 : 8, kRohr = kDreh - 3, zahl = N ? 'Vier' : 'Drei'
   // Leitung zum WC: hängt gedreht am Strang und schwenkt in Kapitel kDreh mit ihm in das Wandloch
   const mit = (id, start, von, dauer = 1.1) => ({ b: T(id), start, dauer, von, angel, winkel0: DREH, stationen: [{ start, dauer, lage: [0, 0, 0], winkel: DREH }, { kapitel: kDreh, start: 1, dauer: 2.6, lage: [0, 0, 0], winkel: 0 }] })
-  const rohr = ort('ABR02'), hoch = 140, vent = a.vent, zu = (z) => [s[0], s[1], z], st = ort('ABF02'), zw = ort('ABF08'), schiene = ['MSC01', 'MSC02', 'MSC03'].map((id) => ort(id)), schelle = ['RSC01', 'RSC02', 'RSC03'].map((id) => ort(id))
+  const rohr = ort('ABR02'), hoch = 140, vent = a.vent, zu = (z) => [s[0], s[1], z], st = ort('ABF02'), zw = ort('ABF08'), schiene = ['MSC01', 'MSC02', 'MSC03'].map((id) => ort(id)), nz = N ? ort('N-ABF')[2] : 0, schelle = ['RSC01', 'RSC02', 'RSC03'].map((id) => ort(id))
   const technik = { ...K.technik }, leitung = { pos: [xT + 1500, wc[1] + 750, 1050], ziel: [xT + 60, (s[1] + wc[1]) / 2 + 60, 400] }
   return [
     {
       titel: 'Überblick', dauer: 5.5, kamera: technik, schnitt: WAND,
       text: 'In der Technik steht ein einziger Strang: unten in der Muffe der Bodenplatte, oben am Entlüftungsrohr in der Decke. An ihn kommen Dusche, WC und Waschtisch.',
       // Entlüftungsrohr aus der Decke: wird später hochgeschoben, damit das Rohr darunter hineinpasst
-      bewegungen: [{ b: vent, start: 0, dauer: 0.05, von: [0, 0, 0], stationen: [{ start: 0, dauer: 0.05, lage: [0, 0, 0] }, { kapitel: 5, start: 3, dauer: 1.2, lage: [0, 0, hoch] }, { kapitel: 5, start: 8.4, dauer: 1.2, lage: [0, 0, 0] }] }],
+      bewegungen: [{ b: vent, start: 0, dauer: 0.05, von: [0, 0, 0], stationen: [{ start: 0, dauer: 0.05, lage: [0, 0, 0] }, { kapitel: kRohr, start: N ? 0.6 : 3, dauer: 1.2, lage: [0, 0, hoch] }, { kapitel: kRohr, start: 8.4, dauer: 1.2, lage: [0, 0, 0] }] }],
       grau: [vent],
       fahnen: [{ an: zu(boden + 5), text: 'Muffe DN 100 in der Bodenplatte', dx: -120, dy: 50 }, { an: zu(rohr[2] + 40), text: 'Entlüftung DN 70', chip: vent.buchstabe, dx: -120, dy: 40 }, { an: [xT, wc[1], wc[2]], text: 'Loch für das WC', dx: 110, dy: -40 }],
       schnur: loch(xT + 3, wc, LOCH_WC, 0),
       personen: [{ nr: 1, pos: [xT + 750, s[1] + 2300, boden], blick: [xT, s[1]] }],
     },
     {
-      titel: 'Drei Schienen anschrauben', dauer: 9, schnitt: WAND, grau: [vent], kamera: { pos: [xT + 3500, s[1] + 2500, 2000], ziel: [xT, s[1] + 330, 1050] },
-      text: `Hinter den Rohren steht hier kein Ständer. Darum drei Montageschienen (${nr('MSC01')}) waagerecht durch den Gipskarton in je zwei Ständer schrauben. Alle drei schneidet ihr aus einer Stange von 2 m.`,
+      titel: `${zahl} Schienen anschrauben`, dauer: 9, schnitt: WAND, grau: [vent], kamera: { pos: [xT + 3500, s[1] + 2500, 2000], ziel: [xT, s[1] + 330, 1050] },
+      text: `Hinter den Rohren steht hier kein Ständer. Darum ${zahl.toLowerCase()} Montageschienen (${nr('MSC01')}) waagerecht durch den Gipskarton in je zwei Ständer schrauben. ${N ? `Auf ${a.ueber(schiene[0][2])}, ${a.ueber(schiene[1][2])}, ${a.ueber(ort('N-MSC')[2])} und ${a.ueber(schiene[2][2])} cm Höhe über der Rohplatte.` : 'Alle drei schneidet ihr aus einer Stange von 2 m.'}`,
       schnur: [...staenderStriche(a, xT + 3, boden + 60, 1000), ...staenderStriche(a, xT + 3, 2250, 2500)],
-      bewegungen: ['MSC01', 'MSC02', 'MSC03'].map((id, i) => ({ b: T(id), start: 0.6 + i * 1.6, dauer: 1.1, von: [380, 0, 0] })),
+      bewegungen: ['MSC01', 'MSC02', ...(N ? ['N-MSC'] : []), 'MSC03'].map((id, i) => ({ b: T(id), start: 0.6 + i * 1.6, dauer: 1.1, von: [380, 0, 0] })),
       masse: [{ a: [xT + 25, s[1] + 1150, boden], b: [xT + 25, s[1] + 1150, schiene[1][2]], text: `${a.ueber(schiene[1][2])} cm`, dx: 48, ab: 3.4 }, { a: [xT + 25, s[1] + 420, boden], b: [xT + 25, s[1] + 420, schiene[0][2]], text: `${a.ueber(schiene[0][2])} cm`, dx: -40, ab: 1.8 }, { a: [xT + 25, a.y0 + 60, boden], b: [xT + 25, a.y0 + 60, schiene[2][2]], text: `${a.ueber(schiene[2][2])} cm`, dx: -48, ab: 5 }],
       fahnen: [{ an: [xT + 21, s[1] + 700, schiene[1][2]], text: `Schiene ${L('MSC02')} cm`, chip: nr('MSC02'), dx: 70, dy: -70, ab: 3 }, { an: [xT + 21, s[1] + 200, schiene[2][2]], text: `Schiene ${L('MSC03')} cm`, chip: nr('MSC03'), dx: 110, dy: -30, ab: 4.8 }],
     },
     {
       titel: 'Zuerst die Schellen, noch offen', dauer: 8, schnitt: WAND, grau: [vent], kamera: { pos: [xT + 1500, s[1] + 1250, 1150], ziel: [xT + 50, s[1] + 170, 470] },
-      text: `Jetzt die Unterteile der Rohrschellen auf die Schienen schrauben: zwei für den Strang (${nr('RSC01')}), eine für die Leitung zum WC (${nr('RSC03')}). Die Deckel legt ihr zur Seite. Später wird jedes Rohr nur noch hineingelegt.`,
-      bewegungen: ['RSC01', 'RSC03', 'RSC02'].map((id, i) => ({ b: T(id), teil: 'unten', start: 0.6 + i * 1.5, dauer: 1.1, von: [220, 0, 0] })),
-      fahnen: [{ an: [s[0], s[1], schelle[0][2]], text: 'Schelle DN 70, die zweite sitzt oben', chip: nr('RSC01'), dx: -20, dy: -120, ab: 1.6 }, { an: [s[0], schelle[2][1], schelle[2][2]], text: 'Schelle DN 90', chip: nr('RSC03'), dx: 130, dy: 70, ab: 3.1 }],
+      text: `Jetzt die Unterteile der Rohrschellen auf die Schienen schrauben: ${N ? 'drei' : 'zwei'} für den Strang (${nr('RSC01')}), eine für die Leitung zum WC (${nr('RSC03')}). Die Deckel legt ihr zur Seite. Später wird jedes Rohr nur noch hineingelegt.`,
+      bewegungen: ['RSC01', 'RSC03', ...(N ? ['N-RSC'] : []), 'RSC02'].map((id, i) => ({ b: T(id), teil: 'unten', start: 0.6 + i * 1.5, dauer: 1.1, von: [220, 0, 0] })),
+      fahnen: [{ an: [s[0], s[1], schelle[0][2]], text: N ? 'Schelle DN 70, eine darüber, eine ganz oben' : 'Schelle DN 70, die zweite sitzt oben', chip: nr('RSC01'), dx: -20, dy: -120, ab: 1.6 }, { an: [s[0], schelle[2][1], schelle[2][2]], text: 'Schelle DN 90', chip: nr('RSC03'), dx: 130, dy: 70, ab: 3.1 }],
       masse: [{ a: [xT + 25, a.y0, schelle[2][2] - 90], b: [xT + 25, schelle[2][1], schelle[2][2] - 90], text: `${a.ab(schelle[2][1])} cm`, dy: 22, ab: 3.4 }],
     },
     {
@@ -155,18 +164,26 @@ function strangUndWc(a) {
       bewegungen: [{ b: T('ABR01'), start: 0.6, dauer: 1.8, von: [0, 0, 420] }, mit('ABF03', 3.6, [0, 0, 380], 1.6)],
       fahnen: [{ an: zu(190), text: `Rohr ${L('ABR01')} cm`, chip: nr('ABR01'), dx: -110, dy: 40, ab: 2.4 }, { an: [s[0] + 20, s[1] + 90, s[2]], text: 'zum WC, noch weggedreht', chip: nr('ABF03'), dx: 30, dy: -110, ab: 5.2 }],
     },
+    ...(N ? [{
+      titel: 'Unteres Rohr und Abzweig für den Technikraum', dauer: 12, schnitt: WAND, grau: [vent], kamera: { pos: [xT + 1900, s[1] + 1700, 1450], ziel: [s[0], s[1] + 120, 830] },
+      text: `Reduktion (${nr('ABF04')}) aufstecken. Rohr DN 70 (${nr('N-ABR')}, ${L('N-ABR')} cm) von vorn in die offenen Schellen legen und hineinschieben. Darauf der Abzweig DN 70/50 (${nr('N-ABF')}), sein Anschluss zeigt nach Norden, weg von der Querwand. Hier kommt später die Waschmaschine an. Bis dahin Stopfen (${nr('N-STOPFEN')}) hinein.`,
+      bewegungen: [{ b: T('ABF04'), start: 0.5, dauer: 1.2, von: [0, 0, 300] }, { b: T('N-ABR'), start: 2.4, dauer: 1.5, von: [500, 0, 75], stationen: [{ start: 2.4, dauer: 1.5, lage: [0, 0, 75] }, { start: 4.2, dauer: 0.9, lage: [0, 0, 0] }] },
+        { b: T('N-ABF'), start: 5.8, dauer: 1.4, von: [0, 0, 380] }, { b: T('N-STOPFEN'), start: 8, dauer: 1.2, von: [0, 220, 0] }],
+      masse: [{ a: [s[0], s[1] + 420, boden], b: [s[0], s[1] + 420, nz], text: `${a.ueber(nz)} cm`, dx: 50, ab: 7.4 }],
+      fahnen: [{ an: zu(s[2] + 90), text: 'Reduktion DN 100/70', chip: nr('ABF04'), dx: -120, dy: 40, ab: 1.6 }, { an: zu(760), text: `Rohr ${L('N-ABR')} cm`, chip: nr('N-ABR'), dx: -130, dy: 0, ab: 4.4 }, { an: [s[0], s[1] + 70, nz], text: 'Stopfen, bis der Technikraum dran ist', chip: nr('N-STOPFEN'), dx: 90, dy: -90, ab: 9 }],
+    }] : []),
     {
       titel: 'Rohr bis zur Entlüftung', dauer: 11, schnitt: WAND, grau: [], kamera: { pos: [xT + 3300, s[1] + 2500, 1900], ziel: [s[0], s[1] + 150, 1400] },
-      text: `Reduktion (${nr('ABF04')}) aufstecken. Das Entlüftungsrohr ${cm(hoch)} cm nach oben schieben, der Schlauch im Dachraum gibt nach. Rohr DN 70 (${nr('ABR02')}, ${L('ABR02')} cm) von vorn in die offenen Schellen legen und einstecken, dann das Entlüftungsrohr in seine Muffe herunterziehen.`,
-      bewegungen: [{ b: T('ABF04'), start: 0.5, dauer: 1.3, von: [0, 0, 300] },
+      text: `${N ? '' : `Reduktion (${nr('ABF04')}) aufstecken. `}Das Entlüftungsrohr ${cm(hoch)} cm nach oben schieben, der Schlauch im Dachraum gibt nach. Rohr DN 70 (${nr('ABR02')}, ${L('ABR02')} cm) von vorn ${N ? 'in die obere offene Schelle legen und in den Abzweig' : 'in die offenen Schellen legen und'} einstecken, dann das Entlüftungsrohr in seine Muffe herunterziehen.`,
+      bewegungen: [...(N ? [] : [{ b: T('ABF04'), start: 0.5, dauer: 1.3, von: [0, 0, 300] }]),
         { b: T('ABR02'), start: 4.6, dauer: 1.8, von: [650, 0, 75], stationen: [{ start: 4.6, dauer: 1.8, lage: [0, 0, 75] }, { start: 6.8, dauer: 1.1, lage: [0, 0, 0] }] }],
-      fahnen: [{ an: zu(s[2] + 90), text: 'Reduktion DN 100/70', chip: nr('ABF04'), dx: 120, dy: 30, ab: 1.8 }, { an: zu(2640), text: 'erst hochschieben, dann herunterziehen', chip: vent.buchstabe, dx: 110, dy: 40, ab: 3 }, { an: zu(1500), text: `Rohr ${L('ABR02')} cm`, chip: nr('ABR02'), dx: 120, dy: 0, ab: 6.6 }],
+      fahnen: [...(N ? [] : [{ an: zu(s[2] + 90), text: 'Reduktion DN 100/70', chip: nr('ABF04'), dx: 120, dy: 30, ab: 1.8 }]), { an: zu(2640), text: 'erst hochschieben, dann herunterziehen', chip: vent.buchstabe, dx: 110, dy: 40, ab: N ? 1 : 3 }, { an: zu(N ? 1700 : 1500), text: `Rohr ${L('ABR02')} cm`, chip: nr('ABR02'), dx: 120, dy: 0, ab: 6.6 }],
       personen: [{ nr: 1, pos: [xT + 500, s[1] + 1500, boden], blick: [s[0], s[1]] }],
     },
     {
       titel: 'Deckel auf die Schellen, noch locker', dauer: 6, schnitt: WAND, kamera: K.nah([s[0], s[1], schelle[0][2]], 760, 0.9, 0.5),
       text: `Das Rohr liegt jetzt in den offenen Schellen. Deckel aufsetzen, die Schrauben nur anlegen. Der Strang muss sich gleich noch drehen lassen.`,
-      bewegungen: ['RSC01', 'RSC02'].map((id, i) => ({ b: T(id), teil: 'deckel', start: 0.6 + i * 1.5, dauer: 1.2, von: [180, 0, 0] })),
+      bewegungen: ['RSC01', ...(N ? ['N-RSC'] : []), 'RSC02'].map((id, i) => ({ b: T(id), teil: 'deckel', start: 0.6 + i * 1.4, dauer: 1.2, von: [180, 0, 0] })),
       fahnen: [{ an: [s[0] + 42, s[1], schelle[0][2]], text: 'Deckel mit zwei Schrauben', chip: nr('RSC01'), dx: 100, dy: -90, ab: 1.8 }],
     },
     {
@@ -177,7 +194,7 @@ function strangUndWc(a) {
     },
     {
       titel: 'In das Wandloch und in die Schelle drehen', dauer: 8, schnitt: WAND, kamera: leitung,
-      text: 'Jetzt den Strang mit der ganzen Leitung ein kleines Stück zur Wand drehen. Die Muffe des letzten Bogens verschwindet dabei im Loch, und das Rohr legt sich in die offene Schelle. Deckel darauf, alle Schellen festziehen.',
+      text: `Jetzt den Strang mit der ganzen Leitung ein kleines Stück zur Wand drehen.${N ? ' Den Abzweig darüber festhalten, er zeigt weiter genau nach Norden.' : ''} Die Muffe des letzten Bogens verschwindet dabei im Loch, und das Rohr legt sich in die offene Schelle. Deckel darauf, alle Schellen festziehen.`,
       bewegungen: [{ b: T('RSC03'), teil: 'deckel', start: 4.4, dauer: 1.2, von: [180, 0, 0] }],
       schnur: loch(xT + 3, wc, LOCH_WC, 0),
       fahnen: [{ an: [xT + 3, wc[1] + 57, wc[2]], text: 'Muffe sitzt mittig im Loch', dx: -30, dy: -100, ab: 3.8 }, { an: [s[0] + 45, schelle[2][1], schelle[2][2]], text: 'hält die Leitung hinter den Bögen', chip: nr('RSC03'), dx: 40, dy: 120, ab: 5.8 }],
@@ -269,6 +286,7 @@ const DREHBUCH = { 'AB.01': anzeichnen, 'AB.02': strangUndWc, 'AB.03': waschtisc
 export function modulRegie(step, exp) {
   if (step.modul === 'TW') return trinkwasserRegie(step, exp, abwasser(exp))
   if (step.modul === 'KW') return kuecheRegie(step, exp, abwasser(exp))
+  if (step.modul === 'TE') return technikRegie(step, exp, abwasser(exp))
   if (/^(DU|VO)$/.test(step.modul)) return vorwandRegie(step, exp, abwasser(exp))
   const f = DREHBUCH[step.id], a = f && abwasser(exp)
   if (!a) return null

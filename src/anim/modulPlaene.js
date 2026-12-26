@@ -7,6 +7,7 @@ import { ANSICHT, bild, liste, stapel, tabelle } from './bauBild.js'
 import { abwasser } from './modulRegie.js'
 import { cm } from './stepPlan.js'
 import { BLATT_KUECHE } from './kuechePlaene.js'
+import { BLATT_TECHNIK } from './technikPlaene.js'
 import { BLATT_TRINKWASSER } from './trinkwasserPlaene.js'
 import { BLATT_VORWAND } from './vorwandPlaene.js'
 import { AKZENT, M, TEXT, blatt, linie, nummer, titel } from './zeichnen.js'
@@ -102,7 +103,7 @@ const mitteVon = (b) => { const q = b.familie.orte[0]; return b.bauteilart === '
 
 function strangBlatt(plan, exp) {
   const z = { ...zeichner(plan, exp), exp }, { a, o, jetzt, stutzen, wandAnsicht } = z, { T, strang: s, wc } = a, x = a.xT, m = (id) => mitteVon(T(id))
-  const senk = ['ABF01', 'ABR01', 'ABF03', 'ABF04', 'ABR02'], quer = ['ABR03', 'ABF08', 'ABF07', 'ABF06', 'ABF05']
+  const N = a.technik, senk = ['ABF01', 'ABR01', 'ABF03', 'ABF04', ...(N ? ['N-ABR', 'N-ABF'] : []), 'ABR02'], quer = ['ABR03', 'ABF08', 'ABF07', 'ABF06', 'ABF05']
   const B = stapel(o, [
     ['Strang', (y, nr) => {
       const k = wandAnsicht(y, nr, 'Der Strang, von der Technik aus gesehen', 'Alle Höhen über der Rohplatte. Links steht die fertige Querwand.', 'ost', [a.y0 - 40, a.boden - 140, 5700, 2790], { w: 620, h: 1450, x: 170 })
@@ -110,11 +111,12 @@ function strangBlatt(plan, exp) {
       k.zeichne(stutzen, { farbe: ['#cf8a55', '#7a4318'] }).zeichne([a.vent]).zeichne(jetzt, { art: 'jetzt', kreise: true })
       const [m1, m2, m3] = ['MSC01', 'MSC02', 'MSC03'].map((id) => a.ort(id)[2]), mitS = a.ort('RSC03')
       k.mass([x, 5480, a.boden], [x, 5480, m1], a.ueber(m1), { ab: -30 }).mass([x, 5480, a.boden], [x, 5480, m2], a.ueber(m2), { ab: -110 }).mass([x, 5480, a.boden], [x, 5480, m3], a.ueber(m3), { ab: -190 })
+      if (N) k.mass([x, 5480, a.boden], [x, 5480, a.ort('N-MSC')[2]], a.ueber(a.ort('N-MSC')[2]), { ab: -150 }).mass([x, s[1] + 330, a.boden], [x, s[1] + 330, a.ort('N-ABF')[2]], a.ueber(a.ort('N-ABF')[2]), { ab: 0 }).hin([x, s[1] + 60, a.ort('N-ABF')[2] + 10], 130, -90, ['für den Technikraum,', 'verschlossen'], { chip: T('N-STOPFEN').buchstabe })
       k.mass([x, a.y0, 2620], [x, s[1], 2620], a.ab(s[1]), { ab: 0 }).mass([x, a.y0, 640], [x, wc[1], 640], a.ab(wc[1]), { ab: 0 })
       k.hin([x, s[1], 2480], 150, -30, ['Entlüftung', 'aus der Decke'], { chip: a.vent.buchstabe }).hin([x, s[1] + 200, m3], 60, 30, 'Schiene 52 cm', { chip: T('MSC03').buchstabe }).hin([x, 5300, m2], -10, -110, 'Schiene 95 cm', { chip: T('MSC02').buchstabe }).hin([x, s[1] + 35, m3 - 5], 130, 110, 'Schelle DN 70', { chip: T('RSC01').buchstabe }).hin([x, mitS[1], mitS[2] - 40], 60, 150, 'Schelle DN 90', { chip: T('RSC03').buchstabe }).hin([x, s[1], a.boden - 60], 150, 25, ['Muffe in der', 'Bodenplatte'])
       senk.forEach((id, i) => { const p = m(id); k.nr([x, s[1] - 95, id === 'ABF01' ? 40 : id === 'ABF03' ? s[2] - 30 : id === 'ABF04' ? s[2] + 80 : p[2] - (i === 1 ? 40 : 0)], i + 1) })
       const yy = tabelle(o, k.x1 + 210, k.y0 + 30, 'Von unten nach oben stecken', [['Nr', 50], ['Teil', 60], ['Was', 280], ['cm', 80, 'end']], folge(a, senk.map((id) => [id])).map((q) => [q[0], q[1], kurz(q[2]), q[3]]))
-      liste(o, k.x1 + 210, yy + 40, 'Merken', [['Längen ohne Muffe'], ['erst trocken stecken und anzeichnen,', 'dann mit Gleitmittel bis zum Strich'], ['Entlüftungsrohr 14 cm hochschieben,', 'Rohr 5 einsetzen, herunterziehen'], ['Schellen zuerst und offen anschrauben,', 'Rohre hineinlegen, dann Deckel zu'], ['festziehen erst, wenn die Leitung', 'zum WC im Loch sitzt']])
+      liste(o, k.x1 + 210, yy + 40, 'Merken', [['Längen ohne Muffe'], ['erst trocken stecken und anzeichnen,', 'dann mit Gleitmittel bis zum Strich'], ['Entlüftungsrohr 14 cm hochschieben,', `Rohr ${senk.length} einsetzen, herunterziehen`], ['Schellen zuerst und offen anschrauben,', 'Rohre hineinlegen, dann Deckel zu'], ['festziehen erst, wenn die Leitung', 'zum WC im Loch sitzt']])
       return k.y1 + 40
     }],
     ['Leitung zum WC', (y, nr) => {
@@ -137,7 +139,7 @@ function strangBlatt(plan, exp) {
     }],
     ['Kontrolle', (y, nr) => {
       titel(o, String(nr), M, y + 40, 'Fertig, wenn alles stimmt')
-      const u = liste(o, 90, y + 90, 'Strang', [['steht im Lot, alle drei Schellen fest'], ['jede Muffe sitzt am Strich'], [`Stopfen (${T('ABF02').buchstabe}) am Anschluss für die Dusche`]], { haken: true })
+      const u = liste(o, 90, y + 90, 'Strang', [[`steht im Lot, alle ${N ? 'vier' : 'drei'} Schellen fest`], ['jede Muffe sitzt am Strich'], [`Stopfen (${T('ABF02').buchstabe}) am Anschluss für die Dusche`]], { haken: true })
       liste(o, 820, y + 90, 'WC', [['1,5 % Gefälle zum Strang (1,5 cm je Meter)'], ['Anschlussstück bis zum Anschlag gesteckt'], ['Schutzdeckel aufgesetzt']], { haken: true })
       return u + 10
     }],
@@ -177,4 +179,4 @@ function waschtischBlatt(plan, exp) {
   return blatt(o, B.h, plan.step, B.tabs)
 }
 
-export const BLATT_MODUL = { ...BLATT_TRINKWASSER, ...BLATT_KUECHE, ...BLATT_VORWAND, 'AB.01': anzeichnenBlatt, 'AB.02': strangBlatt, 'AB.03': waschtischBlatt }
+export const BLATT_MODUL = { ...BLATT_TRINKWASSER, ...BLATT_KUECHE, ...BLATT_TECHNIK, ...BLATT_VORWAND, 'AB.01': anzeichnenBlatt, 'AB.02': strangBlatt, 'AB.03': waschtischBlatt }
