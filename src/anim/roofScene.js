@@ -22,7 +22,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { catalog, formatMaterial } from '../data/catalog'
 import { createLook, lookFor, tileFor, boxUV, rnd } from './look'
-import { dachSchritte, MODUL_SZENE, modulSchritte } from './roofPlan'
+import { dachSchritte, MODUL_SZENE, modulSchritte, szeneVon } from './roofPlan'
 import { modulRegie } from './modulRegie'
 import { gipskarton } from './gipskarton'
 import { box as wandBox } from './regieHilfe'
@@ -200,6 +200,7 @@ export function createRoofScene(container, hooks = {}, source) {
   const wandId = /^W\d+$/.test(source.modul || '') ? source.modul : null
   // Ausbau-Modul (modulRegie.js): spielt in einem Raum, Wände und Leitungen ringsum sind Umgebung
   const modulId = MODUL_SZENE.test(source.modul || '') ? source.modul : null
+  const fremd = (s) => { const q = szeneVon(s, exp); return !!q && q !== modulId }
   const steps = wandId ? wandSchritte(exp, wandId) : modulId ? modulSchritte(exp, modulId) : roofSteps(exp)
   // Ausbau: das Haus steht schon, Fenster, Fassade und fertiger Gipskarton gehören ins Bild
   const ausbau = !!modulId || (!!wandId && steps.some((s) => GK_SCHRITT.test(s.vorlage)))
@@ -221,9 +222,14 @@ export function createRoofScene(container, hooks = {}, source) {
   sun.position.set(-12, 22, 14)
   sun.castShadow = true
   scene.add(sun, sun.target)
+  if (modulId === 'DK') { // Untersicht der Decke liegt sonst im Dunkeln: Baustrahler vom Boden
+    const strahler = new THREE.DirectionalLight('#fff8ee', 1.5)
+    strahler.position.set(-2, -6, 3)
+    scene.add(strahler)
+  }
   const controls = new OrbitControls(camera, renderer.domElement)
   controls.enableDamping = true
-  controls.maxPolarAngle = Math.PI * 0.49
+  controls.maxPolarAngle = Math.PI * (modulId === 'DK' ? 0.98 : 0.49) // an die Decke schaut man von unten
   controls.minDistance = 0.3; controls.maxDistance = 60
 
   // realistischer Look wie W1 (HDRI, PBR, Schatten); Sonne aus Südwest, damit die Südseite Licht und die Sparren Schatten werfen
@@ -274,7 +280,7 @@ export function createRoofScene(container, hooks = {}, source) {
   // Schritt vor dem aktuellen liegt (lfd): bei der Bodenplatte noch keine Wände, beim Dach noch keine OSB innen
   const gkMat = new THREE.MeshStandardMaterial({ color: '#f3f1ea', roughness: 0.95, emissive: '#f3f1ea', emissiveIntensity: 0.1 }), gkBadMat = new THREE.MeshStandardMaterial({ color: '#b9cfb2', roughness: 0.95 }), modulLoecher = [...modulBuch.values()].flatMap((q) => (q && q.loecher) || [])
   // Löcher und Leitungen der anderen Ausbau-Module, soweit sie im Ablauf schon da sind
-  if (modulId) for (const s of exp.schritte) if (s.modul !== modulId && MODUL_SZENE.test(s.modul)) modulLoecher.push(...((modulRegie(s, exp) || {}).loecher || []).map((q) => ({ ...q, abLfd: s.lfd })))
+  if (modulId) for (const s of exp.schritte) if (fremd(s)) modulLoecher.push(...((modulRegie(s, exp) || {}).loecher || []).map((q) => ({ ...q, abLfd: s.lfd })))
   const wandKontext = [], wolleMat = new THREE.MeshStandardMaterial({ color: '#d3cbb0', roughness: 1 })
   {
     const eigen = new Set(steps.map((s) => s.id))
@@ -282,7 +288,7 @@ export function createRoofScene(container, hooks = {}, source) {
     const byKey = new Map(), gebohrt = []
     for (const b of exp.bauteile) {
       if (!/^W\d+$/.test(b.modul) || !b.lage || b.bauteilart === 'Verbindungsmittel' || b.bauteilart === 'Zugverankerung' || b.rolle === 'GKP' || eigen.has(b.schritt)) continue // Gipskarton zeichnet gipskarton(), mit Löchern
-      if (modulId && ((modulId === 'TW' ? /^(Hilfsmittel|Dämmung)$/ : /^(Hilfsmittel|Ständer|Sturz\/Riegel|Dämmung)$/).test(b.bauteilart) || /^KL[FR]$/.test(b.rolle))) continue // steckt hinter dem Gipskarton, Stützen und Unterleghölzer sind längst weg
+      if (modulId && ((/^(TW|DK)$/.test(modulId) ? /^(Hilfsmittel|Dämmung)$/ : /^(Hilfsmittel|Ständer|Sturz\/Riegel|Dämmung)$/).test(b.bauteilart) || /^KL[FR]$/.test(b.rolle))) continue // steckt hinter dem Gipskarton, Stützen und Unterleghölzer sind längst weg
       const l0 = modulLoecher.find((q) => q.stab === b)
       if (l0) { gebohrt.push(b); continue }
       const wolle = modulId && b.bauteilart === 'Dämmung' // behält ihre Farbe, sonst sind die Ständer nicht zu erkennen
@@ -291,6 +297,13 @@ export function createRoofScene(container, hooks = {}, source) {
       const key = `${mat.uuid}|${lfd}|${b.modul}`
       if (!byKey.has(key)) byKey.set(key, { mat, lfd, modul: b.modul, farbe: wolle, list: [] })
       byKey.get(key).list.push(boxGeometry(b, rand))
+    }
+    if (modulId === 'DK') for (const b of exp.bauteile) { // Balken, Deckenplatten und Winkel, an denen von unten gearbeitet wird
+      if (!/^(DB|RB|DBL|WV)$/.test(b.rolle)) continue
+      const mat = b.teile ? metallMat(b) : holzMat(b), modul = b.rolle === 'DBL' ? 'DEP' : 'DE', key = `${modul}|${mat.uuid}`, g = b.teile ? (partsGeometry(b, false) || {}).geo : b.profil ? profileGeometry(b, rand) : boxGeometry(b, rand)
+      if (!g) continue
+      if (!byKey.has(key)) byKey.set(key, { mat, lfd: 0, modul, farbe: true, list: [] })
+      byKey.get(key).list.push(g)
     }
     // zu welcher Wand gehört ein Teil der Umgebung? Die, an deren unterer Schwelle seine Mitte am nächsten liegt
     const fuss = exp.bauteile.filter((b) => b.rolle === 'BP' && b.lage && b.lage.ursprung[2] < 10).map((b) => {
@@ -339,7 +352,7 @@ export function createRoofScene(container, hooks = {}, source) {
       const bewegt = new Map(), wandHoehe = Math.max(...exp.module.map((m) => m.hoehe || 0)) // Giebel darüber gehört zum weggelassenen Dach
       for (const s of steps) for (const k of modulBuch.get(s.id)?.kapitel || []) for (const w of k.bewegungen || []) if (w.b.modul !== modulId) bewegt.set(w.b, s.lfd)
       // was ein anderes Modul wieder abnimmt (Stopfen, Kappen), ist danach weg
-      if (modulId) for (const s of exp.schritte) if (s.modul !== modulId && MODUL_SZENE.test(s.modul)) for (const k of (modulRegie(s, exp) || {}).kapitel || []) for (const w of k.weg || []) if (!bewegt.has(w.b)) bewegt.set(w.b, s.lfd)
+      if (modulId) for (const s of exp.schritte) if (fremd(s)) for (const k of (modulRegie(s, exp) || {}).kapitel || []) for (const w of k.weg || []) if (!bewegt.has(w.b)) bewegt.set(w.b, s.lfd)
       for (const b of exp.bauteile) {
         // Fenster, Türen und Fassade gehören zur Wand, vor der sie sitzen, und verschwinden mit ihr
         if (b.modul === 'HU' && b.teile && (b.teile.quader || []).every((q) => { const z = [q[2], q[2] + q[5] * q[12] + q[8] * q[13] + q[11] * q[14]]; return Math.min(...z) < wandHoehe - 100 && Math.max(...z) < wandHoehe + 350 }) && !/^(Verbindungsmittel|Dichtband|Zubehör)$/.test(b.bauteilart)) {
@@ -348,7 +361,7 @@ export function createRoofScene(container, hooks = {}, source) {
           if (!byKey.has(key)) byKey.set(key, { mat, lfd: lfdOf.get(b.schritt) ?? 0, modul: 'HU', an, echt: true, list: [] })
           byKey.get(key).list.push(g)
         }
-        if (!modulId || !(/^(GLR|GLB|SLR|MAN)$/.test(b.rolle) || (MODUL_SZENE.test(b.modul) && b.modul !== modulId))) continue
+        if (!modulId || !(/^(GLR|GLB|SLR|MAN)$/.test(b.rolle) || (MODUL_SZENE.test(b.modul) && !eigen.has(b.schritt)))) continue
         const g = familieImHaus(b, exp)
         if (g) byKey.set(b.id, { mat: metallMat(b), lfd: lfdOf.get(b.schritt) ?? 0, bis: bewegt.get(b), modul: b.modul, an: null, echt: true, list: [g] })
       }

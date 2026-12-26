@@ -2,6 +2,7 @@
  * Drehbuch der Ausbau-Module, die in einem Raum spielen (roofPlan.MODUL_SZENE). Kapitelfelder wie in dachRegie.js.
  * AB = Abwasser an der Wand zwischen Bad und Technik, TW = Trinkwasser (trinkwasserRegie.js), KW = Wasser an der Spüle (kuecheRegie.js), TE = Technikraum (technikRegie.js). Alle Punkte in Revit-mm, Lage und Längen aus den Bauteilen.
  */
+import { deckeRegie } from './deckeRegie.js'
 import { box } from './regieHilfe.js'
 import { cm } from './stepPlan.js'
 import { kuecheRegie } from './kuecheRegie.js'
@@ -299,6 +300,7 @@ const DREHBUCH = { 'AB.01': anzeichnen, 'AB.02': strangUndWc, 'AB.03': waschtisc
 
 /** @returns {{kapitel: object[]}|null} */
 export function modulRegie(step, exp) {
+  if (/^(DK|TG)$/.test(step.modul)) return deckeRegie(step, exp)
   if (step.modul === 'TW') return trinkwasserRegie(step, exp, abwasser(exp))
   if (step.modul === 'KW') return kuecheRegie(step, exp, abwasser(exp))
   if (step.modul === 'TE') return technikRegie(step, exp, abwasser(exp))

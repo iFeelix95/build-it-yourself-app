@@ -2,24 +2,28 @@
  * Zeichenblätter der Ausbau-Module (Reiter „Maße“), bisher AB = Abwasser an der Wand zwischen Bad und Technik.
  * Alle Bilder kommen über bauBild.js aus den Bauteilen des Exports. Maße ab der fertigen Querwand und über der Rohplatte.
  */
-import { C, MODUL_SZENE } from './roofPlan.js'
+import { C, szeneVon } from './roofPlan.js'
 import { ANSICHT, bild, liste, stapel, tabelle } from './bauBild.js'
 import { abwasser } from './modulRegie.js'
 import { cm } from './stepPlan.js'
+import { BLATT_DECKE } from './deckePlaene.js'
 import { BLATT_KUECHE } from './kuechePlaene.js'
 import { BLATT_TECHNIK } from './technikPlaene.js'
 import { BLATT_TRINKWASSER } from './trinkwasserPlaene.js'
 import { BLATT_VORWAND } from './vorwandPlaene.js'
 import { AKZENT, M, TEXT, blatt, linie, nummer, titel } from './zeichnen.js'
 
+/** Zuschnittbreite in mm: Dämmung der Decke 1 cm Übermaß zum Klemmen, Folienbahnen ganze cm (Länge mit 5 cm Reserve), sonst 0 */
+const zuschnittBreite = (b) => (b.rolle === 'DKD' ? b.teile.quader[0][12] + 10 : b.rolle === 'DKF' ? Math.round(b.h / 10) * 10 : 0)
+
 /** Rahmen für StepPlan.jsx: Schritt + Liste der Bauteile */
 export function buildModulPlan(exp, stepId) {
   const step = exp.schritte.find((s) => s.id === stepId)
-  if (!step || !MODUL_SZENE.test(step.modul) || !abwasser(exp)) return null
+  if (!step || !szeneVon(step, exp) || !abwasser(exp)) return null
   const gruppen = new Map()
   for (const b of exp.bauteile.filter((q) => q.schritt === stepId).sort((p, q) => p.reihenfolge - q.reihenfolge)) {
-    const rohr = /^(Rohr|Dämmung)$/.test(b.bauteilart) || /^(MSC|TWH|TWZ|VWH)$/.test(b.rolle), key = `${b.buchstabe}|${rohr ? Math.round(b.laenge) : ''}`
-    if (!gruppen.has(key)) gruppen.set(key, { letter: b.buchstabe, name: b.name, mass: rohr ? cm(b.laenge) : '', einheit: rohr ? ' cm' : '', stueck: 0, kz: [], art: b.bauteilart })
+    const rohr = /^(Rohr|Dämmung)$/.test(b.bauteilart) || /^(MSC|TWH|TWZ|VWH|DKL)$/.test(b.rolle), breite = zuschnittBreite(b), key = `${b.buchstabe}|${rohr ? Math.round(b.laenge) : ''}|${breite || ''}`
+    if (!gruppen.has(key)) gruppen.set(key, { letter: b.buchstabe, name: b.name, mass: breite ? `${cm(breite)} × ${cm(b.laenge + (b.rolle === 'DKF' ? 50 : 0))}` : rohr ? cm(b.laenge) : '', einheit: rohr || breite ? ' cm' : '', stueck: 0, kz: [], art: b.bauteilart })
     const g = gruppen.get(key); g.stueck += b.menge || 1; g.kz.push(b.id)
   }
   return { typ: 'modul', step, stepId, liste: [...gruppen.values()], runs: [], leer: false }
@@ -179,4 +183,4 @@ function waschtischBlatt(plan, exp) {
   return blatt(o, B.h, plan.step, B.tabs)
 }
 
-export const BLATT_MODUL = { ...BLATT_TRINKWASSER, ...BLATT_KUECHE, ...BLATT_TECHNIK, ...BLATT_VORWAND, 'AB.01': anzeichnenBlatt, 'AB.02': strangBlatt, 'AB.03': waschtischBlatt }
+export const BLATT_MODUL = { ...BLATT_TRINKWASSER, ...BLATT_DECKE, ...BLATT_KUECHE, ...BLATT_TECHNIK, ...BLATT_VORWAND, 'AB.01': anzeichnenBlatt, 'AB.02': strangBlatt, 'AB.03': waschtischBlatt }

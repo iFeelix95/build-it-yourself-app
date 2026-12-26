@@ -48,6 +48,7 @@ export const OBERFLAECHE = {
   schwarz: { color: '#2b2e31', metalness: 0.5, roughness: 0.5 }, // phosphatierte Schnellbauschraube
   netz: { color: '#5f7f9a', metalness: 0.2, roughness: 0.6 },
   kabel: { color: '#8f999f', metalness: 0, roughness: 0.6 }, // Mantelleitung NYM, grau
+  folie: { color: '#e6eef2', metalness: 0, roughness: 0.35, opacity: 0.8 }, // Dampfbremsfolie, Balken scheinen durch
   dose: { color: '#e07b1f', metalness: 0, roughness: 0.55 }, // Hohlwanddose, orange
 }
 const ROLLE_OBERFLAECHE = {
@@ -68,6 +69,7 @@ const ROLLE_OBERFLAECHE = {
   ULH: 'latte', ALL: 'latte', ANB: 'latte', TRL: 'latte', MDG: 'latte', DGF: 'wolle', KLF: 'klebeband', KLR: 'klebeband', AUK: 'kunststoff', QMB: 'moertel', SPB: 'dichtband',
   GRN: 'netz', // Dachfang-Schutzwand
   ELK: 'kabel', ELH: 'bunt', ELD: 'bunt', ILA: 'latte', ILB: 'klebeband', // Elektro in den Wänden, Installationsebene
+  DKD: 'wolle', DKF: 'folie', DKC: 'edelstahl', DKB: 'klebeband', DKL: 'latte', DKH: 'bunt', DKK: 'kabel', // Decke von unten
   FLP: 'alu', FLV: 'verzinkt', FEV: 'edelstahl', FSS: 'edelstahl',
 }
 const MATERIAL_OBERFLAECHE = [[/^GKBI/, 'gipsbad'], [/^SCH-GK/, 'schwarz'], [/^ISO-.*-ROT$/, 'isorot'], [/^ISO-.*-BLAU$/, 'isoblau'], [/^FF-(WW|UEB|UEW|UE)-|^MAP-/, 'messing']]

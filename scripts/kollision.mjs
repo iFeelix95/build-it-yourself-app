@@ -88,7 +88,7 @@ export function kollisionen(buch, haus, familien) {
     for (const tt of zeiten) {
       let v, wi = w.winkel0 || 0
       if (st.length) { v = w.von; for (const q of st) { const f = sanft((tt - q.s) / (q.e - q.s)); if (f <= 0) break; v = v.map((c, n) => c + (q.v[n] - c) * f); wi += (q.w - wi) * f } } else v = w.von.map((c) => c * (1 - sanft((tt - s) / (e - s))))
-      const min = w.b.rolle === 'DGF' ? 15 : MIN // Mineralwolle lässt sich an einer 12,5er Gipskartonkante vorbeidrücken
+      const min = { DGF: 15, DKD: 55 }[w.b.rolle] || MIN // Mineralwolle lässt sich an einer 12,5er Gipskartonkante vorbeidrücken, 28 cm dicke auch am Rähm vorbei bis zur Wandmitte
       for (const k0 of teil) {
         const k = bewegt(k0, v, wi, w.angel)
         const gegen = (b) => { if (b.rolle === 'PA' && imLoch(k)) return; for (const g of koerperVon(b, familien)) { const d = tiefe(k, g); if (d > min && d > tiefe(k0, g) + MIN) { const key = `${buch.kapitel[Math.max(0, start.findLastIndex((q) => q <= tt))].titel}: ${w.b.id} in ${b.id}`; funde.set(key, Math.max(funde.get(key) || 0, Math.round(d))) } } }

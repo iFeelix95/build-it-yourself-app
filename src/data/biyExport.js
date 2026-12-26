@@ -14,7 +14,7 @@ import { asset } from '../utils/asset'
 import { catalog, fallbackIcon, formatEuro, formatMaterial } from './catalog'
 import { preise } from './preise'
 import { fallbackTemplate, templateFor } from './stepTemplates'
-import { dachSchritte, MODUL_SZENE } from '../anim/roofPlan'
+import { dachSchritte, szeneVon } from '../anim/roofPlan'
 import { hatWandRegie } from '../anim/wandRegie'
 
 /**
@@ -403,7 +403,7 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
     const istWand = w && w.typ === 'wand'
     const istVorwand = w && w.typ === 'vorwand'
     const istDach = !istWand && !istVorwand && dachIds.has(s.id)
-    const istModul = MODUL_SZENE.test(s.modul)
+    const szene = szeneVon(s, exp), istModul = !!szene
     const montage = s.montage ? montageNotes(s.montage) : []
     // Unfertiger Schritt: sagen, was fehlt. Ohne Bauteile keine Zeichnung und keine Animation (sie zeigten nur die alte Wand)
     const stand = v4 && !istVorwand ? staende.get(s.id) : 'fertig'
@@ -425,10 +425,10 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
       image: meta.photos?.[s.id] ? asset(meta.photos[s.id]) : undefined,
       // Wände mit Drehbuch laufen in derselben Szene wie das Dach, alle anderen Wandschritte in der Wand-Szene
       animation: ohneBild ? undefined : istWand && hatWandRegie(exp, s) ? { scene: 'dach', steps: [s.id], source: sourceOf(s.modul) } : istWand || istVorwand ? { scene: istVorwand ? 'vorwand' : 'wand', steps: [s.nr], source: sourceOf(s.modul) }
-        : istDach || istModul ? { scene: 'dach', steps: [s.id], source: sourceOf(istModul ? s.modul : 'DACH') } : undefined,
+        : istDach || istModul ? { scene: 'dach', steps: [s.id], source: sourceOf(istModul ? szene : 'DACH') } : undefined,
       // Maßzeichnung (Reiter „Maße“, src/components/StepPlan.jsx) aus derselben Wand-Geometrie
       plan: ohneBild ? undefined : (istWand && MASSE_WAENDE.test(s.modul)) || istVorwand ? { source: sourceOf(s.modul), typ: istVorwand ? 'vorwand' : 'wand' }
-        : istDach ? { source: sourceOf('DACH'), typ: boIds.has(s.id) || s.modul === 'WR' ? 'anriss' : huelleIds.has(s.id) && !BLATT_HUELLE[s.id] ? 'fassade' : 'dach' } : istModul ? { source: sourceOf(s.modul), typ: 'modul' } : undefined,
+        : istDach ? { source: sourceOf('DACH'), typ: boIds.has(s.id) || s.modul === 'WR' ? 'anriss' : huelleIds.has(s.id) && !BLATT_HUELLE[s.id] ? 'fassade' : 'dach' } : istModul ? { source: sourceOf(szene), typ: 'modul' } : undefined,
       // Handgriffe und Werkzeug aus steps.json `montage` (Dach, R17): nummerierte Arbeitsanweisung unter dem Text
       // Wandschritte (steps.json 4.10): Platzhalter {n:X}, {raster}, [[…]] wie im Schritttext füllen, leere Sätze weglassen
       handgriffe: ((s.montage && s.montage.handgriffe) || [])

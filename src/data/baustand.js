@@ -9,7 +9,7 @@
  * Von Hand gepflegt sind nur die Gründe (GRUENDE), die geplanten Abschnitte (GEPLANT) und bekannte Punkte (PUNKTE).
  * Ein Grund erscheint nur, solange ein passender Schritt nicht fertig ist.
  */
-import { dachSchritte, MODUL_SZENE } from '../anim/roofPlan.js'
+import { dachSchritte, szeneVon } from '../anim/roofPlan.js'
 
 export const STAND_TEXT = { fertig: 'Anleitung fertig', teilweise: 'In Arbeit', offen: 'Folgt' }
 
@@ -105,7 +105,7 @@ export function schrittStaende(exp) {
     const wand = typ.get(s.modul) === 'wand'
     const anweisung = !!(s.montage && s.montage.handgriffe && s.montage.handgriffe.length)
     const bauteile = teile.has(s.id)
-    const bild = wand || dach.has(s.id) || MODUL_SZENE.test(s.modul)
+    const bild = wand || dach.has(s.id) || !!szeneVon(s, exp)
     // Reine Handlungen (z. B. AB.01 anzeichnen und bohren) brauchen keine Bauteile, Wandschritte immer
     const fertig = !!s.ohneBauteile || (anweisung && bild && (bauteile || !wand))
     return [s.id, fertig ? 'fertig' : anweisung || bauteile ? 'teilweise' : 'offen']

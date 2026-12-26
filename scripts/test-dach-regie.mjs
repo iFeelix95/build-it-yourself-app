@@ -14,7 +14,7 @@ import { wandBlatt } from '../src/anim/wandPlaene.js'
 import { raender } from '../src/anim/regieHilfe.js'
 import { modulRegie } from '../src/anim/modulRegie.js'
 import { buildModulPlan } from '../src/anim/modulPlaene.js'
-import { MODUL_SZENE } from '../src/anim/roofPlan.js'
+import { szeneVon } from '../src/anim/roofPlan.js'
 import { kollisionen } from './kollision.mjs'
 
 const datei = process.argv[2] || new URL('../public/data/project-automation/biy-export.json', import.meta.url)
@@ -80,8 +80,8 @@ for (const step of exp.schritte.filter((s) => hatWandRegie(exp, s))) {
   pruefe(svg && !/NaN|undefined|Infinity/.test(svg), `${step.id}: Zeichnung fehlt oder enthält ungültige Werte`)
   console.log(`ok    ${step.id}: ${buch.kapitel.length} Kapitel, ${teile.length} Bauteile`)
 }
-const modulLoecher = exp.schritte.filter((s) => MODUL_SZENE.test(s.modul)).flatMap((s) => (modulRegie(s, exp) || {}).loecher || [])
-for (const step of exp.schritte.filter((s) => MODUL_SZENE.test(s.modul))) {
+const modulLoecher = exp.schritte.filter((s) => szeneVon(s, exp)).flatMap((s) => (modulRegie(s, exp) || {}).loecher || [])
+for (const step of exp.schritte.filter((s) => szeneVon(s, exp))) {
   const teile = exp.bauteile.filter((b) => b.schritt === step.id), buch = modulRegie(step, exp), plan = buildModulPlan(exp, step.id)
   pruefe(buch && plan, `${step.id}: Drehbuch oder Zeichnung fehlt`)
   if (!buch || !plan) continue
