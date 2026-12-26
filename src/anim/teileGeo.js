@@ -67,7 +67,7 @@ const ROLLE_OBERFLAECHE = {
   // Rohbauwände (22.12.2026)
   ULH: 'latte', ALL: 'latte', ANB: 'latte', TRL: 'latte', MDG: 'latte', DGF: 'wolle', KLF: 'klebeband', KLR: 'klebeband', AUK: 'kunststoff', QMB: 'moertel', SPB: 'dichtband',
   GRN: 'netz', // Dachfang-Schutzwand
-  ELK: 'kabel', ELH: 'bunt', ELD: 'bunt', // Elektro in den Wänden
+  ELK: 'kabel', ELH: 'bunt', ELD: 'bunt', ILA: 'latte', ILB: 'klebeband', // Elektro in den Wänden, Installationsebene
   FLP: 'alu', FLV: 'verzinkt', FEV: 'edelstahl', FSS: 'edelstahl',
 }
 const MATERIAL_OBERFLAECHE = [[/^GKBI/, 'gipsbad'], [/^SCH-GK/, 'schwarz'], [/^ISO-.*-ROT$/, 'isorot'], [/^ISO-.*-BLAU$/, 'isoblau'], [/^FF-(WW|UEB|UEW|UE)-|^MAP-/, 'messing']]

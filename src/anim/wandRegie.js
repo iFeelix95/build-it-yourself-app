@@ -8,6 +8,7 @@ import { cm } from './stepPlan.js'
 import { cm2, raender, wandLokal } from './regieHilfe.js'
 import { GK_SCHRITT, gipskartonSeite, hohlraum } from './gkRegie.js'
 import { leitungen } from './elektroRegie.js'
+import { installationsebene } from './ebeneRegie.js'
 
 /** Wände mit Drehbuch: alle (Abnahme 23.12.2026). Voraussetzung ist ein Export mit Unterleghölzern (ULH), siehe hatWandRegie */
 export const WAND_REGIE = /^W\d+$/
@@ -20,7 +21,7 @@ export function alsStab(b) {
 }
 
 /** Gipskarton-Schritte nur dort, wo die Platten schon als Bauteile im Modell stehen */
-const geplant = (exp, s) => !!BUCH[s.vorlage] && (!GK_SCHRITT.test(s.vorlage) || exp.bauteile.some((b) => b.modul === s.modul && b.rolle === 'GKP')) && (s.vorlage !== 'wand.leitungen' || exp.bauteile.some((b) => b.schritt === s.id && b.rolle === 'ELK'))
+const geplant = (exp, s) => !!BUCH[s.vorlage] && (!GK_SCHRITT.test(s.vorlage) || exp.bauteile.some((b) => b.modul === s.modul && b.rolle === 'GKP')) && (s.vorlage !== 'wand.leitungen' || exp.bauteile.some((b) => b.schritt === s.id && b.rolle === 'ELK')) && (s.vorlage !== 'wand.installationsebene' || exp.bauteile.some((b) => b.schritt === s.id && b.rolle === 'ILA'))
 export const wandSchritte = (exp, modul) => exp.schritte.filter((s) => s.modul === modul && geplant(exp, s)).sort((a, b) => (a.lfd ?? 0) - (b.lfd ?? 0))
 export const hatWandRegie = (exp, s) => WAND_REGIE.test(s.modul) && geplant(exp, s) && exp.bauteile.some((b) => b.modul === s.modul && b.rolle === 'ULH')
 
@@ -603,7 +604,7 @@ function osbInnen(w, im) {
   })
   kap.push({
     titel: 'Kontrolle', dauer: 5.5, kamera: innen, waende, farbig: alt,
-    text: `Alle Ränder genagelt, alle Fugen und Ausschnitte verklebt, unten rundum angeschlossen. Insgesamt ${summe(osn)} Nägel. Ab jetzt wird diese Platte nicht mehr durchbohrt.`,
+    text: `Alle Ränder genagelt, alle Fugen und Ausschnitte verklebt, unten rundum angeschlossen. Insgesamt ${summe(osn)} Nägel. Ab jetzt gehen nur noch die Schrauben der Lattung durch diese Platte.`,
   })
   return { kapitel: kap }
 }
@@ -611,5 +612,5 @@ function osbInnen(w, im) {
 const BUCH = {
   'wand.vormontage': vormontage, 'wand.aufrichten': aufrichten, 'wand.befestigen': befestigen, 'wand.wetterschutz': holzfaser,
   'wand.daemmung_klemmfilz': daemmung, 'wand.osb_innen': osbInnen,
-  'wand.gk_seite1': gipskartonSeite, 'wand.daemmung_hohlraum': hohlraum, 'wand.schliessen': gipskartonSeite, 'wand.leitungen': leitungen,
+  'wand.gk_seite1': gipskartonSeite, 'wand.daemmung_hohlraum': hohlraum, 'wand.schliessen': gipskartonSeite, 'wand.leitungen': leitungen, 'wand.installationsebene': installationsebene,
 }

@@ -10,6 +10,7 @@ import { wandLokal } from './regieHilfe.js'
 import { alsStab, hatWandRegie } from './wandRegie.js'
 import { lochMasse, plattenVon, wandSeite } from './gkRegie.js'
 import { kerbenVon, leitungenVon } from './elektroRegie.js'
+import { ebeneVon } from './ebeneRegie.js'
 
 const WOLLE = ['#ecdf8e', '#a8973c'], HFU = ['#a9764a', '#5b3a1f'], OSBF = ['#e3bf85', C.jetztRand], BAND = ['#4a86c5', '#1d3f63'], STAHL = ['#8d9ba7', '#36424d'], BETON = '#dcd8d2'
 const STAENDER = ['ES', 'AS', 'ST', 'KS'], HOLZ = [...STAENDER, 'BP', 'TP', 'TR', 'HD', 'SL', 'CT', 'CB', 'QR']
@@ -576,7 +577,80 @@ function leitungen(w, step, exp) {
   ])
 }
 
+/** Latten vor der OSB, Kabel dazwischen (ebeneRegie.js) */
+const LATTE = ['#e6d3b0', '#8a6a3c']
+function installationsebene(w, step, exp) {
+  const { V, b, tief, H, P } = w, o = [], g = ebeneVon(w, step, exp), { latten, ganz, kurz, kabel, schellen, dosen, ab, dick, zd } = g, roh = -15, G = g.P, r = ab.r
+  const hoch = (z) => cm(z - roh), nr = (q) => latten.indexOf(q) + 1, fk = (k) => KABEL[kabel.indexOf(k)], holz = w.bis(...HOLZ), osb = w.bis('PI'), L = latten[0].b.buchstabe, S = latten[0].s.b.buchstabe
+  const x0 = Math.min(g.lo, ab.u) - 60, x1 = Math.max(g.hi, ab.u) + 60, uk = ganz[0].z0, eckText = g.eckText.replace(/^der /, 'Ab ')
+  const weg = (k, c) => k.zeichne([c.b], { farbe: [fk(c)[1], fk(c)[1]] }), ganzCm = (z) => `${Math.round((z - roh) / 10)} cm`
+  const saeulen = [], freie = schellen.filter((q) => !q.oben)
+  for (const q of freie) { const l = saeulen.find((c) => c[0].k === q.k); if (l) l.push(q); else saeulen.push([q]) }
+  const neben_ = ganz.find((q) => !q.band && kabel.length && Math.abs(q.u - freie[0].p[0]) < 80) || ganz.find((q) => !q.band && q.holz) || ganz[0]
+  return fertig(step, o, [
+    ['Verlegeplan', (y, n) => {
+      const k = bild(o, exp, { nr: n, t: `${w.modul} von innen: ${latten.length} Latten 40 × 60 (${L})`, sub: `Maße ${eckText.toLowerCase().replace(/^ab /, 'ab der ').replace('innenwand w', 'Innenwand W').replace('raumecke', 'Raumecke')} bis Lattenmitte, in cm.`, y, ansicht: V.innen, f: [x0, -60, x1, H + 40], w: 640, h: 780, x: 150, oben: 60 })
+      k.zeichne(b(osb), { farbe: ['#f3e7cf', '#cbb58f'] }).zeichne(b(latten), { farbe: LATTE })
+      k.schnur(P(ab.u, tief, -50), P(ab.u, tief, H + 20), { farbe: C.mass, strich: '4 5' })
+      for (const c of kabel) { weg(k, c); const [u, , z] = g.T(c.at(c.l * 0.5)); k.label(G(u, 0, z), c.name, { dx: -r * 26 * (c === kabel[0] ? -1 : 1), dy: 60 * kabel.indexOf(c), g: 18, farbe: fk(c)[1], fett: true }) }
+      for (const u of dosen) { const c = k.p(G(u, 0, zd)); kreis(o, c[0], c[1], Math.max(7, 34 * k.s), C.papier, AKZENT, 2.2) }
+      for (const q of latten) k.nr(G(q.u, 0, q.l > 2000 ? 1500 : (q.z0 + q.z1) / 2), nr(q), { r: 14 })
+      const us = [...new Set(latten.map((q) => Math.round(q.u)))].sort((p, q) => Math.abs(p - ab.u) - Math.abs(q - ab.u))
+      us.forEach((u, i) => k.mass(P(ab.u, tief, -50), P(u, tief, -50), cm2(Math.abs(u - ab.u)), { ab: -30 - i * 34, seite: -1, g: 17 }))
+      const tx = Math.max(k.x1 + 90, 850), e = tabelle(o, tx, k.y0, 'Latten', [['Nr.', 60], ['Mitte', 110, 'end'], ['Länge', 120, 'end'], ['Schrauben', 120, 'end'], ['', 190]], latten.map((q) => [String(nr(q)), `${cm2(Math.round(g.von(q.u)))} cm`, `${cm(q.l)} cm`, String(q.koepfe.length), q.band ? '  auf Klebeband' : q.l < 2000 ? (q.z0 < 1000 ? '  unter dem Fenster' : '  über dem Fenster') : q.u1 > w.lang + 5 || q.u0 < -5 ? '  auf dem Wandstoß' : '']), { g: 18, zh: 30 })
+      const e2 = kabel.length ? tabelle(o, tx + 26, e + 40, 'Kabel in dieser Wand', [['', 55], ['Teil', 60], ['Art', 150], ['Länge hier', 110, 'end']], kabel.map((c) => [c.name, c.b.buchstabe, c.art, `${cm(Math.round(c.l / 10) * 10)} cm`]), { g: 18, zh: 30 }) : e
+      kabel.forEach((c, i) => linie(o, [tx + 2, e + 79 + 30 * (i + 1)], [tx + 20, e + 79 + 30 * (i + 1)], { farbe: fk(c)[1], w: 6 }))
+      const e3 = liste(o, tx, e2 + 40, 'So geht es', ['Mitten unten und oben anzeichnen', ['Unterkante aller langen Latten:', `${hoch(uk)} cm über der Rohplatte`], ...(ab.m.art !== 'AW' ? [['10 cm neben der Innenwand frei lassen,', 'dort kommt deren Gipskarton hin']] : []), ...(kabel.length ? [['Rolle nicht abschneiden: Jedes Kabel', 'läuft oben am Stück weiter']] : [])])
+      return Math.max(k.y1 + 60 + us.length * 34, e3) + 20
+    }],
+    ['Latte und Schnitt', (y, n) => {
+      const q = neben_, zh = q.koepfe[2].z, um = q.u
+      const k = bild(o, exp, { nr: n, t: 'So sitzt die Latte', sub: `Waagerecht geschnitten auf Höhe einer Schraube, ihr steht unten. Maße in cm.`, y, ansicht: V.oben, f: [um - 170, -tief - 85, um + 170, 25], w: 780, h: 700, x: 110 })
+      k.zeichne(b(w.bis('DAE', 'DGF')), { schnitt: zh, farbe: WOLLE }).zeichne(b(holz), { schnitt: zh, farbe: ['#ecd0a0', C.jetztRand] }).zeichne(b(osb), { schnitt: zh, farbe: OSBF }).zeichne([q.b], { schnitt: zh, farbe: LATTE })
+      const spitze = G(um, dick - 100, zh), kopf = G(um, dick, zh); linie(o, k.p(kopf), k.p(spitze), { farbe: STAHL[1], w: 5 })
+      const kp = k.p(kopf); linie(o, [kp[0] - 6 * k.s, kp[1]], [kp[0] + 6 * k.s, kp[1]], { farbe: STAHL[1], w: 5 })
+      const hier = kabel.filter((c) => c.schellen.some((d) => !d.oben && Math.abs(d.p[0] - um) < 80))
+      for (const c of hier) { const d = c.schellen.find((v) => !v.oben), m = k.p(G(d.p[0], d.p[1], zh)); kreis(o, m[0], m[1], (c.d / 2) * k.s, fk(c)[0], fk(c)[1], 2); k.hin(G(d.p[0], d.p[1], zh), 70, 62, `Kabel ${c.name} an der Lattenseite`) }
+      k.mass(G(um - 30, dick, zh), G(um + 30, dick, zh), cm(g.breit), { ab: -30, seite: -1 }).mass(G(um - 30, 0, zh), G(um - 30, dick, zh), cm(dick), { ab: 30 })
+      k.hin(G(um - r * 110, -7, zh), -r * 20, 120, 'OSB, dicht').hin(G(um, -40, zh), 60, -60, ['Schraube 6 × 100', `${cm(100 - dick - 15)} cm tief im Ständer`], { chip: S })
+      const k2 = neben(o, exp, { t: 'Eine lange Latte', sub: 'von vorn', y, ansicht: V.innen, f: [q.u - 200, roh - 20, q.u + 200, q.z1 + 60], w: 330, h: 820, x: 1130 })
+      k2.zeichne([q.b], { farbe: LATTE }); const kl = [G(q.u - 30, 0, roh), G(q.u + 30, 0, uk)].map((v) => k2.p(v)); rect(o, kl[0][0], kl[0][1], kl[1][0], kl[1][1], '#fff', '#8a6a3c', 1.4, 'stroke-dasharray="5 4"')
+      for (const c of q.koepfe) { const m = k2.p(G(q.u, dick, c.z)); kreis(o, m[0], m[1], 4.5, STAHL[1], '#fff', 1) }
+      q.koepfe.slice(1).forEach((c, i) => k2.mass(G(q.u + 30, 0, q.koepfe[i].z), G(q.u + 30, 0, c.z), cm(c.z - q.koepfe[i].z), { ab: -34, g: 17, seite: 1 }))
+      k2.mass(G(q.u - 30, 0, uk), G(q.u - 30, 0, q.z1), cm(q.l), { ab: 34 }).hin(G(q.u - 30, 0, (uk + roh) / 2), -60, 0, [`Klötze ${hoch(uk)} cm`, 'später wieder raus'])
+      k2.hin(G(q.u, 0, q.koepfe[q.koepfe.length - 1].z), 60, -46, [`je ${cm(q.koepfe[0].z - uk)} cm vom Ende,`, 'mit 4 mm vorbohren'])
+      return Math.max(k.y1, k2.y1) + 40
+    }],
+    ...(kabel.length ? [['Dosen und Kabel', (y, n) => {
+      const d0 = dosen[0], d1 = dosen[dosen.length - 1], li = ganz.filter((q) => q.u < d0).sort((p, q) => q.u - p.u)[0], re = ganz.filter((q) => q.u > d1).sort((p, q) => p.u - q.u)[0] || li
+      const k = bild(o, exp, { nr: n, t: `Dosenplatz: ${g.geraete}`, sub: 'Von innen. Nur anzeichnen, gebohrt wird später im Gipskarton. Maße in cm bis Dosenmitte.', y, ansicht: V.innen, f: [li.u0 - 60, -20, re.u1 + 60, zd + 330], w: 860, h: 640, x: 150, oben: 40 })
+      k.zeichne(b(osb), { farbe: ['#f3e7cf', '#cbb58f'] }).zeichne(b(latten), { farbe: LATTE })
+      for (const u of dosen) { const c = k.p(G(u, 0, zd)); kreis(o, c[0], c[1], 34 * k.s, C.papier, AKZENT, 2.4) }
+      for (const c of kabel) weg(k, c)
+      for (const q of freie) { const m = k.p(q.m); if (q.p[2] < zd + 330) rect(o, m[0] - 9, m[1] - 9, m[0] + 9, m[1] + 9, NYLON[0], NYLON[1], 1.4) }
+      kabel.forEach((c) => k.label(G(c.dose[0], 0, zd), c.name, { dy: 34 * k.s + 18, g: 18, farbe: fk(c)[1], fett: true }))
+      k.mass(G(d0, 0, roh), G(d0, 0, zd - 34), hoch(zd), { ab: 0, seite: -1 }); k.mass(G(li.u1, 0, zd - 120), G(d0, 0, zd - 120), cm(d0 - li.u1), { ab: 0, seite: -1 })
+      dosen.slice(1).forEach((u, i) => k.mass(G(dosen[i], 0, zd - 120), G(u, 0, zd - 120), cm(u - dosen[i]), { ab: 0, seite: -1 }))
+      const q2 = freie.filter((q) => q.p[2] < zd + 330)
+      const e = tabelle(o, 1060, k.y0, 'Dosen, von links', [['Nr.', 60], ['ab Lattenkante', 160, 'end'], ['Kabel', 100, 'end']], dosen.map((u, i) => [String(i + 1), `${cm(u - li.u1)} cm`, (kabel.find((c) => Math.abs(c.dose[0] - u) < 5) || { name: 'Brücke' }).name]), { g: 18, zh: 30 })
+      liste(o, 1060, e + 40, 'Gut zu wissen', [...(dosen.length > kabel.length ? [['„Brücke“: Diese Dose verbindet der', 'Betrieb mit der Dose daneben']] : []), ['Enden stehen ' + cm(Math.round(kabel[0].dose[1] - dick)) + ' cm vor den Latten'], ...(q2.length ? [['Graue Kästchen = Schellen']] : [])])
+      let yy = k.y1 + 60, unten = yy
+      saeulen.forEach((l, i) => { const lt = ganz.slice().sort((p, q) => Math.abs(p.u - l[0].p[0]) - Math.abs(q.u - l[0].p[0]))[0]; unten = Math.max(unten, tabelle(o, 110 + i * 330, yy, `${l[0].k.name}: an Latte ${nr(lt)}, ${l[0].p[0] < lt.u ? 'links' : 'rechts'}`, [['Höhe ab Rohplatte', 200, 'end'], ['vor der OSB', 110, 'end']], l.slice().sort((p, q) => q.p[2] - p.p[2]).map((q) => [ganzCm(q.p[2]), `${cm(q.p[1])} cm`]), { g: 18, zh: 29 })) })
+      const ob = schellen.filter((q) => q.oben).sort((p, q) => Math.abs(p.p[0] - ab.u) - Math.abs(q.p[0] - ab.u))
+      if (ob.length) unten = Math.max(unten, tabelle(o, 110 + saeulen.length * 330, yy, 'Oben an der OSB', [[ab.m.art === 'AW' ? 'ab Raumecke' : `ab ${ab.m.id}`, 130, 'end'], ['Höhe', 110, 'end'], ['Kabel', 80, 'end']], ob.map((q) => [`${cm2(Math.round(g.von(q.p[0])))} cm`, ganzCm(q.p[2]), q.k.name]), { g: 18, zh: 29 }))
+      return unten + 20
+    }]] : []),
+    ['Prüfen', (y, n) => {
+      titel(o, String(n), M, y + 40, 'Vor dem Weiterbauen prüfen')
+      const a = liste(o, 110, y + 110, 'Latten', ['jede Latte sitzt mittig auf ihrem Strich', ['ein gerades Brett liegt quer', 'an allen Latten an'], 'alle Schrauben sind bündig', 'die Klötze sind wieder draußen'], { haken: true })
+      const c = kabel.length ? liste(o, 780, y + 110, 'Kabel', ['kein Kabel liegt vor einer Latte', 'jede Schelle ist hörbar eingerastet', `jedes Ende ist beschriftet, zum Beispiel ${w.modul} ${kabel[0].name}`, 'alles ist mit Zollstock fotografiert', 'der Elektrobetrieb hat es sich angesehen'], { haken: true }) : a
+      return Math.max(a, c) + 40
+    }],
+  ])
+}
+
 const BLATT = {
+  'wand.installationsebene': installationsebene,
   'wand.leitungen': leitungen,
   'wand.gk_seite1': gipskarton, 'wand.schliessen': gipskarton, 'wand.daemmung_hohlraum': hohlraum, 'wand.vormontage': vormontage, 'wand.aufrichten': aufrichten, 'wand.befestigen': befestigen, 'wand.wetterschutz': holzfaser, 'wand.daemmung_klemmfilz': daemmung, 'wand.osb_innen': osbInnen }
 

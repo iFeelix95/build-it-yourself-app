@@ -260,13 +260,13 @@ export const stepTemplatesV4 = {
     time: '30 min bei 2 Personen',
     text:
       'Innen kommen {n:Beplankung} OSB-Platten auf den Rahmen. Sie steifen die Wand dauerhaft aus und sind die luftdichte Ebene: alle Stöße und Anschlüsse (Boden, Decke, OSB-Streifen an den Innenwänden) werden verklebt. Erst wenn die ersten Platten genagelt sind, wird die Montagediagonale abgenommen.',
-    notes: ['Die OSB wird danach nicht mehr durchbohrt, Leitungen laufen in der Installationsebene davor.', 'Klebeband für OSB-Stöße (luftdicht) verwenden.'],
+    notes: ['Danach gehen nur noch die Schrauben der Lattung durch die OSB, Leitungen laufen davor.', 'Klebeband für OSB-Stöße (luftdicht) verwenden.'],
   },
   'wand.installationsebene': {
     focus: 'Installationen',
-    time: 'Fachbetrieb',
-    text: 'Vor die OSB kommt eine Lattung (40 mm). In diesem Zwischenraum laufen Elektro und dünne Rohre, ohne die luftdichte OSB zu verletzen.',
-    notes: ['Dosen nur in der Lattungsebene setzen.', 'Danach Rohinstallation fotografieren und abnehmen lassen.'],
+    time: '1 bis 2 Stunden bei 2 Personen',
+    text: 'Vor die OSB kommen senkrechte Latten (40 mm). In diesem Zwischenraum laufen Kabel und dünne Rohre, ohne die luftdichte OSB zu verletzen. An den Latten hängt später der Gipskarton.',
+    notes: ['Kabel nur verlegen, wenn euer Elektrobetrieb das vorher zugesagt hat.', 'Außer den Schrauben der Latten und Schellen geht nichts durch die OSB.', 'Vor dem Gipskarton alles mit Zollstock fotografieren und den Betrieb schauen lassen.'],
   },
   'wand.gk_seite1': {
     focus: 'Innenausbau',
