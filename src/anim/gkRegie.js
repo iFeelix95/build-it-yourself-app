@@ -4,13 +4,14 @@
  */
 import { cm } from './stepPlan.js'
 import { cm2 } from './regieHilfe.js'
+import { kerbKapitel, plaetzeVon } from './elektroRegie.js'
 
 export const GK_SCHRITT = /^wand\.(gk_seite1|leitungen|daemmung_hohlraum|schliessen)$/
 const ROH = -15 // Oberkante Bodenplatte
-export const RAHMEN = ['BP', 'TP', 'ES', 'AS', 'ST', 'KS', 'TR', 'HD', 'SL', 'CT', 'CB', 'QR', 'FUT', 'ALL', 'GKL', 'GKZ', 'ELH', 'ELK']
+export const RAHMEN = ['BP', 'TP', 'ES', 'AS', 'ST', 'KS', 'TR', 'HD', 'SL', 'CT', 'CB', 'QR', 'FUT', 'ALL', 'GKL', 'GKZ', 'ELH', 'ELK', 'ELD']
 const DAVOR = /^(GKL|GKZ|GKV)$/ // Zusatzhölzer und ihre Schrauben, sitzen vor der ersten Platte
 export const reihung = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} und ${l[l.length - 1]}`)
-const ZAHL = ['', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht']
+export const ZAHL = ['', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf']
 
 /** Eine Wandseite, wie man davorsteht: x von links nach rechts, t = Abstand vor dem Rahmen, z = Höhe über Unterkante Schwelle */
 export function wandSeite(w, vorn) {
@@ -26,7 +27,13 @@ export function wandSeite(w, vorn) {
 /** Türausschnitt einer Platte aus ihrer Revit-Familie, von vorn gesehen ab der linken unteren Ecke; null = ganze Fläche */
 function ausschnitt(b, exp) {
   const k = exp.familien[b.familie.typ].koerper, voll = k[k.length - 1]
-  if (k.length < 2 && !voll.o[1] || (voll.loecher || []).length) return null // zwei Körper mit Löchern = Platte mit Dosenlöchern
+  if ((voll.loecher || []).length) { // Platte mit Dosenlöchern: die Tür steckt im Umriss der Tafel
+    const p = k[0].kontur, B = Math.max(...p.map((q) => q[0])), fuss = p.map((q, i) => [q, p[(i + 1) % p.length]]).filter(([a, b]) => !a[1] && !b[1] && a[0] !== b[0]).map(([a, b]) => [Math.min(a[0], b[0]), Math.max(a[0], b[0])]).sort((a, b) => a[0] - b[0])
+    if (p.length < 5) return null
+    const l = fuss.find((q) => q[0] < 0.5), r = fuss.find((q) => q[1] > B - 0.5 && q !== l)
+    return { x0: l ? l[1] : 0, x1: r ? r[0] : B, h: Math.min(...p.map((q) => q[1]).filter((v) => v > 0)) }
+  }
+  if (k.length < 2 && !voll.o[1]) return null
   const x = (q) => [Math.min(...q.kontur.map((p) => p[1])), Math.max(...q.kontur.map((p) => p[1]))].map((v) => v + q.o[0])
   const [, br] = x(voll), unten = k.filter((q) => !q.o[1]).map(x), links = unten.find((q) => q[0] < 0.5), rechts = unten.find((q) => q[1] > br - 0.5 && q !== links)
   return { x0: links ? links[1] : 0, x1: rechts ? rechts[0] : br, h: voll.o[1] }
@@ -40,7 +47,7 @@ export function plattenVon(w, step, exp) {
     const s = im('GKS').find((e) => e.u > q.u0 && e.u < q.u1), koepfe = s.b.familie.orte.map((o, n) => ({ n, p: S.T(o.slice(1, 4)) }))
     const reihen = [...new Set(koepfe.map((k) => Math.round(k.p[0])))].sort((a, b) => a - b).map((x) => koepfe.filter((k) => Math.abs(k.p[0] - x) < 2).sort((a, b) => a.p[2] - b.p[2]))
     const l = S.lage(q), t = ausschnitt(q.b, exp)
-    const dosen = im('ELD').map((d) => ({ b: d.b, m: S.T(d.b.familie.orte[0].slice(1, 4)) })).filter((d) => d.m[0] > l.x0 && d.m[0] < l.x1).sort((c, d) => c.m[0] - d.m[0])
+    const dosen = w.rolle('ELD').map((d) => ({ b: d.b, m: S.T(d.b.familie.orte[0].slice(1, 4)) })).filter((d) => d.m[1] > 0 && d.m[0] > l.x0 && d.m[0] < l.x1).sort((c, d) => c.m[0] - d.m[0])
     return { ...l, dosen, nr: i + 1, s, reihen, voll: reihen.filter((k) => k.length > 6), tuer: t && { x0: l.x0 + t.x0, x1: l.x0 + t.x1, h: t.h } }
   })
   const staender = w.rolle('ES', 'AS', 'ST', 'KS').map(S.lage).sort((a, b) => a.x - b.x)
@@ -54,40 +61,55 @@ export function plattenVon(w, step, exp) {
     dicke: folge[0].s1 - folge[0].s0, seite2, stoesse: paare.map((q) => q.x) }
 }
 
+const gross = (t) => String(t).replace(/^./, (c) => c.toUpperCase())
+const reihenVon = (dosen, z) => [...new Set(dosen.map((d) => Math.round(z(d))))].sort((a, b) => b - a).map((h) => ({ z: h, dosen: dosen.filter((d) => Math.abs(z(d) - h) < 2) }))
+
+/** Von welcher Plattenkante die Dosenlöcher gemessen werden (die nähere), und die Löcher je Höhe von dort aus */
+export function lochMasse(q) {
+  const xs = q.dosen.map((d) => d.m[0]), links = Math.min(...xs) - q.x0 <= q.x1 - Math.max(...xs), kante = links ? q.x0 : q.x1
+  return { links, kante, reihen: reihenVon(q.dosen, (d) => d.m[2]).map((r) => ({ z: r.z, xs: r.dosen.map((d) => d.m[0]).sort((a, b) => Math.abs(a - kante) - Math.abs(b - kante)) })) }
+}
+
 /** Dosenlöcher an der Platte sägen, bevor sie an die Wand kommt */
-function dosenLoecher(g, platten, raum, alt) {
-  const { S } = g, q = platten[0], n = platten.reduce((a, p) => a + p.dosen.length, 0), z = q.dosen[0].m[2], links = q.dosen.map((d) => d.m[0] - q.x0), nah = links[0] < q.br / 2 ? q.x0 : q.x1
-  const kante = nah === q.x0 ? 'linken' : 'rechten', xs = q.dosen.map((d) => d.m[0]).sort((a, b) => Math.abs(a - nah) - Math.abs(b - nah)), r = nah === q.x0 ? 1 : -1
+function dosenLoecher(g, platten, alt) {
+  const { S } = g, q = platten[0], n = platten.reduce((a, p) => a + p.dosen.length, 0), { links, kante, reihen } = lochMasse(q), r = links ? 1 : -1
+  const xs = q.dosen.map((d) => d.m[0]), x = (Math.min(...xs) + Math.max(...xs)) / 2, zu = reihen[reihen.length - 1].z, zo = reihen[0].z, z = (zo + zu) / 2, weit = 1940 + Math.max(0, zo - zu - 200) * 1.5
+  const ab = (v) => cm2(Math.round(Math.abs(v - kante)))
   return {
-    titel: `${ZAHL[n].replace(/^./, (c) => c.toUpperCase())} Dosenlöcher sägen`, dauer: 9, kamera: { pos: S(xs[1] + r * 420, 2500, 1250), ziel: S(xs[1] + r * 130, 560, 640) }, farbig: alt,
-    text: `Jetzt sägen, solange ihr gut an die Platte kommt: Lochsäge 68 mm, je drei Löcher in ${platten.length > 1 ? `Platte ${reihung(platten.map((p) => p.nr))}` : `Platte ${q.nr}`}. Hier Platte ${q.nr}: ${cm(z - q.z0)} cm von der Unterkante, von der ${kante} Kante ${reihung(xs.map((x) => cm2(Math.round(Math.abs(x - nah)))))} cm bis Lochmitte. ${platten.length > 1 ? 'Die andere Platte steht unter „Maße“.' : ''}`.trim(),
-    saegen: platten.map((p) => ({ b: p.b, start: 4.6 })),
-    masse: [{ a: S(xs[0], 580, q.z0), b: S(xs[0], 580, z), text: `${cm(z - q.z0)} cm`, dx: -r * 62, ab: 0.8 }, ...xs.map((x, i) => ({ a: S(nah, 580, z + 90 + i * 75), b: S(x, 580, z + 90 + i * 75), text: `${cm2(Math.round(Math.abs(x - nah)))} cm`, dx: r * (Math.abs(x - nah) / 4 + 78), ab: 1.8 + i * 0.8 }))],
-    fahnen: [{ an: S(xs[2], 575, z), text: 'Lochsäge 68 mm', dx: r * 150, dy: 60, ab: 4.8 }],
+    titel: `${gross(ZAHL[n] || n)} ${n > 1 ? 'Dosenlöcher' : 'Dosenloch'} sägen`.replace('Eine D', 'Ein D'), dauer: 9, kamera: { pos: S(x + r * 420, 560 + weit, z + 320), ziel: S(x + r * 130, 560, z - 290 * (zo === zu)) }, farbig: alt,
+    text: `Jetzt sägen, solange ihr gut an die Platte kommt: Lochsäge 68 mm, von der Sichtseite her, in Platte ${reihung(platten.map((p) => p.nr))}. Platte ${q.nr}, gemessen von der ${links ? 'linken' : 'rechten'} Kante bis Lochmitte: ${reihen.map((k) => `${reihung(k.xs.map(ab))} cm auf ${cm(k.z - q.z0)} cm Höhe`).join('; ')}. ${platten.length > 1 ? `${platten.length > 2 ? 'Die anderen Platten stehen' : 'Die andere Platte steht'} unter „Maße“.` : ''}`.trim(),
+    saegen: platten.map((p) => ({ b: p.b, start: 4.6, schritt: p.b.schritt })),
+    masse: reihen.flatMap((k, i) => [{ a: S(k.xs[0] - r * i * 28, 580, q.z0), b: S(k.xs[0] - r * i * 28, 580, k.z), text: `${cm(k.z - q.z0)} cm`, dx: -r * 62, dy: reihen.length > 1 ? (i ? 30 : -70) : 0, ab: 0.8 + i * 0.5 }, { a: S(kante, 580, k.z + 90), b: S(k.xs[0], 580, k.z + 90), text: `${ab(k.xs[0])} cm`, dy: -20, ab: 1.8 + i * 0.8 }, ...(k.xs.length > 1 ? [{ a: S(k.xs[0], 580, k.z - 70), b: S(k.xs[1], 580, k.z - 70), text: `${cm(Math.abs(k.xs[1] - k.xs[0]))} cm`, dy: 24, ab: 2.4 + i * 0.8 }] : [])]),
+    fahnen: [{ an: S(reihen[0].xs[reihen[0].xs.length - 1], 575, zo), text: 'Lochsäge 68 mm', dx: r * 150, dy: 60, ab: 4.8 }],
   }
 }
 
-/** Dosen einsetzen, sobald die Platten hängen: erst an einem Platz groß, dann am zweiten */
-function dosenKapitel(g, platten, alt) {
-  const { S, raus } = g
-  return platten.flatMap((q, nr) => {
-    const x = q.dosen[1].m[0], z = q.dosen[1].m[2], xs = q.dosen.map((d) => d.m[0]), rand = Math.abs(xs[0] - q.x0) < Math.abs(xs[2] - q.x1) ? 0 : 2, r = rand ? -1 : 1, fern = rand ? 0 : 2
-    const kamera = { pos: S(x + r * 330, 760, z + 270), ziel: S(x + r * 15, 0, z + 5) }, chip = q.dosen[0].b.buchstabe, folge = [rand, 1, fern].map((i) => q.dosen[i])
-    const stutzen = folge.filter((d) => /-V$/.test(d.b.familie.typ))
+/** Dosen einsetzen, sobald die Platten hängen: der erste Platz groß in zwei Kapiteln, jeder weitere in einem. seite = Raumseite der Dosen */
+export function dosenKapitel(plaetze, seite, w, step, exp, alt) {
+  const { S, raus, T } = seite, wolle = w.rolle('DGF').filter((q) => (exp.schritte.find((s) => s.id === q.b.schritt).lfd ?? 0) < step.lfd).map((q) => q.b)
+  const alle = [...plaetze].sort((a, b) => b.dosen.length - a.dosen.length || a.nr - b.nr)
+  return alle.flatMap((pl, nr) => {
+    const dosen = pl.dosen.map((d) => ({ ...d, m: T(d.b.familie.orte[0].slice(1, 4)) })).sort((a, b) => b.m[2] - a.m[2] || a.m[0] - b.m[0]), xs = dosen.map((d) => d.m[0]), zs = dosen.map((d) => d.m[2]), n = dosen.length
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), x = (x0 + x1) / 2, z0 = Math.min(...zs), z1 = Math.max(...zs), z = (z0 + z1) / 2, r = x < w.lang / 2 ? 1 : -1, hoch = z1 - z0, weit = 760 + Math.max(0, x1 - x0 - 150) * 1.6 + hoch * 1.35
+    const kamera = { pos: S(x + r * weit * 0.43, weit, z + weit * 0.33), ziel: S(x + r * 15, 0, z + 5) }, chip = dosen[0].b.buchstabe, mit = dosen.filter((d) => d.kabel.length), ohne = n - mit.length, stutzen = dosen.filter((d) => /-V$/.test(d.b.familie.typ))
+    const reihe = reihenVon(dosen, (d) => d.m[2]).find((q) => q.dosen.length > 1), takt = Math.min(1.6, 4 / n), platte = w.rolle('GKP').filter((q) => { const l = seite.lage(q); return l.x0 < x && l.x1 > x && T(w.P(l.u0, (l.s0 + l.s1) / 2, 0))[1] > 0 }).map((q) => q.b)
+    const fahnen = mit.map((d, i) => ({ an: S(d.m[0], 16, d.m[2] + 34), text: reihung(d.kabel), chip, dx: (d.m[0] < x || mit.length === 1 ? -1 : 1) * (70 + (i % 2) * 20), dy: -70 - (i % 2) * 25, ab: 1.4 + i * 0.6 }))
+    const rein = dosen.map((d, i) => ({ b: d.b, teil: 'unten', start: 0.6 + i * takt, dauer: Math.min(1.3, takt * 0.85), von: raus(210) })), steck = (ab, t) => stutzen.map((d, i) => ({ b: d.b, teil: 'bolzen', start: ab + i * t, dauer: Math.min(1, t * 0.85), von: raus(110) }))
+    if (nr) return [{
+      titel: `${pl.name}: ${n > 1 ? 'Dosen' : 'Dose'} genauso einsetzen`, dauer: 2 + n * takt + 0.6 + stutzen.length * 0.6 + 1.2, kamera, farbig: alt,
+      text: `${pl.was ? `Hier kommen später hin: ${pl.was}. ` : ''}Kabel ${reihung([...new Set(dosen.flatMap((d) => d.kabel))].sort((a, b) => a.slice(1) - b.slice(1)))} einführen, ${n > 1 ? 'alle Dosen' : 'die Dose'} bündig eindrücken, Krallen handfest anziehen${stutzen.length ? ', Stutzen einsetzen' : ''}.`,
+      bewegungen: [...rein, ...steck(1.2 + n * takt, 0.6)], fahnen,
+    }]
     return [{
-      titel: nr ? 'Am zweiten Platz genauso' : 'Kabel einfädeln, Dose eindrücken', dauer: 7.5, kamera, farbig: alt,
-      text: nr ? 'Auch hier: Beide Kabel in die Dose neben dem Ständer, dann alle drei Dosen bündig eindrücken.'
-        : `Hinten an der Dose neben dem Ständer (${chip}) zwei Kabelöffnungen ausbrechen, beide Kabel hindurchziehen und die Dose eindrücken, bis ihr Rand auf dem Karton liegt. Die zwei anderen kommen ohne Kabel hinein. Vorher durch die Löcher so viel Wolle herausschneiden, dass die Dosen Platz haben.`,
-      saegen: g.wolle.map((b) => ({ b, start: 0.2 })),
-      bewegungen: folge.map((d, i) => ({ b: d.b, teil: 'unten', start: 0.6 + i * 1.7, dauer: 1.4, von: raus(210) })),
-      masse: [{ a: S(xs[0], 16, z - 60), b: S(xs[1], 16, z - 60), text: `${cm(xs[1] - xs[0])} cm`, dy: 24, ab: 5.4 }],
-      fahnen: [{ an: S(xs[rand], 16, z + 34), text: 'hier kommen die Kabel an', chip, dx: -r * 30, dy: -90, ab: 2.2 }],
+      titel: `${pl.name}: Kabel einfädeln, Dose eindrücken`, dauer: 7.5, kamera, farbig: alt,
+      text: `${wolle.length ? 'Vorher durch die Löcher so viel Wolle herausschneiden, dass die Dosen Platz haben. ' : `Im Nebenraum stehen die Kabel aus den Löchern. Mit Klebeband beschriften und ${cm(130)} cm vor der Platte abschneiden. `}Hinten an der Dose (${chip}) für jedes Kabel eine Öffnung ausbrechen, das Kabel hindurchziehen und die Dose eindrücken, bis ihr Rand auf dem Karton liegt.${ohne ? ` ${ohne > 1 ? `${gross(ZAHL[ohne])} Dosen bekommen` : 'Eine Dose bekommt'} kein Kabel.` : ''}`,
+      saegen: wolle.map((b) => ({ b, start: 0.2, schritt: step.id })),
+      bewegungen: rein, masse: reihe ? [{ a: S(reihe.dosen[0].m[0], 16, reihe.z - 60), b: S(reihe.dosen[1].m[0], 16, reihe.z - 60), text: `${cm(Math.abs(reihe.dosen[1].m[0] - reihe.dosen[0].m[0]))} cm`, dy: 24, ab: 5.4 }] : [], fahnen,
     }, {
-      titel: nr ? 'Festschrauben und verbinden' : 'Zwei Schrauben ziehen die Krallen fest', dauer: 7, kamera, farbig: alt, glas: [q.b],
-      text: nr ? 'Krallen anziehen, Verbindungsstutzen einsetzen. Schalter und Steckdosen schließt der Elektrobetrieb an.'
-        : `Die Platte ist hier durchsichtig gezeigt. Je Dose links und rechts eine Schraube: Beim Anziehen klappt hinten eine Kralle aus und klemmt die Dose an die Platte. Nur handfest, sonst bricht der Gips. Die kurzen Stutzen verbinden die Dosen, dort laufen später die Adern durch.`,
-      bewegungen: stutzen.map((d, i) => ({ b: d.b, teil: 'bolzen', start: 2.6 + i * 1.3, dauer: 1.1, von: raus(110) })),
-      fahnen: [{ an: S(xs[fern] + r * 28.5, 14, z), text: 'Krallenschraube', dx: r * 90, dy: 70, ab: 0.5 }, { an: S((xs[1] + xs[fern]) / 2, -18, z + 9), text: 'Verbindungsstutzen', dx: r * 60, dy: -110, ab: 4.4 }],
+      titel: 'Zwei Schrauben ziehen die Krallen fest', dauer: 7, kamera, farbig: alt, glas: platte,
+      text: `Die Platte ist hier durchsichtig gezeigt. Je Dose links und rechts eine Schraube: Beim Anziehen klappt hinten eine Kralle aus und klemmt die Dose an die Platte. Nur handfest, sonst bricht der Gips.${stutzen.length ? ' Kurze Stutzen verbinden die Dosen, dort laufen später die Adern durch.' : ''} Schalter und Steckdosen setzt der Elektrobetrieb ein.`,
+      bewegungen: steck(2.6, 0.9),
+      fahnen: [{ an: S(dosen[n - 1].m[0] + r * 28.5, 14, dosen[n - 1].m[2]), text: 'Krallenschraube', dx: r * 90, dy: 70, ab: 0.5 }, ...(stutzen.length ? [{ an: S(stutzen[0].m[0], 0, stutzen[0].m[2] + 40), text: 'Verbindungsstutzen', dx: r * 60, dy: -110, ab: 4.4 }] : [])],
     }]
   })
 }
@@ -122,6 +144,7 @@ export function gipskartonSeite(w, im, step, exp) {
     fahnen: [{ an: S(lang * 0.45, 30, 1500), text: 'Latte ab, Nägel ziehen', chip: ab.b.buchstabe, dx: -120, dy: -60 }],
     weg: [{ b: ab.b, start: 3.4 }],
   })
+  if (!seite2) kap.push(...kerbKapitel(w, step, g, alt, 'Jetzt geht es noch leicht, später sitzen hier Platten davor.'))
   const wolle = im('DGF').map(g.lage)
   if (wolle.length) kap.push({
     titel: 'Schmales Feld jetzt schon dämmen', dauer: 5.5, kamera: { pos: S(wolle[0].x + (wolle[0].x < lang / 2 ? 700 : -700), 1700, 1700), ziel: S(wolle[0].x, 0, 1300) }, farbig: alt,
@@ -172,7 +195,7 @@ export function gipskartonSeite(w, im, step, exp) {
   }
   if (e.tuer) tuerKapitel()
   const dosenPlatten = folge.filter((q) => q.dosen.length), wartend = new Map() // gesägte Platten stehen schon vor der Wand
-  if (e.dosen.length) kap.push(dosenLoecher(g, [e], raum, alt))
+  if (e.dosen.length) kap.push(dosenLoecher(g, [e], alt))
   kap.push({
     titel: 'Auf Klötze stellen, Schnittkante in die Ecke', dauer: 6.5, kamera: { pos: S(xr + r * 750, 1500, 620), ziel: S(xr - r * 60, dicke, 160) }, farbig: alt,
     text: `Zwei Klötze unterlegen, ${cm(uk - ROH)} cm hoch: ein Rest Kantholz (8 cm) und darauf ein Rest der 22er OSB. So passt die ganze Platte ohne Kürzen, und der Fußboden verdeckt später den unteren Rand. ${e.x0 < -20 || e.x1 > lang + 20 ? 'An der freien Ecke läuft die Platte über das Ende der Nachbarwand hinweg, bis sie bündig mit deren Platte ist, ' : 'Die geschnittene Kante kommt in die Raumecke, '}${stoss ? `die abgeflachte Werkskante auf die ${stoss.kurz ? 'Holzmitte über der Tür' : 'Ständermitte'}` : 'das andere Ende auf die Latte an der Querwand'}.`,
@@ -194,16 +217,16 @@ export function gipskartonSeite(w, im, step, exp) {
   const tuerWartet = e.tuer ? null : tuerKapitel()
   if (tuerWartet) wartend.set(tuerWartet.b, tuerWartet.kapitel)
   const spaeter = dosenPlatten.filter((q) => q !== e)
-  if (spaeter.length) { for (const q of spaeter) if (!wartend.has(q.b)) wartend.set(q.b, kap.length); kap.push(dosenLoecher(g, spaeter, raum, alt)) }
+  if (spaeter.length) { for (const q of spaeter) if (!wartend.has(q.b)) wartend.set(q.b, kap.length); kap.push(dosenLoecher(g, spaeter, alt)) }
   kap.push({
     titel: 'Die nächsten Platten dicht anstoßen', dauer: 1 + (folge.length - 1) * takt + 0.6, kamera: raum, farbig: alt,
-    text: `Eine Person drückt die Platte an und hält sie mit dem Fußheber oben, die andere schraubt: je Ständer ${e.voll[0].length} Schrauben. ${seite2 ? 'In der Raumecke stößt die Platte stumpf an die der Nachbarwand. ' : ''}${dosenPlatten.length ? `Bei Platte ${reihung(dosenPlatten.map((q) => q.nr))} erst die Kabel durch das Loch neben dem Ständer stecken, dann andrücken. ` : ''}Zwischen den Platten bleibt keine Lücke. Nicht ins Rähm schrauben: Die Decke biegt sich später ein wenig durch.`,
+    text: `Eine Person drückt die Platte an und hält sie mit dem Fußheber oben, die andere schraubt: je Ständer ${e.voll[0].length} Schrauben. ${seite2 ? 'In der Raumecke stößt die Platte stumpf an die der Nachbarwand. ' : ''}${seite2 && dosenPlatten.length ? `Bei Platte ${reihung(dosenPlatten.map((q) => q.nr))} erst die Kabel durch ihre Löcher stecken, dann andrücken. ` : ''}Zwischen den Platten bleibt keine Lücke. Nicht ins Rähm schrauben: Die Decke biegt sich später ein wenig durch.`,
     bewegungen: folge.slice(1).flatMap((q, i) => [{ b: q.b, start: 0.6 + i * takt, dauer: 1.2, ...(wartend.has(q.b) ? { lager: raus(560), kran: { kapitel: wartend.get(q.b), start: 0.3, dauer: 0.5, hoehe: 0 } } : { von: raus(650) }) }, ...q.reihen.map((l, j) => ({ b: q.s.b, teil: l.map((k) => k.n), start: 1.9 + i * takt + j * (0.9 / q.reihen.length), dauer: 0.4, von: raus(120) }))]),
     fahnen: zahlen.map((q, i) => ({ ...q, ab: i ? 1.8 + (i - 1) * takt : 0 })),
     personen: [mann(1, lang * 0.2, 1100, lang * 0.45), mann(2, lang * 0.92, 1250, lang * 0.7)],
-  }, ...dosenKapitel(g, dosenPlatten, alt), {
+  }, ...(seite2 ? dosenKapitel(plaetzeVon(w, exp).plaetze.filter((q) => q.offen), g, w, step, exp, alt) : []), {
     titel: 'Kontrolle', dauer: 6, kamera: raum, farbig: alt,
-    text: `Mit der Hand über die Fläche streichen: Kein Schraubenkopf steht vor, kein Stoß klafft. ${anzahl} Schrauben sind drin, die Klötze wieder raus. ${dosenPlatten.length ? 'Alle Dosen sitzen bündig und wackeln nicht. ' : ''}${seite2 ? 'Gespachtelt wird erst, wenn der Estrich trocken ist, sonst reißen die Fugen.' : 'Die offene Seite nicht zustellen, dort geht es mit den Leitungen weiter.'}`,
+    text: `Mit der Hand über die Fläche streichen: Kein Schraubenkopf steht vor, kein Stoß klafft. ${anzahl} Schrauben sind drin, die Klötze wieder raus. ${!dosenPlatten.length ? '' : seite2 ? 'Alle Dosen sitzen bündig und wackeln nicht. ' : 'Die Dosenlöcher bleiben noch leer, die Dosen kommen zusammen mit den Kabeln. '}${seite2 ? 'Gespachtelt wird erst, wenn der Estrich trocken ist, sonst reißen die Fugen.' : 'Die offene Seite nicht zustellen, dort geht es mit den Leitungen weiter.'}`,
   })
   return { kapitel: kap }
 }
@@ -225,7 +248,7 @@ export function hohlraum(w, im, step, exp) {
     fahnen: [{ an: S(a.x, 540, 1600), text: `Zuschnitt ${zu(a)} cm`, chip: a.b.buchstabe, dx: -150, dy: -60, ab: 2 }],
   }, {
     titel: 'Von oben nach unten einklemmen', dauer: 1.8 + rest.length * takt, kamera: raum, farbig: alt,
-    text: `Oben ansetzen und nach unten eindrücken, bis die Wolle überall an der Gipskartonplatte dahinter anliegt. Nicht zusammenstauchen.${w.rolle('ELK').length ? ' Wo ein Kabel am Ständer läuft, die Wolle dort zwei Finger tief einschneiden und über das Kabel legen.' : ''}`,
+    text: `Oben ansetzen und nach unten eindrücken, bis die Wolle überall an der Gipskartonplatte dahinter anliegt. Nicht zusammenstauchen.${w.rolle('ELK').length ? ' Wo ein Kabel am Ständer läuft, die Wolle dort zwei Finger tief einschneiden und über das Kabel legen.' : ''}${w.rolle('ELD').some((q) => q.b.schritt !== step.id && exp.schritte.find((s) => s.id === q.b.schritt).lfd < step.lfd) ? ' Hinter den Dosen der anderen Seite eine passende Mulde ausschneiden.' : ''}`,
     bewegungen: rest.map((q, i) => ({ b: q.b, start: 0.5 + i * takt, dauer: 1.1, von: raus(520) })),
     fahnen: rest.map((q, i) => ({ an: S(q.x, 0, q.z0 + q.ho * 0.55), text: zu(q), dx: 0, dy: (i % 2) * 46 - 23, ab: 1.6 + i * takt })),
     personen: [{ nr: 1, pos: S(lang * 0.97, 1500, ROH), blick: S(lang * 0.6, 0, ROH) }],

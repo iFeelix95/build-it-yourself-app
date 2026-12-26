@@ -141,12 +141,12 @@ function boxGeometry(b, r) {
     const n = g.attributes.position.count
     g.clearGroups(); g.setIndex([...Array(n).keys()])
     g.parameters = { width: l, height: w, depth: h }
-  } else if (b.kerben && b.kerben.length && b.kerben.every((k) => !k.w0 && k.w1 === b.kerben[0].w1)) {
-    // Kerben gleicher Tiefe von einer Seite: vorn eine Schicht mit Umriss, dahinter das volle Holz. So liegt keine Naht in der Ansicht
-    const t = b.kerben[0].w1, v = boxGeometry({ ...b, h: t, kerben: null, aussparungen: b.kerben, lage: { ursprung: [0, 0, 0], x: [1, 0, 0], y: [0, 0, 1], z: [0, -1, 0] } }).toNonIndexed()
-    const hinten = new THREE.BoxGeometry(l, w, h - t * MM).translate(0, 0, (t * MM) / 2).toNonIndexed()
-    v.translate(-l / 2, -w / 2, -h / 2)
-    g = mergeGeometries([v, hinten]); g.setIndex([...Array(g.attributes.position.count).keys()])
+  } else if (b.kerben && b.kerben.length && b.kerben.every((k) => k.w1 - k.w0 === b.kerben[0].w1 - b.kerben[0].w0 && (!k.w0 || k.w1 === b.h))) {
+    // Kerben gleicher Tiefe von einer oder beiden Seiten: außen je eine Schicht mit Umriss, dazwischen das volle Holz. So liegt keine Naht in der Ansicht
+    const t = b.kerben[0].w1 - b.kerben[0].w0, seiten = [b.kerben.filter((k) => !k.w0), b.kerben.filter((k) => k.w0)], [vorn, hinten] = seiten.map((l) => (l.length ? t : 0))
+    const lagen = seiten.map((k, i) => k.length && boxGeometry({ ...b, h: t, kerben: null, aussparungen: k, lage: { ursprung: [0, 0, 0], x: [1, 0, 0], y: [0, 0, 1], z: [0, -1, 0] } }).toNonIndexed().translate(-l / 2, -w / 2, i ? h / 2 - t * MM : -h / 2)).filter(Boolean)
+    lagen.push(new THREE.BoxGeometry(l, w, h - (vorn + hinten) * MM).translate(0, 0, ((vorn - hinten) * MM) / 2).toNonIndexed())
+    g = mergeGeometries(lagen); g.setIndex([...Array(g.attributes.position.count).keys()])
     g.parameters = { width: l, height: w, depth: h }
   } else if (b.kerben && b.kerben.length) {
     g = mergeGeometries(kerbStuecke(b).map(([a, c, v0, v1, w0, w1]) => { // ganze Stücke 0,3 mm in die Kerbe ragen lassen, sonst scheint Licht durch die Naht
@@ -394,6 +394,7 @@ export function createRoofScene(container, hooks = {}, source) {
   const nagelMat = vorn(new THREE.MeshStandardMaterial({ color: '#2f3439', metalness: 0.5, roughness: 0.45 })) // Nägel dunkel, sonst gehen sie im Blech und im OSB unter
   const kantenMat = new THREE.LineBasicMaterial({ color: '#3a2413' })
   const gitterMat = new THREE.LineBasicMaterial({ color: '#4a5157' })
+  const lfdVon = (id) => (exp.schritte.find((q) => q.id === id) || {}).lfd ?? 0
   /** Mesh für ein Bauteil (oder ein Stück davon: 'blech' bzw. Nagelnummer) in seiner Endlage */
   function teilMesh(b, stueck) {
     let geo, drive = null, len = 0
@@ -421,18 +422,22 @@ export function createRoofScene(container, hooks = {}, source) {
     if (b.bauteilart === 'Gerüst') { m.userData.seite = geruestSeite(b, haus); m.receiveShadow = true; m.castShadow = b.rolle !== 'GRN' }
     m.visible = false
     // Kerben im Holz und Dosenlöcher in der Platte sind erst zu sehen, wenn das Drehbuch sie sägt (saegen)
-    const gelocht = plattenLoecher(b, exp)
-    let saege = null
-    const nische = wolleNischen(b, exp)
-    if (nische) { const g = boxGeometry(nische); geos.push(g); saege = { roh: geo, fertig: g, nurMitSaege: true } }
+    // stufen = Formen nacheinander, jede ab dem Schritt, der sie herstellt
+    const gelocht = plattenLoecher(b, exp), stufe = (q) => { const g = boxGeometry(q, rand); geos.push(g); return g }
+    let stufen = null
+    const nische = wolleNischen(b, exp), vorher = nische && wolleNischen(b, exp, true)
+    if (nische) {
+      const spaeter = exp.schritte.find((q) => q.modul === b.modul && q.vorlage === 'wand.schliessen')
+      stufen = [{ geo: vorher ? stufe(vorher) : geo }, ...(!vorher || vorher.kerben.length < nische.kerben.length ? [{ geo: stufe(nische), schritt: spaeter && spaeter.id }] : [])]
+    }
     if (gelocht) {
       geos.push(gelocht.roh, gelocht.kanten, gelocht.rand)
       const rand0 = new THREE.LineSegments(gelocht.rand, kantenMat)
       m.add(new THREE.LineSegments(gelocht.kanten, kantenMat), rand0)
-      saege = { roh: gelocht.roh, fertig: geo, rand: rand0 }
+      stufen = [{ geo: gelocht.roh }, { geo, schritt: b.schritt, rand: rand0 }]
     } else if (b.lage && b.kerben && b.kerben.length) {
-      const roh = boxGeometry({ ...b, kerben: null }, rand)
-      geos.push(roh); saege = { roh, fertig: geo }
+      const ids = [...new Set(b.kerben.map((k) => k.schritt))].sort((p, q) => lfdVon(p) - lfdVon(q))
+      stufen = [{ geo: stufe({ ...b, kerben: null }) }, ...ids.map((id, i) => ({ geo: i === ids.length - 1 ? geo : stufe({ ...b, kerben: b.kerben.filter((k) => ids.indexOf(k.schritt) <= i) }), schritt: id }))]
     }
     if (!gelocht && (b.bauteilart === 'Beplankung' && b.profil) || !gelocht && /^(FSB|GKP)$/.test(b.rolle)) { // Plattenkanten nachziehen, sonst verschwimmen die Fugen
       const eg = new THREE.EdgesGeometry(geo, 30)
@@ -447,7 +452,7 @@ export function createRoofScene(container, hooks = {}, source) {
     }
     scene.add(m)
     geo.computeBoundingBox()
-    return { m, base, drive, len, bb: geo.boundingBox.clone(), metall, saege }
+    return { m, base, drive, len, bb: geo.boundingBox.clone(), metall, stufen }
   }
   const kippen = new Map() // Wandrahmen: liegt, bis ein späteres Kapitel ihn aufrichtet
   const saegen = [] // Kerbe oder Dosenloch: ab hier gesägt
@@ -503,7 +508,7 @@ export function createRoofScene(container, hooks = {}, source) {
     buch.kapitel.forEach((k, i) => {
       const ph = { t0: start[i], t1: start[i] + k.dauer, step: st, box: new THREE.Box3(), text: k.text, kap: k }
       phases.push(ph)
-      for (const w of k.saegen || []) saegen.push({ b: w.b, s: start[i] + w.start })
+      for (const w of k.saegen || []) saegen.push({ b: w.b, schritt: w.schritt, s: start[i] + w.start })
       for (const w of k.weg || []) weg.push({ b: w.b, teil: w.teil, s: start[i] + w.start })
       for (const w of k.bewegungen || []) {
         const tm = teilMesh(w.b, w.teil)
@@ -515,7 +520,7 @@ export function createRoofScene(container, hooks = {}, source) {
         const s0 = start[i] + w.start
         const from = w.von ? mm3(w.von) : tm.drive ? tm.drive.clone().multiplyScalar(-Math.max(0.03, tm.len)) : new THREE.Vector3(0, 0.3, 0)
         tracks.push({
-          m: tm.m, teil: w.teil, base: tm.base, saege: tm.saege, live: null, step: st, from, s: s0, e: s0 + w.dauer, schraube: !w.von && !!tm.drive,
+          m: tm.m, teil: w.teil, base: tm.base, stufen: tm.stufen, live: null, step: st, from, s: s0, e: s0 + w.dauer, schraube: !w.von && !!tm.drive,
           lager: w.lager ? mm3(w.lager) : null, hub: (w.hub || 0) * MM,
           // Kippen: liegt flach auf dem Boden (Drehachse in y durch x/z) und wird aufgerichtet
           kippId: w.kippId,
@@ -754,7 +759,8 @@ export function createRoofScene(container, hooks = {}, source) {
   for (const q of modulLoecher) { const ph = phases.find((f) => f.kap === q.kapitel); q.t = ph ? ph.t0 + q.ab : q.abLfd ? Infinity : 0; q.lfd = ph ? ph.step.lfd : q.abLfd || 0 }
   const ACHSE_Y = new THREE.Vector3(0, 0, 1) // Revit y quer zum First (Vorzeichen: Spitze kippt nach +x)
   for (const tr of tracks) { const w = weg.find((q) => q.b === tr.m.userData.part && (!q.teil || q.teil.includes(tr.teil))); tr.weg = w ? w.s : Infinity }
-  for (const tr of tracks) if (tr.saege) { const q = saegen.find((v) => v.b === tr.m.userData.part); tr.saege.s = q ? q.s : tr.saege.nurMitSaege ? Infinity : 0 }
+  const bisLfd = Math.max(0, ...phases.map((p) => p.step.lfd ?? lfdVon(p.step.id)))
+  for (const tr of tracks) if (tr.stufen) for (const q of tr.stufen.slice(1)) { const v = saegen.find((c) => c.b === tr.m.userData.part && (!c.schritt || c.schritt === q.schritt)); q.s = v ? v.s : lfdVon(q.schritt) <= bisLfd ? 0 : Infinity }
   const HOCHACHSE = new THREE.Vector3(0, 1, 0)
   const drehung = (tt, q) => { const x = clamp((tt - q.s) / (q.e - q.s)); return x * x * (3 - 2 * x) }
   function apply() {
@@ -792,10 +798,9 @@ export function createRoofScene(container, hooks = {}, source) {
           m.position.add(tr.angel).sub(tr.angel.clone().applyQuaternion(m.quaternion))
         }
       }
-      if (tr.saege) {
-        const ab = tt >= tr.saege.s
-        m.geometry = ab ? tr.saege.fertig : tr.saege.roh
-        if (tr.saege.rand) tr.saege.rand.visible = ab
+      if (tr.stufen) {
+        m.geometry = tr.stufen[0].geo
+        for (const q of tr.stufen.slice(1)) { if (tt >= q.s) m.geometry = q.geo; if (q.rand) q.rand.visible = tt >= q.s }
       }
       if (tr.kurve) {
         let wert = tr.kurve.stationen[0].von

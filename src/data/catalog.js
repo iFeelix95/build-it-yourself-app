@@ -200,6 +200,8 @@ export const catalog = {
   FX: { name: 'Mantelleitung NYM-J 3×1,5', preis: 0.75, einheit: 'lfm', richtpreis: true },
   FY: { name: 'Kabelschelle 8–12 mm mit Schraube 3,5×25', preis: 0.35, richtpreis: true },
   FZ: { name: 'Gerätedose für Hohlwand, tief', preis: 1.6, richtpreis: true },
+  GA: { name: 'Mantelleitung NYM-J 5×2,5', preis: 1.9, einheit: 'lfm', richtpreis: true },
+  GB: { name: 'Netzwerkkabel Cat 7', preis: 1.0, einheit: 'lfm', richtpreis: true },
   EP: { name: 'Türblatt mit Beschlag (in der Haustür)', preis: 0, richtpreis: true },
   EQ: { name: 'Winkel 105 mit 2 Schrauben und Betonschraube', preis: 3.2, richtpreis: true },
   EO: { name: 'Brett 30/100 für die Hausecke', preis: 2, einheit: 'lfm', richtpreis: true },
@@ -241,6 +243,7 @@ export function formatMaterial(code) {
     case 'WRB': return `Windrispenband ${m} mm`
     case 'GKB': case 'GKBI': return `Gipskarton ${code.split('-')[0]} ${typ.replace('.', ',')} mm`
     case 'NYM': return `NYM-J ${code.split('-').pop().replace('x', ' × ').replace('.', ',')} mm²`
+    case 'CAT': return 'Cat 7, geschirmt, halogenfrei'
     case 'KSL': return `Kunststoff halogenfrei, für Kabel ${typ} bis ${mass} mm`
     case 'DOS': return `Loch ${mass} mm, ${code.split('-')[3]} mm tief`
     case 'ISO': return `Dämmschlauch ${mass} mm für Rohr d ${typ}, ${code.endsWith('ROT') ? 'rot' : 'blau'}`
