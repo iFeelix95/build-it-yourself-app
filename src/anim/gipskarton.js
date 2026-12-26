@@ -14,7 +14,13 @@ export function gipskarton(exp) {
   for (const b of exp.bauteile) if (b.rolle === 'GKP') {
     const q = b.familie.orte[0].slice(1) // Einfügepunkt Rückseite; x = Breite, y = Höhe (auch kopfüber), z = Sichtseite
     echt.add(b.modul)
-    out.push({ modul: b.modul, schritt: b.schritt, material: b.material, u: q.slice(3, 6), n: q.slice(9, 12), l: b.h, h: b.laenge, dicke: b.b, o: [q[0], q[1], Math.min(q[2], q[2] + q[8] * b.laenge)], oeffnungen: [] })
+    // Tür- und Fensterausschnitt aus der Öffnung der Wand: der Umriss der Platte ist hier nur ein Rechteck
+    const m = exp.module.find((w) => w.id === b.modul), o = [q[0], q[1], Math.min(q[2], q[2] + q[8] * b.laenge)], u = q.slice(3, 6), a = m && m.achse && m.achse.start, e = m && m.achse && m.achse.ende, l0 = a ? Math.hypot(e[0] - a[0], e[1] - a[1]) : 1
+    const oeffnungen = !a ? [] : (m.oeffnungen || []).map((w) => {
+      const [t0, t1] = [w.u0, w.u1].map((t) => [0, 1].reduce((s, i) => s + (a[i] + ((e[i] - a[i]) / l0) * t - o[i]) * u[i], 0)).sort((p, r) => p - r)
+      return { u0: Math.max(1, t0), u1: Math.min(b.h - 1, t1), z0: w.zs - o[2], z1: Math.min(b.laenge - 1, w.zh - o[2]) }
+    }).filter((w) => w.u1 - w.u0 > 5 && w.z1 > 5)
+    out.push({ modul: b.modul, schritt: b.schritt, material: b.material, u, n: q.slice(9, 12), l: b.h, h: b.laenge, dicke: b.b, o, oeffnungen })
   }
   for (const m of exp.module) {
     if (!/^W\d+$/.test(m.id) || !m.achse || echt.has(m.id) || !da.has(`${m.id}.11`)) continue

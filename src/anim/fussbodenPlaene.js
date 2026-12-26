@@ -1,5 +1,6 @@
 /** Zeichenblätter Fußboden (Modul FB, Pilot Bad). Bilder aus den Bauteilen des Exports, Höhen über der Rohplatte, waagerecht ab den fertigen Wänden. */
 import { C } from './roofPlan.js'
+import { BLATT_BODENHAUS } from './bodenHausPlaene.js'
 import { ANSICHT, bild, liste, stapel, tabelle } from './bauBild.js'
 import { fussboden } from './fussbodenRegie.js'
 import { abwasser } from './modulRegie.js'
@@ -67,17 +68,17 @@ function daemmBlatt(plan, exp) {
 }
 
 function heizBlatt(plan, exp) {
-  const { a, r, kasten, wandlinie, raumNamen, ueber } = gemeinsam(exp), o = [], { dusche: d, ecken: e } = a, n = e.length, yv = e[0][1], yr = e[n - 1][1], xt = a.xT
+  const { a, r, kasten, wandlinie, raumNamen, ueber } = gemeinsam(exp), o = [], { dusche: d, ecken: e } = a, n = e.length, yv = e[0][1], yr = e[n - 1][1], xt = a.xT, loch = a.schutz.map((b) => a.o(b)[1]), ye = loch[loch.length - 1]
   const raum = [r.x0 - 60, r.y0 - 170, r.x1 + 60, r.y1 + 110], dusche = (k) => k.zeichne([a.rahmen, ...a.schalung, a.ablauf], { farbe: ['#dfe6ee', '#8ca0b5'], kreise: true })
   const B = stapel(o, [
     ['Bohrlöcher', (y, nr) => {
-      const f = [a.y0 - 40, a.boden - 40, yr + 330, 420], k = bild(o, exp, { nr, t: 'Zwei Löcher, von der Technik aus gesehen', sub: 'Links die fertige Querwand. Gebohrt wird in das obere der zwei Hölzer am Boden, hinter dem Gipskarton.', y, ansicht: ANSICHT.ost, f, w: 1150, h: 420, x: 200, oben: 60 })
+      const f = [a.y0 - 40, a.boden - 40, ye + 330, 420], k = bild(o, exp, { nr, t: 'Sechs Löcher, von der Technik aus gesehen', sub: 'Links die fertige Querwand. Gebohrt wird in das obere der zwei Hölzer am Boden, hinter dem Gipskarton.', y, ansicht: ANSICHT.ost, f, w: 1150, h: 420, x: 200, oben: 60 })
       k.zeichne(exp.bauteile.filter((b) => b.modul === 'W18' && b.lage && /^(Ständer|Schwelle)/.test(b.bauteilart)), { farbe: GLAS }).zeichne([a.schwelle], { farbe: HOLZ })
       k.schnur([xt, a.y0, a.boden], [xt, a.y0, 420], { farbe: C.linie, w: 3, strich: '' }).schnur([xt, f[0], a.boden], [xt, f[2], a.boden], { farbe: C.linie, w: 4, strich: '' })
-      for (const v of [yv, yr]) { const q = k.p([xt, v, a.zR]); o.push(`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${(14 * k.s).toFixed(1)}" fill="#fff" stroke="${ROT}" stroke-width="3"/>`) }
-      k.mass([xt, a.y0, 250], [xt, yv, 250], a.ab(yv), { ab: 0 }).mass([xt, a.y0, 330], [xt, yr, 330], a.ab(yr), { ab: 0 }).mass([xt, yr + 130, a.boden], [xt, yr + 130, a.zR], ueber(a.zR), { ab: 0 })
-      for (const [v, z] of [[yv, 250], [yr, 330]]) k.schnur([xt, v, a.zR + 18], [xt, v, z + 15], { strich: '14 6 3 6', w: 1.6 })
-      liste(o, 120, k.y1 + 50, 'Merken', [['Bohrer 28 mm, waagerecht durch die ganze Wand'], ['linkes Loch: Vorlauf, rechtes Loch: Rücklauf'], ['nicht in das untere Holz, nicht in einen Ständer']])
+      for (const v of loch) { const q = k.p([xt, v, a.zR]); o.push(`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${(14 * k.s).toFixed(1)}" fill="#fff" stroke="${ROT}" stroke-width="3"/>`) }
+      k.mass([xt, a.y0, 250], [xt, yv, 250], a.ab(yv), { ab: 0 }).mass([xt, a.y0, 330], [xt, ye, 330], a.ab(ye), { ab: 0 }).mass([xt, yv, 200], [xt, loch[1], 200], cm(loch[1] - yv), { ab: 0 }).mass([xt, ye + 130, a.boden], [xt, ye + 130, a.zR], ueber(a.zR), { ab: 0 })
+      for (const [v, z] of [[yv, 250], [ye, 330]]) k.schnur([xt, v, a.zR + 18], [xt, v, z + 15], { strich: '14 6 3 6', w: 1.6 })
+      liste(o, 120, k.y1 + 50, 'Merken', [['Bohrer 28 mm, waagerecht durch die ganze Wand'], ['von links: zwei für Kreis 3 (Bad), zwei für Kreis 2, zwei für Kreis 1', 'je Paar links der Vorlauf, rechts der Rücklauf'], ['nicht in das untere Holz, nicht in einen Ständer']])
       return k.y1 + 220
     }],
     ['Noppenplatten', (y, nr) => {
@@ -113,7 +114,7 @@ function heizBlatt(plan, exp) {
       for (const x of [X, X - 100, X - 200, X - 300]) { for (const v of [-25, 25]) feld(o, k, [x + v - 14, Y, a.okPlatte], [x + v + 14, Y, a.okPlatte + 22], NOPPE); const q = k.p([x, Y, a.zR]); o.push(`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${(8 * k.s).toFixed(1)}" fill="#fff" stroke="${ROT}" stroke-width="5"/>`) }
       k.schnur([f[0], Y, a.boden], [f[2], Y, a.boden], { farbe: C.linie, strich: '', w: 4 })
       const x = f[0] + 5; let z0 = a.boden
-      for (const z of [a.okDaemmung, a.okPlatte, a.okPlatte + 64, a.ff]) { k.mass([x, Y, z0], [x, Y, z], rund(z - z0), { ab: 40 }); z0 = z }
+      for (const z of [a.okDaemmung, a.okPlatte, a.okPlatte + 64, a.ff]) { k.mass([x, Y, z0], [x, Y, z], cm(z - z0), { ab: 40 }); z0 = z }
       k.mass([x, Y, a.boden], [x, Y, a.ff], ueber(a.ff), { ab: 105 }).mass([X - 200, Y, a.ff + 15], [X - 100, Y, a.ff + 15], '10', { ab: 8 })
       const t = k.x1 + 60, za = (z, tx) => k.hin([R - 4, Y, z], t - k.p([R, Y, z])[0], 0, tx)
       za(a.ff - 6, 'Belag, später'); za(a.okPlatte + 45, 'Estrich, vom Betrieb'); za(a.okDaemmung + 12, 'Noppenplatte mit Rohr'); za(a.boden + 50, 'Dämmung, zwei Lagen')
@@ -129,4 +130,4 @@ function heizBlatt(plan, exp) {
   return blatt(o, B.h, plan.step, B.tabs)
 }
 
-export const BLATT_FUSSBODEN = { 'FB.01': daemmBlatt, 'FB.02': heizBlatt }
+export const BLATT_FUSSBODEN = { ...BLATT_BODENHAUS, 'FB.01': daemmBlatt, 'FB.02': heizBlatt }

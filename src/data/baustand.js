@@ -34,7 +34,7 @@ const GRUENDE = [
   { schritt: /^DK\.04$/, paket: 3, text: 'Lattung unter der Decke' },
   { schritt: /^DK\.05$/, paket: 3, text: 'Gipskarton der Decke' },
   { schritt: /^W\d+\.11$/, paket: 3, text: 'Gipskartonplatten der Außenwände' },
-  { schritt: /^FB\.\d+$/, paket: 4, text: 'Übrige Räume, Druckprobe, Estrich, Bodenbelag und Duschfläche' },
+  { schritt: /^FB\.\d+$/, paket: 4, text: 'Bodenbelag und Duschfläche' },
   { schritt: /^TG\.06$/, paket: 5, text: 'Schalter, Leuchten, WC, Waschtisch, Dusche und Inbetriebnahme' },
 ]
 

@@ -302,7 +302,7 @@ const DREHBUCH = { 'AB.01': anzeichnen, 'AB.02': strangUndWc, 'AB.03': waschtisc
 export function modulRegie(step, exp) {
   if (step.modul === 'TW') return trinkwasserRegie(step, exp, abwasser(exp))
   if (step.modul === 'KW') return kuecheRegie(step, exp, abwasser(exp))
-  if (step.modul === 'FB') return fussbodenRegie(step, exp, abwasser(exp))
+  if (/^(FB|AD)$/.test(step.modul)) return fussbodenRegie(step, exp, abwasser(exp))
   if (step.modul === 'TE') return technikRegie(step, exp, abwasser(exp))
   if (/^(DU|VO)$/.test(step.modul)) return vorwandRegie(step, exp, abwasser(exp))
   const f = DREHBUCH[step.id], a = f && abwasser(exp)

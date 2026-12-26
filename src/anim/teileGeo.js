@@ -5,6 +5,7 @@
  */
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { rohrweg } from './rohrweg.js'
 
 export const MM = 0.001
 
@@ -52,6 +53,9 @@ export const OBERFLAECHE = {
   schaum: { color: '#7fb0d6', metalness: 0, roughness: 0.9 },
   noppen: { color: '#5a626a', metalness: 0, roughness: 0.55 },
   heizrohr: { color: '#e9682a', metalness: 0, roughness: 0.45 }, // in echt weiß, zur Unterscheidung kräftig
+  bahn: { color: '#59636c', metalness: 0.1, roughness: 0.7 }, // Abdichtungsbahn
+  bahnrand: { color: '#8b98a3', metalness: 0.1, roughness: 0.6 },
+  estrich: { color: '#cbc4b6', metalness: 0, roughness: 0.75 },
   kabel: { color: '#8f999f', metalness: 0, roughness: 0.6 }, // Mantelleitung NYM, grau
   dose: { color: '#e07b1f', metalness: 0, roughness: 0.55 }, // Hohlwanddose, orange
 }
@@ -64,6 +68,7 @@ const ROLLE_OBERFLAECHE = {
   GLR: 'kg', GLB: 'kg', GLA: 'kg', SRR: 'kg', SRB: 'kg', HEF: 'kunststoff', SLR: 'kunststoff', ABR: 'kunststoff', ABF: 'kunststoff', TWR: 'weiss', TWF: 'kunststoff', TWH: 'latte', TWZ: 'latte', VWH: 'latte', VWE: 'bunt', VWF: 'kunststoff', DUL: 'kunststoff', DUF: 'kunststoff', MAN: 'dichtband', DUA: 'kunststoff', DUS: 'kunststoff', DUR: 'dachstein',
   KWR: 'weiss', KWF: 'kunststoff', THL: 'latte', THP: 'osb', TAM: 'dichtband', TAA: 'bunt', TLR: 'kunststoff', TLF: 'bunt', TVA: 'bunt', TVR: 'weiss', TVF: 'kunststoff', // Küche und Technikraum
   FBF: 'verzinkt', FBQ: 'duofix', FBU: 'grau', FBV: 'grau', FBE: 'eps', FBG: 'schuettung', FBR: 'schaum', FBN: 'noppen', FBS: 'kunststoff', FBH: 'heizrohr', // Fußbodenaufbau
+  FBB: 'bahn', FBL: 'bahnrand', FBW: 'weiss', FBC: 'kunststoff', FBT: 'eps', FBP: 'kunststoff', FBX: 'bunt', FBY: 'messing', FBZ: 'estrich', // Boden im ganzen Haus
   // Fenster/Türen (M3)
   FEN: 'weiss', FFL: 'weiss', HST: 'weiss', HSF: 'weiss', FGL: 'glas', HSG: 'glas', HTU: 'haustuer', HTB: 'haustuer', TWV: 'verzinkt', FBK: 'douglasie',
   FMB: 'dichtband', FBD: 'dichtband', DBA: 'dichtband', FSR: 'verzinkt', FKZ: 'kunststoff', TSP: 'einstand', FBA: 'alu',
@@ -230,8 +235,34 @@ function rundeKontur(k, r) {
   return s
 }
 
+/** Langes Rohr aus wenigen Punkten (nur an den Bögen dicht): `pkt` in den Einheiten der Rückgabe, ohne Stirnflächen */
+export function schlauch(pkt, r, seg, ziel) {
+  const n = pkt.length - 1, g = ziel || new THREE.CylinderGeometry(r, r, 1, seg, n, true), pos = g.attributes.position, p = pkt.map((q) => (q.isVector3 ? q : new THREE.Vector3(...q)))
+  let quer = null
+  for (let i = 0; i <= n; i++) {
+    // Richtung = Mittel der beiden Stücke, damit lange Geraden den Bogenanfang nicht verdrehen
+    const a = i ? p[i].clone().sub(p[i - 1]).normalize() : new THREE.Vector3(), b = i < n ? p[i + 1].clone().sub(p[i]).normalize() : new THREE.Vector3(), t = a.add(b).normalize()
+    if (!quer) quer = Math.abs(t.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0)
+    quer.addScaledVector(t, -quer.dot(t)).normalize()
+    const c = t.clone().cross(quer)
+    for (let j = 0; j <= seg; j++) {
+      const w = (j / seg) * Math.PI * 2, v = p[i].clone().addScaledVector(quer, Math.cos(w) * r).addScaledVector(c, -Math.sin(w) * r)
+      pos.setXYZ(i * (seg + 1) + j, v.x, v.y, v.z)
+    }
+  }
+  pos.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere()
+  if (!ziel) g.deleteAttribute('uv')
+  return g
+}
+
 /** Punktzug mit runden Bögen als Rohr (Wandstärke nur an den Enden sichtbar) oder voller Stab */
-function rohrGeometry({ rohr, d, wand, radius = 0 }) {
+function rohrGeometry({ rohr, d, wand, radius = 0 }, viele) {
+  if (viele) { // Noppen: tausendfach im Bild, die Unterseite sieht niemand
+    const [a, b] = rohr.map((q) => new THREE.Vector3(...q)), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()), l = a.distanceTo(b)
+    const g = [new THREE.CylinderGeometry(d / 2, d / 2, l, 8, 1, true).translate(0, l / 2, 0), new THREE.CircleGeometry(d / 2, 8).rotateX(-Math.PI / 2).translate(0, l, 0)]
+    return g.map((x) => { x.applyQuaternion(q).translate(a.x, a.y, a.z); x.deleteAttribute('uv'); return x.toNonIndexed() })
+  }
+  if (radius && rohr.reduce((s, q, i) => s + (i ? Math.hypot(...q.map((c, j) => c - rohr[i - 1][j])) : 0), 0) > 9000) return [schlauch(rohrweg(rohr, radius).map((q) => q.p), d / 2, 10).toNonIndexed()]
   const p = rohr.map((q) => new THREE.Vector3(...q)), pfad = new THREE.CurvePath()
   let von = p[0]
   for (let i = 1; i < p.length; i++) {
@@ -267,7 +298,7 @@ export function familieGeometry(fam, grob = 0, streck = 1) {
     farben.naechste = q.material || fam.material
     // Körper mit `fest` (Rohrmuffe) behält sein Maß, wenn das Rohr auf Länge gestreckt wird
     const k = q.fest && q.rohr && streck !== 1 ? { ...q, rohr: q.rohr.map(([x, y, z]) => [x, y / streck, z]) } : q
-    if (k.rohr) { gs.push(...rohrGeometry(k)); continue }
+    if (k.rohr) { gs.push(...rohrGeometry(k, fam.koerper.length > 60 && !k.wand)); continue }
     const shape = rundeKontur(grob ? vereinfacht(k.kontur, grob) : k.kontur, k.radius)
     for (const [x, y, d] of k.loecher || []) shape.holes.push(new THREE.Path().absarc(x, y, d / 2, 0, Math.PI * 2, true))
     for (const [x0, y0, x1, y1] of k.fenster || []) shape.holes.push(new THREE.Path([[x0, y0], [x0, y1], [x1, y1], [x1, y0]].map((q) => new THREE.Vector2(...q))))
@@ -297,7 +328,7 @@ export function familieGeometry(fam, grob = 0, streck = 1) {
  * `halb` = nur das Unterteil ('unten') oder ein abnehmbares Teil: 'deckel' (Vorderteil der Rohrschelle) oder das benannte
  * Stück (`deckel: 'fuss'` am Geberit-Element).
  */
-export const HALB = /^(unten|deckel|fuss|schraube|bolzen)$/
+export const HALB = /^(unten|deckel|fuss|schraube|bolzen|vorlauf|ruecklauf)$/
 export const stueckKoerper = (fam, halb) => fam.koerper.filter((k) => (halb === 'unten' ? !k.deckel : halb === 'deckel' ? k.deckel === true : k.deckel === halb))
 const vorlagen = new WeakMap()
 export function familieImHaus(b, exp, nur, halb) {

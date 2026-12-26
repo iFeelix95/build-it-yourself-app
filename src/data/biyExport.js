@@ -256,9 +256,16 @@ function zuschnittText(p) {
 
 /** Dämmfläche in m²: Volumen durch Dicke, weil b und h im Export je nach Lage vertauscht sind */
 function daemmFlaeche(exp, p) {
-  const dicke = Number(/^DAE-MW-(\d+)$/.exec(p.material || '')?.[1])
+  const dicke = Number(/^DAE-MW-(\d+)$/.exec(p.material || '')?.[1]), ids = new Set(p.bauteile || [])
+  // Bodenplatten und Estrichfelder mit Ausklinkungen: Fläche aus der Kontur der Familie
+  if (/^(EPS-DEO|UPO-TECTO-30|CAF|KATJA-125)/.test(p.material || '')) {
+    const mm2 = exp.bauteile.reduce((n, b) => {
+      const k = ids.has(b.id) && exp.familien?.[b.familie?.typ]?.koerper[0].kontur
+      return k ? n + Math.abs(k.reduce((s, a, i) => { const c = k[(i + 1) % k.length]; return s + a[0] * c[1] - c[0] * a[1] }, 0)) / 2 : n
+    }, 0)
+    return mm2 ? Math.round(mm2 / 1e4) / 100 : null
+  }
   if (!dicke) return null
-  const ids = new Set(p.bauteile || [])
   const v = exp.bauteile.reduce((n, b) => (ids.has(b.id) ? n + b.laenge * b.b * b.h * (b.menge || 1) : n), 0)
   return Math.round(v / dicke / 1e4) / 100
 }

@@ -3,30 +3,21 @@
  * Duschrahmen mit Ablauf, zwei Lagen Dämmung, Randstreifen, Noppenplatten, Heizkreis 3. Alle Punkte in Revit-mm aus den Bauteilen.
  */
 import { box } from './regieHilfe.js'
+import { bodenHausRegie } from './bodenHausRegie.js'
+import { rohrweg } from './rohrweg.js'
 import { cm } from './stepPlan.js'
 import { strich } from './trinkwasserRegie.js'
 
-/** Rohrweg mit ausgerundeten Ecken: [{ p, s }], s = Länge ab Rohranfang */
-export function rohrweg(ecken, radius) {
-  const v = (a, b) => b.map((c, i) => c - a[i]), l = (a) => Math.hypot(...a), pkt = [ecken[0]]
-  for (let i = 1; i < ecken.length - 1; i++) {
-    const p = ecken[i], a = v(p, ecken[i - 1]), b = v(p, ecken[i + 1]), ea = a.map((c) => c / l(a)), eb = b.map((c) => c / l(b))
-    const m = p.map((c, k) => c + (ea[k] + eb[k]) * radius) // alle Knicke haben 90°
-    for (let k = 0; k <= 8; k++) { const w = (k / 8) * Math.PI / 2; pkt.push(m.map((c, j) => c - eb[j] * radius * Math.cos(w) - ea[j] * radius * Math.sin(w))) }
-  }
-  pkt.push(ecken[ecken.length - 1])
-  let s = 0
-  return pkt.map((p, i) => ({ p, s: (s += i ? l(v(pkt[i - 1], p)) : 0) }))
-}
-
 /** Alles, was Drehbuch und Zeichnung brauchen; a = abwasser(exp) (Rohplatte, Fußboden). null ohne FB-Teile im Export */
 export function fussboden(exp, a) {
-  const teile = exp.bauteile.filter((b) => b.modul === 'FB' && b.familie && b.familie.orte)
+  const teile = exp.bauteile.filter((b) => /^FB\.0[12]$/.test(b.schritt) && b.familie && b.familie.orte)
   if (!a || !teile.length) return null
   const o = (b) => b.familie.orte[0].slice(1, 4), typ = (b) => b.familie.orte[0][0], rolle = (r) => teile.filter((b) => b.rolle === r).sort((p, q) => (typ(p) < typ(q) ? -1 : typ(p) > typ(q) ? 1 : 0))
   const umriss = (b) => { const k = exp.familien[typ(b)].koerper[0], q = o(b); return k.kontur.map(([x, y]) => [q[0] + x, q[1] + y, q[2]]) }
   const [rahmen] = rolle('FBQ'), [ablauf] = rolle('FBU'), [rohr] = rolle('FBH'), k = exp.familien[typ(rohr)].koerper[0], q = o(rohr)
-  const ecken = k.rohr.map((p) => p.map((c, i) => q[i] + c)), weg = rohrweg(ecken, k.radius), L = weg[weg.length - 1].s
+  const punkte = k.rohr.map((p) => p.map((c, i) => q[i] + c)), weg = rohrweg(punkte, k.radius), L = weg[weg.length - 1].s, N = punkte.length
+  // Für die Maße zählt die Strecke am Boden; der Versatz unter dem Verteiler fällt weg
+  const ecken = N > 8 && Math.abs(punkte[1][1] - punkte[2][1]) > 1 ? [[...punkte[3].slice(0, 2), punkte[0][2]], ...punkte.slice(3, N - 3), [...punkte[N - 4].slice(0, 2), punkte[N - 1][2]]] : punkte
   const daemmung = rolle('FBE'), lage = (n) => daemmung.filter((b) => typ(b).startsWith(`FB-BAD-E${n}`)), r = o(rahmen), F = exp.familien[typ(rahmen)].koerper
   const breite = Math.max(...F.flatMap((c) => (c.kontur || []).map((p) => p[0] + c.o[0]))), tiefe = Math.max(...F.flatMap((c) => (c.kontur || []).map((p) => p[1] + c.o[1])))
   const schwelle = exp.bauteile.find((b) => b.modul === 'W18' && b.lage && /^Schwelle/.test(b.bauteilart) && (({ lo, hi }) => lo[2] < ecken[1][2] && hi[2] > ecken[1][2] && lo[1] < ecken[0][1] && hi[1] > ecken[ecken.length - 1][1])(box(b)))
@@ -60,7 +51,7 @@ function daemmen(a) {
   return [
     {
       titel: 'Hier arbeitet ihr', dauer: 8, schnitt: [], kamera: raum,
-      text: 'Das Bad bekommt seinen Boden. Die Abdichtungsbahn klebt schon auf der Rohplatte, hier im Bild ist sie noch nicht gezeichnet. Hinten in der Ecke kommt die Dusche hin, ihr Abflussrohr liegt bereit.',
+      text: 'Das Bad bekommt seinen Boden. Die Abdichtungsbahn klebt schon auf der Rohplatte. Hinten in der Ecke kommt die Dusche hin, ihr Abflussrohr liegt bereit.',
       fahnen: [{ an: [dm[0], dm[1], 0], text: 'hier kommt die Dusche hin', dx: -70, dy: -110, ab: 0.6 }, { an: [21700, abZ[1], 60], text: 'Abflussrohr der Dusche', dx: 100, dy: -70, ab: 1.6 }],
     },
     {
@@ -155,10 +146,10 @@ function daemmen(a) {
 /* ── FB.02 ── */
 function heizkreis(a) {
   const { o, boden: b0, ff, streifen, noppen, schutz, rohr, ecken, weg, L, an, P, zR, dusche: d, okDaemmung, okPlatte, y0 } = a, nr = (b) => b.buchstabe, ueber = (z) => cm(z - b0)
-  const n = ecken.length, yv = ecken[0][1], yr = ecken[n - 1][1], xt = 22563, xv = 22242, oben = { pos: [20800, 5600, 4700], ziel: [21180, 5850, 0] }, raum = { pos: [18900, 7700, 3700], ziel: [21150, 5850, 40] }
+  const n = ecken.length, loch = schutz.map((b) => o(b)[1]), ye = loch[loch.length - 1], yv = ecken[0][1], yr = ecken[n - 1][1], xt = 22563, xv = 22242, oben = { pos: [20800, 5600, 4700], ziel: [21180, 5850, 0] }, raum = { pos: [18900, 7700, 3700], ziel: [21150, 5850, 40] }
   // Rohrstücke je Kapitel: durch die Wand und außen herum, hinein bis zur Mitte, zurück bis vor die Wand, Ende hochbinden
   const q = [an(7), an(12), an(n - 3), L], gang = [[8, 13], [9, 8], [10, 13], [11, 4]], vonL = [0, q[0], q[1], q[2]]
-  const zug = { b: rohr, start: 0.4, dauer: 0.4, von: [0, 0, 0], kurve: { laenge: L, f: (s, w) => P(Math.min(s, L * (1 - w))), stationen: gang.map(([kapitel, dauer], i) => ({ kapitel, start: 0.8, dauer: dauer - 2.6, von: 1 - vonL[i] / L, bis: i === 3 ? 0 : 1 - q[i] / L })) } }
+  const zug = { b: rohr, start: 0.4, dauer: 0.4, von: [0, 0, 0], kurve: { laenge: L, stellen: weg.map((v) => v.s), f: (s, w) => P(Math.min(s, L * (1 - w))), stationen: gang.map(([kapitel, dauer], i) => ({ kapitel, start: 0.8, dauer: dauer - 2.6, von: 1 - vonL[i] / L, bis: i === 3 ? 0 : 1 - q[i] / L })) } }
   const pfeil = (i, text, ab, dx = 0, dy = -70) => ({ an: P(i), text, ab, dx, dy })
   const mitteK = [(ecken[12][0] + ecken[13][0]) / 2, ecken[12][1], okPlatte + 22], rille = { x0: d.x1 + 10, x1: d.x1 + 330, y: a.duschrohr ? a.o(a.duschrohr)[1] : d.y0 + 250 }
   return [
@@ -168,16 +159,16 @@ function heizkreis(a) {
       fahnen: [{ an: [xv, (yv + yr) / 2, zR], text: 'hier kommt das Heizrohr durch die Wand', dx: -40, dy: -130, ab: 1 }],
     },
     {
-      titel: 'Zwei Löcher im Technikraum bohren', dauer: 11, schnitt: ['W18'], kamera: { pos: [23900, 6750, 800], ziel: [xt, (yv + yr) / 2, 150] }, bohren: [4, 6],
-      text: `Im Technikraum messt ihr von der fertigen Querwand ${cm(yv - y0)} und ${cm(yr - y0)} cm nach rechts, ${ueber(zR)} cm über der Rohplatte. Dort liegt das obere der zwei Hölzer am Boden. Mit 28 mm waagerecht durch die ganze Wand bohren. Nicht in das untere Holz, nicht in einen Ständer.`,
-      schnur: [strich([xt + 2, yv - 260, zR], [xt + 2, yr + 260, zR], 0.6, 3), strich([xt + 2, yv, zR - 60], [xt + 2, yv, zR + 60], 1.4, 3), strich([xt + 2, yr, zR - 60], [xt + 2, yr, zR + 60], 2, 3)],
-      masse: [{ a: [xt + 4, yr + 200, b0], b: [xt + 4, yr + 200, zR], text: `${ueber(zR)} cm`, dx: 50, ab: 0.8 }, { a: [xt + 4, yv, zR + 110], b: [xt + 4, yr, zR + 110], text: `${cm(yr - yv)} cm`, dy: -24, ab: 2.4 }],
+      titel: 'Sechs Löcher im Technikraum bohren', dauer: 12, schnitt: ['W18'], kamera: { pos: [23900, 6750, 800], ziel: [xt, (yv + yr) / 2, 150] }, bohren: loch.map((_, i) => 4 + i * 1.1),
+      text: `Im Technikraum messt ihr von der fertigen Querwand ${cm(yv - y0)} cm nach rechts, ${ueber(zR)} cm über der Rohplatte. Von dort alle 5 cm ein Loch, insgesamt sechs: zwei für das Bad, vier für die Schlafzimmer. Mit 28 mm waagerecht durch die ganze Wand bohren, in das obere der zwei Hölzer am Boden.`,
+      schnur: [strich([xt + 2, yv - 260, zR], [xt + 2, ye + 160, zR], 0.6, 3), ...loch.map((y, i) => strich([xt + 2, y, zR - 60], [xt + 2, y, zR + 60], 1.2 + i * 0.4, 3))],
+      masse: [{ a: [xt + 4, ye + 130, b0], b: [xt + 4, ye + 130, zR], text: `${ueber(zR)} cm`, dx: 50, ab: 0.8 }, { a: [xt + 4, yv, zR + 110], b: [xt + 4, loch[1], zR + 110], text: `${cm(loch[1] - yv)} cm`, dy: -24, ab: 3.4 }],
     },
     {
       titel: 'Vorwand unten ausschneiden', dauer: 7, schnitt: [], kamera: { pos: [21250, 6500, 700], ziel: [xv, (yv + yr) / 2, 140] },
-      text: 'Im Bad endet der Gipskarton der Vorwand knapp über der Dämmung. Schneidet dort, wo die zwei Rohre kommen, unten ein Stück von 10 × 5 cm heraus.',
-      schnur: [strich([xv - 14, yv - 25, 137], [xv - 14, yr + 25, 137], 1, 4), strich([xv - 14, yv - 25, 87], [xv - 14, yv - 25, 137], 1, 4), strich([xv - 14, yr + 25, 87], [xv - 14, yr + 25, 137], 1, 4)],
-      fahnen: [{ an: [xv - 14, yr + 25, 130], text: 'hier ausschneiden', dx: -70, dy: -90, ab: 1.4 }],
+      text: `Im Bad endet der Gipskarton der Vorwand knapp über der Dämmung. Schneidet dort, wo die sechs Rohre kommen, unten ein Stück von ${cm(ye - yv + 50)} × 5 cm heraus.`,
+      schnur: [strich([xv - 14, yv - 25, 137], [xv - 14, ye + 25, 137], 1, 4), strich([xv - 14, yv - 25, 87], [xv - 14, yv - 25, 137], 1, 4), strich([xv - 14, ye + 25, 87], [xv - 14, ye + 25, 137], 1, 4)],
+      fahnen: [{ an: [xv - 14, ye + 25, 130], text: 'hier ausschneiden', dx: -70, dy: -90, ab: 1.4 }],
     },
     {
       titel: 'Rille für das Duschrohr', dauer: 7, schnitt: [], kamera: { pos: [21450, 5900, 900], ziel: [rille.x0 + 150, rille.y, 70] },
@@ -187,7 +178,7 @@ function heizkreis(a) {
     },
     {
       titel: 'Randstreifen stellen', dauer: 11, schnitt: [], kamera: raum,
-      text: `Der weiche Streifen (${nr(streifen[0])}) steht auf der Dämmung, an allen Wänden und außen um die Dusche. Der Estrich dehnt sich beim Heizen aus und braucht diesen Platz. Die Folie zeigt in den Raum. An der Tür bleibt offen, für die zwei Rohre sind Löcher drin.`,
+      text: `Der weiche Streifen (${nr(streifen[0])}) steht auf der Dämmung, an allen Wänden und außen um die Dusche. Der Estrich dehnt sich beim Heizen aus und braucht diesen Platz. Die Folie zeigt in den Raum. An der Tür bleibt offen, für die sechs Rohre sind Löcher drin.`,
       bewegungen: streifen.map((b, i) => ({ b, start: 0.6 + i * 1.2, dauer: 1, von: [0, 0, 260] })),
       fahnen: [{ an: [xv - 16, 6500, okDaemmung + 150], text: 'Randstreifen 15 cm hoch', chip: nr(streifen[0]), dx: 60, dy: -80, ab: 4.4 }],
     },
@@ -205,9 +196,9 @@ function heizkreis(a) {
     },
     {
       titel: 'Schutzrohre durch die Wand schieben', dauer: 8, schnitt: ['W18'], kamera: { pos: [24000, 6900, 850], ziel: [xt - 60, (yv + yr) / 2, 120] },
-      text: `Zwei Schutzrohre (${nr(schutz[0])}), je 30 cm lang, in die Löcher schieben. Sie stehen auf beiden Seiten etwas heraus. So scheuert das Heizrohr nicht am Holz.`,
-      bewegungen: schutz.map((b, i) => ({ b, start: 0.8 + i * 1.8, dauer: 1.5, von: [420, 0, 0] })),
-      fahnen: [{ an: [xt, yr, zR], text: 'Schutzrohr', chip: nr(schutz[0]), dx: 70, dy: -80, ab: 4 }],
+      text: `Sechs Schutzrohre (${nr(schutz[0])}), je 30 cm lang, in die Löcher schieben. Sie stehen auf beiden Seiten etwas heraus. So scheuert das Heizrohr nicht am Holz.`,
+      bewegungen: schutz.map((b, i) => ({ b, start: 0.6 + i * 0.9, dauer: 1.1, von: [420, 0, 0] })),
+      fahnen: [{ an: [xt, ye, zR], text: 'Schutzrohr', chip: nr(schutz[0]), dx: 70, dy: -80, ab: 4 }],
     },
     {
       titel: 'Rohr außen herum verlegen', dauer: gang[0][1], schnitt: [], kamera: oben,
@@ -217,18 +208,18 @@ function heizkreis(a) {
     },
     {
       titel: 'Nach innen bis zur Mitte', dauer: gang[1][1], schnitt: [], kamera: oben,
-      text: 'Jetzt mit 20 cm Abstand zur ersten Bahn nach innen. Die freie Gasse dazwischen braucht ihr gleich für den Rückweg. In der Mitte steht eine Noppe im Weg: mit dem Cuttermesser abschneiden.',
+      text: 'Jetzt mit 20 cm Abstand zur ersten Bahn nach innen. Die freie Gasse dazwischen braucht ihr gleich für den Rückweg. Steht in einer Kehre eine Noppe im Weg, schneidet sie mit dem Cuttermesser ab.',
       fahnen: [{ an: mitteK, text: 'hier wenden', dx: -70, dy: -90, ab: 4.4 }],
     },
     {
       titel: 'Zwischen den Bahnen zurück', dauer: gang[2][1], schnitt: [], kamera: oben,
-      text: 'Vom Wendepunkt läuft das Rohr in der freien Gasse zurück. So liegen immer ein warmes und ein kühleres Stück nebeneinander, und der Boden wird gleichmäßig warm. Am Ende geht es durch das zweite Schutzrohr.',
+      text: 'Vom Wendepunkt läuft das Rohr in der freien Gasse zurück. So liegen immer ein warmes und ein kühleres Stück nebeneinander, und der Boden wird gleichmäßig warm. Am Ende geht es durch das zweite Schutzrohr von links.',
       fahnen: [{ an: [...ecken[n - 5].slice(0, 2), okPlatte + 10], text: 'nirgends kreuzen', dx: 60, dy: 80, ab: 7 }],
     },
     {
       titel: 'Rohrenden hochbinden', dauer: 9, schnitt: ['W18'], kamera: { pos: [24500, 7300, 1300], ziel: [22680, (yv + yr) / 2, 450] },
       text: 'Beide Enden im Technikraum hochbiegen, zukleben und anbinden. Schreibt sofort darauf: Kreis 3 Bad, Vorlauf und Rücklauf. Angeschlossen werden sie, wenn der Verteiler an der Wand hängt.',
-      fahnen: [{ an: [ecken[0][0], yv, 700], text: 'Vorlauf 3', dx: -80, dy: -60, ab: 1 }, { an: [ecken[n - 1][0], yr, 820], text: 'Rücklauf 3', dx: 80, dy: -60, ab: 4 }],
+      fahnen: [{ an: [...weg[0].p.slice(0, 2), 800], text: 'Vorlauf 3', dx: -80, dy: -60, ab: 1 }, { an: [...weg[weg.length - 1].p.slice(0, 2), 720], text: 'Rücklauf 3', dx: 80, dy: -60, ab: 4 }],
     },
     {
       titel: 'Kontrolle', dauer: 9, schnitt: [], kamera: oben,
@@ -242,10 +233,11 @@ const DREHBUCH = { 'FB.01': daemmen, 'FB.02': heizkreis }
 
 /** Rohrlöcher in der Wand gibt es auch für spätere Schritte, sobald FB im Export ist */
 export function fussbodenRegie(step, exp, a0) {
+  if (!DREHBUCH[step.id]) return bodenHausRegie(step, exp, a0)
   const f = DREHBUCH[step.id], a = f && fussboden(exp, a0)
   if (!a) return null
-  const kapitel = f(a), frueher = exp.bauteile.filter((b) => /^(TW|AB|VO|DU|TE)$/.test(b.modul) || (b.modul === 'FB' && b.schritt < step.id))
+  const kapitel = f(a), frueher = exp.bauteile.filter((b) => /^(TW|AB|VO|DU|TE|KW|AD)$/.test(b.modul) || (b.modul === 'FB' && b.schritt < step.id))
   for (const q of kapitel) q.farbig = frueher
-  const k = kapitel.find((q) => q.bohren), y = [a.ecken[0][1], a.ecken[a.ecken.length - 1][1]]
+  const k = kapitel.find((q) => q.bohren), y = a.schutz.map((b) => a.o(b)[1])
   return { kapitel, loecher: k ? y.flatMap((v, i) => [{ stab: a.schwelle }, { wand: 'W18' }].filter((q) => q.wand || q.stab).map((q) => ({ ...q, p: [22500, v, a.zR], d: 28, kapitel: k, ab: k.bohren[i] }))) : [] }
 }

@@ -26,7 +26,7 @@ import { dachSchritte, MODUL_SZENE, modulSchritte } from './roofPlan'
 import { modulRegie } from './modulRegie'
 import { gipskarton } from './gipskarton'
 import { box as wandBox } from './regieHilfe'
-import { HALB, familieImHaus, fixWinding, MM, oberflaeche, partsGeometry, R, Rdir, ohneNaht, plattenLoecher } from './teileGeo'
+import { HALB, familieImHaus, fixWinding, MM, oberflaeche, partsGeometry, R, Rdir, ohneNaht, plattenLoecher, schlauch } from './teileGeo'
 import { geruestSeite, regie } from './dachRegie'
 import { alsStab, wandRegie, wandSchritte } from './wandRegie'
 import { GK_SCHRITT } from './gkRegie'
@@ -329,6 +329,7 @@ export function createRoofScene(container, hooks = {}, source) {
     if (ausbau) {
       const seiteVon = (id) => { const m = exp.module.find((q) => q.id === id); return m && m.aussen ? `Seite ${m.aussen}` : id } // Fassade läuft über mehrere Wände
       // schon verlegte Leitungen; was ein Schritt bewegt (Entlüftungsrohr hochschieben), zeigt ab da das Drehbuch
+      const bisSchritt = Math.max(...steps.map((q) => q.lfd ?? 0))
       const bewegt = new Map(), wandHoehe = Math.max(...exp.module.map((m) => m.hoehe || 0)) // Giebel darüber gehört zum weggelassenen Dach
       for (const s of steps) for (const k of modulBuch.get(s.id)?.kapitel || []) for (const w of k.bewegungen || []) if (w.b.modul !== modulId) bewegt.set(w.b, s.lfd)
       // was ein anderes Modul wieder abnimmt (Stopfen, Kappen), ist danach weg
@@ -341,7 +342,8 @@ export function createRoofScene(container, hooks = {}, source) {
           if (!byKey.has(key)) byKey.set(key, { mat, lfd: lfdOf.get(b.schritt) ?? 0, modul: 'HU', an, echt: true, list: [] })
           byKey.get(key).list.push(g)
         }
-        if (!modulId || !(/^(GLR|GLB|SLR|MAN)$/.test(b.rolle) || (MODUL_SZENE.test(b.modul) && b.modul !== modulId))) continue
+        if ((lfdOf.get(b.schritt) ?? 0) > bisSchritt) continue // kommt erst nach diesem Modul
+        if (!modulId || !(/^(GLR|GLB|SLR|MAN|HEF|SRR|SRB)$/.test(b.rolle) || (MODUL_SZENE.test(b.modul) && b.modul !== modulId))) continue
         const g = familieImHaus(b, exp)
         if (g) byKey.set(b.id, { mat: metallMat(b), lfd: lfdOf.get(b.schritt) ?? 0, bis: bewegt.get(b), modul: b.modul, an: null, echt: true, list: [g] })
       }
@@ -488,24 +490,11 @@ export function createRoofScene(container, hooks = {}, source) {
 
   /** Kabel mit eigenem Weg (laenge, f) in alle Richtungen: der Querschnitt wird von Ring zu Ring weitergedreht, damit er sich an senkrechten Stücken nicht verdrillt */
   function kabel(m, b, k) {
-    const r = exp.familien[b.familie.orte[0][0]].koerper[0].d / 2 * MM, n = Math.ceil(k.laenge / 12), seg = 12
-    const weich = new THREE.CylinderGeometry(r, r, 1, seg, n, true), pos = weich.attributes.position
+    // lange Heizrohre liefern ihre Bogenpunkte (`stellen`) selbst, sonst alle 12 mm ein Ring
+    const r = exp.familien[b.familie.orte[0][0]].koerper[0].d / 2 * MM, seg = 12, s = k.stellen || Array.from({ length: Math.ceil(k.laenge / 12) + 1 }, (_, i, a = Math.ceil(k.laenge / 12)) => (k.laenge * i) / a)
+    const punkte = (wert) => s.map((q) => R(k.f(q, wert))), weich = schlauch(punkte(k.stationen[0].von), r, seg)
     geos.push(weich)
-    return { ...k, fertig: m.geometry, weich, biege(wert) {
-      const p = Array.from({ length: n + 1 }, (_, i) => R(k.f((k.laenge * i) / n, wert)))
-      let quer = null
-      for (let i = 0; i <= n; i++) {
-        const t = p[Math.min(n, i + 1)].clone().sub(p[Math.max(0, i - 1)]).normalize()
-        if (!quer) quer = Math.abs(t.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0)
-        quer.addScaledVector(t, -quer.dot(t)).normalize()
-        const c = t.clone().cross(quer)
-        for (let j = 0; j <= seg; j++) {
-          const a = (j / seg) * Math.PI * 2, v = p[i].clone().addScaledVector(quer, Math.cos(a) * r).addScaledVector(c, -Math.sin(a) * r)
-          pos.setXYZ(i * (seg + 1) + j, v.x, v.y, v.z)
-        }
-      }
-      pos.needsUpdate = true; weich.computeVertexNormals(); weich.computeBoundingSphere()
-    } }
+    return { ...k, fertig: m.geometry, weich, biege(wert) { schlauch(punkte(wert), r, seg, weich) } }
   }
 
   /** Schritt mit Drehbuch (dachRegie.js): ein Teilschritt je Kapitel, Kamera steht im Kapitel fest */
@@ -536,7 +525,7 @@ export function createRoofScene(container, hooks = {}, source) {
           // Stationen: Teil wandert nacheinander über mehrere Plätze (Fenster ausgepackt, Flügel ausgehängt, eingehängt)
           stationen: w.stationen ? w.stationen.map((q) => ({ s: start[q.kapitel ?? i] + q.start, e: start[q.kapitel ?? i] + q.start + q.dauer, v: mm3(q.lage), w: q.winkel || 0 })) : null,
           angel: w.angel ? mm3(w.angel) : null, winkel0: w.winkel0 || 0,
-          kurve: w.kurve ? biegsam(tm.m, w.b, { f: w.kurve.f, laenge: w.kurve.laenge, stationen: w.kurve.stationen.map((q) => ({ s: start[q.kapitel ?? i] + q.start, e: start[q.kapitel ?? i] + q.start + q.dauer, von: q.von, bis: q.bis })) }) : null,
+          kurve: w.kurve ? biegsam(tm.m, w.b, { f: w.kurve.f, laenge: w.kurve.laenge, stellen: w.kurve.stellen, stationen: w.kurve.stationen.map((q) => ({ s: start[q.kapitel ?? i] + q.start, e: start[q.kapitel ?? i] + q.start + q.dauer, von: q.von, bis: q.bis })) }) : null,
           kipp: w.kipp ? { s: start[w.kipp.kapitel ?? i] + w.kipp.start, e: start[w.kipp.kapitel ?? i] + w.kipp.start + w.kipp.dauer, p: mm3([w.kipp.x, 0, w.kipp.z]), sgn: w.kipp.sgn || 1 } : null,
           kran: w.kran ? { s: start[w.kran.kapitel] + w.kran.start, e: start[w.kran.kapitel] + w.kran.start + w.kran.dauer, h: w.kran.hoehe * MM } : null,
         })
