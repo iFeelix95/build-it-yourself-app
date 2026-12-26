@@ -372,7 +372,7 @@ function kreise47(h) {
     fahnen: [4, 5, 6, 7].map((n, i) => ({ an: [K[n].wende[0], K[n].wende[1], op], text: `Kreis ${n}, ${m(n)} m`, dx: 0, dy: -2, ab: 0.8 + i * 0.8 })),
   })
   const T4 = {
-    4: ['Zuerst Kreis 4, er liegt am weitesten im Westen. Durch die Tür, an der Wand entlang, dann außen herum und nach innen bis zur Mitte.', 'In den Zwischenräumen zurück, wieder durch die Tür zum Verteiler.'],
+    4: ['Zuerst Kreis 4, er liegt am weitesten im Westen. Durch die Tür, an der Wand entlang, dann außen herum und mit 20 cm Abstand nach innen bis zur Mitte. Hier liegen die Rohre enger als in den Schlafzimmern, weil der Raum mehr Wärme braucht.', 'In den Zwischenräumen zurück, wieder durch die Tür zum Verteiler.'],
     5: ['Kreis 5 liegt rechts daneben. Haltet zum Nachbarkreis 10 cm Abstand, die Rohre berühren sich nicht.', 'Zurück zur Tür. Dort liegen die Rohre dicht nebeneinander, jedes in seiner Reihe.'],
     6: ['Kreis 6 liegt vor der Küche. Der Streifen unter den Küchenschränken bleibt frei.', 'Zurück und durch die Tür. Noch einmal prüfen, dass nichts kreuzt.'],
     7: ['Der letzte Kreis ist kurz. Er läuft vom Technikraum durch den Wohnraum in den Windfang.', 'Und wieder zurück. Damit liegen alle sieben Kreise.'],

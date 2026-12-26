@@ -131,7 +131,7 @@ function verteilerBlatt(plan, exp) {
 const rohrzug = (o, k, K, von, bis, farbe, w) => o.push(`<polyline points="${[K.P(von), ...K.weg.filter((q) => q.s > von && q.s < bis).map((q) => q.p), K.P(bis)].map((p) => k.p(p).slice(0, 2).map((c) => c.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${farbe}" stroke-width="${Math.max(3, w * k.s).toFixed(1)}" stroke-linejoin="round"/>`)
 
 function kreisBlatt(plan, exp, nummern) {
-  const z = gemeinsam(exp), { h, o } = z, K = h.kreise, m = (n) => Math.ceil(K[n].L / 1000)
+  const z = gemeinsam(exp), { h, o } = z, K = h.kreise, m = (n) => Math.ceil(K[n].L / 1000), abst = (n) => (n < 3 ? 15 : 10) // Schlafzimmer 15 cm, sonst 10 cm wie im Plan
   const einzel = (n) => [`Kreis ${n}`, (y, nr) => {
     const e = K[n].e, bodenP = e.slice(3, -3), f = [Math.min(...bodenP.map((p) => p[0])) - 260, Math.min(...bodenP.map((p) => p[1])) - 260, Math.max(...bodenP.map((p) => p[0])) + 260, Math.max(...bodenP.map((p) => p[1])) + 260]
     const k = z.plan(y, nr, `Kreis ${n}: ${K[n].raum}`, 'Rot der Weg nach innen, blau der Weg zurück. Pfeile zeigen die Richtung beim Verlegen.', f, { x: 120 })
@@ -142,7 +142,7 @@ function kreisBlatt(plan, exp, nummern) {
     if (g(0, Math.min) - r.x0 < 700) k.mass([r.x0 - 10, ym, 0], [g(0, Math.min), ym, 0], cm(g(0, Math.min) - r.x0 + 10), { ab: 0 })
     if (g(1, Math.min) - r.y0 < 700) k.mass([xm, r.y0 - 10, 0], [xm, g(1, Math.min), 0], cm(g(1, Math.min) - r.y0 + 10), { ab: 0 })
     k.hin([K[n].wende[0], K[n].wende[1], 0], 60, 60, 'hier wenden')
-    return liste(o, 120, k.y1 + 50, 'Merken', [[`${m(n)} m Rohr in einem Stück, Rolle mit mindestens ${Math.ceil((m(n) + 3) / 10) * 10} m kaufen`], ['Abstand zwischen zwei Rohren: 15 cm, nirgends kreuzen'], ['Bögen nie enger als 8 cm Radius'], ['auf dem Hinweg 30 cm Abstand lassen, der Rückweg liegt genau dazwischen']]) + 10
+    return liste(o, 120, k.y1 + 50, 'Merken', [[`${m(n)} m Rohr in einem Stück, Rolle mit mindestens ${Math.ceil((m(n) + 3) / 10) * 10} m kaufen`], [`Abstand zwischen zwei Rohren: ${abst(n)} cm im Raum, 5 cm in Türen und auf dem Weg dorthin`], ['nirgends kreuzen'], ['Bögen nie enger als 8 cm Radius'], [`auf dem Hinweg ${2 * abst(n)} cm Abstand lassen, der Rückweg liegt genau dazwischen`]]) + 10
   }]
   return fertig(o, plan, [
     ['Übersicht', (y, nr) => {
