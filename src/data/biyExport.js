@@ -7,6 +7,7 @@
  */
 import { BLATT_HUELLE } from '../anim/huellePlaene.js'
 import { normExport } from './exportNorm.js'
+import { grundFuer, raeumeAblaufAuf, schrittStaende } from './baustand.js'
 import { toolsForStep, toolsFromText, toolList } from './tools'
 import { useEffect, useState } from 'react'
 import { asset } from '../utils/asset'
@@ -37,7 +38,7 @@ export function loadExport(path) {
       })
       .then((exp) => {
         validateExport(exp)
-        return normExport(exp)
+        return raeumeAblaufAuf(normExport(exp))
       })
     p.catch(() => cache.delete(url))
     cache.set(url, p)
@@ -379,6 +380,7 @@ function phaseIndex(exp) {
 function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
   const v4 = parseFloat(exp.projekt?.regeln?.steps || '0') >= 4
   const phasen = phaseIndex(exp)
+  const staende = schrittStaende(exp)
   const sources = new Map()
   const sourceOf = (modul) => { if (!sources.has(modul)) sources.set(modul, { exp, modul }); return sources.get(modul) }
   // Decke und Dach (Bauabschnitt „dach“): eine gemeinsame Szene für alle Dachmodule
@@ -403,6 +405,10 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
     const istDach = !istWand && !istVorwand && dachIds.has(s.id)
     const istModul = MODUL_SZENE.test(s.modul)
     const montage = s.montage ? montageNotes(s.montage) : []
+    // Unfertiger Schritt: sagen, was fehlt. Ohne Bauteile keine Zeichnung und keine Animation (sie zeigten nur die alte Wand)
+    const stand = v4 && !istVorwand ? staende.get(s.id) : 'fertig'
+    const ohneBild = stand !== 'fertig' && !teile.length
+    const tplText = ohneBild && /\{n:/.test(tpl.text) ? '' : tpl.text // sonst stünde dort „0 Platten“
     return {
       id: s.id,
       no: String(mitWand ? i + 1 : s.nr).padStart(2, '0'),
@@ -410,16 +416,18 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
       title: mitWand && istWand ? `${s.modul} · ${s.titel}`
         : istDach && /^Giebeldreieck/.test(w?.titel || '') ? `${w.titel}: ${s.titel}` : s.titel,
       vorlage: s.vorlage,
+      stand,
+      fehlt: stand === 'fertig' ? null : grundFuer(s.id).text,
       modul: s.modul,
       phase: ph || null,
       time: s.montage && s.montage.zeit_min ? `${s.montage.zeit_min} min ${s.montage.personen === 1 ? 'für 1 Person' : `bei ${s.montage.personen || 2} Personen`}` : tpl.time,
       focus: tpl.focus,
       image: meta.photos?.[s.id] ? asset(meta.photos[s.id]) : undefined,
       // Wände mit Drehbuch laufen in derselben Szene wie das Dach, alle anderen Wandschritte in der Wand-Szene
-      animation: istWand && hatWandRegie(exp, s) ? { scene: 'dach', steps: [s.id], source: sourceOf(s.modul) } : istWand || istVorwand ? { scene: istVorwand ? 'vorwand' : 'wand', steps: [s.nr], source: sourceOf(s.modul) }
+      animation: ohneBild ? undefined : istWand && hatWandRegie(exp, s) ? { scene: 'dach', steps: [s.id], source: sourceOf(s.modul) } : istWand || istVorwand ? { scene: istVorwand ? 'vorwand' : 'wand', steps: [s.nr], source: sourceOf(s.modul) }
         : istDach || istModul ? { scene: 'dach', steps: [s.id], source: sourceOf(istModul ? s.modul : 'DACH') } : undefined,
       // Maßzeichnung (Reiter „Maße“, src/components/StepPlan.jsx) aus derselben Wand-Geometrie
-      plan: (istWand && MASSE_WAENDE.test(s.modul)) || istVorwand ? { source: sourceOf(s.modul), typ: istVorwand ? 'vorwand' : 'wand' }
+      plan: ohneBild ? undefined : (istWand && MASSE_WAENDE.test(s.modul)) || istVorwand ? { source: sourceOf(s.modul), typ: istVorwand ? 'vorwand' : 'wand' }
         : istDach ? { source: sourceOf('DACH'), typ: boIds.has(s.id) || s.modul === 'WR' ? 'anriss' : huelleIds.has(s.id) && !BLATT_HUELLE[s.id] ? 'fassade' : 'dach' } : istModul ? { source: sourceOf(s.modul), typ: 'modul' } : undefined,
       // Handgriffe und Werkzeug aus steps.json `montage` (Dach, R17): nummerierte Arbeitsanweisung unter dem Text
       // Wandschritte (steps.json 4.10): Platzhalter {n:X}, {raster}, [[…]] wie im Schritttext füllen, leere Sätze weglassen
@@ -428,7 +436,7 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
       werkzeug: (s.montage && s.montage.werkzeug) || [],
       materials: letters,
       tools: toolList(tools),
-      text: fillText(tpl.text, { teile, raster: istWand ? rasterOf(exp, s.modul) : null, modul: s.modul, vars: istVorwand ? vorwandVars(exp, s.modul) : {} }) || (istModul ? `${s.titel}. ${(s.montage && s.montage.hinweis) || ''}`.trim() : istDach ? dachText(s, teile) : ''),
+      text: fillText(tplText, { teile, raster: istWand ? rasterOf(exp, s.modul) : null, modul: s.modul, vars: istVorwand ? vorwandVars(exp, s.modul) : {} }) || (istModul ? `${s.titel}. ${(s.montage && s.montage.hinweis) || ''}`.trim() : istDach ? dachText(s, teile) : ''),
       notes: [...montage, ...(tpl.notes || [])],
       missingTemplate: !templateFor(s.vorlage, exp.projekt?.regeln?.steps),
     }

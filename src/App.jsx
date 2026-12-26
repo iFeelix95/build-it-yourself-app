@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import GuidePage from './pages/GuidePage'
 import ImportTestPage from './pages/ImportTestPage'
+import BaustandPage from './pages/BaustandPage'
 import MenuPage from './pages/MenuPage'
 import { findModule, useModules } from './data/useModules'
 import { aktualisieren, useOffline } from './utils/offline'
@@ -17,10 +18,11 @@ function HouseLogo() {
   )
 }
 
-/** Adresse: leer = Übersicht, #anleitung/ba02-w1 = Anleitung, #import-test = Prüfseite für Revit-Exporte (nicht verlinkt) */
+/** Adresse: leer = Übersicht, #anleitung/ba02-w1 = Anleitung, #baustand = Stand aller Bauabschnitte, #import-test = Prüfseite für Revit-Exporte (nicht verlinkt) */
 function leseRoute(hash = window.location.hash.slice(1)) {
   const h = decodeURIComponent(hash)
   if (h === 'import-test') return { screen: 'import-test', id: null }
+  if (h === 'baustand') return { screen: 'baustand', id: null }
   const m = /^anleitung\/(.+)$/.exec(h)
   return m ? { screen: 'guide', id: m[1] } : { screen: 'menu', id: null }
 }
@@ -85,6 +87,7 @@ export default function App() {
           </a>
           <div className="nav-actions">
             <button className="text-btn" onClick={() => { setMenuPfad({ gruppe: null, modul: null }); geheZu('') }}>Übersicht</button>
+            <button className="text-btn text-btn--baustand" onClick={() => geheZu('baustand')}>Baustand</button>
             <button className="text-btn" onClick={() => geheZu(`anleitung/${gewaehlt.id}`)} disabled={!gewaehlt}>Anleitung</button>
           </div>
         </nav>
@@ -100,7 +103,8 @@ export default function App() {
       {!modul && <main>
       {sucht && <section className="page-shell"><div className="gd-no-media" role="status"><span>Anleitung wird geladen …</span></div></section>}
       {route.screen === 'import-test' && <ImportTestPage onOpenModule={openModule} />}
-      {route.screen !== 'import-test' && !modul && !sucht && <MenuPage onOpenModule={openModule} pfad={menuPfad} setPfad={setMenuPfad} />}
+      {route.screen === 'baustand' && <BaustandPage onOpenPfad={(m) => { setMenuPfad({ gruppe: m.phase, modul: (m.wandAuswahl || []).length > 1 ? m.id : null }); geheZu('') }} />}
+      {!['import-test', 'baustand'].includes(route.screen) && !modul && !sucht && <MenuPage onOpenModule={openModule} pfad={menuPfad} setPfad={setMenuPfad} onBaustand={() => geheZu('baustand')} />}
       </main>}
       {modul && <GuidePage key={modul.id} module={modul} onBack={zurUebersicht} />}
     </div>
