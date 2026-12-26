@@ -163,7 +163,7 @@ function waschtischBlatt(plan, exp) {
     ['Badseite', (y, nr) => {
       const k = wandAnsicht(y, nr, 'Leitung vom Bad aus gesehen', 'Waagerechte Maße ab der fertigen Querwand (rechts), Höhen über der Rohplatte bis zur Rohrmitte.', 'west', [-6480, a.boden - 40, -a.y0 + 60, 900], { w: 1250, h: 700, x: 170 })
       k.schnur([x, a.y0, a.boden], [x, a.y0, 900], { farbe: C.linie, w: 3, strich: '' })
-      k.zeichne(vorher.filter((b) => b.id === 'AB-ABF05'), { kreise: true }).zeichne(jetzt.filter((b) => mitteVon(b)[0] < a.xB + 60), { art: 'jetzt', kreise: true })
+      k.zeichne(vorher.filter((b) => b === a.T('ABF05')), { kreise: true }).zeichne(jetzt.filter((b) => mitteVon(b)[0] < a.xB + 60), { art: 'jetzt', kreise: true })
       k.mass([x, a.y0, 760], [x, a.lochWt[1], 760], a.ab(a.lochWt[1]), { ab: 0 }).mass([x, a.y0, 860], [x, wt[1], 860], a.ab(wt[1]), { ab: 0 }).mass([x, a.y0, 670], [x, sch[1][1], 670], '', { ab: 0 }).label([x, 4800, 670], a.ab(sch[1][1]), { dy: -16, farbe: C.mass, fett: true }).mass([x, sch[1][1], 670], [x, sch[0][1], 670], cm(sch[0][1] - sch[1][1]), { ab: 0 })
       k.mass([x, 5330, a.boden], [x, 5330, a.ort('ABF11')[2]], a.ueber(a.ort('ABF11')[2]), { ab: 0 }).mass([x, 6420, a.boden], [x, 6420, wt[2]], a.ueber(wt[2]), { ab: 30 })
       k.hin([x, sch[1][1], sch[1][2] - 25], -50, 170, 'Schelle im Ständer', { chip: T('RSC05').buchstabe }).hin([x, sch[0][1], sch[0][2] - 25], 50, 175, 'Schelle im Ständer', { chip: T('RSC04').buchstabe }).hin([x, lang[1] - 60, lang[2] - 25], 20, 90, [`Rohr ${cm(T('ABR04').laenge)} cm,`, '1,5 % Gefälle nach rechts'], { chip: T('ABR04').buchstabe }).hin([x, a.wc[1], a.wc[2] - 45], 90, 60, 'WC')

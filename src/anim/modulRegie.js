@@ -15,16 +15,31 @@ const LOCH_WC = 125, LOCH_WT = 70 // WC: die Muffe d 99 schwenkt mit dem Strang 
 const FUSSBODEN = 175
 
 /**
- * Mit dem Ablauf aus dem Technikraum (Abzweig DN 70/50 im Strang) bekommen die Teile dahinter im Export neue Nummern.
- * Drehbuch und Zeichnung reden weiter von den alten, die fünf neuen Teile heißen hier N-…
+ * Namen der Abwasserteile in Drehbuch und Zeichnung: [Familientyp, Platz von unten gezählt, -1 = oberstes].
+ * Die laufende Nummer aus Revit taugt dafür nicht: sie verschiebt sich, sobald im Modell ein Teil dazukommt.
+ * N-… gibt es nur mit dem Ablauf aus dem Technikraum (Abzweig DN 70/50 im Strang).
  */
-const NEU = { 'N-MSC': 'MSC04', 'N-RSC': 'RSC03', 'N-ABF': 'ABF05', 'N-STOPFEN': 'ABF06', 'N-ABR': 'ABR02' }
-const AB_VERSATZ = { ABF: [5, 2], RSC: [3, 1], ABR: [2, 1] }
-const nummer = (id) => { const v = AB_VERSATZ[id.slice(0, 3)], n = +id.slice(3); return NEU[id] || (v && n >= v[0] ? id.slice(0, 3) + String(n + v[1]).padStart(2, '0') : id) }
+const TEIL = {
+  ABF01: ['PP-SILENT-110-A50', 0], ABF02: ['PP-SILENT-50-ST', 0], ABF03: ['PP-SILENT-110-BA90', 0], ABF04: ['PP-SILENT-110-R75', 0],
+  ABF05: ['GEB-WC-AS-90-315', 0], ABF06: ['PP-SILENT-90-B45', 1], ABF07: ['PP-SILENT-90-B45', 0], ABF08: ['PP-SILENT-90-A50', 0],
+  ABF09: ['PP-SILENT-50-B87', 2], ABF10: ['PP-SILENT-50-B45', 1], ABF11: ['PP-SILENT-50-B87', 1], ABF12: ['PP-SILENT-50-B87', 0], ABF13: ['PP-SILENT-50-B45', 0],
+  ABR01: ['PP-SILENT-110', 0], ABR02: ['PP-SILENT-75-M', -1], ABR03: ['PP-SILENT-90', 0],
+  ABR04: ['PP-SILENT-50', 3], ABR05: ['PP-SILENT-50', 2], ABR06: ['PP-SILENT-50', 1], ABR07: ['PP-SILENT-50', 0],
+  RSC01: ['RSC-75', 0], RSC02: ['RSC-75', -1], RSC03: ['RSC-90', 0], RSC04: ['RSC-50', 1], RSC05: ['RSC-50', 0], RSC06: ['RSC-50-G', 0],
+  MSC01: ['MSC-41-520', 0], MSC02: ['MSC-41-950', 0], MSC03: ['MSC-41-520', -1],
+  'N-MSC': ['MSC-41-520', 1], 'N-RSC': ['RSC-75', 1], 'N-ABF': ['PP-SILENT-75-A50', 0], 'N-STOPFEN': ['PP-SILENT-50-ST', 1], 'N-ABR': ['PP-SILENT-75-M', 0],
+}
+/** Findet ein Teil über TEIL; bei gleicher Höhe zählt das südlichere zuerst */
+function sucher(teile) {
+  const lage = (b) => b.familie.orte[0], je = {}
+  for (const b of teile) (je[lage(b)[0]] = je[lage(b)[0]] || []).push(b)
+  for (const l of Object.values(je)) l.sort((p, q) => { const dz = lage(p)[3] - lage(q)[3]; return Math.abs(dz) > 1 ? dz : lage(p)[2] - lage(q)[2] })
+  return (id) => { const [typ, n] = TEIL[id] || []; return (je[typ] || []).at(n) }
+}
 
 /** Alles, was Drehbuch und Zeichnung des Abwassers brauchen; null, wenn der Export es noch nicht enthält */
 export function abwasser(exp) {
-  const teile = exp.bauteile.filter((b) => b.modul === 'AB' && b.familie && b.familie.orte), technik = teile.some((b) => b.familie.orte[0][0] === 'PP-SILENT-75-A50'), T = (id) => teile.find((b) => b.id === `AB-${technik ? nummer(id) : id}`)
+  const teile = exp.bauteile.filter((b) => b.modul === 'AB' && b.familie && b.familie.orte), technik = teile.some((b) => b.familie.orte[0][0] === 'PP-SILENT-75-A50'), T = sucher(teile)
   const ort = (id) => T(id).familie.orte[0].slice(1, 4)
   const wand = (id) => exp.bauteile.filter((b) => b.modul === id && b.rolle === 'BP' && b.lage).map(box)
   const w = wand('W18'), q = wand('W16'), vent = exp.bauteile.find((b) => b.rolle === 'SLR' && b.familie && b.familie.orte), platte = (exp.decken || []).find((d) => d.art === 'bodenplatte')
