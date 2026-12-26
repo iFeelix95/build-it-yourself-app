@@ -28,15 +28,15 @@ function zeichner(plan, exp) {
 
 /* ── TE.01 ── */
 function platteBlatt(plan, exp) {
-  const z = zeichner(plan, exp), { a, o, jetzt, N, wand, x, hoch } = z, { xT, boden, osb, px, pz, latten, platte, hahn, manschette: man, stelle } = a, xs = latten.map((b) => a.o(b)[0]), h = stelle(osb), aussen = a.aussen
+  const z = zeichner(plan, exp), { a, o, jetzt, N, wand, x, hoch } = z, { xT, boden, osb, px, pz, latten, platte, hahn, manschette: man, stelle } = a, xs = latten.map((b) => a.o(b)[0]), da = a.wandX.length, h = stelle(osb), aussen = a.aussen
   const B = stapel(o, [
     ['Ansicht', (y, nr) => {
       const k = wand('nord', y, nr, 'Nordwand im Technikraum, von innen', 'Waagerechte Maße ab der fertigen Wand zum Bad, Höhen ab der Rohplatte. Die Ständer liegen hinter der OSB.', [xT - 60, boden - 60, xT + 1500, 2250], { w: 900 })
-      k.zeichne(latten, { art: 'jetzt' }).zeichne([platte], { art: 'jetzt', deck: 0.45 }).zeichne([...a.plattenS, ...a.lattenS, man, hahn], { art: 'jetzt', kreise: true })
+      k.zeichne(a.wandLatten, { farbe: ['#efe4cd', '#b59f78'] }).zeichne(latten, { art: 'jetzt' }).zeichne([platte], { art: 'jetzt', deck: 0.45 }).zeichne([...a.plattenS, ...a.lattenS, man, hahn], { art: 'jetzt', kreise: true })
       xs.forEach((q, i) => k.mass(N(xT, 2080 + i * 65), N(q, 2080 + i * 65), x(q), { ab: 0 }))
       k.mass(N(xT, 640), N(px[0], 640), x(px[0]), { ab: 0 }).mass(N(px[0], 640), N(px[1], 640), cm(px[1] - px[0]), { ab: 0 }).mass(N(xT, 420), N(h[0], 420), x(h[0]), { ab: 0 }).schnur(N(h[0], 400), N(h[0], h[2]), { w: 1.6 })
       k.mass(N(px[0] - 60, boden), N(px[0] - 60, pz[0]), hoch(pz[0]), { ab: 0 }).mass(N(px[0] - 60, pz[0]), N(px[0] - 60, pz[1]), cm(pz[1] - pz[0]), { ab: 0 }).mass(N(h[0] + 170, boden), N(h[0] + 170, h[2]), hoch(h[2]), { ab: -10 })
-      k.hin(N(px[1] - 120, 1650), 260, -40, ['Montageplatte', 'OSB 22 mm'], { chip: platte.buchstabe }).hin(N(xs[2], 1060), 260, -20, ['Latte dahinter,', 'je 3 Schrauben 6 × 100'], { chip: latten[0].buchstabe }).hin(N(h[0], h[2]), 190, -70, ['Außenhahn,', 'Loch 38 mm'], { chip: hahn.buchstabe })
+      k.hin(N(px[1] - 30, 1650), 170, -40, ['Montageplatte', 'OSB 22 mm'], { chip: platte.buchstabe }).hin(N(xs[xs.length - 1], 1060), 260, -20, da ? ['kurze Latte dahinter,', '3 Schrauben 6 × 100'] : ['Latte dahinter,', 'je 3 Schrauben 6 × 100'], { chip: latten[0].buchstabe }).hin(N(h[0], h[2]), 190, -70, ['Außenhahn,', 'Loch 38 mm'], { chip: hahn.buchstabe })
       return k.y1 + 60
     }],
     ['Außenhahn', (y, nr) => {
@@ -52,7 +52,7 @@ function platteBlatt(plan, exp) {
     }],
     ['Kontrolle', (y, nr) => {
       titel(o, String(nr), M, y + 40, 'Fertig, wenn alles stimmt')
-      const u = liste(o, 90, y + 90, 'Montageplatte', [['jede Latte sitzt in einem Ständer'], ['9 Schrauben 6 × 100, 9 Schrauben 5 × 50'], ['Platte lotrecht, sie wackelt nicht']], { haken: true })
+      const u = liste(o, 90, y + 90, 'Montageplatte', [['jede Latte sitzt in einem Ständer'], [`${a.lattenS.length} Schrauben 6 × 100, ${a.plattenS.length} Schrauben 5 × 50`], ['Platte lotrecht, sie wackelt nicht']], { haken: true })
       const v = liste(o, 820, y + 90, 'Außenhahn', [['Loch liegt neben der Fassadenlatte'], ['Rohr fällt nach außen'], ['Manschette klebt ohne Falten'], ['Rosette außen abgedichtet'], ['Stopfen steckt noch auf dem Rohrende']], { haken: true })
       return Math.max(u, v) + 20
     }],

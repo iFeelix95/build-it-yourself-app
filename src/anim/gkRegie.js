@@ -218,10 +218,12 @@ export function gipskartonSeite(w, im, step, exp) {
   if (tuerWartet) wartend.set(tuerWartet.b, tuerWartet.kapitel)
   const spaeter = dosenPlatten.filter((q) => q !== e)
   if (spaeter.length) { for (const q of spaeter) if (!wartend.has(q.b)) wartend.set(q.b, kap.length); kap.push(dosenLoecher(g, spaeter, alt)) }
+  // Am Wandende stehen die Latten der Nachbarwand im Weg: Platte ein Stück versetzt heranführen, erst an der Wand in die Ecke schieben
+  const schraeg = (q) => { const v = (q.x0 < 60 ? 60 : 0) - (q.x1 > lang - 60 ? 60 : 0), [a, b] = [S(0, 0, 0), S(v, 0, 0)]; return raus(650).map((c, i) => c + b[i] - a[i]) }
   kap.push({
     titel: 'Die nächsten Platten dicht anstoßen', dauer: 1 + (folge.length - 1) * takt + 0.6, kamera: raum, farbig: alt,
     text: `Eine Person drückt die Platte an und hält sie mit dem Fußheber oben, die andere schraubt: je Ständer ${e.voll[0].length} Schrauben. ${seite2 ? 'In der Raumecke stößt die Platte stumpf an die der Nachbarwand. ' : ''}${seite2 && dosenPlatten.length ? `Bei Platte ${reihung(dosenPlatten.map((q) => q.nr))} erst die Kabel durch ihre Löcher stecken, dann andrücken. ` : ''}Zwischen den Platten bleibt keine Lücke. Nicht ins Rähm schrauben: Die Decke biegt sich später ein wenig durch.`,
-    bewegungen: folge.slice(1).flatMap((q, i) => [{ b: q.b, start: 0.6 + i * takt, dauer: 1.2, ...(wartend.has(q.b) ? { lager: raus(560), kran: { kapitel: wartend.get(q.b), start: 0.3, dauer: 0.5, hoehe: 0 } } : { von: raus(650) }) }, ...q.reihen.map((l, j) => ({ b: q.s.b, teil: l.map((k) => k.n), start: 1.9 + i * takt + j * (0.9 / q.reihen.length), dauer: 0.4, von: raus(120) }))]),
+    bewegungen: folge.slice(1).flatMap((q, i) => [{ b: q.b, start: 0.6 + i * takt, dauer: 1.2, ...(wartend.has(q.b) ? { lager: raus(560), kran: { kapitel: wartend.get(q.b), start: 0.3, dauer: 0.5, hoehe: 0 } } : { von: schraeg(q) }) }, ...q.reihen.map((l, j) => ({ b: q.s.b, teil: l.map((k) => k.n), start: 1.9 + i * takt + j * (0.9 / q.reihen.length), dauer: 0.4, von: raus(120) }))]),
     fahnen: zahlen.map((q, i) => ({ ...q, ab: i ? 1.8 + (i - 1) * takt : 0 })),
     personen: [mann(1, lang * 0.2, 1100, lang * 0.45), mann(2, lang * 0.92, 1250, lang * 0.7)],
   }, ...(seite2 ? dosenKapitel(plaetzeVon(w, exp).plaetze.filter((q) => q.offen), g, w, step, exp, alt) : []), {

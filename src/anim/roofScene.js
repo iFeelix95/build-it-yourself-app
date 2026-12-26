@@ -317,9 +317,10 @@ export function createRoofScene(container, hooks = {}, source) {
       if (!byKey.has(key)) byKey.set(key, { mat, lfd, modul: b.modul, an, echt: true, list: [] })
       byKey.get(key).list.push(pg.geo)
     }
-    // Latten der Installationsebene an den Nachbarwänden: Sie stehen schon, wenn an dieser Wand weitergearbeitet wird
-    if (wandId) for (const b of exp.bauteile) {
-      if (!/^IL[AB]$/.test(b.rolle) || b.modul === wandId) continue
+    // Latten der Installationsebene an den Nachbarwänden: Sie stehen schon, wenn an dieser Wand oder an den Leitungen davor weitergearbeitet wird
+    const ebene = new Set(exp.schritte.filter((q) => q.vorlage === 'wand.installationsebene').map((q) => q.id))
+    if (wandId || modulId) for (const b of exp.bauteile) {
+      if (!ebene.has(b.schritt) || !(modulId ? /^(ILA|ILB|ELK|ELH)$/ : /^IL[AB]$/).test(b.rolle) || b.modul === wandId) continue
       const g = familieImHaus(b, exp)
       if (g) byKey.set(b.id, { mat: metallMat(b), lfd: lfdOf.get(b.schritt) ?? 0, modul: b.modul, echt: true, list: [g] })
     }

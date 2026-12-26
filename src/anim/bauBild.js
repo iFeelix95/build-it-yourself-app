@@ -153,9 +153,11 @@ export function bild(o, exp, { nr, t, sub, y, x = M + 60, oben = 60, ansicht, f,
         const B = q.basis.map(ansicht.p), E = q.basis.map((g) => ansicht.p(plus(g, q.dir))), alle = [...B, ...E]
         const flaechen = c == null ? [hull(alle.map((g) => [g[0], g[1]]))] : schnitt(q, ansicht.p, c)
         // Ansicht genau in Extrusionsrichtung: echte Kontur statt Hülle
-        if (c == null && Math.hypot(E[0][0] - B[0][0], E[0][1] - B[0][1]) < 1) flaechen[0] = B.map((g) => [g[0], g[1]])
+        const flach = c == null && Math.hypot(E[0][0] - B[0][0], E[0][1] - B[0][1]) < 1, stil = `${deck < 1 ? `fill-opacity="${deck}"` : ''}${strich ? ` stroke-dasharray="${strich}"` : ''}`
+        if (flach) flaechen[0] = B.map((g) => [g[0], g[1]])
+        const zug = (l) => `M${l.map((g) => auf(g).map((v) => v.toFixed(1)).join(',')).join('L')}Z`, loecher = flach && q.loecher ? q.loecher.map((l) => l.map(ansicht.p)) : [] // Fenster mitten in der Platte
         for (const fl of flaechen) if (fl.length > 2 && fl.some((g) => g[0] > f[0]) && fl.some((g) => g[0] < f[2]) && fl.some((g) => g[1] > f[1]) && fl.some((g) => g[1] < f[3])) {
-          liste.push([Math.max(...alle.map((g) => g[2])), (z) => poly(z, fl.map(auf), fi, ra, rand, `${deck < 1 ? `fill-opacity="${deck}"` : ''}${strich ? ` stroke-dasharray="${strich}"` : ''}`)])
+          liste.push([Math.max(...alle.map((g) => g[2])), (z) => (loecher.length ? z.push(`<path d="${[fl, ...loecher].map(zug).join('')}" fill="${fi}" fill-rule="evenodd" stroke="${ra}" stroke-width="${rand}" stroke-linejoin="round" ${stil}/>`) : poly(z, fl.map(auf), fi, ra, rand, stil))])
         }
       }
       if (c == null) liste.sort((a, b) => a[0] - b[0])

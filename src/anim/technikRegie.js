@@ -4,6 +4,7 @@
  */
 import { cm } from './stepPlan.js'
 import { kreis, strich } from './trinkwasserRegie.js'
+import { raender } from './regieHilfe.js'
 
 /** Alles, was Drehbuch und Zeichnung brauchen; a = abwasser(exp). null ohne TE-Teile im Export */
 export function technik(exp, a) {
@@ -15,7 +16,11 @@ export function technik(exp, a) {
   const strangRohr = art(/^PP-SILENT-50$/).sort((q, r) => o(r)[1] - o(q)[1])[0], fall = achse(strangRohr, 1)[2] / achse(strangRohr, 1)[1]
   const stelle = (y) => { const h = o(hahn), v = achse(hahn, 1); return [h[0], y, h[2] + (y - h[1]) * v[2] / v[1]] } // Achse des Außenhahns
   const kappe = (y) => exp.bauteile.find((b) => b.modul === 'TW' && b.familie && typ(b) === 'FF-20-KAP' && Math.abs(o(b)[1] - y) < 20)
+  // Mitten aller Latten hinter der Platte: die eigenen und die Wandlatten, die schon hängen
+  const wandLatten = exp.bauteile.filter((b) => b.rolle === 'ILA' && raender(b)[0][1][0] < osb && raender(b)[0][1][0] > osb - 60)
+  const wandX = wandLatten.map((b) => raender(b)[0]).filter((q) => q[0][0] > p[0] - 375 && q[0][1] < p[0] + 375 && q[2][1] - q[2][0] > 2000).map((q) => (q[0][0] + q[0][1]) / 2)
   return {
+    wandLatten, wandX, lattenX: [...wandX, ...latten.map((b) => o(b)[0])].sort((q, r) => q - r),
     ...a, teile, o, typ, achse, N, latten, platte, hahn, osb, stelle, vorn: p[1] - 22, px: [p[0] - 375, p[0] + 375], pz: [p[2] - 650, p[2] + 650],
     lattenS: art(/^SCH-HB/).sort(nachX), plattenS: art(/^SCH-WK/).filter((b) => b.schritt === 'TE.01').sort(nachX), manschette: art(/^MAN/)[0],
     aussen: o(hahn)[1] + 455, // Rosette liegt auf der Fassade
@@ -46,9 +51,9 @@ function helfer(a) {
 
 /* ── TE.01 ── */
 function platteUndHahn(a) {
-  const { latten, platte, osb, vorn, px, pz, xT, boden, o, von, ueber, stelle, hahn, lattenS, plattenS, manschette: man, aussen } = a, nr = (b) => b.buchstabe, yo = osb - 3, xs = latten.map((b) => o(b)[0]), unten = pz[0], mitte = (xs[0] + xs[2]) / 2
+  const { latten, platte, osb, vorn, px, pz, xT, boden, o, von, ueber, stelle, hahn, lattenS, plattenS, manschette: man, aussen } = a, nr = (b) => b.buchstabe, yo = osb - 3, xs = a.lattenX, da = a.wandX.length, eigen = latten.map((b) => o(b)[0]), n = latten.length, unten = pz[0], mitte = (xs[0] + xs[2]) / 2
   const raum = { pos: [mitte + 900, osb - 3300, 1750], ziel: [mitte + 230, osb, 1150] }, nah = { pos: [mitte + 620, osb - 2750, 1650], ziel: [mitte + 60, osb, 1330] }, h = stelle(yo), aus = stelle(aussen), hoehe = strich([xT, yo, unten], [xs[2] + 330, yo, unten], 0, 4)
-  const hNah = { pos: [h[0] - 420, osb - 900, h[2] + 420], ziel: [h[0], osb, h[2]] }, draussen = { pos: [aus[0] - 420, aussen + 980, 1080], ziel: [aus[0], aussen, aus[2] - 20] }, risse = (ab, takt = 0) => xs.map((x, i) => strich([x, yo, 420], [x, yo, 2150], ab + i * takt, 3))
+  const hNah = { pos: [h[0] - 420, osb - 900, h[2] + 420], ziel: [h[0], osb, h[2]] }, draussen = { pos: [aus[0] - 420, aussen + 980, 1080], ziel: [aus[0], aussen, aus[2] - 20] }, risse = (ab, takt = 0) => eigen.map((x, i) => strich([x, yo, 420], [x, yo, 2150], ab + i * takt, 3))
   const eindrehen = (l, start, takt) => l.map((b, i) => ({ b, start: start + i * takt, dauer: 0.7, von: [0, -120, 0] })), hz = 505
   return [
     {
@@ -57,21 +62,21 @@ function platteUndHahn(a) {
       fahnen: [{ an: [o(a.N('TVA01'))[0], o(a.N('TVA01'))[1], 60], text: 'hier kommt das Wasser ins Haus', dx: 90, dy: 50, ab: 0.6 }, { an: [mitte, yo, 1400], text: 'hier die Montageplatte', dx: -40, dy: -130, ab: 1.8 }, { an: h, text: 'hier der Außenhahn', dx: 130, dy: -60, ab: 3 }, { an: [xT, osb - 900, 1500], text: 'Wand zum Bad', dx: -60, dy: -110 }],
     },
     {
-      titel: 'Ständer finden, Höhe anzeichnen', dauer: 11, schnitt: S, kamera: raum,
-      text: `Alles muss in den Ständern halten, nie nur in der OSB. Die Nagelreihen zeigen, wo sie stehen. Mitte der Latten ab der fertigen Wand zum Bad: ${und(xs.map(von))} cm. Dann ${ueber(unten)} cm über der Rohplatte waagerecht anzeichnen.`,
+      titel: da ? 'Mittlere Latte und Höhe anzeichnen' : 'Ständer finden, Höhe anzeichnen', dauer: 11, schnitt: S, kamera: raum,
+      text: `Alles muss in den Ständern halten, nie nur in der OSB. ${da ? `Zwei lange Latten hängen schon, dazwischen kommt noch eine kurze. Die Nagelreihe zeigt, wo dort der Ständer steht. Mitte der kurzen Latte ab der fertigen Wand zum Bad: ${von(eigen[0])} cm.` : `Die Nagelreihen zeigen, wo sie stehen. Mitte der Latten ab der fertigen Wand zum Bad: ${und(xs.map(von))} cm.`} Dann ${ueber(unten)} cm über der Rohplatte waagerecht anzeichnen.`,
       schnur: [...risse(0.8, 1.4), { ...hoehe, ab: 5.4 }],
-      masse: [...xs.map((x, i) => ({ a: [xT, yo, 2200 - i * 130], b: [x, yo, 2200 - i * 130], text: `${von(x)} cm`, dy: -18, ab: 1.2 + i * 1.4 })), { a: [xs[2] + 250, yo, boden], b: [xs[2] + 250, yo, unten], text: `${ueber(unten)} cm`, dx: 50, ab: 5.8 }],
+      masse: [...eigen.map((x, i) => ({ a: [xT, yo, 2200 - i * 130], b: [x, yo, 2200 - i * 130], text: `${von(x)} cm`, dy: -18, ab: 1.2 + i * 1.4 })), { a: [xs[2] + 250, yo, boden], b: [xs[2] + 250, yo, unten], text: `${ueber(unten)} cm`, dx: 50, ab: 5.8 }],
     },
     {
-      titel: 'Drei Latten in die Ständer schrauben', dauer: 14, schnitt: S, kamera: nah,
-      text: `Drei Latten 40 × 60 (${nr(latten[0])}), je ${cm(latten[0].laenge)} cm lang, unten auf den Strich setzen. Je Latte drei Schrauben 6 × 100 (${nr(lattenS[0])}) durch Latte und OSB in den Ständer drehen. Zwischen den Latten bleibt Platz für Kabel.`,
+      titel: da ? 'Kurze Latte in den Ständer schrauben' : 'Drei Latten in die Ständer schrauben', dauer: da ? 7.5 : 14, schnitt: S, kamera: nah,
+      text: da ? `Eine Latte 40 × 60 (${nr(latten[0])}), ${cm(latten[0].laenge)} cm lang, unten auf den Strich setzen. Mit drei Schrauben 6 × 100 (${nr(lattenS[0])}) durch Latte und OSB in den Ständer drehen. Jetzt hat die Montageplatte links, in der Mitte und rechts Halt.` : `Drei Latten 40 × 60 (${nr(latten[0])}), je ${cm(latten[0].laenge)} cm lang, unten auf den Strich setzen. Je Latte drei Schrauben 6 × 100 (${nr(lattenS[0])}) durch Latte und OSB in den Ständer drehen. Zwischen den Latten bleibt Platz für Kabel.`,
       schnur: [hoehe, ...risse(0)],
       bewegungen: latten.flatMap((b, i) => [{ b, start: 0.6 + i * 4.2, dauer: 1.1, von: [0, -420, 0] }, ...eindrehen(lattenS.slice(i * 3, i * 3 + 3), 1.9 + i * 4.2, 0.75)]),
-      fahnen: [{ an: [xs[0], osb - 40, 1650], text: `Latte ${cm(latten[0].laenge)} cm`, chip: nr(latten[0]), dx: -110, dy: -60, ab: 1.6 }],
+      fahnen: [...(da ? [{ an: [xs[0], osb - 40, 1900], text: 'hängt schon', dx: -110, dy: -40 }, { an: [xs[xs.length - 1], osb - 40, 1900], text: 'hängt schon', dx: 110, dy: -40 }] : []), { an: [eigen[0], osb - 40, 1650], text: `Latte ${cm(latten[0].laenge)} cm`, chip: nr(latten[0]), dx: -110, dy: -60, ab: 1.6 }],
     },
     {
       titel: 'Montageplatte aufschrauben', dauer: 12, schnitt: S, kamera: nah,
-      text: `Die Montageplatte (${nr(platte)}) ist OSB 22 mm, ${cm(px[1] - px[0])} × ${cm(pz[1] - pz[0])} cm. Linke Kante ${von(px[0])} cm neben der fertigen Wand zum Bad, unten bündig mit den Latten. Je Latte drei Schrauben 5 × 50 (${nr(plattenS[0])}). Auf ihr könnt ihr jede Schelle dort setzen, wo ihr sie braucht.`,
+      text: `Die Montageplatte (${nr(platte)}) ist OSB 22 mm, ${cm(px[1] - px[0])} × ${cm(pz[1] - pz[0])} cm. Linke Kante ${von(px[0])} cm neben der fertigen Wand zum Bad, Unterkante auf dem Strich. Je Latte drei Schrauben 5 × 50 (${nr(plattenS[0])}). Auf ihr könnt ihr jede Schelle dort setzen, wo ihr sie braucht.`,
       bewegungen: [{ b: platte, start: 0.6, dauer: 1.8, von: [0, -620, 0] }, ...eindrehen(plattenS, 3, 0.75)],
       masse: [{ a: [xT, vorn - 3, pz[1] + 90], b: [px[0], vorn - 3, pz[1] + 90], text: `${von(px[0])} cm`, dy: -20, ab: 2.6 }, { a: [px[0], vorn - 3, pz[0] - 90], b: [px[1], vorn - 3, pz[0] - 90], text: `${cm(px[1] - px[0])} cm`, dy: 22, ab: 2.6 }],
     },
