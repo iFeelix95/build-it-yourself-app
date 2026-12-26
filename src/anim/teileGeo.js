@@ -37,6 +37,7 @@ export const OBERFLAECHE = {
   dichtband: { color: '#3c3f42', metalness: 0, roughness: 0.9 },
   douglasie: { color: '#b98260', metalness: 0, roughness: 0.75 },
   latte: { color: '#cfb38c', metalness: 0, roughness: 0.85 },
+  osb: { color: '#c79f63', metalness: 0, roughness: 0.9 },
   moertel: { color: '#8f8f8a', metalness: 0, roughness: 0.95 },
   wolle: { color: '#d9c25e', metalness: 0, roughness: 1 },
   klebeband: { color: '#2c5f9e', metalness: 0, roughness: 0.55 },
@@ -46,14 +47,17 @@ export const OBERFLAECHE = {
   gipsbad: { color: '#b9cfb2', metalness: 0, roughness: 0.95 }, // imprägniert, Karton grün
   schwarz: { color: '#2b2e31', metalness: 0.5, roughness: 0.5 }, // phosphatierte Schnellbauschraube
   netz: { color: '#5f7f9a', metalness: 0.2, roughness: 0.6 },
+  kabel: { color: '#8f999f', metalness: 0, roughness: 0.6 }, // Mantelleitung NYM, grau
+  dose: { color: '#e07b1f', metalness: 0, roughness: 0.55 }, // Hohlwanddose, orange
 }
 const ROLLE_OBERFLAECHE = {
-  GKP: 'gipskarton', GKS: 'schwarz',
+  GKP: 'gipskarton', GKS: 'schwarz', GKL: 'latte', GKZ: 'latte',
   DST: 'dachstein', OGS: 'dachstein', FST: 'dachstein', FES: 'dachstein',
   RIN: 'anthrazit', RVB: 'anthrazit', REN: 'anthrazit', RST: 'anthrazit', FAR: 'anthrazit', TBL: 'anthrazit', RHT: 'anthrazit', FRS: 'anthrazit',
   TKM: 'kunststoff', LFR: 'kunststoff', LGT: 'gitter', SKL: 'edelstahl', OSS: 'edelstahl', FKL: 'edelstahl', FLH: 'edelstahl',
   // Haustechnik Teil 1: Rohre durch Bodenplatte, Decke und Dach
   GLR: 'kg', GLB: 'kg', GLA: 'kg', SRR: 'kg', SRB: 'kg', HEF: 'kunststoff', SLR: 'kunststoff', ABR: 'kunststoff', ABF: 'kunststoff', TWR: 'weiss', TWF: 'kunststoff', TWH: 'latte', TWZ: 'latte', VWH: 'latte', VWE: 'bunt', VWF: 'kunststoff', DUL: 'kunststoff', DUF: 'kunststoff', MAN: 'dichtband', DUA: 'kunststoff', DUS: 'kunststoff', DUR: 'dachstein',
+  KWR: 'weiss', KWF: 'kunststoff', THL: 'latte', THP: 'osb', TAM: 'dichtband', TAA: 'bunt', TLR: 'kunststoff', TLF: 'bunt', TVA: 'bunt', TVR: 'weiss', TVF: 'kunststoff', // Küche und Technikraum
   // Fenster/Türen (M3)
   FEN: 'weiss', FFL: 'weiss', HST: 'weiss', HSF: 'weiss', FGL: 'glas', HSG: 'glas', HTU: 'haustuer', HTB: 'haustuer', TWV: 'verzinkt', FBK: 'douglasie',
   FMB: 'dichtband', FBD: 'dichtband', DBA: 'dichtband', FSR: 'verzinkt', FKZ: 'kunststoff', TSP: 'einstand', FBA: 'alu',
@@ -63,13 +67,50 @@ const ROLLE_OBERFLAECHE = {
   // Rohbauwände (22.12.2026)
   ULH: 'latte', ALL: 'latte', ANB: 'latte', TRL: 'latte', MDG: 'latte', DGF: 'wolle', KLF: 'klebeband', KLR: 'klebeband', AUK: 'kunststoff', QMB: 'moertel', SPB: 'dichtband',
   GRN: 'netz', // Dachfang-Schutzwand
+  ELK: 'kabel', ELH: 'bunt', ELD: 'bunt', // Elektro in den Wänden
   FLP: 'alu', FLV: 'verzinkt', FEV: 'edelstahl', FSS: 'edelstahl',
 }
-const MATERIAL_OBERFLAECHE = [[/^GKBI/, 'gipsbad'], [/^SCH-GK/, 'schwarz'], [/^ISO-.*-ROT$/, 'isorot'], [/^ISO-.*-BLAU$/, 'isoblau'], [/^FF-(WW|UEB|UEW)-/, 'messing']]
+const MATERIAL_OBERFLAECHE = [[/^GKBI/, 'gipsbad'], [/^SCH-GK/, 'schwarz'], [/^ISO-.*-ROT$/, 'isorot'], [/^ISO-.*-BLAU$/, 'isoblau'], [/^FF-(WW|UEB|UEW|UE)-|^MAP-/, 'messing']]
 export const oberflaeche = (b) => OBERFLAECHE[(MATERIAL_OBERFLAECHE.find(([r]) => r.test(b.material || '')) || [])[1] || ROLLE_OBERFLAECHE[b.rolle] || 'verzinkt']
 
 /** Revit-Material einzelner Körper einer Familie (Geberit-Elemente: Rahmen, Spülkasten, Rohre, Schrauben) */
-const KOERPER_FARBE = { 'HSB Duofix blau': 'duofix', 'HSB Kunststoff grau': 'grau', 'HSB Kunststoff weiß': 'weiss', 'HSB Kunststoff schwarz': 'kunststoff', 'HSB Stahl verzinkt': 'verzinkt', 'HSB Messing': 'messing' }
+const KOERPER_FARBE = { 'HSB Duofix blau': 'duofix', 'HSB Kunststoff grau': 'grau', 'HSB Kunststoff weiß': 'weiss', 'HSB Kunststoff schwarz': 'kunststoff', 'HSB Stahl verzinkt': 'verzinkt', 'HSB Messing': 'messing', 'HSB Kunststoff orange': 'dose', 'HSB Alu': 'alu', 'HSB Dämmschlauch blau': 'isoblau', 'HSB Dämmschlauch rot': 'isorot' }
+
+/**
+ * Kanten einer Platte aus zwei Körpern (Türausschnitt) ohne die Naht dazwischen, die sonst wie eine Fuge aussieht.
+ * p = Punktpaare aus EdgesGeometry; auf Höhe der Naht bleibt nur der Rand der Türöffnung übrig.
+ */
+export function ohneNaht(p) {
+  const ext = [0, 1, 2].map((i) => { let lo = Infinity, hi = -Infinity; for (let k = i; k < p.length; k += 3) { lo = Math.min(lo, p[k]); hi = Math.max(hi, p[k]) } return [lo, hi] })
+  const folge = [0, 1, 2].sort((a, b) => ext[b][1] - ext[b][0] - ext[a][1] + ext[a][0]), [h, l, t] = folge, eps = (ext[h][1] - ext[h][0]) * 1e-3
+  const raus = [], naht = []
+  for (let k = 0; k < p.length; k += 6) {
+    const z = p[k + h], flach = Math.abs(z - p[k + 3 + h]) < eps && z > ext[h][0] + eps && z < ext[h][1] - eps
+    if (flach) naht.push([Math.min(p[k + l], p[k + 3 + l]), Math.max(p[k + l], p[k + 3 + l]), z]); else for (let i = 0; i < 6; i++) raus.push(p[k + i])
+  }
+  const [A, B] = ext[l], z = naht.length ? naht[0][2] : 0, unten = [] // Beine der Platte: senkrechte Kanten, die unten beginnen und an der Naht enden
+  for (let k = 0; k < p.length; k += 6) if (Math.min(p[k + h], p[k + 3 + h]) < ext[h][0] + eps && Math.abs(Math.max(p[k + h], p[k + 3 + h]) - z) < eps) unten.push(p[k + l])
+  const innen = unten.filter((x) => x > A + eps && x < B - eps).sort((a, b) => a - b), links = unten.some((x) => x < A + eps), rechts = unten.some((x) => x > B - eps)
+  const von = links ? innen[0] : A, bis = rechts ? innen[innen.length - 1] : B // Türöffnung zwischen den Beinen oder bis zum Plattenrand
+  if (bis > von) for (const tiefe of ext[t]) { const a = [0, 0, 0], b = [0, 0, 0]; a[h] = b[h] = z; a[t] = b[t] = tiefe; a[l] = von; b[l] = bis; raus.push(...a, ...b) }
+  return raus
+}
+
+/**
+ * Gebohrte Platte (Dosenlöcher): Kanten der rohen Platte und die Lochränder auf der Sichtseite, getrennt, damit die Löcher
+ * im Bild erst beim Sägen erscheinen. Rückgabe null, wenn die Familie keine Löcher hat.
+ */
+export function plattenLoecher(b, exp) {
+  const f = b.rolle === 'GKP' && b.familie && exp.familien && exp.familien[b.familie.typ], o = f && b.familie.orte[0]
+  if (!f || !f.koerper.some((k) => (k.loecher || []).length)) return null
+  const lage = new THREE.Matrix4().makeBasis(Rdir(o.slice(4, 7)), Rdir(o.slice(7, 10)), Rdir(o.slice(10, 13))).setPosition(R(o.slice(1, 4)))
+  const roh = { ...f, koerper: f.koerper.map((k) => ({ ...k, loecher: [] })) }, tafel = familieGeometry({ ...f, koerper: [roh.koerper[0]] }), vorn = f.koerper[f.koerper.length - 1], pts = []
+  for (const [x, y, d] of vorn.loecher) for (let i = 0; i < 48; i++) for (const j of [i, i + 1]) { const a = (j * Math.PI) / 24; pts.push(new THREE.Vector3(x + (Math.cos(a) * d) / 2, y + (Math.sin(a) * d) / 2, vorn.o[2] + vorn.dicke + 0.3).multiplyScalar(MM)) }
+  const g = familieGeometry(roh), kanten = new THREE.EdgesGeometry(tafel, 30), rand = new THREE.BufferGeometry().setFromPoints(pts)
+  for (const q of [g, kanten, rand]) q.applyMatrix4(lage)
+  tafel.dispose()
+  return { roh: g, kanten, rand }
+}
 
 /** Dreiecke umdrehen, falls eine Lage-Basis gespiegelt ist (sonst wären die Flächen innen) */
 export function fixWinding(g, m) {
@@ -194,7 +235,7 @@ function rohrGeometry({ rohr, d, wand, radius = 0 }) {
     const e = p[i].clone().addScaledVector(a, t), f = p[i].clone().addScaledVector(b, t)
     pfad.add(new THREE.LineCurve3(von, e)); pfad.add(new THREE.QuadraticBezierCurve3(e, p[i], f)); von = f
   }
-  const n = radius ? 90 : 1, out = [new THREE.TubeGeometry(pfad, n, d / 2, 28, false)]
+  const n = radius ? Math.min(700, Math.max(90, Math.ceil(pfad.getLength() / 9))) : 1, out = [new THREE.TubeGeometry(pfad, n, d / 2, 28, false)]
   if (wand) { // Innenseite, sonst schaut man durch offene Muffen hindurch
     const g = new THREE.TubeGeometry(pfad, n, d / 2 - wand, 28, false), i = g.index
     for (let j = 0; j < i.count; j += 3) { const a = i.getX(j + 1); i.setX(j + 1, i.getX(j + 2)); i.setX(j + 2, a) }
@@ -262,7 +303,7 @@ export function familieImHaus(b, exp, nur, halb) {
   for (const o of orte) {
     const ganz = exp.familien[o[0]]
     if (!ganz) return null
-    const fam = halb ? { material: ganz.material, koerper: stueckKoerper(ganz, halb) } : ganz
+    const fam = halb ? { material: ganz.material, koerper: stueckKoerper(ganz, halb).map((k) => (ganz.koerper.some((q) => q.material) ? { ...k, material: k.material || ganz.material } : k)) } : ganz
     if (!vorlagen.has(fam)) vorlagen.set(fam, {})
     const streck = fam.koerper.some((k) => k.fest) ? Math.hypot(...o.slice(7, 10)) : 1
     const v = vorlagen.get(fam), key = `${viele ? 'grob' : 'fein'}${streck === 1 ? '' : streck}`

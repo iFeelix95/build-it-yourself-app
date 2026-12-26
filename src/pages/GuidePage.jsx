@@ -522,6 +522,9 @@ function PinchZoomImage({ src, alt }) {
 
 // ── Main Component ────────────────────────────────────────────────────────────
 
+/** Abschnitt nur aus Schritten, in denen nichts verlegt wird (Innenwand ohne Leitungen) */
+const ohneMaterial = (module) => module.steps.length > 0 && module.steps.every((s) => s.vorlage === 'wand.ohne_leitungen')
+
 /**
  * Lädt die Daten des Moduls (Revit-Export) und zeigt dann die Anleitung.
  * Module ohne Export (Platzhalter) werden direkt angezeigt.
@@ -606,7 +609,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
 
   const totalCost = useMemo(() => {
     if (module.beispiel) return 'folgt (Beispiel)'
-    if (!module.materials.length) return 'noch offen'
+    if (!module.materials.length) return ohneMaterial(module) ? 'keins nötig' : 'noch offen'
     const sum = module.materials.reduce((acc, item) => acc + (item.totalValue || 0), 0)
     return sum.toFixed(2).replace('.', ',') + ' EUR'
   }, [module.materials, module.beispiel])
@@ -968,7 +971,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
               )
             })}
             {!module.materials.length && (
-              <p className="gd-mat-leer">Für diesen Abschnitt sind im Revit-Modell noch keine Bauteile geplant. Sobald sie im Modell sind, stehen hier Mengen, Preise und Kauflinks.</p>
+              <p className="gd-mat-leer">{ohneMaterial(module) ? 'Für diesen Abschnitt braucht ihr kein Material.' : 'Für diesen Abschnitt sind im Revit-Modell noch keine Bauteile geplant. Sobald sie im Modell sind, stehen hier Mengen, Preise und Kauflinks.'}</p>
             )}
             <div className="gd-mat-row gd-mat-row--sum" role="row">
               <span role="cell">Summe Material{preisHinweis && <small className="gd-richtpreis">{preisHinweis}</small>}</span>

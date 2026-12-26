@@ -4,7 +4,7 @@
  * von Hand nachgezeichnet. Ein Schnitt schneidet jeden Körper wirklich auf (Welle des Dachsteins, Rinne, Traufblech).
  */
 import { C, hull, quaderCorners } from './roofPlan.js'
-import { plattenUmriss } from './regieHilfe.js'
+import { kerbStuecke, plattenUmriss } from './regieHilfe.js'
 import { AKZENT, TEXT, VW, M, kreis, linie, pfeil, poly, rect, text, titel } from './zeichnen.js'
 
 const plus = (a, b, f = 1) => [a[0] + b[0] * f, a[1] + b[1] * f, a[2] + b[2] * f]
@@ -14,7 +14,7 @@ const kreuz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 const prisma = (o, e, i) => { const [a, b] = [0, 1, 2].filter((k) => k !== i).map((k) => e[k]); return { basis: [o, plus(o, a), plus(plus(o, a), b), plus(o, b)], dir: e[i] } }
 
 /** Rohrachse mit ausgerundeten Ecken */
-function bogen(p, radius) {
+export function bogen(p, radius) {
   if (!radius || p.length < 3) return p
   const out = [p[0]]
   for (let i = 1; i < p.length - 1; i++) {
@@ -34,6 +34,10 @@ export function koerper(b, exp, { nur = null, achse = 0 } = {}) {
     const { ursprung, x, y, z } = b.lage, dir = z.map((q) => q * b.h), [rand, ...loecher] = plattenUmriss(b.laenge, b.b, b.aussparungen)
     return [{ basis: rand.map(([u, v]) => plus(plus(ursprung, x, u), y, v)), dir, loecher: loecher.map((r) => r.map(([u, v]) => plus(plus(ursprung, x, u), y, v))) }]
   }
+  if (b.lage && b.kerben && b.kerben.length) return kerbStuecke(b).map(([u0, u1, v0, v1, w0, w1]) => {
+    const { ursprung, x, y, z } = b.lage, e = [x.map((q) => q * (u1 - u0)), y.map((q) => q * (v1 - v0)), z.map((q) => q * (w1 - w0))]
+    return prisma(plus(plus(plus(ursprung, x, u0), y, v0), z, w0), e, laengste(e))
+  })
   if (b.lage) { const { ursprung, x, y, z } = b.lage, e = [x, y, z].map((v, i) => v.map((q) => q * [b.laenge, b.b, b.h][i])); return [prisma(ursprung, e, laengste(e))] }
   const out = [], fam = b.familie && b.familie.orte && exp.familien
   if (fam) {
@@ -102,8 +106,10 @@ const METALL = ['#8d9ba7', '#36424d'], FARBE = {
   jetzt: { DST: ['#cf6f4d', '#6d2614'], OGS: ['#b9573a', '#6d2614'], FST: ['#cf6f4d', '#6d2614'], FES: ['#b9573a', '#6d2614'], HFT: ['#c9a25c', C.jetztRand], UDP: ['#d9b36a', C.jetztRand],
     RIN: METALL, RVB: ['#5d6b77', '#26303a'], REN: ['#5d6b77', '#26303a'], RST: ['#5d6b77', '#26303a'], RHT: ['#4a78a8', '#1d3f63'], TBL: ['#4a78a8', '#1d3f63'], LGT: ['#4a78a8', '#1d3f63'], TKM: ['#444', '#111'], LFR: ['#4a78a8', '#1d3f63'], FLH: ['#4a78a8', '#1d3f63'], WRB: ['#4a78a8', '#1d3f63'], WV: METALL, MSC: METALL, RSC: METALL },
 }
-const TRINK = { 'ISO-20-4-BLAU': ['#7fa9d8', '#1d5fa8'], 'ISO-20-4-ROT': ['#e08a7d', '#a92f22'], 'FF-WW-20-RP12': ['#e2c06a', '#7d5f17'], 'KVH-C24-60x100': ['#e6d3b0', '#8a6a3c'], 'RSC-20': METALL, 'KVH-C24-60x80': ['#e6d3b0', '#8a6a3c'], 'GEB-DUOFIX-WC-112': ['#7fa9d8', '#1d4f86'], 'GEB-DUOFIX-WT-112': ['#7fa9d8', '#1d4f86'], 'GKBI-12.5': ['#cfe0c9', '#6f8f66'], 'RSC-50': METALL }
-export const farbeVon = (b, art) => (/^(TW|DU|VO)$/.test(b.modul) && !/^SCH/.test(b.material) ? TRINK[b.material] || (b.rolle === 'TWR' ? ['#ffffff', '#6d6d6d'] : ['#4a4f54', '#15181a']) : art === 'jetzt' ? FARBE.jetzt[b.rolle] || [C.jetzt, C.jetztRand] : art === 'leise' ? ['#ece7df', '#c4bbae'] : /^W\d/.test(b.modul) ? ['#cfc7bb', C.wand] : [C.vorher, C.vorherRand])
+const TRINK = { 'ISO-20-4-BLAU': ['#7fa9d8', '#1d5fa8'], 'ISO-20-4-ROT': ['#e08a7d', '#a92f22'], 'FF-WW-20-RP12': ['#e2c06a', '#7d5f17'], 'KVH-C24-60x100': ['#e6d3b0', '#8a6a3c'], 'RSC-20': METALL, 'KVH-C24-60x80': ['#e6d3b0', '#8a6a3c'], 'GEB-DUOFIX-WC-112': ['#7fa9d8', '#1d4f86'], 'GEB-DUOFIX-WT-112': ['#7fa9d8', '#1d4f86'], 'GKBI-12.5': ['#cfe0c9', '#6f8f66'], 'RSC-50': METALL, 'ISO-16-9-BLAU': ['#7fa9d8', '#1d5fa8'], 'ISO-16-9-ROT': ['#e08a7d', '#a92f22'], 'FF-WW-16-RP12': ['#e2c06a', '#7d5f17'], 'MBL-625-120': ['#c3ccd4', '#36424d'],
+  'ISO-25-4-BLAU': ['#7fa9d8', '#1d5fa8'], 'LAT-40-60': ['#e6d3b0', '#8a6a3c'], 'MPL-OSB22-750-1300': ['#e6d3b0', '#8a6a3c'], 'RSC-16': METALL, 'RSC-25': METALL, 'KH-16': ['#e2c06a', '#7d5f17'], 'KH-20': ['#e2c06a', '#7d5f17'], 'KH-25': ['#e2c06a', '#7d5f17'],
+  'AH-POLAR': ['#e2c06a', '#7d5f17'], 'WZA-PLATZ': ['#d8d2c8', '#8b8072'], 'SYR-DRUFI-DFR': ['#e2c06a', '#7d5f17'], 'GAV-12': ['#e2c06a', '#7d5f17'], 'SIPH-WM-40': ['#ffffff', '#6d6d6d'], 'TRI-50': ['#ffffff', '#6d6d6d'] }
+export const farbeVon = (b, art) => (/^(TW|KW|TE|DU|VO)$/.test(b.modul) && !/^SCH/.test(b.material) ? TRINK[b.material] || (/^(TWR|KWR|TVR)$/.test(b.rolle) ? ['#ffffff', '#6d6d6d'] : ['#4a4f54', '#15181a']) : art === 'jetzt' ? FARBE.jetzt[b.rolle] || [C.jetzt, C.jetztRand] : art === 'leise' ? ['#ece7df', '#c4bbae'] : /^W\d/.test(b.modul) ? ['#cfc7bb', C.wand] : [C.vorher, C.vorherRand])
 
 let clipNr = 0
 /**

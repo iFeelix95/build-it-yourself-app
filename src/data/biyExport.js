@@ -249,7 +249,7 @@ export function fillText(text, { teile, raster, modul, vars = {} }) {
 }
 
 function zuschnittText(p) {
-  if (!p.zuschnitte || !p.zuschnitte.length) return null
+  if (!p.zuschnitte || !p.zuschnitte.length || /^(KSL|DOS)-/.test(p.material || '')) return null // Schellen und Dosen werden nicht zugeschnitten
   const mm = (v) => String(Math.round(v))
   return p.zuschnitte.map((z) => `${z.stueck} × ${mm(z.laenge)}${z.b ? ` × ${mm(z.b)}` : ''} mm`).join(', ')
 }
@@ -407,7 +407,7 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
     const montage = s.montage ? montageNotes(s.montage) : []
     // Unfertiger Schritt: sagen, was fehlt. Ohne Bauteile keine Zeichnung und keine Animation (sie zeigten nur die alte Wand)
     const stand = v4 && !istVorwand ? staende.get(s.id) : 'fertig'
-    const ohneBild = stand !== 'fertig' && !teile.length
+    const ohneBild = (stand !== 'fertig' || s.ohneBauteile) && !teile.length
     const tplText = ohneBild && /\{n:/.test(tpl.text) ? '' : tpl.text // sonst stünde dort „0 Platten“
     return {
       id: s.id,

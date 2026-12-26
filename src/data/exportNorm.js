@@ -7,6 +7,7 @@
  * - schräge Quader: längste Kante zuerst, Richtung mit positiver Hauptkomponente
  * - schräg gesägte Platten: 16. Eintrag = Umriss [[a, b], …] entlang der ersten beiden Kanten, Dicke = dritte Kante
  * Reihenfolge und Anzahl der Körper bleiben, wie Revit sie liefert.
+ * Dazu die Namen: Revit setzt die Bauteilrolle vor den Produktnamen („Rohrschelle Rohrschelle DN 70“), hier bleibt das Produkt.
  */
 const dreh = (q, r) => { // Kanten in der Folge `r`; negative Hauptkomponente = Kante vom anderen Ende aus
   const o = q.slice(0, 3), achsen = [], mass = []
@@ -36,9 +37,18 @@ export function normPunkte(p) {
   return [...r.slice(s), ...r.slice(0, s)]
 }
 
+/** Nur vor Produktnamen kürzen: „Ständer 80x160“ bleibt, wie es ist */
+const normName = (name, rolle) => {
+  const rest = name && rolle && name.startsWith(`${rolle} `) ? name.slice(rolle.length + 1) : ''
+  return /^[A-ZÄÖÜ]/.test(rest) ? rest : name
+}
+
 /** Ändert den Export an Ort und Stelle und gibt ihn zurück; mehrfach aufrufbar */
 export function normExport(exp) {
+  const namenNeu = !exp.namenNormiert // ein zweiter Durchgang würde „Rohrschelle DN 70“ weiter kürzen
+  exp.namenNormiert = true
   for (const b of exp.bauteile || []) {
+    if (namenNeu) b.name = normName(b.name, b.rolle_name)
     const t = b.teile, hat = t && ((t.quader || []).length || (t.zyl || []).length)
     if (b.profil && b.profil.punkte) b.profil.punkte = normPunkte(b.profil.punkte)
     if (hat && t.quader) t.quader = t.quader.map(normQuader)

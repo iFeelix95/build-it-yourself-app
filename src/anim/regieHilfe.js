@@ -160,3 +160,27 @@ export function raender(b) {
   const l = b.lage, qs = (b.teile && b.teile.quader) || (l ? [[...l.ursprung, ...l.x, ...l.y, ...l.z, b.laenge, b.b, b.h]] : [])
   return qs.map((q) => [0, 1, 2].map((i) => { const k = [0, 1, 2].map((n) => q[3 + 3 * n + i] * q[12 + n]); return [q[i] + k.reduce((t, v) => t + Math.min(0, v), 0), q[i] + k.reduce((t, v) => t + Math.max(0, v), 0)] }))
 }
+
+/**
+ * Mineralwolle mit den Nischen für die Hohlwanddosen: wie ein Holz mit Kerben beschrieben, null ohne Dose im Feld.
+ * vorher = nur die Dosen, die beim Dämmen schon sitzen (Plattenseite); sonst alle. Platz = Dose plus 5 mm ringsum.
+ */
+export function wolleNischen(b, exp, vorher = false) {
+  const q = b.rolle === 'DGF' && b.teile && (b.teile.quader || []).length === 1 && b.teile.quader[0]
+  if (!q) return null
+  const lfd = (id) => (exp.schritte.find((s) => s.id === id) || {}).lfd ?? 0, e = [0, 1, 2].map((i) => q.slice(3 + 3 * i, 6 + 3 * i))
+  const kerben = exp.bauteile.filter((d) => d.rolle === 'ELD' && d.modul === b.modul && (!vorher || lfd(d.schritt) < lfd(b.schritt))).map((d) => {
+    const o = d.familie.orte[0], r = d.b / 2 + 5, z = o.slice(10, 13), k = [0, 1, 2].map((i) => {
+      const m = [0, 1, 2].reduce((s, j) => s + (o[1 + j] - q[j]) * e[i][j], 0), v = [0, 1, 2].reduce((s, j) => s + z[j] * e[i][j], 0)
+      return Math.abs(v) > 0.9 ? [m - (v > 0 ? d.laenge + 5 : 0), m + (v > 0 ? 0 : d.laenge + 5)] : [m - r, m + r]
+    })
+    return k.map(([a, c], i) => [Math.max(0, a), Math.min(q[12 + i], c)])
+  }).filter((k) => k.every(([a, c]) => c - a > 5)).map(([u, v, t]) => ({ u0: u[0], u1: u[1], v0: v[0], v1: v[1], w0: t[0], w1: t[1] }))
+  return kerben.length ? { ...b, teile: undefined, lage: { ursprung: q.slice(0, 3), x: e[0], y: e[1], z: e[2] }, laenge: q[12], b: q[13], h: q[14], kerben } : null
+}
+
+/** Quader mit Aussparungen (`kerben` = [{ u0, u1, v0, v1, w0, w1 }] in seinen eigenen Achsen, dürfen sich überlappen) als Quaderstücke [u0, u1, v0, v1, w0, w1] */
+export function kerbStuecke(b) {
+  const teile = (l, a, c, von, bis) => { const g = [...new Set([von, bis, ...l.flatMap((k) => [k[a], k[c]])])].filter((v) => v >= von && v <= bis).sort((p, q) => p - q); return g.slice(1).map((v, i) => [g[i], v, l.filter((k) => k[a] < v && k[c] > g[i])]) }
+  return teile(b.kerben, 'u0', 'u1', 0, b.laenge).flatMap(([u0, u1, l]) => (!l.length ? [[u0, u1, 0, b.b, 0, b.h]] : teile(l, 'v0', 'v1', 0, b.b).flatMap(([v0, v1, m]) => (!m.length ? [[u0, u1, v0, v1, 0, b.h]] : teile(m, 'w0', 'w1', 0, b.h).filter((q) => !q[2].length).map(([w0, w1]) => [u0, u1, v0, v1, w0, w1])))))
+}

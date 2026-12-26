@@ -15,8 +15,8 @@ export const STAND_TEXT = { fertig: 'Anleitung fertig', teilweise: 'In Arbeit', 
 
 /** Reihenfolge, in der die Lücken gefüllt werden (Felix, 26.12.2026) */
 export const PAKETE = [
-  { nr: 1, titel: 'Elektro und Installationsebene der Außenwände' },
-  { nr: 2, titel: 'Küche, Technikraum und Hausanschlüsse' },
+  { nr: 1, titel: 'Installationsebene der Außenwände und Kabel unter der Decke' },
+  { nr: 2, titel: 'Hausanschlüsse, Strangentlüftung und Heizung' },
   { nr: 3, titel: 'Decke von innen und Gipskarton der Außenwände' },
   { nr: 4, titel: 'Fußbodenheizung und Boden' },
   { nr: 5, titel: 'Oberflächen und Endmontage' },
@@ -25,16 +25,14 @@ export const PAKETE = [
 /** Was an unfertigen Schritten fehlt; `schritt` passt auf die Schritt-ID, der erste Treffer gilt */
 const GRUENDE = [
   { schritt: /^TG\.01$/, paket: 2, text: 'Hausanschlüsse für Wasser, Strom und Telekommunikation' },
-  { schritt: /^TG\.02$/, paket: 2, text: 'Zeichnung und Animation der Strangentlüftung, Leitungen für Küche und Technikraum' },
+  { schritt: /^TG\.02$/, paket: 2, text: 'Zeichnung und Animation der Strangentlüftung' },
   { schritt: /^TG\.03$/, paket: 2, text: 'Wärmepumpe, Speicher und Heizungsleitungen im Technikraum' },
   { schritt: /^W\d+\.08$/, paket: 1, text: 'Lattung vor den Außenwänden, Kabel und Dosen' },
-  { schritt: /^W\d+\.05$/, paket: 1, text: 'Kabel und Dosen in den Innenwänden' },
   { schritt: /^TG\.04$/, paket: 1, text: 'Kabel unter der Decke und Zählerschrank' },
   { schritt: /^TG\.05$/, paket: 1, text: 'Prüfliste und Fotos vor dem Schließen der Wände' },
   { schritt: /^DK\.0[1-3]$/, paket: 3, text: 'Dämmung, OSB und Dichtheitsprüfung der Decke' },
   { schritt: /^DK\.04$/, paket: 3, text: 'Lattung unter der Decke' },
   { schritt: /^DK\.05$/, paket: 3, text: 'Gipskarton der Decke' },
-  { schritt: /^W(1[4-9]|2\d)\.(09|11)$/, paket: 2, text: 'Gipskarton der übrigen Innenwände (ist ausgearbeitet und erscheint, sobald die Leitungen in der Wand sind)' },
   { schritt: /^W\d+\.11$/, paket: 3, text: 'Gipskartonplatten der Außenwände' },
   { schritt: /^TG\.06$/, paket: 5, text: 'Schalter, Leuchten, WC, Waschtisch, Dusche und Inbetriebnahme' },
 ]
@@ -72,6 +70,18 @@ const TITEL = {
 const HINWEIS_ALT = / Bisher ist nur das obere Stück der Strangentlüftung ausgearbeitet, der Rest folgt mit dem Pilot an der Wand zwischen Bad und Technik\./
 const PHASEN_TITEL = { 'Leitungen durch die Hülle und in Vorwänden': 'Hausanschlüsse, Entlüftung und Heizung' }
 
+/** Innenwand ohne Leitungen (W20): Der Schritt bleibt stehen, sagt aber, dass es nichts zu verlegen gibt. Erst, wenn andere Wände ihre Kabel haben. */
+function ohneLeitungen(exp) {
+  const l = (exp.schritte || []).filter((s) => s.vorlage === 'wand.leitungen'), belegt = new Set((exp.bauteile || []).map((b) => b.schritt))
+  if (!l.some((s) => belegt.has(s.id))) return
+  for (const s of l) {
+    if (belegt.has(s.id)) continue
+    s.ohneBauteile = true
+    s.titel = 'Keine Leitungen in dieser Wand'
+    s.vorlage = 'wand.ohne_leitungen'
+  }
+}
+
 /** Ändert den Export an Ort und Stelle und gibt ihn zurück; mehrfach aufrufbar */
 export function raeumeAblaufAuf(exp) {
   for (const s of exp.schritte || []) {
@@ -79,6 +89,7 @@ export function raeumeAblaufAuf(exp) {
     if (s.montage && s.montage.hinweis) s.montage.hinweis = s.montage.hinweis.replace(HINWEIS_ALT, '')
   }
   for (const p of exp.ablauf || []) if (PHASEN_TITEL[p.titel]) p.titel = PHASEN_TITEL[p.titel]
+  ohneLeitungen(exp)
   return exp
 }
 
@@ -96,7 +107,7 @@ export function schrittStaende(exp) {
     const bauteile = teile.has(s.id)
     const bild = wand || dach.has(s.id) || MODUL_SZENE.test(s.modul)
     // Reine Handlungen (z. B. AB.01 anzeichnen und bohren) brauchen keine Bauteile, Wandschritte immer
-    const fertig = anweisung && bild && (bauteile || !wand)
+    const fertig = !!s.ohneBauteile || (anweisung && bild && (bauteile || !wand))
     return [s.id, fertig ? 'fertig' : anweisung || bauteile ? 'teilweise' : 'offen']
   }))
   cache.set(exp, out)

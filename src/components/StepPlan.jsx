@@ -87,7 +87,7 @@ export default function StepPlan({ source, stepId, Zoom, label, typ = 'wand' }) 
       <div className="sp-info" ref={infoRef}>
         {plan.leer && (
           <p className="sp-leer">
-            Für diesen Schritt gibt es im Revit-Modell noch keine Bauteile, darum keine Zuschnitte. Die Zeichnung zeigt den Stand davor.
+            {source.exp.bauteile.some((b) => b.schritt === stepId) ? 'Alle Maße und Zuschnitte dieses Schritts stehen in den Zeichnungen oben.' : 'Für diesen Schritt gibt es im Revit-Modell noch keine Bauteile, darum keine Zuschnitte. Die Zeichnung zeigt den Stand davor.'}
           </p>
         )}
 

@@ -195,6 +195,50 @@ export const catalog = {
   FT: { name: 'Schnellbauschraube 3,9×45 Grobgewinde', preis: 0.016, richtpreis: true },
   FU: { name: 'Übergang d 16 auf Gewinde 1/2″', preis: 9.0, richtpreis: true },
   FV: { name: 'Übergangswinkel d 16 auf Gewinde 1/2″', preis: 12.0, richtpreis: true },
+  // Elektro in den Wänden
+  FW: { name: 'Mantelleitung NYM-J 5×1,5', preis: 1.2, einheit: 'lfm', richtpreis: true },
+  FX: { name: 'Mantelleitung NYM-J 3×1,5', preis: 0.75, einheit: 'lfm', richtpreis: true },
+  FY: { name: 'Kabelschelle 8–12 mm mit Schraube 3,5×25', preis: 0.35, richtpreis: true },
+  FZ: { name: 'Gerätedose für Hohlwand, tief', preis: 1.6, richtpreis: true },
+  GA: { name: 'Mantelleitung NYM-J 5×2,5', preis: 1.9, einheit: 'lfm', richtpreis: true },
+  GB: { name: 'Netzwerkkabel Cat 7', preis: 1.0, einheit: 'lfm', richtpreis: true },
+  // Wasseranschluss Küche (Modul KW)
+  GC: { name: 'Montageblech 62,5 × 12 cm, 2 mm, gelocht', preis: 12, richtpreis: true },
+  GD: { name: 'Wandwinkel d 16 mit Gewinde 1/2″', preis: 14, richtpreis: true },
+  GE: { name: 'Baustopfen 1/2″', preis: 0.6, richtpreis: true },
+  GF: { name: 'Dämmschlauch 9 mm blau (kalt)', preis: 1.5, einheit: 'lfm', richtpreis: true },
+  GG: { name: 'Dämmschlauch 9 mm rot (warm)', preis: 1.5, einheit: 'lfm', richtpreis: true },
+  GH: { name: 'Winkelschraube 5×50', preis: 0.1, richtpreis: true },
+  GJ: { name: 'Bohrschraube 4,8×16', preis: 0.06, richtpreis: true },
+  // Technikraum (Modul TE)
+  GK: { name: 'Latte 40×60', preis: 1.6, einheit: 'lfm', richtpreis: true },
+  GL: { name: 'Montageplatte OSB 22 mm, 75 × 130 cm', preis: 14, richtpreis: true },
+  GM: { name: 'Frostsicherer Außenhahn für die Wand', preis: 95, richtpreis: true },
+  GN: { name: 'Luftdichte Manschette für den Außenhahn', preis: 9, richtpreis: true },
+  GO: { name: 'Mehrschichtrohr d 25', preis: 5.5, einheit: 'lfm', richtpreis: true },
+  GP: { name: 'Pressbogen d 25, 90°', preis: 14, richtpreis: true },
+  GQ: { name: 'T-Stück d 25/20/25', preis: 19, richtpreis: true },
+  GR: { name: 'T-Stück d 25/16/25', preis: 19, richtpreis: true },
+  GS: { name: 'T-Stück d 20/20/16', preis: 15, richtpreis: true },
+  GT: { name: 'T-Stück d 16', preis: 13, richtpreis: true },
+  GU: { name: 'Absperrhahn d 16', preis: 28, richtpreis: true },
+  GV: { name: 'Absperrhahn d 20', preis: 32, richtpreis: true },
+  GW: { name: 'Absperrhahn d 25', preis: 40, richtpreis: true },
+  GX: { name: 'Übergang d 25 mit Überwurfmutter', preis: 13, richtpreis: true },
+  GY: { name: 'Verschlusskappe d 25', preis: 8, richtpreis: true },
+  GZ: { name: 'Pressbogen 15 mm für den Außenhahn', preis: 6, richtpreis: true },
+  HA: { name: 'Übergang d 16 auf 15 mm', preis: 9, richtpreis: true },
+  HB: { name: 'Rohrschelle d 16 mit langer Schraube', preis: 2.2, richtpreis: true },
+  HC: { name: 'Rohrschelle d 25 mit langer Schraube', preis: 2.6, richtpreis: true },
+  HD: { name: 'Dämmschlauch blau für Rohr d 25', preis: 1.8, einheit: 'lfm', richtpreis: true },
+  HE: { name: 'Wasserzähler (setzt der Wasserversorger)', preis: 0, richtpreis: true },
+  HF: { name: 'Geräteventil für die Waschmaschine', preis: 18, richtpreis: true },
+  HG: { name: 'Geruchsverschluss für die Waschmaschine', preis: 24, richtpreis: true },
+  HH: { name: 'Ablauftrichter mit Geruchsverschluss', preis: 32, richtpreis: true },
+  HJ: { name: 'Abzweig DN 50/50', preis: 7, richtpreis: true },
+  HK: { name: 'Abzweig DN 70/50', preis: 9, richtpreis: true },
+  HL: { name: 'Reduktion DN 50/40', preis: 4, richtpreis: true },
+  HM: { name: 'Rohrschelle DN 50 mit langer Schraube', preis: 3, richtpreis: true },
   EP: { name: 'Türblatt mit Beschlag (in der Haustür)', preis: 0, richtpreis: true },
   EQ: { name: 'Winkel 105 mit 2 Schrauben und Betonschraube', preis: 3.2, richtpreis: true },
   EO: { name: 'Brett 30/100 für die Hausecke', preis: 2, einheit: 'lfm', richtpreis: true },
@@ -235,6 +279,10 @@ export function formatMaterial(code) {
     case 'UDB': return 'Unterdeckbahn diffusionsoffen'
     case 'WRB': return `Windrispenband ${m} mm`
     case 'GKB': case 'GKBI': return `Gipskarton ${code.split('-')[0]} ${typ.replace('.', ',')} mm`
+    case 'NYM': return `NYM-J ${code.split('-').pop().replace('x', ' × ').replace('.', ',')} mm²`
+    case 'CAT': return 'Cat 7, geschirmt, halogenfrei'
+    case 'KSL': return `Kunststoff halogenfrei, für Kabel ${typ} bis ${mass} mm`
+    case 'DOS': return `Loch ${mass} mm, ${code.split('-')[3]} mm tief`
     case 'ISO': return `Dämmschlauch ${mass} mm für Rohr d ${typ}, ${code.endsWith('ROT') ? 'rot' : 'blau'}`
     case 'FF': return `FlowFit ${{ T: 'T-Stück', K: 'Kupplung', KAP: 'Verschlusskappe', WW: 'Anschlusswinkel' }[typ] || typ} d ${code.split('-').slice(2).filter((q) => /^\d/.test(q)).join('/')}${typ === 'WW' ? ' · Rp 1/2' : ''}`
     case 'MSC': return `Montageschiene ${typ}/21, verzinkt`

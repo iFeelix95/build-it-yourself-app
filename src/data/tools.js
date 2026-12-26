@@ -38,6 +38,10 @@ export const WERKZEUGE = {
   pressmaschine:   { name: 'Pressmaschine mit passenden Backen (Miete)', zweck: 'Pressverbinder am Trinkwasserrohr verpressen.', icon: svg('pipeline') },
   pruefpumpe:      { name: 'Druckprüfpumpe mit Manometer', zweck: 'Dichtheitsprüfung der Trinkwasserleitung (Installateur, mit Protokoll).', icon: svg('gauge') },
   lochsaege_gk:    { name: 'Bohrmaschine mit Lochsäge', zweck: 'Runde Ausschnitte für Anschlüsse und Befestigungsbolzen in den Gipskarton bohren.', icon: svg('hammer-drill') },
+  multischneider:  { name: 'Multischneider (oszillierende Säge)', zweck: 'Kerben für Kabel genau und flach einsägen.', icon: svg('cut') },
+  stechbeitel:     { name: 'Stechbeitel und Hammer', zweck: 'Holz zwischen zwei Sägeschnitten sauber herausschlagen.', icon: svg('hammer') },
+  schraubendreher: { name: 'Kreuzschraubendreher', zweck: 'Krallen der Hohlwanddosen von Hand festziehen.', icon: svg('tool') },
+  seitenschneider: { name: 'Seitenschneider', zweck: 'Kabel gerade abschneiden.', icon: svg('scissors') },
   stichsaege:      { name: 'Stichsäge / Gipskartonsäge', zweck: 'Rechteckigen Ausschnitt für die Betätigungsplatte schneiden.', icon: svg('cut') },
   silikon:         { name: 'Silikon (sanitär) + Kartuschenpistole', zweck: 'Fuge zwischen Keramik und Wand abdichten.', icon: svg('droplet') },
 }
@@ -54,7 +58,7 @@ const NACH_VORLAGE = {
   'wand.daemmung':          ['lochsaege', 'einblas', 'psa'],
   'wand.schliessen':        ['plattenheber', 'cutter', 'akkuschrauber', 'spachtel', 'leiter'],
   'wand.beplankung_innen':         ['kreidschnur', 'massband', 'handkreissaege', 'leiter'],
-  'wand.leitungen':         ['akkuschrauber', 'massband', 'leiter'],
+  'wand.leitungen':         ['multischneider', 'stechbeitel', 'akkuschrauber', 'massband', 'seitenschneider', 'leiter'],
   'wand.daemmung_klemmfilz': ['cutter', 'massband', 'psa'],
   'wand.osb_innen':         ['kreidschnur', 'massband', 'handkreissaege', 'nagler', 'leiter'],
   'wand.gk_seite1':         ['plattenheber', 'cutter', 'akkuschrauber', 'leiter'],
@@ -85,6 +89,7 @@ export function toolsForStep(vorlage, teile = []) {
     else add('akkuschrauber')
   }
   if (teile.some((b) => b.bauteilart === 'Zugverankerung')) add('bohrhammer')
+  if (teile.some((b) => b.rolle === 'ELD')) { add('lochsaege_gk'); add('schraubendreher') }
   // Platten ohne Befestigungsmittel im Modell: befestigt werden sie trotzdem
   if (teile.some((b) => b.bauteilart === 'Beplankung') && !vm.length) add('akkuschrauber')
   return out
@@ -113,6 +118,10 @@ const TEXT_ZU_ID = [
   [/klammergerät|tacker|nagler/i, 'nagler'],
   [/cutter/i, 'cutter'],
   [/handschuhe/i, 'psa'],
+  [/multischneider/i, 'multischneider'],
+  [/stechbeitel/i, 'stechbeitel'],
+  [/seitenschneider/i, 'seitenschneider'],
+  [/lochsäge 68/i, 'lochsaege_gk'],
 ]
 const ICON_TEXT = [[/leiter|gerüst|aufzug/i, 'ladder'], [/säge|schere|schleifer|messer/i, 'cut'], [/schnur|lehre|maß|kreide|bleistift|winkel/i, 'pencil-ruler'], [/hammer|schlagholz/i, 'hammer']]
 const EXTRA = new Map()
