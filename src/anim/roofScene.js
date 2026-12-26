@@ -317,6 +317,14 @@ export function createRoofScene(container, hooks = {}, source) {
       if (!byKey.has(key)) byKey.set(key, { mat, lfd, modul: b.modul, an, echt: true, list: [] })
       byKey.get(key).list.push(pg.geo)
     }
+    // An der offenen Außenwand zeigen Klebeband und Nagelreihen, wo die Ständer stehen
+    if (modulId === 'KW') for (const b of exp.bauteile) {
+      if (b.modul !== 'W4' || !/^(KLF|OSN)$/.test(b.rolle) || !b.teile) continue
+      const pg = partsGeometry(b, false)
+      if (!pg) continue
+      if (b.rolle === 'KLF') pg.geo.translate(1.5 * MM, 0, 0) // das Band wird gedrückt, das Montageblech liegt darüber
+      byKey.set(b.id, { mat: metallMat(b), lfd: lfdOf.get(b.schritt) ?? 0, modul: b.modul, echt: true, list: [pg.geo] })
+    }
     if (ausbau) {
       const seiteVon = (id) => { const m = exp.module.find((q) => q.id === id); return m && m.aussen ? `Seite ${m.aussen}` : id } // Fassade läuft über mehrere Wände
       // schon verlegte Leitungen; was ein Schritt bewegt (Entlüftungsrohr hochschieben), zeigt ab da das Drehbuch

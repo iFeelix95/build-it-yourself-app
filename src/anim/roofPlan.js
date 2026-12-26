@@ -41,7 +41,7 @@ export function dachSchritte(exp) {
 }
 
 /** Ausbau-Module, die in einem Raum statt am ganzen Haus gezeigt werden (modulRegie.js, modulPlaene.js) */
-export const MODUL_SZENE = /^(AB|TW|DU|VO)$/
+export const MODUL_SZENE = /^(AB|TW|KW|DU|VO)$/
 export const modulSchritte = (exp, modul) => (exp.schritte || []).filter((s) => s.modul === modul).sort((a, b) => a.nr - b.nr)
 
 /** Ecken eines `lage`-Quaders (mm, Welt) */
