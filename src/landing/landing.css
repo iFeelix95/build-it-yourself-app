@@ -174,6 +174,20 @@ html:has(.sl) { scroll-behavior: smooth; }
 .sl-straps li::before { content: ''; display: inline-block; width: 6px; height: 6px; background: var(--amber); margin-right: 10px; vertical-align: 1px; }
 .sl-scrollhint { position: absolute; left: 50%; top: 88px; transform: translateX(-50%); opacity: calc(0.6 - var(--p) * 3); display: none; }
 
+/* Trailer: 16:9, immer ganz sichtbar (Breite richtet sich auch nach der Fensterhöhe) */
+.sl-trailer { padding: clamp(84px, 11vh, 120px) 0 clamp(56px, 9vh, 100px); }
+.sl-trailer .sl-wrap { max-width: min(1240px, calc((100svh - 260px) * 16 / 9 + 2 * var(--pad))); }
+.sl-trailer .sl-h2 { font-size: min(clamp(1.9rem, 6.4vw, 5.6rem), 9svh); }
+.sl-film { position: relative; aspect-ratio: 16 / 9; margin-top: clamp(24px, 4vh, 40px); border-radius: 4px; overflow: hidden; background: #000; }
+.sl-film video { display: block; width: 100%; height: 100%; }
+.sl-film-play { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; padding: 0; border: 0; background: rgba(19, 13, 8, 0.18); cursor: pointer; transition: background-color 0.3s var(--ease); }
+.sl-film-play:hover { background: rgba(19, 13, 8, 0.04); }
+.sl-film-play:focus-visible { outline: 3px solid var(--amber-soft); outline-offset: -3px; }
+.sl-film-knopf { display: grid; place-items: center; width: clamp(68px, 9vw, 108px); aspect-ratio: 1; border-radius: 50%; background: var(--amber); transition: transform 0.3s var(--ease); }
+.sl-film-play:hover .sl-film-knopf { transform: scale(1.06); }
+.sl-film-knopf svg { width: 52%; fill: #1c130c; }
+.sl-trailer-note { margin: 14px 0 0; color: var(--muted-dark); font-size: 10px; line-height: 1.7; }
+
 /* 2 Rahmen: Bild öffnet sich aus dem kleinen Ausschnitt */
 .sl-frame-img {
   position: absolute;
@@ -339,6 +353,8 @@ html:has(.sl) { scroll-behavior: smooth; }
 
 /* ── Tablet / Handy ── */
 @media (max-width: 900px) {
+  .sl-trailer .sl-wrap { max-width: none; }
+  .sl-film { margin-inline: calc(-1 * var(--pad)); border-radius: 0; }
   .sl-nav nav { display: none; }
   .sl-nav .sl-btn--small { margin-left: auto; }
   .sl-log-grid { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-content: start; padding-top: 76px; gap: 16px; }
