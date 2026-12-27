@@ -10,6 +10,7 @@ import { BLATT_DECKE } from './deckePlaene.js'
 import { BLATT_FUSSBODEN } from './fussbodenPlaene.js'
 import { BLATT_KUECHE } from './kuechePlaene.js'
 import { BLATT_DRAUSSEN } from './draussenPlaene.js'
+import { BLATT_TERRASSE } from './terrassePlaene.js'
 import { BLATT_LUKE } from './lukePlaene.js'
 import { BLATT_TECHNIK } from './technikPlaene.js'
 import { BLATT_TRINKWASSER } from './trinkwasserPlaene.js'
@@ -187,4 +188,4 @@ function waschtischBlatt(plan, exp) {
   return blatt(o, B.h, plan.step, B.tabs)
 }
 
-export const BLATT_MODUL = { ...BLATT_TRINKWASSER, ...BLATT_DECKE, ...BLATT_LUKE, ...BLATT_DRAUSSEN, ...BLATT_ZAEHLER, ...BLATT_KUECHE, ...BLATT_TECHNIK, ...BLATT_VORWAND, ...BLATT_FUSSBODEN, 'AB.01': anzeichnenBlatt, 'AB.02': strangBlatt, 'AB.03': waschtischBlatt }
+export const BLATT_MODUL = { ...BLATT_TRINKWASSER, ...BLATT_DECKE, ...BLATT_LUKE, ...BLATT_DRAUSSEN, ...BLATT_TERRASSE, ...BLATT_ZAEHLER, ...BLATT_KUECHE, ...BLATT_TECHNIK, ...BLATT_VORWAND, ...BLATT_FUSSBODEN, 'AB.01': anzeichnenBlatt, 'AB.02': strangBlatt, 'AB.03': waschtischBlatt }

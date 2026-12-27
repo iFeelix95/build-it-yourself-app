@@ -294,7 +294,7 @@ export function createRoofScene(container, hooks = {}, source) {
     const byKey = new Map(), gebohrt = []
     for (const b of exp.bauteile) {
       if (!/^W\d+$/.test(b.modul) || !b.lage || b.bauteilart === 'Verbindungsmittel' || b.bauteilart === 'Zugverankerung' || b.rolle === 'GKP' || eigen.has(b.schritt)) continue // Gipskarton zeichnet gipskarton(), mit Löchern
-      if (modulId && ((/^(TW|DK|ZP|DR)$/.test(modulId) ? /^(Hilfsmittel|Dämmung)$/ : /^(Hilfsmittel|Ständer|Sturz\/Riegel|Dämmung)$/).test(b.bauteilart) || /^KL[FR]$/.test(b.rolle))) continue // steckt hinter dem Gipskarton, Stützen und Unterleghölzer sind längst weg
+      if (modulId && ((/^(TW|DK|ZP|DR|DT)$/.test(modulId) ? /^(Hilfsmittel|Dämmung)$/ : /^(Hilfsmittel|Ständer|Sturz\/Riegel|Dämmung)$/).test(b.bauteilart) || /^KL[FR]$/.test(b.rolle))) continue // steckt hinter dem Gipskarton, Stützen und Unterleghölzer sind längst weg
       const l0 = modulLoecher.find((q) => q.stab === b)
       if (l0) { gebohrt.push(b); continue }
       const wolle = modulId && b.bauteilart === 'Dämmung' // behält ihre Farbe, sonst sind die Ständer nicht zu erkennen

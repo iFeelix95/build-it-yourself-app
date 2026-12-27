@@ -19,6 +19,7 @@ import { DREHBUCH2 } from './dachRegie2.js'
 import { DREHBUCH_BODEN } from './bodenRegie.js'
 import { DREHBUCH_HUELLE } from './huelleRegie.js'
 import { DREHBUCH_DRAUSSEN } from './draussenRegie.js'
+import { DREHBUCH_TERRASSE } from './terrasseRegie.js'
 
 export { geruestSeite }
 
@@ -298,7 +299,7 @@ function deckenplatten(step, teile, h, alle) {
   ] }
 }
 
-const DREHBUCH = { 'DE.01': geruest, 'DE.03': deckenbalken, 'DE.04': deckenplatten, ...DREHBUCH2, ...DREHBUCH_BODEN, ...DREHBUCH_HUELLE, ...DREHBUCH_DRAUSSEN }
+const DREHBUCH = { 'DE.01': geruest, 'DE.03': deckenbalken, 'DE.04': deckenplatten, ...DREHBUCH2, ...DREHBUCH_BODEN, ...DREHBUCH_HUELLE, ...DREHBUCH_DRAUSSEN, ...DREHBUCH_TERRASSE }
 
 /** @returns {{kapitel: object[]}|null} */
 export function regie(step, teile, haus, alle = teile, exp = null) {

@@ -87,7 +87,7 @@ const ROLLE_OBERFLAECHE = {
   FLP: 'alu', FLV: 'verzinkt', FEV: 'edelstahl', FSS: 'edelstahl',
 }
 const MATERIAL_OBERFLAECHE = [[/^GKBI/, 'gipsbad'], [/^SCH-GK/, 'schwarz'], [/^ISO-.*-ROT$/, 'isorot'], [/^ISO-.*-BLAU$/, 'isoblau'], [/^FF-(WW|UEB|UEW|UE)-|^MAP-/, 'messing']]
-export const oberflaeche = (b) => OBERFLAECHE[(b.rolle === 'DRG' && /^TST/.test(b.material) && 'alu') || (b.rolle === 'DRH' && /^LEU/.test(b.material) && 'edelstahl') || (b.rolle === 'ZPI' && /-REIHEN$/.test(b.familie && b.familie.orte ? b.familie.orte[0][0] : '') && 'kunststoff') || (MATERIAL_OBERFLAECHE.find(([r]) => r.test(b.material || '')) || [])[1] || ROLLE_OBERFLAECHE[b.rolle] || 'verzinkt']
+export const oberflaeche = (b) => OBERFLAECHE[(b.rolle === 'DRG' && /^TST/.test(b.material) && 'alu') || (/^DR[HG]$/.test(b.rolle) && /^STD/.test(b.material) && 'weiss') || (b.rolle === 'DRS' && /^STD/.test(b.material) && 'klebeband') || (b.rolle === 'DRH' && /^LEU/.test(b.material) && 'edelstahl') || (b.rolle === 'ZPI' && /-REIHEN$/.test(b.familie && b.familie.orte ? b.familie.orte[0][0] : '') && 'kunststoff') || (MATERIAL_OBERFLAECHE.find(([r]) => r.test(b.material || '')) || [])[1] || ROLLE_OBERFLAECHE[b.rolle] || 'verzinkt']
 
 /** Revit-Material einzelner Körper einer Familie (Geberit-Elemente: Rahmen, Spülkasten, Rohre, Schrauben) */
 const KOERPER_FARBE = { 'HSB Duofix blau': 'duofix', 'HSB Kunststoff grau': 'grau', 'HSB Kunststoff weiß': 'weiss', 'HSB Kunststoff schwarz': 'kunststoff', 'HSB Stahl verzinkt': 'verzinkt', 'HSB Messing': 'messing', 'HSB Kunststoff orange': 'dose', 'HSB Alu': 'alu', 'HSB Dämmschlauch blau': 'isoblau', 'HSB Dämmschlauch rot': 'isorot' }

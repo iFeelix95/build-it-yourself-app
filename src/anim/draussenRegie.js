@@ -1,6 +1,8 @@
 /**
  * Drehbuch Leuchte und Klingel am Eingang (Modul DR, hsb_draussen.py). DR.01 Löcher und Kabel und DR.02 Montagebretter spielen in der
  * Haus-Szene zwischen Haustür und Fassade, DR.03 (innen abkleben) und DR.04 (Geräte) in der eigenen Szene. Alle Maße aus den Bauteilen, Revit-mm.
+ * Die Terrasse (Modul DT, terrasseRegie.js) liegt genau gegenüber: Um 180 Grad gedreht ist auch dort die Tür links und die Fassade zeigt nach +y.
+ * draussen(exp, 'DT') liefert deshalb gedrehte Maße, zurueck() dreht das fertige Drehbuch wieder an seinen Platz.
  */
 import { cm } from './stepPlan.js'
 import { raender } from './regieHilfe.js'
@@ -9,43 +11,62 @@ import { kabelWeg } from './elektroRegie.js'
 import { bogen } from './bauBild.js'
 
 export const ROH = -15
-const fertig = new WeakMap()
-const huelle = (b) => { const h = raender(b); return [0, 1, 2].map((i) => [Math.min(...h.map((c) => c[i][0])), Math.max(...h.map((c) => c[i][1]))]) }
-const plus = (a, b, f = 1) => a.map((v, i) => v + b[i] * f)
+/** Drehung um die Hochachse, für Punkte und Richtungen; doppelt angewendet hebt sie sich auf */
+export const gedreht = ([x, y, z]) => [-x, -y, z]
+const gleich = (p) => p
+const huelle = (b, R = gleich) => { const h = raender(b), e = [0, 1].map((n) => R([0, 1, 2].map((i) => (n ? Math.max(...h.map((c) => c[i][1])) : Math.min(...h.map((c) => c[i][0])))))); return [0, 1, 2].map((i) => [Math.min(e[0][i], e[1][i]), Math.max(e[0][i], e[1][i])]) }
+export const plus = (a, b, f = 1) => a.map((v, i) => v + b[i] * f)
+const NAMEN = { DR: ['Klingel', 'Leuchte'], DT: ['Steckdose', 'Leuchte'] }, WAENDE = { DR: ['W1', 'W2'], DT: ['W3', 'W5'] }
 
 /** Einbaupunkte einer Schraubengruppe */
 export const punkte = (b) => b.familie.orte.map((o) => o.slice(1, 4))
-/** Alles zum Eingang oder null ohne Teile im Export; g = [Klingel, Leuchte] von unten nach oben */
-export function draussen(exp) {
-  if (!fertig.has(exp)) fertig.set(exp, lesen(exp))
-  return fertig.get(exp)
+const fertig = { DR: new WeakMap(), DT: new WeakMap() }
+/** Alles zum Eingang (DR) oder zur Terrasse (DT) oder null ohne Teile im Export; g = von unten nach oben */
+export function draussen(exp, modul = 'DR') {
+  if (!fertig[modul].has(exp)) fertig[modul].set(exp, lesen(exp, modul))
+  return fertig[modul].get(exp)
 }
-function lesen(exp) {
-  const zVon = (b) => { const h = huelle(b)[2]; return (h[0] + h[1]) / 2 }
-  const art = (r) => exp.bauteile.filter((b) => b.rolle === r).sort((p, q) => zVon(p) - zVon(q)), kabel = art('DRK')
+function lesen(exp, modul) {
+  const R = modul === 'DT' ? gedreht : gleich, H = (b) => huelle(b, R), zVon = (b) => { const h = H(b)[2]; return (h[0] + h[1]) / 2 }
+  const art = (r) => exp.bauteile.filter((b) => b.rolle === r && b.modul === modul).sort((p, q) => zVon(p) - zVon(q)), kabel = art('DRK')
   if (kabel.length !== 2) return null
-  const grenze = (zVon(kabel[0]) + zVon(kabel[1])) / 2 + 60
+  const grenze = (zVon(kabel[0]) + zVon(kabel[1])) / 2 + 60, erster = (b) => R(punkte(b)[0])[0]
   const g = kabel.map((k, i) => {
-    const hier = (r) => art(r).filter((b) => zVon(b) > grenze === !!i), bretter = hier('DRB').map((b) => ({ b, h: huelle(b) })), latten = hier('DRL').map((b) => ({ b, h: huelle(b) })).sort((p, q) => q.h[0][0] - p.h[0][0])
-    const w = kabelWeg(k, exp).p, [a, e] = [w[0], w[w.length - 1]], bei = (y) => a[2] + ((e[2] - a[2]) * (y - a[1])) / (e[1] - a[1])
-    const lv = hier('DRV').sort((p, q) => punkte(q)[0][0] - punkte(p)[0][0])
-    return { name: i ? 'Leuchte' : 'Klingel', k, bei, x: a[0], ende: a, stummel: e[1], innen: huelle(hier('DRI')[0])[1][1], ma: hier('DRA')[0], mi: hier('DRI')[0], latten, lv, bretter, bv: hier('DRX'), halter: hier('DRH')[0], gehaeuse: hier('DRG')[0], licht: hier('DRS')[0], sensor: hier('DRM')[0], schrauben: hier('DRU')[0], brett: [[bretter[0].h[0][0], bretter[0].h[0][1]], [bretter[0].h[1][0], bretter[0].h[1][1]], [bretter[0].h[2][0], bretter[bretter.length - 1].h[2][1]]], kabelInnen: exp.bauteile.find((b) => b.rolle === 'ELK' && b.familie.orte[0][0].endsWith(`-AWN-${(k.familie.orte[0][0].match(/K\d+$/) || [])[0]}`)), nr: (k.familie.orte[0][0].match(/K\d+$/) || [])[0] }
+    const hier = (r) => art(r).filter((b) => zVon(b) > grenze === !!i), bretter = hier('DRB').map((b) => ({ b, h: H(b) })), latten = hier('DRL').map((b) => ({ b, h: H(b) })).sort((p, q) => q.h[0][0] - p.h[0][0])
+    const w = kabelWeg(k, exp).p.map(R), [a, e] = [w[0], w[w.length - 1]], bei = (y) => a[2] + ((e[2] - a[2]) * (y - a[1])) / (e[1] - a[1]), nr = (k.familie.orte[0][0].match(/K\d+$/) || [])[0]
+    return {
+      name: NAMEN[modul][i], k, nr, bei, x: a[0], ende: a, stummel: e[1], innen: H(hier('DRI')[0])[1][1], ma: hier('DRA')[0], mi: hier('DRI')[0], latten, lv: hier('DRV').sort((p, q) => erster(q) - erster(p)), bretter, bv: hier('DRX'),
+      halter: hier('DRH')[0], gehaeuse: hier('DRG')[0], licht: hier('DRS')[0], sensor: hier('DRM')[0], schrauben: hier('DRU')[0], brett: [bretter[0].h[0], bretter[0].h[1], [bretter[0].h[2][0], bretter[bretter.length - 1].h[2][1]]],
+      kabelInnen: exp.bauteile.find((b) => b.rolle === 'ELK' && new RegExp(`-AW[NOSW]-${nr}$`).test(b.familie.orte[0][0])),
+    }
   })
-  const x = g[0].x, hf = g[0].brett[1][0] - 30
-  return { g, klingel: g[0], leuchte: g[1], stummel: g[0].stummel, x, tuer: g[0].brett[0][1] + 4, hf, vorn: g[0].brett[1][1] }
+  const x = g[0].x, vorn = g[0].brett[1][1], hf = g[0].brett[1][0] - 30
+  /** senkrechte Fassadenlatten derselben Seite, von der Tür weg sortiert */
+  const lattung = exp.bauteile.filter((b) => b.rolle === 'FLA').map((b) => ({ b, h: H(b) })).filter(({ h }) => h[1][0] > hf - 5 && h[1][1] < hf + 40).sort((p, q) => q.h[0][1] - p.h[0][1])
+  const tuer = modul === 'DR' ? g[0].brett[0][1] + 4 : Math.min(...lattung.map((q) => q.h[0][1]).filter((v) => v > x + 300))
+  return { modul, R, H, waende: WAENDE[modul], g, klingel: g[0], steckdose: g[0], leuchte: g[1], stummel: g[0].stummel, x, tuer, fenster: g[1].brett[0][0] - 4, lattung, hf, vorn }
+}
+/** Drehbuch aus gedrehten Maßen an seinen Platz drehen: Kameras, Linien, Maße, Fahnen und Bewegungen */
+export function zurueck(kapitel) {
+  const kam = (k) => k && { ...k, pos: gedreht(k.pos), ziel: gedreht(k.ziel), ...(k.hochkant ? { hochkant: kam(k.hochkant) } : {}) }
+  const punkt = (o, ...n) => { const q = { ...o }; for (const i of n) if (q[i]) q[i] = gedreht(q[i]); return q }
+  return kapitel.map((k) => ({
+    ...k, kamera: kam(k.kamera), ...(k.schnur ? { schnur: k.schnur.map((q) => punkt(q, 'a', 'b')) } : {}), ...(k.masse ? { masse: k.masse.map((q) => punkt(q, 'a', 'b')) } : {}), ...(k.fahnen ? { fahnen: k.fahnen.map((q) => punkt(q, 'an')) } : {}),
+    ...(k.bewegungen ? { bewegungen: k.bewegungen.map((q) => ({ ...punkt(q, 'von'), ...(q.stationen ? { stationen: q.stationen.map((c) => punkt(c, 'lage')) } : {}) })) } : {}),
+  }))
 }
 
 const KABEL = '#8b8f92'
 /** Kabelende, das außen herunterhängt, bzw. aufgerollter Rest innen (Hilfslinien, der Rest des Kabels ist noch nicht verlegt) */
-const linie = (p, farbe, breit, ab = 0) => p.slice(1).map((q, i) => ({ a: p[i], b: q, breit, rund: true, farbe, ab }))
-const schwanz = (o, y, ab, dick) => linie(bogen([[0, 0, 0], [0, 80, -4], [0, 84, -200]], 55).map((q) => plus([o[0], y, o[2]], q)), KABEL, dick, ab)
+export const linie = (p, farbe, breit, ab = 0) => p.slice(1).map((q, i) => ({ a: p[i], b: q, breit, rund: true, farbe, ab }))
+export const schwanz = (o, y, ab, dick) => linie(bogen([[0, 0, 0], [0, 80, -4], [0, 84, -200]], 55).map((q) => plus([o[0], y, o[2]], q)), KABEL, dick, ab)
 /** Beim Auffädeln steht das Ende gerade ab und fällt erst danach herunter: gerade bis Sekunde `bis`, dann hängend */
-const gerade = (o, bis, dick) => [{ a: o, b: plus(o, [0, 270, -14]), breit: dick, rund: true, farbe: KABEL, ab: 0, bis }]
-const rolle = (o, r, ab, dick, v = -1) => { const m = plus(o, [0, v * 90, 0]), w = (i) => (i / 24) * Math.PI * 2; return [...linie([o, plus(o, [0, v * 60, -12]), plus(m, [0, 0, -30])], KABEL, dick, ab), ...[0, 1, 2].flatMap((n) => linie(Array.from({ length: 25 }, (_, i) => plus(m, [r * Math.sin(w(i)), n * v * 9, -30 - r + r * Math.cos(w(i))])), KABEL, dick, ab))] }
+export const gerade = (o, bis, dick) => [{ a: o, b: plus(o, [0, 270, -14]), breit: dick, rund: true, farbe: KABEL, ab: 0, bis }]
+export const rolle = (o, r, ab, dick, v = -1) => { const m = plus(o, [0, v * 90, 0]), w = (i) => (i / 24) * Math.PI * 2; return [...linie([o, plus(o, [0, v * 60, -12]), plus(m, [0, 0, -30])], KABEL, dick, ab), ...[0, 1, 2].flatMap((n) => linie(Array.from({ length: 25 }, (_, i) => plus(m, [r * Math.sin(w(i)), n * v * 9, -30 - r + r * Math.cos(w(i))])), KABEL, dick, ab))] }
 /** gefülltes Bohrloch aus dunklen Streifen */
-const scheibe = ([x, y, z], d, ab, vor = 0, n = 7) => Array.from({ length: n }, (_, i) => { const h = ((i + 0.5) / n - 0.5) * d, w = Math.sqrt(d * d / 4 - h * h); return { a: [x - w, y + vor, z + h], b: [x + w, y + vor, z + h], breit: d / n + 1, dunkel: true, ab } })
-const ueber = (z) => cm(z - ROH), bohr = (z) => cm(Math.round((z - ROH) / 5) * 5)
-const OHNE = { ohne: ['Süd', 'West', 'Nord', 'Ost'] } // Gerüst weglassen
+export const scheibe = ([x, y, z], d, ab, vor = 0, n = 7) => Array.from({ length: n }, (_, i) => { const h = ((i + 0.5) / n - 0.5) * d, w = Math.sqrt(d * d / 4 - h * h); return { a: [x - w, y + vor, z + h], b: [x + w, y + vor, z + h], breit: d / n + 1, dunkel: true, ab } })
+export const ueber = (z) => cm(z - ROH), bohr = (z) => cm(Math.round((z - ROH) / 5) * 5)
+export const OHNE = { ohne: ['Süd', 'West', 'Nord', 'Ost'] } // Gerüst weglassen
 
 /* ── DR.01 ── */
 function loecher(D) {
@@ -125,7 +146,7 @@ function loecher(D) {
 function montagebretter(D, exp) {
   const { klingel: K, leuchte: L, x, tuer, hf, vorn } = D, nr = (b) => b.buchstabe, b0 = K.brett[0], a = hf + 32, lat = (g) => g.latten.map((q) => q.h), raus = (n) => [0, n, 0]
   const mittel = { pos: [x - 420, hf + 2500, 1950], ziel: [x - 40, hf, 1800], hochkant: { pos: [x - 300, hf + 2000, 1900], ziel: [x - 30, hf, 1760] } }, nah = (z, r = 1150) => ({ pos: [x - r * 0.5, hf + r, z + r * 0.3], ziel: [x - 20, hf, z] })
-  const tuerLatte = exp.bauteile.filter((b) => b.rolle === 'FLA').find((b) => { const h = huelle(b); return Math.abs(h[0][1] - tuer) < 3 && h[1][0] > hf - 5 && h[1][1] < hf + 40 })
+  const tuerLatte = (D.lattung.find(({ h }) => Math.abs(h[0][1] - tuer) < 3) || {}).b
   const [l1, l2] = lat(K), [m1] = lat(L), farbig = [K.k, L.k, K.ma, L.ma, tuerLatte].filter(Boolean), basis = { ...OHNE, farbig }, zu = K.bretter[0], zo = K.bretter[1], lb = L.bretter[0]
   const schrauben = (b, start, takt, n = b.familie.orte.length) => Array.from({ length: n }, (_, i) => ({ b, teil: i, start: start + i * takt, dauer: 0.7, von: raus(90) }))
   const latte = (g, i, start) => [{ b: g.latten[i].b, start, dauer: 1, von: raus(420) }, ...schrauben(g.lv[i], start + 1.2, 0.8)]
@@ -226,7 +247,7 @@ function innenKleben(D, exp) {
   })
   return kap
 }
-const schwanzInnen = (o, dick) => linie(bogen([[0, 0, 0], [0, -80, -4], [0, -86, -300]], 55).map((q) => plus(o, q)), KABEL, dick)
+export const schwanzInnen = (o, dick) => linie(bogen([[0, 0, 0], [0, -80, -4], [0, -86, -300]], 55).map((q) => plus(o, q)), KABEL, dick)
 
 /* ── DR.04 ── */
 function geraete(D) {
@@ -295,7 +316,7 @@ function geraete(D) {
 }
 
 /** Die Haustür bleibt farbig, an ihr orientiert man sich */
-const TUER = /^(HTU|HTB|HSF|HSG|TWV)$/
+export const TUER = /^(HTU|HTB|HSF|HSG|TWV)$/
 const BUCH = { 'DR.01': loecher, 'DR.02': montagebretter, 'DR.03': innenKleben, 'DR.04': geraete }
 /** @returns {{kapitel: object[]}|null} */
 export function draussenRegie(step, exp) {

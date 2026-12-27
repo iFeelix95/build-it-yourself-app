@@ -4,6 +4,7 @@
  */
 import { deckeRegie } from './deckeRegie.js'
 import { draussenRegie } from './draussenRegie.js'
+import { terrasseRegie } from './terrasseRegie.js'
 import { lukeRegie } from './lukeRegie.js'
 import { zaehlerRegie } from './zaehlerRegie.js'
 import { box } from './regieHilfe.js'
@@ -306,6 +307,7 @@ const DREHBUCH = { 'AB.01': anzeichnen, 'AB.02': strangUndWc, 'AB.03': waschtisc
 export function modulRegie(step, exp) {
   if (/^(DK|TG)$/.test(step.modul)) return deckeRegie(step, exp)
   if (step.modul === 'DR') return draussenRegie(step, exp)
+  if (step.modul === 'DT') return terrasseRegie(step, exp)
   if (step.modul === 'LU') return lukeRegie(step, exp)
   if (step.modul === 'ZP') return zaehlerRegie(step, exp)
   if (step.modul === 'TW') return trinkwasserRegie(step, exp, abwasser(exp))

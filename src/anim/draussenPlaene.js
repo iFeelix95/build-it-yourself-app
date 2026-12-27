@@ -2,24 +2,34 @@
 import { C } from './roofPlan.js'
 import { ANSICHT, bild, liste, stapel, tabelle } from './bauBild.js'
 import { cm } from './stepPlan.js'
-import { ROH, draussen, punkte } from './draussenRegie.js'
-import { raender } from './regieHilfe.js'
+import { ROH, draussen, gedreht, punkte } from './draussenRegie.js'
 import { AKZENT, M, blatt, kreis, titel } from './zeichnen.js'
 
-const HOLZ = ['#ecd0a0', '#8a6a3c'], BLASS = ['#f3e7cf', '#cbb58f'], FASER = ['#e3cfa6', '#a08858'], OSB = ['#d9b98a', '#7a5a2a'], WOLLE = ['#f4ead0', '#d8c79a'], LATTE = ['#e6d3b0', '#8a6a3c'], BRETT = ['#d9a566', '#7a4f1d'], KABEL = ['#c4c8cb', '#4a4f54'], KLEBE = ['#5b7fa6', '#1d3f63'], GERAET = ['#6b7278', '#23282c'], HELL = ['#f7f1d8', '#a3966a']
+export const BLASS = ['#f3e7cf', '#cbb58f'], FASER = ['#e3cfa6', '#a08858'], OSB = ['#d9b98a', '#7a5a2a'], WOLLE = ['#f4ead0', '#d8c79a'], LATTE = ['#e6d3b0', '#8a6a3c'], BRETT = ['#d9a566', '#7a4f1d'], KABEL = ['#c4c8cb', '#4a4f54'], KLEBE = ['#5b7fa6', '#1d3f63'], GERAET = ['#6b7278', '#23282c'], HELL = ['#f7f1d8', '#a3966a']
 const ueber = (z) => cm(z - ROH), loch = (z) => cm(Math.round((z - ROH) / 5) * 5) // Bohrhöhe auf halbe cm, wie in den Handgriffen
-/** Lattung und Bretter der Fassade auf der Nordseite */
-const nord = (exp, D, rolle) => exp.bauteile.filter((b) => b.rolle === rolle && raender(b).some((q) => q[1][1] > D.hf))
-const kontrolle = (o, y, nr, kopf, zeilen) => { titel(o, String(nr), M, y + 40, 'Fertig, wenn alles stimmt'); return liste(o, 90, y + 90, kopf, zeilen, { haken: true }) + 20 }
+/** Lattung und Bretter der Fassade auf der Seite der Geräte */
+export const fassade = (exp, D, rolle) => exp.bauteile.filter((b) => b.rolle === rolle && D.H(b)[1][1] > D.hf)
+export const kontrolle = (o, y, nr, kopf, zeilen) => { titel(o, String(nr), M, y + 40, 'Fertig, wenn alles stimmt'); return liste(o, 90, y + 90, kopf, zeilen, { haken: true }) + 20 }
 /** Wand am Eingang: Bauteile nach Rolle im Bereich um die Haustür */
-const wand = (exp, ...r) => exp.bauteile.filter((b) => b.modul === 'W1' && r.includes(b.rolle))
-const STIEL = ['ES', 'AS', 'ST', 'KS', 'TR', 'HD', 'SL', 'BP', 'TP', 'QR', 'CT', 'CB']
+export const wand = (exp, ...r) => exp.bauteile.filter((b) => b.modul === 'W1' && r.includes(b.rolle))
+export const STIEL = ['ES', 'AS', 'ST', 'KS', 'TR', 'HD', 'SL', 'BP', 'TP', 'QR', 'CT', 'CB']
+
+const GEGENUEBER = new Map([[ANSICHT.nord, ANSICHT.sued], [ANSICHT.sued, ANSICHT.nord], [ANSICHT.west, ANSICHT.ost], [ANSICHT.ost, ANSICHT.west]])
+/** bild() für Maße aus draussen(): An der Terrasse sind sie um 180 Grad gedreht, die Bauteile stehen an ihrem Platz */
+export function blick(D, o, exp, opt) {
+  if (D.modul === 'DR') return bild(o, exp, opt)
+  const k = bild(o, exp, { ...opt, ansicht: GEGENUEBER.get(opt.ansicht) }), q = Object.create(k)
+  for (const [n, punkte] of [['p', 1], ['hin', 1], ['label', 1], ['mass', 2], ['schnur', 2]]) q[n] = (...a) => { const r = k[n](...a.map((v, i) => (i < punkte ? gedreht(v) : v))); return r === k ? q : r }
+  q.zeichne = (...a) => { k.zeichne(...a); return q }
+  return q
+}
 
 /** Schnitt von der Seite durch Loch und Kabel, außen links; teile = was in diesem Schritt schon da ist */
-function seitenschnitt(o, y, nr, exp, D, g, t, sub, { teile = [], brett = false, innen = false } = {}) {
-  const z = g.bei(D.hf), k = bild(o, exp, { nr, t, sub, y, ansicht: ANSICHT.west, f: [-(D.vorn + 80), z - 170, -(D.g[0].innen - 110), z + 170], w: 860, h: 760, x: 110, oben: 40 })
-  k.zeichne(wand(exp, 'DAE', 'DGF'), { schnitt: -D.x, farbe: WOLLE }).zeichne(wand(exp, 'PA', 'HF', 'HFP'), { schnitt: -D.x, farbe: FASER })
-  if (innen) k.zeichne(wand(exp, 'PI'), { schnitt: -D.x, farbe: OSB })
+export function seitenschnitt(o, y, nr, exp, D, g, t, sub, { teile = [], brett = false, innen = false, hoch = 170 } = {}) {
+  const hier = (...r) => (D.modul === 'DR' ? wand(exp, ...r) : exp.bauteile.filter((b) => D.waende.includes(b.modul) && r.includes(b.rolle)))
+  const z = g.bei(D.hf), k = blick(D, o, exp, { nr, t, sub, y, ansicht: ANSICHT.west, f: [-(D.vorn + 80), z - hoch, -(D.g[0].innen - 110), z + hoch], w: 860, h: 760, x: 110, oben: 40 })
+  k.zeichne(hier('DAE', 'DGF'), { schnitt: -D.x, farbe: WOLLE }).zeichne(hier('PA', 'HF', 'HFP'), { schnitt: -D.x, farbe: FASER })
+  if (innen) k.zeichne(hier('PI'), { schnitt: -D.x, farbe: OSB })
   if (brett) k.zeichne(g.bretter.map((q) => q.b), { schnitt: -D.x, farbe: BRETT })
   k.zeichne([g.k, ...(innen && g.kabelInnen ? [g.kabelInnen] : [])], { farbe: KABEL }); for (const [b, f] of teile) k.zeichne([b], { farbe: f })
   return k
@@ -53,7 +63,7 @@ function loecherBlatt(plan, exp) {
 function brettBlatt(plan, exp) {
   const D = draussen(exp), o = [], { klingel: K, leuchte: L, x, tuer, hf, vorn } = D, [zu, zo] = K.bretter, lb = L.bretter[0], b = zu.h[0], l = K.latten.map((q) => q.h), m = L.latten.map((q) => q.h)
   const alle = [...K.bretter, ...L.bretter].map((q) => q.b), latten = [...K.latten, ...L.latten].map((q) => q.b)
-  const grund = (k) => k.zeichne(nord(exp, D, 'FLA'), { farbe: LATTE }).schnur([tuer, hf, 1380], [tuer, hf, 2400], { farbe: C.linie, w: 4, strich: '' })
+  const grund = (k) => k.zeichne(fassade(exp, D, 'FLA'), { farbe: LATTE }).schnur([tuer, hf, 1380], [tuer, hf, 2400], { farbe: C.linie, w: 4, strich: '' })
   const B = stapel(o, [
     ['Kurze Latten', (y, nr) => {
       const k = bild(o, exp, { nr, t: 'Vier kurze Latten', sub: 'Von außen. Gestrichelt: der breite Ständer hinter der Holzfaser. Höhen ab der Rohplatte.', y, ansicht: ANSICHT.nord, f: [-(tuer + 120), 1420, -(l[1][0][0] - 330), 2330], w: 760, h: 860, x: 120, oben: 50 })
@@ -125,7 +135,7 @@ function geraeteBlatt(plan, exp) {
   const B = stapel(o, [
     ['Übersicht', (y, nr) => {
       const k = bild(o, exp, { nr, t: 'Leuchte und Klingel neben der Haustür', sub: 'Von außen gesehen. Höhen ab der Rohplatte bis zur Kabelöffnung, in cm.', y, ansicht: ANSICHT.nord, f: [-(tuer + 420), 1380, -(x - 560), 2450], w: 820, h: 900, x: 130, oben: 40 })
-      k.zeichne(nord(exp, D, 'FSB'), { farbe: ['#efe2c8', '#cdb88f'] }).zeichne(D.g.flatMap((g) => g.bretter.map((q) => q.b)), { farbe: BRETT }); for (const g of D.g) geraet(k, g)
+      k.zeichne(fassade(exp, D, 'FSB'), { farbe: ['#efe2c8', '#cdb88f'] }).zeichne(D.g.flatMap((g) => g.bretter.map((q) => q.b)), { farbe: BRETT }); for (const g of D.g) geraet(k, g)
       k.schnur([tuer, vorn, 1380], [tuer, vorn, 2400], { farbe: C.linie, w: 4, strich: '' }).label([tuer + 210, vorn, 1700], 'Haustür', { fett: true, g: 20 })
       k.mass([tuer, vorn, 1470], [x, vorn, 1470], cm(tuer - x), { ab: 0 }).hin([x, vorn, L.bei(vorn)], 250, -60, `Leuchte, Kabel bei ${loch(L.bei(vorn))}`, { chip: L.gehaeuse.buchstabe }).hin([x, vorn, K.bei(vorn)], 250, 60, `Klingel, Kabel bei ${loch(K.bei(vorn))}`, { chip: K.gehaeuse.buchstabe })
       return k.y1 + 40

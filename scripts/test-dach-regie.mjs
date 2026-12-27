@@ -55,9 +55,9 @@ function pruefeBuch(step, buch, teile) {
   }
 }
 
-const alle = exp.bauteile.filter((b) => /^(DE|DA|DH|HU|GW|GO|BO|WR|DR)\./.test(b.schritt || ''))
+const alle = exp.bauteile.filter((b) => /^(DE|DA|DH|HU|GW|GO|BO|WR|DR|DT)\./.test(b.schritt || ''))
 let mitBuch = 0
-for (const step of exp.schritte.filter((s) => /^(DE|DA|DH|HU|GW|GO|BO|WR|DR)\./.test(s.id))) {
+for (const step of exp.schritte.filter((s) => /^(DE|DA|DH|HU|GW|GO|BO|WR|DR|DT)\./.test(s.id))) {
   const teile = alle.filter((b) => b.schritt === step.id)
   const buch = regie(step, teile, haus, alle, exp)
   if (!buch) continue

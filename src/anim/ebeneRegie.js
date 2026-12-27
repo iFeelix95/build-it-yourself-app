@@ -225,7 +225,7 @@ function leitungsKapitel(w, g, exp, { raum, alt, raus, frei, linie, chip }) {
   const gr = Math.max(...reihe.slice(1).map((q, i) => reihe[i].p[2] - q.p[2])), langK = langes.k
   /** Kamera so, dass das Kabel samt beiden Enden im Bild ist */
   const blick = (k) => {
-    if (k.loch) { // vom Raum auf die Wand mit dem Loch, das andere Ende liegt um die Ecke
+    if (k.loch && k.typ !== 'direkt') { // vom Raum auf die Wand mit dem Loch, das andere Ende liegt um die Ecke
       const h = k.at(0), a = exp.module.find((c) => c.id === k.enden[0].platz.modul).aussen, q = [-a[1], a[0]], s = Math.sign((k.at(k.l)[0] - h[0]) * q[0] + (k.at(k.l)[1] - h[1]) * q[1]) || 1
       const von = (rein, seite, z) => [h[0] - a[0] * rein + q[0] * s * seite, h[1] - a[1] * rein + q[1] * s * seite, z]
       return { pos: von(3500, 250, 2000), ziel: von(300, 1150, 1850), hochkant: { pos: von(3700, 200, 1950), ziel: von(300, 950, 1700) } }
@@ -266,7 +266,8 @@ function leitungsKapitel(w, g, exp, { raum, alt, raus, frei, linie, chip }) {
     verbindung: () => `Am Platz ${dose(k.enden[0])} beginnen, neben ${an(k, 0)} nach oben, über den Latten ${k.um ? 'um die Hausecke' : 'hinweg'} und neben ${an(k, 1)} hinunter zum Platz ${dose(k.enden[1])}.`,
     direkt: () => `Vom Platz ${dose(k.enden[0])} an ${an(k, 0)} entlang zum Platz ${dose(k.enden[1])}.`,
     loch: () => `Es kommt schon von draußen und hängt aufgerollt am Loch in ${k.enden[0].platz.modul}. Von dort neben ${an(k, 0)} nach oben, über die Haustür${k.um ? ' und um die Hausecke' : ''}, dann neben ${an(k, 1)} hinunter zum Platz ${dose(k.enden[1])}. Den Rest erst dort abschneiden.`,
-  })[k.loch ? 'loch' : k.typ]()
+    lochDirekt: () => `Es kommt schon von draußen und hängt aufgerollt am Loch. Von dort neben ${an(k, 0)} nach ${k.at(k.l)[2] < k.at(0)[2] ? 'unten' : 'oben'} bis zum Platz ${dose(k.enden[1])}. Den Rest erst dort abschneiden.`,
+  })[k.loch ? (k.typ === 'direkt' ? 'lochDirekt' : 'loch') : k.typ]()
   const mitBogen = kabel.find((k) => k.typ !== 'direkt' && k.schellen.some((q) => q.hier && !q.oben))
   kabel.forEach((k, i) => {
     const c = plaetze.find((p) => p.name === k.enden[0].platz.name) || plaetze.find((p) => p.kabel.includes(k)), erst = k === mitBogen, x = (k.steig.find((q) => q.hier) || langes).schellen[0].p[0]
