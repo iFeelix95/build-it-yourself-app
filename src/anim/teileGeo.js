@@ -63,7 +63,7 @@ export const OBERFLAECHE = {
 }
 const ROLLE_OBERFLAECHE = {
   GKP: 'gipskarton', GKS: 'schwarz', GKL: 'latte', GKZ: 'latte',
-  DKP: 'gipskarton', DKQ: 'schwarz', GAP: 'gipskarton', GAL: 'gipskarton', GAS: 'schwarz', GAT: 'schwarz', GAD: 'bunt', // Decke und Außenwände
+  DKP: 'gipskarton', DKQ: 'schwarz', GAP: 'gipskarton', GAL: 'gipskarton', GAH: 'latte', GAS: 'schwarz', GAT: 'schwarz', GAD: 'bunt', // Decke und Außenwände
   DST: 'dachstein', OGS: 'dachstein', FST: 'dachstein', FES: 'dachstein',
   RIN: 'anthrazit', RVB: 'anthrazit', REN: 'anthrazit', RST: 'anthrazit', FAR: 'anthrazit', TBL: 'anthrazit', RHT: 'anthrazit', FRS: 'anthrazit',
   TKM: 'kunststoff', LFR: 'kunststoff', LGT: 'gitter', SKL: 'edelstahl', OSS: 'edelstahl', FKL: 'edelstahl', FLH: 'edelstahl',

@@ -13,7 +13,7 @@ const zahl = (n) => ZAHL[n] || String(n), einmal = (l) => [...new Set(l)]
 const aufzaehlen = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} und ${l[l.length - 1]}`)
 
 /** Blick von unten auf einen Ausschnitt der Decke. Lange schmale Räume von der Seite, damit sie quer im Bild liegen. */
-function blick(r, box = null, flach = 1) {
+export function blick(r, box = null, flach = 1) {
   const [bx, by] = box || [r.x, r.y], w = bx[1] - bx[0], d = by[1] - by[0], c = [mitteVon(bx), mitteVon(by)], seitlich = d > 1.5 * w, [breit, tief] = seitlich ? [d, w] : [w, d]
   const ab = tief / 2 + 1900 * flach * Math.max(0.62, (Math.max(breit, tief * 1.2) / 3500) * (breit > 6000 ? 1.18 : 1)), z = r.u - 2300 * Math.max(0.75, Math.min(1, breit / 3500))
   // Handy hochkant: an der langen Seite entlang schauen, dann füllt der Raum das Bild

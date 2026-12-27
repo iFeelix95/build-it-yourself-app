@@ -11,7 +11,7 @@ const mitteVon = (q) => (q[0] + q[1]) / 2, AUSSEN = [15175, 26075, 175, 7325]
 const X2 = 1260 // rechts neben dem Bild
 
 /** Raum von oben: Wandkanten aus dem Klebeband am Rand, Balken nur in diesem Raum */
-function plan(o, exp, r, y, nr, t, sub, { rand = 330, h = 1000 } = {}) {
+export function plan(o, exp, r, y, nr, t, sub, { rand = 330, h = 1000 } = {}) {
   const f = [r.x[0] - rand, r.y[0] - rand, r.x[1] + rand, r.y[1] + rand], k = bild(o, exp, { nr, t: `${r.name}: ${t}`, sub, y, ansicht: ANSICHT.oben, f, w: 960, h, x: 200, oben: 60 })
   k.balken = () => { for (const q of r.balken) { const [a, b] = r.tiefe(q.x); for (const s of [-40, 40]) k.schnur([q.x + s, a, 0], [q.x + s, b, 0], { farbe: HOLZ[1], w: 1.6, strich: '7 6' }) } return k }
   // Bodentreppe: Öffnung mit Kreuz, in jedem Blatt an derselben Stelle
