@@ -30,7 +30,7 @@ const GRUENDE = [
   { schritt: /^W\d+\.08$/, paket: 1, text: 'Lattung vor den Außenwänden, Kabel und Dosen' },
   { schritt: /^TG\.04$/, paket: 1, text: 'Kabel unter der Decke und Zählerschrank' },
   { schritt: /^TG\.05$/, paket: 1, text: 'Prüfliste und Fotos vor dem Schließen der Wände' },
-  { schritt: /^DK\.0[1-3]$/, paket: 3, text: 'Dämmung, OSB und Dichtheitsprüfung der Decke' },
+  { schritt: /^DK\.0[1-3]$/, paket: 3, text: 'Dämmung, luftdichte Folie und Dichtheitsprüfung der Decke' },
   { schritt: /^DK\.04$/, paket: 3, text: 'Lattung unter der Decke' },
   { schritt: /^DK\.05$/, paket: 3, text: 'Gipskarton der Decke' },
   { schritt: /^W\d+\.11$/, paket: 3, text: 'Gipskartonplatten der Außenwände' },

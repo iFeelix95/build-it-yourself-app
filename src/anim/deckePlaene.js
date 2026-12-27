@@ -3,7 +3,9 @@ import { C } from './roofPlan.js'
 import { ANSICHT, bild, liste, stapel, tabelle } from './bauBild.js'
 import { cm } from './stepPlan.js'
 import { cm2 } from './regieHilfe.js'
-import { RAUCHMELDER, decke } from './deckeRegie.js'
+import { decke } from './deckeRegie.js'
+import { RAUCHMELDER } from './deckeRaeume.js'
+import { raumBlaetter } from './deckeRaeumePlaene.js'
 import { M, blatt, titel } from './zeichnen.js'
 
 const HOLZ = ['#efe4cd', '#b59f78'], WAND = ['#e3ddd2', '#9b9082'], WOLLE = ['#f0dc8c', '#a88f35'], FOLIE = ['#d3e0e6', '#5f7f8e'], BAND = ['#2c5f9e', '#1b3f6b'], LATTE = ['#dcb984', '#7a5a2a'], BLAU = '#1d5fa8', ROT = '#a92f22'
@@ -25,7 +27,7 @@ const wandTeile = (exp, ids) => exp.bauteile.filter((b) => ids.includes(b.modul)
 function daemmBlatt(plan, exp) {
   const a = decke(exp), o = [], { x, y: yy, u, felder, voll } = a, n = felder[0].stuecke[0].b.buchstabe, l = felder[0].stuecke[0].y
   const B = stapel(o, [
-    ['Verlegeplan', (y, nr) => {
+    ['Schlafen 1', (y, nr) => {
       const k = raumBild(o, exp, a, y, nr, 'Schlafzimmer 1: Dämmung zwischen den Balken', 'Von oben gesehen wie ein Grundriss. Zahlen im Kreis: Reihenfolge der Felder, je Feld von der Außenwand her.')
       k.balken().zeichne(felder.flatMap((f) => f.stuecke.map((q) => q.b)), { farbe: WOLLE }).waende().namen()
       const folge = [...felder.filter((f) => f.breite > voll - 5), ...felder.filter((f) => f.breite <= voll - 5)]
@@ -35,6 +37,7 @@ function daemmBlatt(plan, exp) {
       const r = liste(o, k.x1 + 40, k.y0 + 60, 'Zuschnitt', [['breite Felder:', `${cm(voll + 10)} × ${cm(l[1] - l[0])} cm`], ['Rand links:', `${cm(felder[0].breite + 10)} × ${cm(l[1] - l[0])} cm`], ['Rand rechts:', `${cm(felder[felder.length - 1].breite + 10)} × ${cm(l[1] - l[0])} cm`], ['immer 1 cm breiter', 'als das Feld'], ['28 cm dick', `(${n})`]])
       return Math.max(k.y1, r) + 30
     }],
+    ...raumBlaetter(plan.step.id, o, exp),
     ['Außenwand', (y, nr) => {
       const f = felder.find((q) => q.breite > voll - 5), X = (f.x[0] + f.x[1]) / 2, k = bild(o, exp, { nr, t: 'Schnitt an der Außenwand', sub: 'Links innen, rechts draußen. Die Dämmung liegt oben auf der Wand.', y, ansicht: ANSICHT.quer, f: [yy[1] - 700, u - 380, yy[1] + 330, u + 340], w: 1000, h: 700, x: 170, oben: 30 })
       k.zeichne(wandTeile(exp, ['W9']), { schnitt: X, farbe: WAND }).zeichne(exp.bauteile.filter((b) => /^(RB|DBL)$/.test(b.rolle)), { schnitt: X, farbe: HOLZ }).zeichne(f.stuecke.map((q) => q.b), { schnitt: X, farbe: WOLLE })
@@ -43,7 +46,7 @@ function daemmBlatt(plan, exp) {
       k.hin([X, yy[1] - 300, u + 140], -120, 150, ['Dämmung, unten bündig', 'mit den Balken'], { chip: n }).hin([X, yy[1] + 90, u - 60], 90, 90, ['oberstes Holz', 'der Außenwand']).hin([X, yy[1] - 100, u + 291], -80, -40, 'Deckenplatte')
       return k.y1 + 40
     }],
-    ['Kontrolle', (y, nr) => kontrolle(o, y, nr, 'Dämmung', [['jedes Stück hält von allein'], ['kein Spalt, weder an den Balken noch an den Stößen'], ['bis zur Außenseite der Außenwand geschoben'], ['Streifen über der Innenwand liegt bis zur Wandmitte'], ['Folie liegt bereit, sie kommt gleich danach']])],
+    ['Kontrolle', (y, nr) => kontrolle(o, y, nr, 'Dämmung', [['jedes Stück hält von allein'], ['kein Spalt, weder an den Balken noch an den Stößen'], ['bis zur Außenseite der Außenwand geschoben'], ['über den Innenwänden ist kein Streifen offen'], ['Folie liegt bereit, sie kommt gleich danach']])],
   ])
   return blatt(o, B.h, plan.step, B.tabs)
 }
@@ -52,7 +55,7 @@ function daemmBlatt(plan, exp) {
 function folieBlatt(plan, exp) {
   const a = decke(exp), o = [], { x, y: yy, u, bahnen, stoss, rand, klammern } = a, n = bahnen[0].b.buchstabe, nb = stoss[0].b.buchstabe, nk = klammern[0].b.buchstabe
   const B = stapel(o, [
-    ['Bahnenplan', (y, nr) => {
+    ['Schlafen 1', (y, nr) => {
       const k = raumBild(o, exp, a, y, nr, 'Schlafzimmer 1: drei Bahnen Folie', 'Von oben gesehen, rechts beginnen. Blau: Klebeband. Maße in cm.')
       k.balken()
       bahnen.forEach((q) => k.zeichne([q.b], { farbe: FOLIE, deck: 0.55, rand: 2.4 }))
@@ -62,6 +65,7 @@ function folieBlatt(plan, exp) {
       const r = liste(o, k.x1 + 40, k.y0 + 60, 'Zuschnitt', [[`3 Bahnen, je ${cm(yy[1] - yy[0] + 50)} cm lang`, '(5 cm Reserve)'], ...bahnen.map((q, i) => [`Bahn ${i + 1}: ${Math.round((q.x[1] - q.x[0]) / 10)} cm breit`]), ['Rolle ist 150 cm breit'], [`Folie ${n}, Klebeband ${nb}`]])
       return Math.max(k.y1, r) + 30
     }],
+    ...raumBlaetter(plan.step.id, o, exp),
     ['Stoß', (y, nr) => {
       const Y = a.mitte[1], q = stoss[0], X = q.m[0], k = bild(o, exp, { nr, t: 'Stoß unter dem Balken', sub: 'Schnitt quer zum Balken. Folie und Band sind zur besseren Sicht dicker und mit Abstand gezeichnet.', y, ansicht: ANSICHT.sued, f: [X - 330, u - 110, X + 330, u + 190], w: 1060, h: 520, x: 170, oben: 30 })
       const lage = (x0, x1, dz, farbe, w) => k.schnur([x0, Y, u - dz], [x1, Y, u - dz], { farbe, w, strich: '' })
@@ -79,7 +83,7 @@ function folieBlatt(plan, exp) {
       k.hin([X, W - 180, u - 3], -20, 110, 'Folie', { chip: n }).hin([X, W - 6, u - 24], -120, 90, 'Klebeband, gefaltet', { chip: nb }).hin([X, W + 8, u - 100], -140, 80, ['darunter frei lassen:', 'hier kommen Kabel']).hin([X, W + 60, u - 60], 90, 60, 'Außenwand')
       return k.y1 + 60
     }],
-    ['Kontrolle', (y, nr) => kontrolle(o, y, nr, 'Luftdicht', [['bedruckte Seite zeigt in den Raum'], [`alle 20 cm eine Klammer (${nk}), nur im Balken`], ['jeder Stoß liegt unter einem Balken und ist verklebt'], ['Rand an allen vier Wänden verklebt, auch in den Ecken'], ['kein Loch neben einem Balken ohne Klebeband']])],
+    ['Kontrolle', (y, nr) => kontrolle(o, y, nr, 'Luftdicht', [['bedruckte Seite zeigt in den Raum'], [`alle 20 cm eine Klammer (${nk}), nur im Balken`], ['jeder Stoß liegt unter einem Balken und ist verklebt'], ['Rand an allen Wänden verklebt, auch in den Ecken'], ['kein Loch neben einem Balken ohne Klebeband']])],
   ])
   return blatt(o, B.h, plan.step, B.tabs)
 }
@@ -88,7 +92,7 @@ function folieBlatt(plan, exp) {
 function lattenBlatt(plan, exp) {
   const a = decke(exp), o = [], { x, y: yy, u, xs, latten: l } = a, n = l[0].b.buchstabe, ns = l[0].schrauben.b.buchstabe, ab = (q) => cm(yy[1] - q.m[1]), dick = l[0].z[1] - l[0].z[0], frei = x[1] - l[0].x[1]
   const B = stapel(o, [
-    ['Lattenplan', (y, nr) => {
+    ['Schlafen 1', (y, nr) => {
       const k = raumBild(o, exp, a, y, nr, `Schlafzimmer 1: ${l.length} Latten quer unter den Balken`, 'Von oben gesehen. Links: Mitte der Latte ab der Außenwand. Unten: Mitte der Balken ab der linken Wand.', { rand: 330 })
       k.balken().zeichne(l.map((q) => q.b), { farbe: LATTE, deck: 0.9 }).waende().namen()
       for (const q of l) { for (const v of xs) k.nr([v, q.m[1], 0], '', { r: 5, fill: ROT }); k.label([x[0] - 40, q.m[1], 0], ab(q), { an: 'end', fett: true, farbe: C.mass }) }
@@ -97,6 +101,7 @@ function lattenBlatt(plan, exp) {
       const r = liste(o, k.x1 + 40, k.y0 + 60, 'Material', [[`${l.length} Latten 40 × 60 (${n})`, `je ${cm(l[0].x[1] - l[0].x[0])} cm lang`], [`${l.length * xs.length} Schrauben 6 × 100 (${ns})`, 'rote Punkte'], [`an beiden Enden ${cm(frei)} cm frei`], ['Reihenfolge der Schrauben:', 'Mitte zuerst, dann außen']])
       return Math.max(k.y1, r) + 30
     }],
+    ...raumBlaetter(plan.step.id, o, exp),
     ['Schraube', (y, nr) => {
       const q = l[Math.floor(l.length / 2)], X = xs[2], k = bild(o, exp, { nr, t: 'Schnitt durch Latte und Balken', sub: 'Längs durch den Balken geschnitten.', y, ansicht: ANSICHT.quer, f: [q.m[1] - 230, u - 100, q.m[1] + 230, u + 130], w: 1000, h: 520, x: 170, oben: 30 })
       k.zeichne(a.balken.map((s) => s.b), { schnitt: X, farbe: HOLZ }).zeichne([q.b], { schnitt: X, farbe: LATTE })
@@ -115,18 +120,19 @@ function kabelBlatt(plan, exp) {
   const a = decke(exp), o = [], { x, y: yy, u, latten: l, kabel, schellen } = a, nh = schellen[0].b.buchstabe, licht = kabel.find((k) => k.licht), netz = kabel.filter((k) => k.durch), L = licht.ende, farbe = (k) => (k.licht ? ROT : BLAU), nl = (k) => l.indexOf(k.latte) + 1
   const durch = netz.map((k) => k.p.filter((q) => q[0] > x[1])[0] || k.ende)
   const B = stapel(o, [
-    ['Kabelplan', (y, nr) => {
+    ['Schlafen 1', (y, nr) => {
       const k = raumBild(o, exp, a, y, nr, 'Schlafzimmer 1: drei Kabel unter der Decke', `Von oben gesehen, die Latten sind von der Außenwand her nummeriert. Maße ab den Wänden, Punkte sind Schellen (${nh}).`, { rand: 330 })
       k.zeichne(l.map((q) => q.b), { farbe: LATTE, deck: 0.7 }).waende().namen()
       l.forEach((q, i) => k.label([x[0] - 40, q.m[1], 0], `Latte ${i + 1}`, { an: 'end', g: 16 }))
       for (const c of kabel) { for (let i = 1; i < c.p.length; i++) k.schnur(c.p[i - 1], c.p[i], { farbe: farbe(c), w: 5, strich: '' }); for (const s of c.schellen) k.nr(s.m, '', { r: 5, fill: '#333' }) }
       const punkt = (p, t) => { k.nr([p[0], p[1], 0], '', { r: 13, fill: ROT }); k.mass([x[0], p[1], 0], [p[0], p[1], 0], cm(p[0] - x[0]), { ab: 20 }).mass([p[0], p[1], 0], [p[0], yy[1], 0], cm(yy[1] - p[1]), { ab: -30 }).hin([p[0], p[1], 0], 90, 60, t) }
-      punkt(L, 'Leuchte'); punkt(RAUCHMELDER, ['Rauchmelder,', 'nur Platz merken'])
+      punkt(L, 'Leuchte'); punkt(RAUCHMELDER[''], ['Rauchmelder,', 'nur Platz merken'])
       netz.forEach((c, i) => k.mass([x[1] + 70 + i * 160, durch[i][1], 0], [x[1] + 70 + i * 160, yy[1], 0], String(Math.round((yy[1] - durch[i][1]) / 10)), { ab: 0, seite: -1 }))
       const r = tabelle(o, k.x1 + 64, k.y0 + 50, 'Schellen', [['Kabel', 130], ['Latte', 70], ['Stück', 70, 'end']], kabel.map((c) => [c.licht ? 'Licht' : `Netzwerk ${netz.indexOf(c) + 1}`, String(nl(c)), String(c.schellen.length)]))
       liste(o, k.x1 + 64, r + 40, 'Merken', kabel.map((c) => [`Latte ${nl(c)}: Kabel auf der`, c.schellen[0].weg[1] > 0 ? 'Seite zur Außenwand' : 'Seite zur Innenwand']))
       return k.y1 + 30
     }],
+    ...raumBlaetter(plan.step.id, o, exp),
     ['Löcher', (y, nr) => {
       const X = x[1] + 50, m = (durch[0][1] + durch[1][1]) / 2, k = bild(o, exp, { nr, t: 'Zwei Löcher 12 mm in der Innenwand', sub: 'Blick auf das oberste Holz der Wand zum Flur. Außenwand links.', y, ansicht: ANSICHT.west, f: [-m - 420, u - 160, -m + 420, u + 60], w: 1120, h: 460, x: 170, oben: 30 })
       k.zeichne(wandTeile(exp, ['W14']).filter((b) => b.bauteilart !== 'Beplankung'), { farbe: WAND }).schnur([X, m - 420, u], [X, m + 420, u], { farbe: C.linie, w: 3, strich: '' }).schnur([X, m - 420, u - 15], [X, m + 420, u - 15], { farbe: BAND[0], w: 30 * k.s * 0.98, strich: '' })

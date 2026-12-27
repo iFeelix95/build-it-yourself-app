@@ -683,7 +683,7 @@ export function createRoofScene(container, hooks = {}, source) {
       const a = R(q.a), b = R(q.b), m = new THREE.Mesh(new THREE.BoxGeometry(a.distanceTo(b), q.rund ? q.breit * MM : q.holz ? q.holz * MM : 0.0015, (q.breit || 4) * MM), q.holz ? hilfsholzMat : q.dunkel ? lochMat : schnurMat) // holz = Dicke eines Hilfsholzes (Klotz, Richtbrett), kein Bauteil
       geos.push(m.geometry)
       m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), b.clone().sub(a).normalize()); m.visible = false
-      scene.add(m); risse.push({ m, s: ph.t0 + (q.ab || 0), step: ph.step, e: q.nur === false ? Infinity : ph.t1 })
+      scene.add(m); risse.push({ m, s: ph.t0 + (q.ab || 0), step: ph.step, e: q.nur === false ? Infinity : q.bis !== undefined ? ph.t0 + q.bis : ph.t1 })
     }
     for (const q of k.stapel || []) { // Dachsteine auf Vorrat: gleiche Form wie das Bauteil, das im nächsten Schritt gedeckt wird
       const g0 = familieImHaus(q.b, exp, [q.ort])
@@ -765,10 +765,11 @@ export function createRoofScene(container, hooks = {}, source) {
   }
   const HOCH = 16 / 10
   /** feste Kamera eines Kapitels; auf schmalen Bildschirmen weiter weg, damit derselbe Ausschnitt zu sehen ist */
+  const kameraVon = (k) => (camera.aspect < 1 && k.kamera.hochkant) || k.kamera // eigene Kamera für das hochkant gehaltene Handy, ihr Abstand passt schon
   function kapitelKamera(k) {
-    const z = R(k.kamera.ziel), p = R(k.kamera.pos)
+    const eigen = kameraVon(k), z = R(eigen.ziel), p = R(eigen.pos)
     camGoal.target.copy(z)
-    let f = Math.min(2.2, Math.max(1, HOCH / camera.aspect))
+    let f = eigen !== k.kamera ? 1.65 : Math.min(2.2, Math.max(1, HOCH / camera.aspect))
     if (sicht) { // im Raum erst den Blickwinkel weiten (höchstens 62°), dann zurückgehen: die Kamera bleibt möglichst im Raum
       const w = Math.min(f, 1.65), fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(20)) * w))
       f /= w
@@ -780,7 +781,7 @@ export function createRoofScene(container, hooks = {}, source) {
   const wandAchsen = exp.module.filter((m) => /^W\d+$/.test(m.id) && m.achse).map((m) => ({ id: m.id, seite: m.art === 'AW' && m.aussen ? `Seite ${m.aussen}` : null, a: m.achse.start, b: m.achse.ende, h: m.hoehe }))
   function imWeg(k) {
     kapitelKamera(k)
-    const p = [camGoal.pos.x / MM, -camGoal.pos.z / MM, camGoal.pos.y / MM], z = k.kamera.ziel, weg = new Set(), l = Math.hypot(z[0] - p[0], z[1] - p[1]) || 1, q = [-(z[1] - p[1]) / l, (z[0] - p[0]) / l]
+    const p = [camGoal.pos.x / MM, -camGoal.pos.z / MM, camGoal.pos.y / MM], z = kameraVon(k).ziel, weg = new Set(), l = Math.hypot(z[0] - p[0], z[1] - p[1]) || 1, q = [-(z[1] - p[1]) / l, (z[0] - p[0]) / l]
     for (const s of [-900, -450, 0, 450, 900]) {
       const e = [z[0] + q[0] * s, z[1] + q[1] * s], r = [e[0] - p[0], e[1] - p[1]]
       for (const w of wandAchsen) {
@@ -810,7 +811,7 @@ export function createRoofScene(container, hooks = {}, source) {
   /** Raum um den Blickpunkt freihalten, dazu den Arbeitsbereich des Schritts darin (Deckenbalken, Leitungen in der Wand) */
   function raumFrei() {
     if (!sicht) return
-    const ph = currentPhase(), k = ph.kap && ph.kap.kamera
+    const ph = currentPhase(), k = ph.kap && ph.kap.kamera && kameraVon(ph.kap)
     const aus = () => { if (sicht.aktiv) sicht.setze([]); raum = raumKapitel = null }
     // feste Kapitelkamera: nur in Raumhöhe, Übersichten von oben bleiben wie sie sind (auf dem Handy steht sie weiter hinten und damit oft hinter der Wand oder unter der Bodenplatte)
     const z = state.free ? [controls.target.x / MM, -controls.target.z / MM] : k ? k.ziel : null
@@ -832,6 +833,7 @@ export function createRoofScene(container, hooks = {}, source) {
     }
     if (arbeit.isEmpty()) return sicht.setze(quader)
     arbeit.expandByScalar(0.002)
+    if (modulId === 'DK') arbeit.min.y = Math.max(arbeit.min.y, quader[0].max.y) // was von der Decke hängt, liegt ohnehin im Raum; Wandköpfe davor dürfen weg
     for (const q of quader) if (q.max.y < arbeit.max.y) q.max.y = arbeit.max.y // Arbeit an der Decke: der Raum reicht bis Oberkante der Teile
     sicht.setze(quader, [arbeit])
   }
@@ -916,9 +918,9 @@ export function createRoofScene(container, hooks = {}, source) {
       g.rotation.y = Math.atan2(p.blick[0] - p.pos[0], -(p.blick[1] - p.pos[1]))
     })
     if (kap) {
-      const da = (x) => tt - ph.t0 >= (x.ab || 0)
+      const da = (x) => tt - ph.t0 >= (x.ab || 0) && (x.bis === undefined || tt - ph.t0 < x.bis)
       const masse = (kap.masse || []).filter(da), fahnen = (kap.fahnen || []).filter(da)
-      overlay.set(`${phases.indexOf(ph)}|${masse.length}|${fahnen.length}`, { masse, fahnen })
+      overlay.set(`${phases.indexOf(ph)}|${(kap.masse || []).map((x) => +da(x)).join('')}|${(kap.fahnen || []).map((x) => +da(x)).join('')}`, { masse, fahnen })
     } else overlay.set('', null)
     const jetztLfd = ph.step && ph.step.lfd != null ? ph.step.lfd : Infinity
     const schnitt = !state.free && kap && kap.schnitt ? imWeg(kap) : null

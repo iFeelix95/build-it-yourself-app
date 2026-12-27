@@ -7,38 +7,85 @@ import { box, cm2, raender } from './regieHilfe.js'
 import { kabelWeg } from './elektroRegie.js'
 import { ZAHL } from './gkRegie.js'
 import { kreis, strich } from './trinkwasserRegie.js'
+import { RAUCHMELDER, raumKapitel } from './deckeRaeume.js'
 
 export const ROH = -15 // Oberkante Bodenplatte
 const plus = (a, b, f = 1) => a.map((v, i) => v + b[i] * f), mitteVon = (q) => (q[0] + q[1]) / 2, zahl = (n) => ZAHL[n] || String(n)
 const einmal = (l) => [...new Set(l)].sort((a, b) => a - b)
 
-/** Alles, was Drehbuch und Zeichnung brauchen; null ohne Deckenteile im Export */
-export function decke(exp) {
+/** Räume in der Reihenfolge der Arbeit; Kürzel stehen im Namen der Kabel-Familien (…-DECKE-FL-W14-K11), der erste Raum hat keins */
+const FOLGE = ['', 'S2', 'FL', 'BA', 'WO', 'WF', 'TE']
+export const RAUM = { '': 'Schlafzimmer 1', S2: 'Schlafzimmer 2', FL: 'Flur', BA: 'Bad', WO: 'Wohnen und Küche', WF: 'Windfang', TE: 'Technikraum' }
+const fertig = new WeakMap()
+
+/** Alle Räume mit Decke von unten, je Raum alles, was Drehbuch und Zeichnung brauchen; leer ohne Deckenteile im Export */
+export function decken(exp) {
+  if (!fertig.has(exp)) fertig.set(exp, raeumeVon(exp))
+  return fertig.get(exp)
+}
+/** Der Raum, an dem jeder Handgriff einzeln gezeigt wird; null ohne Deckenteile im Export */
+export const decke = (exp) => decken(exp)[0] || null
+
+function raeumeVon(exp) {
   const art = (r) => exp.bauteile.filter((b) => b.rolle === r).map((b) => { const h = raender(b), q = [0, 1, 2].map((i) => [Math.min(...h.map((c) => c[i][0])), Math.max(...h.map((c) => c[i][1]))]); return { b, h, x: q[0], y: q[1], z: q[2], m: q.map(mitteVon) } })
-  const bahnen = art('DKF').sort((p, q) => q.x[1] - p.x[1]), latten = art('DKL').sort((p, q) => q.m[1] - p.m[1])
-  if (!bahnen.length || !latten.length) return null
-  const x = [Math.min(...bahnen.map((q) => q.x[0])), Math.max(...bahnen.map((q) => q.x[1]))], y = bahnen[0].y, holz = exp.bauteile.filter((b) => b.modul === 'DE' && b.lage && /^(DB|RB)$/.test(b.rolle)).map((b) => ({ b, ...box(b) }))
-  const balken = holz.filter((q) => q.b.rolle === 'DB' && q.lo[0] > x[0] - 50 && q.hi[0] < x[1] + 50 && q.lo[1] < y[1] && q.hi[1] > y[0]).sort((p, q) => p.x - q.x), u = Math.min(...balken.map((q) => q.lo[2]))
-  const xs = einmal(balken.map((q) => q.x))
-  // Felder von West nach Ost, je Feld die Stücke von Nord (Außenwand) nach Süd
-  const wolle = art('DKD'), felder = einmal(wolle.map((q) => q.x[0])).map((v, i) => { const s = wolle.filter((q) => q.x[0] === v).sort((p, q) => q.m[1] - p.m[1]); return { nr: i + 1, x: s[0].x, breite: s[0].x[1] - s[0].x[0], stuecke: s } })
-  const voll = Math.max(...felder.map((f) => f.breite)), band = art('DKB'), kabel = art('DKK').map((q) => ({ ...q, ...kabelWeg(q.b, exp) }))
-  const schellen = art('DKH').map((q) => {
-    const l = latten.slice().sort((a, b) => Math.abs(a.m[1] - q.m[1]) - Math.abs(b.m[1] - q.m[1]))[0], s = Math.sign(q.m[1] - l.m[1]), rand = l.m[1] + (s * (l.y[1] - l.y[0])) / 2
-    return { ...q, latte: l, weg: [0, s, 0], m: [q.m[0], rand + s * 8, q.m[2]] }
-  })
-  for (const l of latten) l.schrauben = art('DKS').find((q) => Math.abs(q.m[1] - l.m[1]) < 5)
-  for (const k of kabel) {
-    const l = latten.slice().sort((a, b) => Math.abs(a.m[1] - k.at(k.l / 2)[1]) - Math.abs(b.m[1] - k.at(k.l / 2)[1]))[0]
-    k.latte = l; k.schellen = schellen.filter((q) => q.latte === l).sort((p, q) => Math.abs(p.m[0] - k.p[0][0]) - Math.abs(q.m[0] - k.p[0][0]))
-    k.licht = /^NYM/.test(k.b.familie.orte[0][0]); k.durch = !k.licht && Math.max(...k.p.map((q) => q[0])) > x[1] + 20
-    k.ende = k.p[k.p.length - 1]
+  const alle = Object.fromEntries(['DKD', 'DKF', 'DKC', 'DKB', 'DKL', 'DKS', 'DKH', 'DKK', 'MAN'].map((r) => [r, art(r)]))
+  if (!alle.DKF.length || !alle.DKL.length) return []
+  const holz = exp.bauteile.filter((b) => b.modul === 'DE' && b.lage && /^(DB|RB)$/.test(b.rolle)).map((b) => ({ b, ...box(b) }))
+  // Ein Raum = Folienbahnen, die sich überlappen. Zwischen zwei Räumen steht eine Wand.
+  const gruppen = []
+  for (const q of alle.DKF) {
+    const an = gruppen.filter((g) => g.some((p) => p.h.some((a) => q.h.some((c) => a[0][0] < c[0][1] - 1 && c[0][0] < a[0][1] - 1 && a[1][0] < c[1][1] - 1 && c[1][0] < a[1][1] - 1))))
+    for (const g of an) gruppen.splice(gruppen.indexOf(g), 1)
+    gruppen.push([q, ...an.flat()])
   }
-  return { x, y, u, balken, holz, xs, felder, voll, bahnen, klammern: art('DKC').sort((p, q) => q.m[0] - p.m[0]), stoss: band.filter((q) => q.h.length === 1).sort((p, q) => q.m[0] - p.m[0]), rand: band.filter((q) => q.h.length > 1), latten, schellen, kabel, mitte: [mitteVon(x), mitteVon(y)] }
+  const flaeche = (g, x, y) => Math.max(...g.map((p) => p.h.reduce((s, [a, c]) => s + Math.max(0, Math.min(a[1], x[1]) - Math.max(a[0], x[0])) * Math.max(0, Math.min(c[1], y[1]) - Math.max(c[0], y[0])), 0)))
+  const kurz = (b) => (b.familie.orte[0][0].match(/-DECKE-(S2|FL|BA|WO|WF|TE)-/) || [0, ''])[1]
+  const kabel = alle.DKK.map((q) => ({ ...q, kurz: kurz(q.b), id: q.b.familie.orte[0][0].replace(/^.*-DECKE-(?:(?:S2|FL|BA|WO|WF|TE)-)?/, '').replace('-', ' '), ...kabelWeg(q.b, exp) }))
+  const innen = (g, q) => flaeche(g, [q.m[0] - 5, q.m[0] + 5], [q.m[1] - 5, q.m[1] + 5]) > 0
+  const raeume = gruppen.map((g) => { const k = kabel.find((c) => { const p = c.at(c.l / 2); return flaeche(g, [p[0] - 5, p[0] + 5], [p[1] - 5, p[1] + 5]) > 0 }); return { g, kurz: k ? k.kurz : '?' } }).sort((p, q) => FOLGE.indexOf(p.kurz) - FOLGE.indexOf(q.kurz))
+  // Dämmstücke reichen bis über die Wände: Sie gehören dem Raum mit der größeren Fläche, bei Gleichstand dem späteren
+  const wolleVon = (q) => raeume.reduce((a, r) => { const f = flaeche(r.g, q.x, q.y); return f > 0 && f > a.f - 1 ? { r, f } : a }, { f: 0 }).r
+  return raeume.map((r) => raumTeile(r, { alle, holz, kabel: kabel.filter((k) => k.kurz === r.kurz), wolle: alle.DKD.filter((q) => wolleVon(q) === r), in: (l) => l.filter((q) => innen(r.g, q)) }))
 }
 
-const S = ['W9', 'W10', 'W11', 'W12', 'W14']
-function rahmen(a) {
+function raumTeile({ g, kurz }, { alle, holz, kabel, wolle, in: im }) {
+  const bahnen = g.slice().sort((p, q) => q.x[1] - p.x[1]), latten = im(alle.DKL).sort((p, q) => q.m[1] - p.m[1] || p.x[0] - q.x[0])
+  const x = [Math.min(...bahnen.map((q) => q.x[0])), Math.max(...bahnen.map((q) => q.x[1]))], y = [Math.min(...bahnen.map((q) => q.y[0])), Math.max(...bahnen.map((q) => q.y[1]))]
+  const balken = holz.filter((q) => q.b.rolle === 'DB' && q.lo[0] > x[0] - 50 && q.hi[0] < x[1] + 50 && q.lo[1] < y[1] && q.hi[1] > y[0]).sort((p, q) => p.x - q.x), u = Math.min(...balken.map((q) => q.lo[2]))
+  const xs = einmal(balken.map((q) => q.x))
+  // Felder von West nach Ost, je Feld die Stücke von Nord nach Süd
+  const felder = einmal(wolle.map((q) => q.x[0])).map((v, i) => { const s = wolle.filter((q) => q.x[0] === v).sort((p, q) => q.m[1] - p.m[1]); return { nr: i + 1, x: s[0].x, breite: s[0].x[1] - s[0].x[0], stuecke: s } })
+  const voll = Math.max(...felder.map((f) => f.breite)), band = im(alle.DKB)
+  /** lichter Raum in Nord-Süd-Richtung an der Stelle v */
+  const tiefe = (v) => { const h = bahnen.flatMap((q) => q.h).filter((c) => c[0][0] - 1 <= v && v <= c[0][1] + 1); return h.length ? [Math.max(...h.map((c) => c[1][0])), Math.max(...h.map((c) => c[1][1]))] : y }
+  const schellen = im(alle.DKH).map((q) => {
+    const l = latten.slice().sort((a, b) => Math.abs(a.m[1] - q.m[1]) - Math.abs(b.m[1] - q.m[1]))[0], s = Math.sign(q.m[1] - l.m[1]), rand = l.m[1] + (s * (l.y[1] - l.y[0])) / 2
+    return { ...q, achse: q.b.familie.orte[0].slice(1, 4), latte: l, weg: [0, s, 0], m: [q.m[0], rand + s * 8, q.m[2]] }
+  })
+  for (const l of latten) l.schrauben = im(alle.DKS).find((q) => Math.abs(q.m[1] - l.m[1]) < 5 && q.m[0] > l.x[0] && q.m[0] < l.x[1])
+  for (const k of kabel) k.schellen = []
+  for (const q of schellen) {
+    const fern = (k) => Math.min(...k.p.slice(1).map((b, i) => { const a = k.p[i], d = b.map((v, j) => v - a[j]), l2 = d.reduce((s, v) => s + v * v, 0) || 1, t = Math.max(0, Math.min(1, d.reduce((s, v, j) => s + v * (q.achse[j] - a[j]), 0) / l2)); return Math.hypot(...a.map((v, j) => v + d[j] * t - q.achse[j])) }))
+    kabel.map((k) => [k, fern(k)]).sort((a, b) => a[1] - b[1])[0]?.[0].schellen.push(q)
+  }
+  for (const k of kabel) {
+    k.schellen.sort((p, q) => Math.abs(p.m[0] - k.p[0][0]) - Math.abs(q.m[0] - k.p[0][0]))
+    k.latte = k.schellen.length ? k.schellen[0].latte : null
+    k.ende = k.p[k.p.length - 1]
+    k.durch = k.ende[0] < x[0] || k.ende[0] > x[1] || k.ende[1] < tiefe(k.ende[0])[0] || k.ende[1] > tiefe(k.ende[0])[1]; k.licht = !k.durch && k.ende[2] < u - 200
+    // Löcher in den Latten: wo das Kabel quer hindurchgeht
+    k.loecher = latten.flatMap((l) => k.p.slice(1).flatMap((b, i) => { const a = k.p[i]; if ((a[1] - l.m[1]) * (b[1] - l.m[1]) >= 0) return []; const t = (l.m[1] - a[1]) / (b[1] - a[1]), v = a.map((c, j) => c + (b[j] - c) * t); return v[0] > l.x[0] && v[0] < l.x[1] && v[2] > l.z[0] - 1 ? [{ latte: l, p: v }] : [] }))
+  }
+  for (const l of latten) l.loecher = kabel.flatMap((k) => k.loecher.filter((q) => q.latte === l).map((q) => q.p)).sort((p, q) => p[0] - q[0])
+  return { kurz, name: RAUM[kurz] || 'Raum', x, y, u, tiefe, balken, holz, xs, felder, voll, bahnen, klammern: im(alle.DKC).sort((p, q) => q.m[0] - p.m[0]), stoss: band.filter((q) => q.h.length === 1).sort((p, q) => q.m[0] - p.m[0]), rand: band.filter((q) => q.h.length > 1), latten, schellen, kabel, manschette: im(alle.MAN)[0] || null, mitte: [mitteVon(x), mitteVon(y)] }
+}
+
+/** Bohrloch 12 mm als dunkle Scheibe, v = Richtung quer zum Loch */
+export const scheibe = (p, ab, v = [0, 1, 0]) => Array.from({ length: 7 }, (_, i) => { const h = ((i + 0.5) / 7 - 0.5) * 12, w = Math.sqrt(36 - h * h); return { a: [p[0] - v[0] * w, p[1] - v[1] * w, p[2] + h], b: [p[0] + v[0] * w, p[1] + v[1] * w, p[2] + h], breit: 2.7, dunkel: true, ab } })
+export const buegel = (k, start, takt) => k.schellen.map((q, i) => ({ b: q.b, teil: 'deckel', start: start + i * takt, dauer: 0.45, von: plus([0, 0, -30], q.weg, 38) }))
+export const linie = (k, ab) => k.p.slice(1).map((q, i) => strich(plus(k.p[i], [0, 0, -9]), plus(q, [0, 0, -9]), ab, 7))
+export const S = ['W9', 'W10', 'W11', 'W12', 'W14']
+export function rahmen(a) {
   const { x, y, u, mitte: [cx, cy] } = a
   return {
     cx, cy,
@@ -69,7 +116,7 @@ function daemmung(a) {
   return [
     {
       titel: 'Was ihr vorhabt', dauer: 8, schnitt: S, kamera: R.raum,
-      text: `Das ist Schlafzimmer 1, ihr schaut von unten an die Decke. Über den Balken liegen schon die Deckenplatten. Jetzt kommt Dämmung in jedes Feld, danach Folie und Latten. Hier sind es ${zahl(breite.length)} breite Felder und ${zahl(schmal.length)} schmale an den Rändern. In den anderen Räumen geht es genauso.`,
+      text: `Das ist Schlafzimmer 1, ihr schaut von unten an die Decke. Über den Balken liegen schon die Deckenplatten. Jetzt kommt Dämmung in jedes Feld, danach Folie und Latten. Hier sind es ${zahl(breite.length)} breite Felder und ${zahl(schmal.length)} schmale an den Rändern. Hier zeigen wir jeden Handgriff einzeln, danach kommen die anderen Räume.`,
       fahnen: [{ an: [balken[2].x, R.cy, u], text: 'Deckenbalken', dx: -120, dy: 110, ab: 1 }, { an: [fx, R.cy + 300, u + 250], text: 'dieses Feld zeigen wir genau', dx: 90, dy: -110, ab: 2 }, { an: [cx, y[1], u - 350], text: 'Außenwand', dx: -40, dy: 70, ab: 0.4 }],
     },
     {
@@ -91,7 +138,7 @@ function daemmung(a) {
     },
     {
       titel: 'Nächstes Stück dicht daran', dauer: 8, schnitt: S, kamera: { pos: [fx - 1500, y[0] - 900, 900], ziel: [fx, R.cy, u] },
-      text: `Das zweite Stück ohne Spalt an das erste stoßen, dann das dritte. Es endet auf der Innenwand. Den Rest des Feldes füllt ihr später vom Nachbarraum aus. Unten schließt alles bündig mit den Balken ab.`,
+      text: `Das zweite Stück ohne Spalt an das erste stoßen, dann das dritte. Vor der Innenwand bleiben ${cm(s3.y[0] - y[0])} cm offen: Die deckt das Stück vom Schlafzimmer 2 ab, das über der Wand liegt. Setzt es ein, bevor hier die Folie kommt. Unten schließt alles bündig mit den Balken ab.`,
       bewegungen: [hoch(s2, 0.8, 1.5), hoch(s3, 3.4, 1.5)],
       fahnen: [{ an: [fx, s2.y[1], u], text: 'kein Spalt', dx: -110, dy: -70, ab: 2.6 }, { an: [fx, s3.y[1], u], text: 'kein Spalt', dx: 110, dy: 70, ab: 5.2 }],
     },
@@ -235,21 +282,17 @@ function latten(a) {
 }
 
 /* ── TG.04 Kabel unter der Decke ── */
-/** Leuchte und Rauchmelder im Raum: Leuchte aus dem Kabelende, Rauchmelder (Batterie, ohne Kabel) aus dem Elektroplan */
-export const RAUCHMELDER = [17600, 6400]
 function kabelDecke(a) {
+  const melder = RAUCHMELDER['']
   const { x, y, u, latten: l, felder, bahnen, klammern, stoss, rand, kabel, schellen } = a, R = rahmen(a), { cx, cy } = R, alt = [...felder.flatMap((f) => f.stuecke), ...bahnen, ...klammern, ...stoss, ...rand, ...l, ...l.map((q) => q.schrauben)].map((q) => q.b)
   const licht = kabel.find((k) => k.licht), netz = kabel.filter((k) => k.durch), dick = l[0].z[1] - l[0].z[0], nh = schellen[0].b.buchstabe, erste = licht.schellen[1] || licht.schellen[0], rest = schellen.filter((q) => q !== erste), takt = 5 / rest.length
   const lampe = licht.ende, gr = Math.max(...kabel.flatMap((k) => k.schellen.slice(1).map((q, i) => Math.abs(q.m[0] - k.schellen[i].m[0]))))
   const loch = netz.map((k) => { const q = Array.from({ length: 400 }, (_, i) => k.at((i / 399) * k.l)).sort((p, r) => Math.abs(p[0] - x[1]) - Math.abs(r[0] - x[1]))[0]; return [x[1] - 3, q[1], q[2]] })
-  const scheibe = (p, ab) => Array.from({ length: 7 }, (_, i) => { const h = ((i + 0.5) / 7 - 0.5) * 12, w = Math.sqrt(36 - h * h); return { a: [p[0], p[1] - w, p[2] + h], b: [p[0], p[1] + w, p[2] + h], breit: 2.7, dunkel: true, ab } })
   const legen = (k, start, dauer) => ({ b: k.b, start, dauer: 0.5, von: [0, 0, -260], kurve: {
     laenge: k.l,
     f: (s, r) => { const v = Math.max(0, s - (k.l - r)), q = k.at(s), t = 1 - Math.exp(-((v / 320) ** 2)), zuviel = Math.max(0, q[0] - x[1] + 120) * t; return plus(q, [-zuviel, 0, -480 * t - zuviel]) }, // noch nicht eingelegt: hängt durch, das Ende vor der Wand herunter
     stationen: [{ start: start + 0.6, dauer, von: k.l, bis: 0 }],
   } })
-  const buegel = (k, start, takt) => k.schellen.map((q, i) => ({ b: q.b, teil: 'deckel', start: start + i * takt, dauer: 0.45, von: plus([0, 0, -30], q.weg, 38) }))
-  const linie = (k, ab) => k.p.slice(1).map((q, i) => ({ ...strich(plus(k.p[i], [0, 0, -9]), plus(q, [0, 0, -9]), ab, 7) }))
   const name = (k) => (k.licht ? 'Lichtkabel' : `Netzwerkkabel ${netz.indexOf(k) + 1}`), kreuz = (p, ab) => [strich([p[0] - 60, p[1], u - dick - 4], [p[0] + 60, p[1], u - dick - 4], ab, 7), strich([p[0], p[1] - 60, u - dick - 4], [p[0], p[1] + 60, u - dick - 4], ab, 7)]
   const mass = (p, ab) => [{ a: [x[0], p[1], u - dick - 4], b: [p[0], p[1], u - dick - 4], text: `${cm(p[0] - x[0])} cm`, dy: -18, ab }, { a: [p[0], p[1], u - dick - 4], b: [p[0], y[1], u - dick - 4], text: `${cm(y[1] - p[1])} cm`, dx: 56, ab: ab + 0.8 }]
   return [
@@ -290,9 +333,9 @@ function kabelDecke(a) {
     })),
     {
       titel: 'Leuchte und Rauchmelder einmessen', dauer: 9, schnitt: S, kamera: { pos: [cx - 250, y[0] - 1500, 600], ziel: [cx - 100, y[1] - 1300, u] }, farbig: alt,
-      text: `Bald verdeckt der Gipskarton alles. Schreibt deshalb auf, gemessen ab den OSB-Platten der Wände: Leuchte ${cm(lampe[0] - x[0])} cm von links und ${cm(y[1] - lampe[1])} cm von der Außenwand. Der Rauchmelder hat eine Batterie und kein Kabel, sein Platz ist ${cm(RAUCHMELDER[0] - x[0])} und ${cm(y[1] - RAUCHMELDER[1])} cm.`,
-      schnur: [...kreuz(lampe, 0.6), ...kreuz(RAUCHMELDER, 4)], masse: [...mass(lampe, 1), ...mass(RAUCHMELDER, 4.4)],
-      fahnen: [{ an: [lampe[0], lampe[1], u - dick], text: 'Leuchte', dx: 90, dy: -80, ab: 0.8 }, { an: [...RAUCHMELDER, u - dick], text: 'Rauchmelder', dx: 90, dy: 90, ab: 4.2 }],
+      text: `Bald verdeckt der Gipskarton alles. Schreibt deshalb auf, gemessen ab den OSB-Platten der Wände: Leuchte ${cm(lampe[0] - x[0])} cm von links und ${cm(y[1] - lampe[1])} cm von der Außenwand. Der Rauchmelder hat eine Batterie und kein Kabel, sein Platz ist ${cm(melder[0] - x[0])} und ${cm(y[1] - melder[1])} cm. In den anderen Räumen genauso, die Maße stehen unter „Maße“.`,
+      schnur: [...kreuz(lampe, 0.6), ...kreuz(melder, 4)], masse: [...mass(lampe, 1), ...mass(melder, 4.4)],
+      fahnen: [{ an: [lampe[0], lampe[1], u - dick], text: 'Leuchte', dx: 90, dy: -80, ab: 0.8 }, { an: [...melder, u - dick], text: 'Rauchmelder', dx: 90, dy: 90, ab: 4.2 }],
     },
     {
       titel: 'Kontrolle und Fotos', dauer: 7.5, schnitt: S, kamera: R.raum, farbig: alt,
@@ -307,5 +350,8 @@ const DREHBUCH = { 'DK.01': daemmung, 'DK.02': folie, 'DK.04': latten, 'TG.04': 
 /** @returns {{kapitel: object[]}|null} */
 export function deckeRegie(step, exp) {
   const f = DREHBUCH[step.id], a = f && decke(exp)
-  return a ? { kapitel: f(a) } : null
+  if (!a) return null
+  const kapitel = f(a)
+  for (const r of decken(exp).slice(1)) kapitel.push(...raumKapitel(step.id, r, kapitel.length))
+  return { kapitel }
 }
