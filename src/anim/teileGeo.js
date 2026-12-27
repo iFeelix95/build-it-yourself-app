@@ -83,10 +83,11 @@ const ROLLE_OBERFLAECHE = {
   ELK: 'kabel', ELH: 'bunt', ELD: 'bunt', ILA: 'latte', ILB: 'klebeband', // Elektro in den Wänden, Installationsebene
   DKD: 'wolle', DKF: 'folie', DKC: 'edelstahl', DKB: 'klebeband', DKL: 'latte', DKH: 'bunt', DKK: 'kabel', // Decke von unten
   LUW: 'latte', LUK: 'weiss', LUD: 'weiss', LUL: 'latte', LUG: 'gelblack', LUR: 'gelblack', LUB: 'gelblack', ZPQ: 'latte', ZPG: 'weiss', ZPI: 'grau', ZPT: 'weiss', ZPU: 'weiss', ZPO: 'weiss', ZPN: 'grau', ZPP: 'kunststoff', ZPA: 'glas', // Bodenluke, Zählerplatz
+  DRK: 'kabel', DRA: 'klebeband', DRI: 'klebeband', DRL: 'latte', DRB: 'douglasie', DRH: 'kunststoff', DRG: 'anthrazit', DRS: 'weiss', DRM: 'schwarz', DRU: 'edelstahl', DRX: 'edelstahl', // Leuchte und Klingel am Eingang
   FLP: 'alu', FLV: 'verzinkt', FEV: 'edelstahl', FSS: 'edelstahl',
 }
 const MATERIAL_OBERFLAECHE = [[/^GKBI/, 'gipsbad'], [/^SCH-GK/, 'schwarz'], [/^ISO-.*-ROT$/, 'isorot'], [/^ISO-.*-BLAU$/, 'isoblau'], [/^FF-(WW|UEB|UEW|UE)-|^MAP-/, 'messing']]
-export const oberflaeche = (b) => OBERFLAECHE[(b.rolle === 'ZPI' && /-REIHEN$/.test(b.familie && b.familie.orte ? b.familie.orte[0][0] : '') && 'kunststoff') || (MATERIAL_OBERFLAECHE.find(([r]) => r.test(b.material || '')) || [])[1] || ROLLE_OBERFLAECHE[b.rolle] || 'verzinkt']
+export const oberflaeche = (b) => OBERFLAECHE[(b.rolle === 'DRG' && /^TST/.test(b.material) && 'alu') || (b.rolle === 'DRH' && /^LEU/.test(b.material) && 'edelstahl') || (b.rolle === 'ZPI' && /-REIHEN$/.test(b.familie && b.familie.orte ? b.familie.orte[0][0] : '') && 'kunststoff') || (MATERIAL_OBERFLAECHE.find(([r]) => r.test(b.material || '')) || [])[1] || ROLLE_OBERFLAECHE[b.rolle] || 'verzinkt']
 
 /** Revit-Material einzelner Körper einer Familie (Geberit-Elemente: Rahmen, Spülkasten, Rohre, Schrauben) */
 const KOERPER_FARBE = { 'HSB Duofix blau': 'duofix', 'HSB Kunststoff grau': 'grau', 'HSB Kunststoff weiß': 'weiss', 'HSB Kunststoff schwarz': 'kunststoff', 'HSB Stahl verzinkt': 'verzinkt', 'HSB Messing': 'messing', 'HSB Kunststoff orange': 'dose', 'HSB Alu': 'alu', 'HSB Dämmschlauch blau': 'isoblau', 'HSB Dämmschlauch rot': 'isorot' }

@@ -70,14 +70,14 @@ export function ebeneVon(w, step, exp) {
   const texte = (step.montage && step.montage.handgriffe) || [], kabel = im('ELK').map((q) => kabelWeg(q.b, exp)).sort((a, b) => nummer(a) - nummer(b))
   const bekannt = plaetzeVon(exp), plaetze = []
   for (const k of kabel) {
-    const t = texte.find((c) => c.startsWith(`${k.name} einlegen`)) || '', orte = [...((t.match(/\. Es (.*?)\. Jeden/) || [])[1] || '').matchAll(/„(.+?)“(?: \(Dose (\d+))?/g)].map((q) => ({ platz: bekannt.get(q[1]), dose: +(q[2] || 1) }))
+    const t = texte.find((c) => c.startsWith(`${k.name} einlegen`)) || '', orte = [...((t.match(/\. Es (.*?)\. Jeden/) || [])[1] || '').matchAll(/„(.+?)“(?: \(Dose (\d+))?/g)].map((q) => ({ platz: bekannt.get(q[1]) || { name: q[1], n: 0, loch: true }, dose: +(q[2] || 1) }))
     k.zweck = (t.match(/\): (.*?)\. Es/) || [])[1] || ''
     const alt = k.at, e = [0, k.l].map((s) => alt(s)), unten = e.map((p) => p[2] < OBEN - 90)
     k.enden = [0, 1].filter((i) => unten[i]).map((i, n) => ({ ...orte[n], p: e[i], q: T(e[i]) }))
     if (!unten[0]) { k.at = (s) => alt(k.l - s); k.p = k.p.slice().reverse() }              // verlegt wird immer von der Dose aus
     k.um = k.p.some((p) => T(p)[1] > 400)
     k.typ = k.enden.length > 1 ? (Math.max(...k.p.map((p) => p[2])) < OBEN - 90 ? 'direkt' : 'verbindung') : T(k.at(k.l))[1] > 60 ? 'decke' : 'ecke'
-    for (const c of k.enden) if (c.q[1] < 400 && !plaetze.some((q) => q.name === c.platz.name)) plaetze.push({ ...c.platz, hier: c.platz.modul === w.modul, dosen: Array.from({ length: c.platz.n }, (_, i) => c.q[0] + (i + 1 - c.dose) * 71) })
+    for (const c of k.enden) if (!c.platz.loch && c.q[1] < 400 && !plaetze.some((q) => q.name === c.platz.name)) plaetze.push({ ...c.platz, hier: c.platz.modul === w.modul, dosen: Array.from({ length: c.platz.n }, (_, i) => c.q[0] + (i + 1 - c.dose) * 71) })
   }
   plaetze.sort((a, b) => a.dosen[0] - b.dosen[0])
   for (const p of plaetze) {
@@ -93,12 +93,13 @@ export function ebeneVon(w, step, exp) {
     return { b, m, p, k, s, weg: o.slice(4, 7), quer: o.slice(10, 13), oben: p[2] > OBEN, hier: p[1] < 100 }
   }).sort((a, b) => nummer(a.k) - nummer(b.k) || a.s - b.s)
   for (const k of kabel) {
-    k.schellen = schellen.filter((q) => q.k === k); k.steig = []
+    k.schellen = schellen.filter((q) => q.k === k); k.steig = []; k.loch = !!k.enden[0].platz.loch // kommt schon von draußen durch die OSB
     for (const q of k.schellen.filter((c) => !c.oben)) { // Stücke an den Latten, in Verlegerichtung
       const l = amHaus(q.m), g = k.steig.find((c) => c.latte.b === l.b)
       if (g) g.schellen.push(q); else k.steig.push({ k, latte: l, name: `Latte ${l.nr}${l.modul === w.modul ? '' : ` von ${l.modul}`}`, hier: q.hier, links: q.p[0] < l.u, schellen: [q] })
     }
   }
+  for (const k of kabel) if (k.loch) k.enden[0].platz.modul = k.steig[0].latte.modul
   return { P, T, osb, dick: vorn - osb, latten, ganz, kurz, band, schrauben, lo, hi, raeume, plaetze, kabel, schellen, breit: latten[0].u1 - latten[0].u0, staender: hoelzer, reihe }
 }
 const nummeriert = (exp, id) => { const w = exp.bauteile.filter((b) => b.modul === id && b.rolle === 'ILA'), m = exp.module.find((q) => q.id === id), d = [m.aussen[1], -m.aussen[0]] // Blick nach außen, rechts = d
@@ -224,6 +225,11 @@ function leitungsKapitel(w, g, exp, { raum, alt, raus, frei, linie, chip }) {
   const gr = Math.max(...reihe.slice(1).map((q, i) => reihe[i].p[2] - q.p[2])), langK = langes.k
   /** Kamera so, dass das Kabel samt beiden Enden im Bild ist */
   const blick = (k) => {
+    if (k.loch) { // vom Raum auf die Wand mit dem Loch, das andere Ende liegt um die Ecke
+      const h = k.at(0), a = exp.module.find((c) => c.id === k.enden[0].platz.modul).aussen, q = [-a[1], a[0]], s = Math.sign((k.at(k.l)[0] - h[0]) * q[0] + (k.at(k.l)[1] - h[1]) * q[1]) || 1
+      const von = (rein, seite, z) => [h[0] - a[0] * rein + q[0] * s * seite, h[1] - a[1] * rein + q[1] * s * seite, z]
+      return { pos: von(3500, 250, 2000), ziel: von(300, 1150, 1850), hochkant: { pos: von(3700, 200, 1950), ziel: von(300, 950, 1700) } }
+    }
     const q = k.p.map(T).filter((p) => p[1] < 400), a = Math.min(...q.map((p) => p[0])), b = Math.max(...q.map((p) => p[0]))
     if (k.um) { const s = Math.abs(a - k.enden.find((c) => c.q[1] < 400).q[0]) > Math.abs(b - k.enden.find((c) => c.q[1] < 400).q[0]) ? 1 : -1, e = s > 0 ? a : b; return { pos: P(e + s * 3000, 3300, 1900), ziel: P(e + s * 250, 350, 1500) } }
     const c = (a + b) / 2, d = Math.max(3700, (b - a) * 1.7 + 1500); return { pos: P(c + 400, d, 1650), ziel: P(c, 0, 1400) }
@@ -259,7 +265,8 @@ function leitungsKapitel(w, g, exp, { raum, alt, raus, frei, linie, chip }) {
     ecke: () => `Am Platz ${dose(k.enden[0])} beginnen, neben ${an(k, 0)} nach oben und über den Latten zur Ecke. Nicht abschneiden: Die Rolle bleibt dort hängen, bis die Innenwand dran ist.`,
     verbindung: () => `Am Platz ${dose(k.enden[0])} beginnen, neben ${an(k, 0)} nach oben, über den Latten ${k.um ? 'um die Hausecke' : 'hinweg'} und neben ${an(k, 1)} hinunter zum Platz ${dose(k.enden[1])}.`,
     direkt: () => `Vom Platz ${dose(k.enden[0])} an ${an(k, 0)} entlang zum Platz ${dose(k.enden[1])}.`,
-  })[k.typ]()
+    loch: () => `Es kommt schon von draußen und hängt aufgerollt am Loch in ${k.enden[0].platz.modul}. Von dort neben ${an(k, 0)} nach oben, über die Haustür${k.um ? ' und um die Hausecke' : ''}, dann neben ${an(k, 1)} hinunter zum Platz ${dose(k.enden[1])}. Den Rest erst dort abschneiden.`,
+  })[k.loch ? 'loch' : k.typ]()
   const mitBogen = kabel.find((k) => k.typ !== 'direkt' && k.schellen.some((q) => q.hier && !q.oben))
   kabel.forEach((k, i) => {
     const c = plaetze.find((p) => p.name === k.enden[0].platz.name) || plaetze.find((p) => p.kabel.includes(k)), erst = k === mitBogen, x = (k.steig.find((q) => q.hier) || langes).schellen[0].p[0]
@@ -267,7 +274,7 @@ function leitungsKapitel(w, g, exp, { raum, alt, raus, frei, linie, chip }) {
       titel: `Kabel ${k.name} einlegen`, dauer: erst ? 8 : 8.6, kamera: blick(k), farbig: alt,
       text: `${k.name} (${chip(k.b)}, ${k.art}): ${k.zweck}. ${weg(k)}${i === 1 ? ' Immer senkrecht oder waagerecht, nie schräg: So weiß später jeder, wo Kabel liegen.' : ''}`,
       bewegungen: [legen(k, 0.4, erst ? 4.6 : 3.8), ...(erst ? [] : buegel(k.schellen, 5.2, Math.min(0.2, 2.6 / k.schellen.length)))], schnur: linie(k, erst ? 5.6 : 4.8),
-      fahnen: [{ an: k.at(0), text: `${k.name} beginnt hier`, chip: chip(k.b), dx: 110, dy: -70, ab: 0.4 }, { an: k.at(k.l), text: k.enden.length > 1 ? 'und endet hier' : 'Rolle hier aufhängen', dx: k.enden.length > 1 ? -90 : 40, dy: k.enden.length > 1 ? -90 : 110, ab: 5 }, ...(k.um ? [{ an: k.at(Array.from({ length: 200 }, (_, j) => (j / 199) * k.l).sort((p, q) => Math.abs(T(k.at(p))[1] - 900) - Math.abs(T(k.at(q))[1] - 900))[0]), text: `hier weiter zu Wand ${(k.enden.find((c) => c.q[1] > 400) || { platz: {} }).platz.modul || ''}`.trim(), dx: 0, dy: 90, ab: 2.5 }] : [])],
+      fahnen: [{ an: k.at(0), text: k.loch ? `${k.name} kommt hier von draußen` : `${k.name} beginnt hier`, chip: chip(k.b), dx: 110, dy: -70, ab: 0.4 }, { an: k.at(k.l), text: k.enden.length > 1 ? 'und endet hier' : 'Rolle hier aufhängen', dx: k.enden.length > 1 ? -90 : 40, dy: k.enden.length > 1 ? -90 : 110, ab: 5 }, ...(k.um && !k.loch ? [{ an: k.at(Array.from({ length: 200 }, (_, j) => (j / 199) * k.l).sort((p, q) => Math.abs(T(k.at(p))[1] - 900) - Math.abs(T(k.at(q))[1] - 900))[0]), text: `hier weiter zu Wand ${(k.enden.find((c) => c.q[1] > 400) || { platz: {} }).platz.modul || ''}`.trim(), dx: 0, dy: 90, ab: 2.5 }] : [])],
       ...(k.typ === 'direkt' || k.um ? {} : leiter(c.raum, x)),
     })
     if (!erst) return

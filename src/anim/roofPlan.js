@@ -41,12 +41,14 @@ export function dachSchritte(exp) {
 }
 
 /** Ausbau-Module, die in einem Raum statt am ganzen Haus gezeigt werden (modulRegie.js, modulPlaene.js) */
-export const MODUL_SZENE = /^(AB|TW|KW|TE|DU|VO|DK|FB|AD|ZP)$/
+export const MODUL_SZENE = /^(AB|TW|KW|TE|DU|VO|DK|FB|AD|ZP|DR)$/
 /** Decke von unten: eine Szene aus Schritten dreier Module (Luke, Decke, Kabel), nur wenn die Deckenteile im Export stehen */
 const DECKE = /^(LU\.0[1234]|DK\.0[124]|TG\.04)$/, mitDecke = new WeakMap()
 const hatDecke = (exp) => { if (!mitDecke.has(exp)) mitDecke.set(exp, exp.bauteile.some((b) => b.rolle === 'DKF')); return mitDecke.get(exp) }
+/** Leuchte und Klingel am Eingang: Löcher und Montagebretter entstehen vor der Fassade, das zeigt die Haus-Szene */
+const VOR_FASSADE = /^DR\.0[12]$/
 /** Modul-Szene eines Schritts oder null */
-export const szeneVon = (s, exp) => (DECKE.test(s.id) ? (hatDecke(exp) ? 'DK' : null) : MODUL_SZENE.test(s.modul) && s.modul !== 'DK' ? s.modul : null)
+export const szeneVon = (s, exp) => (VOR_FASSADE.test(s.id) ? null : DECKE.test(s.id) ? (hatDecke(exp) ? 'DK' : null) : MODUL_SZENE.test(s.modul) && s.modul !== 'DK' ? s.modul : null)
 export const modulSchritte = (exp, modul) => (exp.schritte || []).filter((s) => szeneVon(s, exp) === modul).sort((a, b) => (modul === 'DK' ? a.lfd - b.lfd : a.nr - b.nr))
 
 /** Ecken eines `lage`-Quaders (mm, Welt) */

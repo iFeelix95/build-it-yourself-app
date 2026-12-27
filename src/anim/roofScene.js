@@ -294,7 +294,7 @@ export function createRoofScene(container, hooks = {}, source) {
     const byKey = new Map(), gebohrt = []
     for (const b of exp.bauteile) {
       if (!/^W\d+$/.test(b.modul) || !b.lage || b.bauteilart === 'Verbindungsmittel' || b.bauteilart === 'Zugverankerung' || b.rolle === 'GKP' || eigen.has(b.schritt)) continue // Gipskarton zeichnet gipskarton(), mit Löchern
-      if (modulId && ((/^(TW|DK|ZP)$/.test(modulId) ? /^(Hilfsmittel|Dämmung)$/ : /^(Hilfsmittel|Ständer|Sturz\/Riegel|Dämmung)$/).test(b.bauteilart) || /^KL[FR]$/.test(b.rolle))) continue // steckt hinter dem Gipskarton, Stützen und Unterleghölzer sind längst weg
+      if (modulId && ((/^(TW|DK|ZP|DR)$/.test(modulId) ? /^(Hilfsmittel|Dämmung)$/ : /^(Hilfsmittel|Ständer|Sturz\/Riegel|Dämmung)$/).test(b.bauteilart) || /^KL[FR]$/.test(b.rolle))) continue // steckt hinter dem Gipskarton, Stützen und Unterleghölzer sind längst weg
       const l0 = modulLoecher.find((q) => q.stab === b)
       if (l0) { gebohrt.push(b); continue }
       const wolle = modulId && b.bauteilart === 'Dämmung' // behält ihre Farbe, sonst sind die Ständer nicht zu erkennen
@@ -678,6 +678,7 @@ export function createRoofScene(container, hooks = {}, source) {
   const rissMat = new THREE.MeshBasicMaterial({ color: '#1f2a33' })
   const schnurMat = new THREE.MeshBasicMaterial({ color: '#1d5fa8' }), lochMat = new THREE.MeshBasicMaterial({ color: '#2b2018' }), hilfsholzMat = new THREE.MeshStandardMaterial({ color: '#e3c48f', roughness: 0.85 })
   const leiterMat = new THREE.MeshStandardMaterial({ color: '#c9ced2', metalness: 0.6, roughness: 0.4 })
+  const farbMats = new Map(), farbMat = (f) => { if (!farbMats.has(f)) farbMats.set(f, new THREE.MeshStandardMaterial({ color: f, roughness: 0.6 })); return farbMats.get(f) } // Kabelende, einzelne Ader, Silikonfuge
   const seilMat = new THREE.MeshBasicMaterial({ color: '#2a2a2a' })
   const seilGeo = new THREE.CylinderGeometry(0.012, 0.012, 1, 6).translate(0, 0.5, 0)
   geos.push(seilGeo)
@@ -697,7 +698,7 @@ export function createRoofScene(container, hooks = {}, source) {
       }
     }
     for (const q of [].concat(k.schnur || [])) {
-      const a = R(q.a), b = R(q.b), m = new THREE.Mesh(new THREE.BoxGeometry(a.distanceTo(b), q.rund ? q.breit * MM : q.holz ? q.holz * MM : 0.0015, (q.breit || 4) * MM), q.holz ? hilfsholzMat : q.dunkel ? lochMat : schnurMat) // holz = Dicke eines Hilfsholzes (Klotz, Richtbrett), kein Bauteil
+      const a = R(q.a), b = R(q.b), m = new THREE.Mesh(new THREE.BoxGeometry(a.distanceTo(b), q.rund ? q.breit * MM : q.holz ? q.holz * MM : 0.0015, (q.breit || 4) * MM), q.farbe ? farbMat(q.farbe) : q.holz ? hilfsholzMat : q.dunkel ? lochMat : schnurMat) // holz = Dicke eines Hilfsholzes (Klotz, Richtbrett), kein Bauteil
       geos.push(m.geometry)
       m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), b.clone().sub(a).normalize()); m.visible = false
       scene.add(m); risse.push({ m, s: ph.t0 + (q.ab || 0), step: ph.step, e: q.nur === false ? Infinity : q.bis !== undefined ? ph.t0 + q.bis : ph.t1 })

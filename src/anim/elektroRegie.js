@@ -16,7 +16,7 @@ export function kabelWeg(b, exp) {
   const p = bogen(k.rohr, k.radius).map((q) => [0, 1, 2].map((i) => o[1 + i] + ax[0][i] * q[0] + ax[1][i] * q[1] + ax[2][i] * q[2])), lauf = [0]
   for (let i = 1; i < p.length; i++) lauf.push(lauf[i - 1] + Math.hypot(...plus(p[i], p[i - 1], -1)))
   const l = lauf[lauf.length - 1]
-  return { b, name: (o[0].match(/K\d+$/) || ['Kabel'])[0], art: /^CAT/.test(o[0]) ? 'Netzwerkkabel' : `${o[0].match(/^NYM-(\d)/)[1]} ${/^NYM-\dG/.test(o[0]) ? 'dicke ' : ''}Adern`, p, l, d: k.d,
+  return { b, name: (o[0].match(/K\d+$/) || ['Kabel'])[0], art: /^CAT/.test(o[0]) ? 'Netzwerkkabel' : /^JY/.test(o[0]) ? '4 dünne Adern' : `${o[0].match(/^NYM-(\d)/)[1]} ${/^NYM-\dG/.test(o[0]) ? 'dicke ' : ''}Adern`, p, l, d: k.d,
     at(s) { const t = Math.min(l, Math.max(0, s)); let i = 1; while (i < p.length - 1 && lauf[i] < t) i++; return plus(p[i - 1], plus(p[i], p[i - 1], -1), (t - lauf[i - 1]) / (lauf[i] - lauf[i - 1] || 1)) } }
 }
 
