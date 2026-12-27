@@ -83,6 +83,7 @@ for (const step of exp.schritte.filter((s) => hatWandRegie(exp, s))) {
 const modulLoecher = exp.schritte.filter((s) => szeneVon(s, exp)).flatMap((s) => (modulRegie(s, exp) || {}).loecher || [])
 for (const step of exp.schritte.filter((s) => szeneVon(s, exp))) {
   const teile = exp.bauteile.filter((b) => b.schritt === step.id), buch = modulRegie(step, exp), plan = buildModulPlan(exp, step.id)
+  if (!teile.length) continue // Platzhalter: im Baustand als unvollständig markiert
   pruefe(buch && plan, `${step.id}: Drehbuch oder Zeichnung fehlt`)
   if (!buch || !plan) continue
   mitBuch++

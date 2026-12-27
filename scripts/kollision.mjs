@@ -8,6 +8,17 @@ const kreuz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 const plus = (a, b, f = 1) => a.map((v, i) => v + b[i] * f)
 
 const koerper = (o, x, y, z, l, b, h) => ({ m: [0, 1, 2].map((i) => o[i] + (x[i] * l + y[i] * b + z[i] * h) / 2), a: [x, y, z], h: [l / 2, b / 2, h / 2].map(Math.abs) })
+/** Rechtwinklig ausgeklinkte Platte in Rechtecke zerlegen, sonst gilt die Hülle samt Ausschnitt als voll: [u0, u1, v0, v1] */
+function streifen(kontur) {
+  const us = [...new Set(kontur.map((q) => q[0]))].sort((a, b) => a - b), vs = kontur.map((q) => q[1]), n = kontur.length
+  const winklig = n > 4 && n <= 40 && kontur.every((q, i) => { const r = kontur[(i + 1) % n]; return Math.abs(q[0] - r[0]) < 0.01 || Math.abs(q[1] - r[1]) < 0.01 })
+  if (!winklig) return [[us[0], us[us.length - 1], Math.min(...vs), Math.max(...vs)]]
+  return us.slice(1).flatMap((u1, i) => {
+    const u0 = us[i], m = (u0 + u1) / 2
+    const s = kontur.flatMap((q, j) => { const r = kontur[(j + 1) % n]; return (q[0] < m) !== (r[0] < m) ? [q[1]] : [] }).sort((a, b) => a - b)
+    return s.flatMap((v, j) => (j % 2 ? [] : [[u0, u1, v, s[j + 1]]]))
+  })
+}
 const cache = new Map()
 /** Einzelkörper einer Familie statt ihrer Hülle: sonst macht ein Griff den ganzen Flügel dicker */
 function ausFamilie(fam, o, mitRohr) {
@@ -22,7 +33,7 @@ function ausFamilie(fam, o, mitRohr) {
     const teil = (a, b, c, e) => koerper(plus(o.slice(1, 4), dir(plus(plus(k.o, k.x, a), k.y, c))), dir(k.x), dir(k.y), dir(kreuz(k.x, k.y)), b - a, e - c, k.dicke)
     const l = k.deckel === undefined && (k.loecher || []).length === 1 && k.loecher[0][2] > 100 && k.loecher[0] // Halter um das Abflussstück: Ring aus vier Stücken
     if (l) { const r = l[2] / 2; return [teil(u0, Math.max(u0, l[0] - r), v0, v1), teil(Math.min(u1, l[0] + r), u1, v0, v1), teil(u0, u1, v0, l[1] - r), teil(u0, u1, l[1] + r, v1)] }
-    return [teil(u0, u1, v0, v1)]
+    return streifen(k.kontur).map((q) => teil(...q))
   })]
 }
 export function koerperVon(b, familien) {
@@ -62,7 +73,7 @@ function bewegt(k, v, w, angel) {
 
 const sanft = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3)
 const BEFESTIGT = /^(Verbindungsmittel|Zugverankerung|Gerüst|Mörtel|Hilfsmittel)$/ // Hilfsmittel (Stützen, Unterleghölzer) werden umgestellt und stehen nicht fest
-const WEICH = /^(KLF|KLR|WRW|SPB|LBS|RSC|MAN|ELK)$/ // Kabel, Klebeband, Folie, dünne Bleche und Manschetten geben nach, Rohrschellen klappen auf
+const WEICH = /^(KLF|KLR|WRW|SPB|LBS|RSC|MAN|ELK|FBG|FBZ|FBB|FBL)$/ // Schüttung, Kabel, Klebeband, Folie, dünne Bleche und Manschetten geben nach, Rohrschellen klappen auf
 const MIN = 12 // mm: darunter ist es Anliegen, Dichtband oder Maßtoleranz
 
 /** Alle Stellen eines Drehbuchs, an denen ein bewegtes Teil in einem schon vorhandenen steckt */

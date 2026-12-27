@@ -41,7 +41,7 @@ export function dachSchritte(exp) {
 }
 
 /** Ausbau-Module, die in einem Raum statt am ganzen Haus gezeigt werden (modulRegie.js, modulPlaene.js) */
-export const MODUL_SZENE = /^(AB|TW|KW|TE|DU|VO|DK)$/
+export const MODUL_SZENE = /^(AB|TW|KW|TE|DU|VO|DK|FB|AD)$/
 /** Decke von unten: eine Szene aus Schritten zweier Module, nur wenn die Deckenteile im Export stehen */
 const DECKE = /^(DK\.0[124]|TG\.04)$/, mitDecke = new WeakMap()
 const hatDecke = (exp) => { if (!mitDecke.has(exp)) mitDecke.set(exp, exp.bauteile.some((b) => b.rolle === 'DKF')); return mitDecke.get(exp) }

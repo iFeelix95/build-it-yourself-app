@@ -59,6 +59,7 @@ const ABSCHNITT_BILD = {
   schliessen_aw: ['/menu/schliessen.jpg'],
   'plan-boden': ['/menu/install.jpg'],
   'plan-oberflaechen': ['/menu/gk1.jpg'],
+  boden: ['/menu/leitungen.jpg', '30% center'],
   fertigstellung: ['/menu/schliessen.jpg'],
 }
 
