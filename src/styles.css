@@ -4456,6 +4456,14 @@ th {
   min-height: 0;
 }
 
+.sa-buehne {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .sa-view {
   position: relative;
   flex: 1;
@@ -6606,6 +6614,20 @@ th {
 
 /* Untertitel der Animation: dunkler Grund, damit Text auch über Maßfahnen im Bild lesbar bleibt */
 .sa-caption { background: linear-gradient(to bottom, transparent, rgba(26, 14, 6, 0.9) 24px); }
+
+/* Handy: Der Text deckte zwei Drittel des Bildes zu. Er steht jetzt unter Bild und Bedienleiste, das 3D-Bild bleibt frei */
+@media (max-width: 700px) {
+  .gd-visual-content--anim { height: auto; min-height: 0; max-height: none; }
+  .sa-buehne { display: contents; }
+  .sa-view { order: 0; flex: none; height: clamp(280px, 42svh, 440px); }
+  .sa-bar { order: 1; }
+  .sa-caption { order: 2; position: static; min-height: 190px; padding: 4px 16px 16px; background: #2C1A0E; }
+  .sa-cap-t { font-size: 14px; }
+  .sa-start { top: auto; bottom: 12px; transform: translateX(-50%); font-size: 14px; } /* Bildmitte frei lassen */
+  .sa { scroll-margin-top: 8px; }
+  .sa--full .sa-view, .sa:fullscreen .sa-view { flex: 1; height: auto; }
+  .sa--full .sa-caption, .sa:fullscreen .sa-caption { min-height: 0; max-height: 34svh; overflow-y: auto; }
+}
 
 /* Servicefenster: Kalender scrollt in sich, das Fenster bleibt so breit wie der Bildschirm */
 .video-modal-overlay { grid-template-columns: minmax(0, 1fr); justify-items: center; }

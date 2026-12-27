@@ -25,6 +25,7 @@ import { createLook, lookFor, tileFor, boxUV, rnd } from './look'
 import { dachSchritte, MODUL_SZENE, modulSchritte, szeneVon } from './roofPlan'
 import { modulRegie } from './modulRegie'
 import { gipskarton } from './gipskarton'
+import { createFreieSicht, MAX, raeume } from './freieSicht'
 import { box as wandBox } from './regieHilfe'
 import { HALB, familieImHaus, fixWinding, MM, oberflaeche, partsGeometry, R, Rdir, ohneNaht, plattenLoecher, schlauch } from './teileGeo'
 import { geruestSeite, regie } from './dachRegie'
@@ -730,6 +731,17 @@ export function createRoofScene(container, hooks = {}, source) {
     for (const m of mats.values()) if (m.userData.tint != null) m.color.setHex(m.userData.tint)
   }
 
+  // Innenräume: beim eigenen Drehen und Zoomen bleibt der Raum einsehbar (freieSicht.js)
+  const sicht = wandId || modulId ? createFreieSicht() : null
+  if (sicht) {
+    const helfer = new Set(personen.flatMap((g) => { const l = []; g.traverse((o) => l.push(o)); return l }))
+    scene.traverse((o) => { if (o.material && !helfer.has(o)) [].concat(o.material).forEach(sicht.material) })
+    ;[grauMat, grauDuenn, glasMat, ...mats.values()].forEach(sicht.material)
+    if (look && look.ao) sicht.material(look.ao.normalMaterial)
+  }
+  const raumBei = sicht && raeume(exp)
+  let raum = null, raumKapitel = null
+
   const state = { t: 0, playing: false, speed: 1, range: [0, TOTAL], free: false, selected: null }
   const camGoal = { pos: new THREE.Vector3(), target: new THREE.Vector3() }
   const GLOW = new THREE.Color('#6a4210'), BLACK = new THREE.Color(0)
@@ -756,7 +768,13 @@ export function createRoofScene(container, hooks = {}, source) {
   function kapitelKamera(k) {
     const z = R(k.kamera.ziel), p = R(k.kamera.pos)
     camGoal.target.copy(z)
-    camGoal.pos.copy(p.sub(z).multiplyScalar(Math.min(2.2, Math.max(1, HOCH / camera.aspect))).add(z))
+    let f = Math.min(2.2, Math.max(1, HOCH / camera.aspect))
+    if (sicht) { // im Raum erst den Blickwinkel weiten (höchstens 62°), dann zurückgehen: die Kamera bleibt möglichst im Raum
+      const w = Math.min(f, 1.65), fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(20)) * w))
+      f /= w
+      if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix() }
+    }
+    camGoal.pos.copy(p.sub(z).multiplyScalar(f).add(z))
   }
   // Schnitt durchs Haus: Wände zwischen Kamera und Blickpunkt bleiben weg, auch wenn die Kamera auf dem Handy weiter hinten steht
   const wandAchsen = exp.module.filter((m) => /^W\d+$/.test(m.id) && m.achse).map((m) => ({ id: m.id, seite: m.art === 'AW' && m.aussen ? `Seite ${m.aussen}` : null, a: m.achse.start, b: m.achse.ende, h: m.hoehe }))
@@ -781,6 +799,42 @@ export function createRoofScene(container, hooks = {}, source) {
   for (const tr of tracks) if (tr.stufen) for (const q of tr.stufen.slice(1)) { const v = saegen.find((c) => c.b === tr.m.userData.part && (!c.schritt || c.schritt === q.schritt)); q.s = v ? v.s : lfdVon(q.schritt) <= bisLfd ? 0 : Infinity }
   const HOCHACHSE = new THREE.Vector3(0, 1, 0)
   const drehung = (tt, q) => { const x = clamp((tt - q.s) / (q.e - q.s)); return x * x * (3 - 2 * x) }
+  /** Eine lange Wand läuft oft durch mehrere Räume: alle auf der Seite, von der aus gearbeitet wird */
+  function nebenraeume(v) {
+    const w = wandId && wandAchsen.find((q) => q.id === wandId)
+    if (!w) return []
+    const d = [w.b[0] - w.a[0], w.b[1] - w.a[1]], l = Math.hypot(...d) || 1, n = [-d[1] / l, d[0] / l], seite = Math.sign(v[0] * n[0] + v[1] * n[1]) || 1, dazu = new Set()
+    for (let i = 1; i < 12; i++) { const q = raumBei([w.a[0] + (d[0] * i) / 12 + n[0] * seite * 450, w.a[1] + (d[1] * i) / 12 + n[1] * seite * 450]); if (q && q !== raum) dazu.add(q) }
+    return [...dazu].flatMap((q) => q.rechtecke)
+  }
+  /** Raum um den Blickpunkt freihalten, dazu den Arbeitsbereich des Schritts darin (Deckenbalken, Leitungen in der Wand) */
+  function raumFrei() {
+    if (!sicht) return
+    const ph = currentPhase(), k = ph.kap && ph.kap.kamera
+    const aus = () => { if (sicht.aktiv) sicht.setze([]); raum = raumKapitel = null }
+    // feste Kapitelkamera: nur in Raumhöhe, Übersichten von oben bleiben wie sie sind (auf dem Handy steht sie weiter hinten und damit oft hinter der Wand oder unter der Bodenplatte)
+    const z = state.free ? [controls.target.x / MM, -controls.target.z / MM] : k ? k.ziel : null
+    if (!z) return aus()
+    // der Blickpunkt liegt oft genau auf der Wand: ein Stück zur Kapitelkamera hin steht man im Raum
+    const v = k ? [k.pos[0] - k.ziel[0], k.pos[1] - k.ziel[1]] : [0, 0], l = Math.hypot(...v)
+    let neu = null
+    for (const d of l > 1 ? [0, 150, 300, 450] : [0]) if ((neu = raumBei([z[0] + (l > 1 ? (v[0] / l) * d : 0), z[1] + (l > 1 ? (v[1] / l) * d : 0)]))) break
+    if (!state.free && (!neu || k.pos[2] > haus.z1)) return aus()
+    if (!neu) neu = raum
+    if (neu === raum && raumKapitel === ph.step) return
+    raum = neu; raumKapitel = ph.step
+    if (!raum) return aus()
+    const oben = haus.z1 - 40, quader = [...raum.rechtecke, ...nebenraeume(v)].slice(0, MAX - 1).map(([x0, y0, x1, y1]) => new THREE.Box3().setFromPoints([R([x0, y0, 0]), R([x1, y1, oben])]))
+    const arbeit = new THREE.Box3(), rand = new THREE.Vector3(0.3, 0, 0.3), hoch = quader.map((q) => { const w = q.clone().expandByVector(rand); w.min.y = -Infinity; w.max.y = Infinity; return w })
+    for (const tr of tracks) if (tr.step === ph.step) {
+      if (!tr.m.geometry.boundingBox) tr.m.geometry.computeBoundingBox()
+      for (const w of hoch) { const q = tr.m.geometry.boundingBox.clone().intersect(w); if (!q.isEmpty()) arbeit.union(q) }
+    }
+    if (arbeit.isEmpty()) return sicht.setze(quader)
+    arbeit.expandByScalar(0.002)
+    for (const q of quader) if (q.max.y < arbeit.max.y) q.max.y = arbeit.max.y // Arbeit an der Decke: der Raum reicht bis Oberkante der Teile
+    sicht.setze(quader, [arbeit])
+  }
   function apply() {
     const tt = state.t
     const jetzt = currentPhase()
@@ -795,7 +849,7 @@ export function createRoofScene(container, hooks = {}, source) {
       const op = tr.kran ? clamp((tt - tr.kran.s) * 3) : clamp(x * 3.5)
       const glow = tt < tr.s ? 0 : tt < tr.e ? 1 : clamp(1 - (tt - tr.e) / 1.2)
       if (op < 1 || glow > 0) {
-        if (!tr.live) { tr.live = tr.base.clone(); tr.live.emissive = new THREE.Color() }
+        if (!tr.live) { tr.live = tr.base.clone(); tr.live.emissive = new THREE.Color(); if (sicht) { delete tr.live.userData.freieSicht; sicht.material(tr.live) } }
         const glas = tr.base.userData.opacity
         tr.live.transparent = op < 1 || glas != null; tr.live.opacity = op * (glas != null ? glas : 1); tr.live.depthWrite = op >= 1 && glas == null
         tr.live.emissive.copy(BLACK).lerp(GLOW, glow * 0.6)
@@ -943,6 +997,7 @@ export function createRoofScene(container, hooks = {}, source) {
       camera.position.lerp(camGoal.pos, k); controls.target.lerp(camGoal.target, k)
     }
     controls.update()
+    raumFrei()
     naheGrenze(camera, controls.target, 0.03)
     if (look) look.render(); else renderer.render(scene, camera)
     overlay.render()

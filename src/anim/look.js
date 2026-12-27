@@ -317,6 +317,7 @@ export function createLook({ renderer, scene, camera, sun, hemi, quality, azimut
     aimSun,
     terrain,
     upgrade,
+    ao,
     setSize(w, h) {
       if (!composer) return
       composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h)

@@ -85,7 +85,12 @@ export default function StepAnimation({ scene = 'wand', steps, source, label }) 
     if (!q) return
     setQuality(q === 'hoch' ? 'normal' : 'hoch'); setQRev((n) => n + 1)
   }
-  const start = () => { if (ctrlRef.current) { ctrlRef.current.play(); setStarted(true) } }
+  const start = () => {
+    if (!ctrlRef.current) return
+    ctrlRef.current.play(); setStarted(true)
+    // Handy: Bild, Bedienleiste und Text darunter zusammen in den Bildschirm holen
+    if (!started && rootRef.current && window.matchMedia('(max-width: 700px)').matches) rootRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   useEffect(() => { if (ctrlRef.current) ctrlRef.current.setSpeed(speed) }, [speed])
 
@@ -102,6 +107,7 @@ export default function StepAnimation({ scene = 'wand', steps, source, label }) 
 
   return (
     <div className={`sa${full ? ' sa--full' : ''}`} ref={rootRef}>
+      <div className="sa-buehne">
       <div className="sa-view" ref={viewRef} aria-label={label || '3D-Animation'}>
         {frame && frame.selected ? (
           <div className="sa-info">
@@ -144,6 +150,7 @@ export default function StepAnimation({ scene = 'wand', steps, source, label }) 
             {frame.tag.name}{frame.tag.count > 1 ? ` × ${frame.tag.count}` : ''}
           </div>
         )}
+      </div>
 
         {frame && (
           <div className="sa-caption" aria-live="polite">
@@ -176,7 +183,7 @@ export default function StepAnimation({ scene = 'wand', steps, source, label }) 
           <button
             type="button"
             className="sa-play"
-            onClick={() => { if (!ctrl) return; if (playing) ctrl.pause(); else { ctrl.play(); setStarted(true) } }}
+            onClick={() => { if (!ctrl) return; if (playing) ctrl.pause(); else start() }}
             aria-label={playing ? 'Pause' : atEnd ? 'Nochmal abspielen' : 'Abspielen'}
           >
             {playing ? '❚❚' : atEnd ? '↻' : '▶'}

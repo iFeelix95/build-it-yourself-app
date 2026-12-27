@@ -54,6 +54,7 @@ export function createOverlay(container, camera) {
   function render() {
     if (!items.length) return
     const W = container.clientWidth, H = container.clientHeight
+    const unten = window.matchMedia('(max-width: 700px)').matches ? 8 : 90 // Platz für den Text im Bild; auf dem Handy steht er darunter
     const k = Math.min(1, Math.max(0.55, W / 900)) // Fahnen auf schmalen Schirmen näher am Punkt
     for (const it of items) {
       const show = (on) => { it.g.style.display = it.t.style.display = on ? '' : 'none' }
@@ -66,13 +67,13 @@ export function createOverlay(container, camera) {
         const set4 = (e, x1, y1, x2, y2) => { e.setAttribute('x1', x1); e.setAttribute('y1', y1); e.setAttribute('x2', x2); e.setAttribute('y2', y2) }
         set4(it.parts[0], a[0], a[1], b[0], b[1]); set4(it.parts[1], a[0], a[1], b[0], b[1])
         set4(it.parts[2], a[0] - nx, a[1] - ny, a[0] + nx, a[1] + ny); set4(it.parts[3], b[0] - nx, b[1] - ny, b[0] + nx, b[1] + ny)
-        it.t.style.transform = `translate(-50%, -50%) translate(${(a[0] + b[0]) / 2 + it.dx}px, ${Math.min(H - 100, (a[1] + b[1]) / 2 + it.dy)}px)`
+        it.t.style.transform = `translate(-50%, -50%) translate(${(a[0] + b[0]) / 2 + it.dx}px, ${Math.min(H - unten - 10, (a[1] + b[1]) / 2 + it.dy)}px)`
       } else {
         const p = punkt(it.p)
         if (!p || p[0] < 0 || p[0] > W || p[1] < 0 || p[1] > H) { show(false); continue }
         show(true)
         const w = it.t.offsetWidth, h = it.t.offsetHeight
-        const x = Math.min(W - w / 2 - 8, Math.max(w / 2 + 8, p[0] + it.dx * k)), y = Math.min(H - h - 90, Math.max(h / 2 + 8, p[1] + it.dy * k))
+        const x = Math.min(W - w / 2 - 8, Math.max(w / 2 + 8, p[0] + it.dx * k)), y = Math.min(H - h - unten, Math.max(h / 2 + 8, p[1] + it.dy * k))
         it.line.setAttribute('x1', p[0]); it.line.setAttribute('y1', p[1]); it.line.setAttribute('x2', x); it.line.setAttribute('y2', y)
         it.dot.setAttribute('cx', p[0]); it.dot.setAttribute('cy', p[1])
         it.t.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`
