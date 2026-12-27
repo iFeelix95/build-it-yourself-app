@@ -5,6 +5,7 @@
 import { C, szeneVon } from './roofPlan.js'
 import { ANSICHT, bild, liste, stapel, tabelle } from './bauBild.js'
 import { abwasser } from './modulRegie.js'
+import { cm2 } from './regieHilfe.js'
 import { cm } from './stepPlan.js'
 import { BLATT_DECKE } from './deckePlaene.js'
 import { BLATT_FUSSBODEN } from './fussbodenPlaene.js'
@@ -26,8 +27,9 @@ export function buildModulPlan(exp, stepId) {
   if (!step || !szeneVon(step, exp) || !abwasser(exp)) return null
   const gruppen = new Map()
   for (const b of exp.bauteile.filter((q) => q.schritt === stepId).sort((p, q) => p.reihenfolge - q.reihenfolge)) {
-    const rohr = /^(Rohr|Dämmung)$/.test(b.bauteilart) || /^(MSC|TWH|TWZ|VWH|DKL|LUW|ZPQ|ZPU|ZPO)$/.test(b.rolle), breite = zuschnittBreite(b), key = `${b.buchstabe}|${rohr ? Math.round(b.laenge) : ''}|${breite || ''}`
-    if (!gruppen.has(key)) gruppen.set(key, { letter: b.buchstabe, name: b.name, mass: breite ? `${cm(breite)} × ${cm(b.laenge + (b.rolle === 'DKF' ? 50 : 0))}` : rohr ? cm(b.laenge) : '', einheit: rohr || breite ? ' cm' : '', stueck: 0, kz: [], art: b.bauteilart })
+    const rohr = /^(Rohr|Dämmung)$/.test(b.bauteilart) || /^(MSC|TWH|TWZ|VWH|DKL|LUW|ZPQ|ZPU|ZPO)$/.test(b.rolle), breite = zuschnittBreite(b), gk = /^(DKP|GAP|GAL)$/.test(b.rolle), k0 = gk && exp.familien[b.familie.typ].koerper[0], extra = !k0 ? '' : b.rolle === 'GAL' ? ', aus dem Fensterausschnitt' : k0.fenster && k0.fenster.length ? ', mit Fensterausschnitt' : k0.loecher && k0.loecher.length ? `, mit ${k0.loecher.length > 1 ? `${k0.loecher.length} Löchern` : 'Loch'}` : ''
+    const key = `${b.buchstabe}|${rohr || breite ? Math.round(b.laenge) : ''}|${breite || ''}|${extra}`, c = gk ? cm2 : cm
+    if (!gruppen.has(key)) gruppen.set(key, { letter: b.buchstabe, name: b.name + extra, mass: breite ? `${c(breite)} × ${c(b.laenge + (b.rolle === 'DKF' ? 50 : 0))}` : rohr ? cm(b.laenge) : '', einheit: rohr || breite ? ' cm' : '', stueck: 0, kz: [], art: b.bauteilart })
     const g = gruppen.get(key); g.stueck += b.menge || 1; g.kz.push(b.id)
   }
   return { typ: 'modul', step, stepId, liste: [...gruppen.values()], runs: [], leer: false }
