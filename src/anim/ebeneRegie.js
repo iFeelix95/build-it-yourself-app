@@ -9,7 +9,7 @@ import { box, cm2, raender } from './regieHilfe.js'
 import { kabelWeg } from './elektroRegie.js'
 import { ZAHL, reihung } from './gkRegie.js'
 
-const ROH = -15, OBEN = 2690, LANG = 2000 // oberhalb OBEN: Streifen über den Latten; kürzer als LANG: Stück an einer Öffnung
+const ROH = -15, OBEN = 2690, LANG = 2400 // oberhalb OBEN: Streifen über den Latten; kürzer als LANG: Stück an einer Öffnung
 const plus = (a, b, f = 1) => a.map((v, i) => v + b[i] * f)
 const gross = (t) => String(t).replace(/^./, (c) => c.toUpperCase())
 const zahl = (n) => ZAHL[n] || String(n)
@@ -109,8 +109,10 @@ const naechstes = (kabel, m) => kabel.map((k) => { let d = 1e9; for (let s = 0; 
 export function stuecke(kurz) {
   const g = []
   for (const q of kurz.slice().sort((a, b) => a.z0 - b.z0)) { const e = g.find((c) => Math.abs(c.q.l - q.l) < 1 && Math.abs(c.q.z0 - q.z0) < 1); if (e) e.n++; else g.push({ q, n: 1 }) }
-  return g.map(({ q, n }) => ({ q, n, wo: q.z0 < 1400 ? 'unten' : 'oben' }))
+  return g.map(({ q, n }) => ({ q, n, wo: stelle(q) }))
 }
+/** Wo ein kurzes Stück sitzt: neben, unter oder über der Öffnung */
+export const stelle = (q) => (q.z1 > 1700 && q.z1 < 2600 ? 'seitlich' : q.z0 < 1400 ? 'unten' : 'oben')
 
 export function installationsebene(w, im, step, exp) {
   const g = ebeneVon(w, step, exp), { P, latten, ganz, kurz, kabel, plaetze, raeume, dick, breit } = g, raus = (t, z = 0) => w.richt(0, t, z), n = latten.length
@@ -168,7 +170,10 @@ export function installationsebene(w, im, step, exp) {
     bewegungen: k0.map((q, i) => ({ b: e.s.b, teil: q.n, start: 0.8 + i * 1.1, dauer: 0.9, von: raus(110) })),
     masse: [{ a: P(e.u + er * 32, dick, uk), b: P(e.u + er * 32, dick, k0[0].z), text: `${cm(k0[0].z - uk)} cm`, dx: er * 50, ab: 1.6 }, { a: P(e.u - er * 32, dick, k0[0].z), b: P(e.u - er * 32, dick, k0[1].z), text: `${cm(k0[1].z - k0[0].z)} cm`, dx: -er * 58, ab: 2.8 }],
   })
-  const setze = (l, start, takt) => l.flatMap((q, i) => [{ b: q.b, start: start + i * takt, dauer: 0.9, von: raus(600) }, { b: q.s.b, start: start + i * takt + 1.1, dauer: 0.5, von: raus(90) }])
+  // in der Hausecke stehen schon die Latten der Nachbarwand: erst neben der Ecke an die Wand, dann hineinschieben
+  const eckig = (q) => [q.raum.a, q.raum.b].filter((c) => c && c.m.art === 'AW' && Math.abs(c.u - q.u) < 260).map((c) => Math.sign(q.u - c.u))[0]
+  const heran = (q, s) => { const e = eckig(q); return e ? { b: q.b, start: s, dauer: 0.1, von: w.richt(e * 170, 600, 0), stationen: [{ start: s, dauer: 0.6, lage: w.richt(e * 170, 5, 0) }, { start: s + 0.6, dauer: 0.4, lage: [0, 0, 0] }] } : { b: q.b, start: s, dauer: 0.9, von: raus(600) } }
+  const setze = (l, start, takt) => l.flatMap((q, i) => [heran(q, start + i * takt), { b: q.s.b, start: start + i * takt + 1.1, dauer: 0.5, von: raus(90) }])
   const rest = ganz.filter((q) => q !== e), stoss = rest.find((q) => q.u1 > w.lang + 5 || q.u0 < -5)
   if (rest.length) {
     const c = rest[rest.length - 1].raum, f = frei(c, rest[rest.length - 1].u, 900)
@@ -180,16 +185,16 @@ export function installationsebene(w, im, step, exp) {
     })
   }
   if (kurz.length) {
-    const us = kurz.reduce((a, q) => a + q.u, 0) / kurz.length, st = stuecke(kurz), unten = kurz.some((q) => q.z0 < 1000), was = unten ? 'Fenster' : 'Tür', wo = unten ? 'Unter und über' : 'Über'
+    const us = kurz.reduce((a, q) => a + q.u, 0) / kurz.length, st = stuecke(kurz), unten = st.some((q) => q.wo === 'unten'), was = unten ? 'Fenster' : 'Tür', seite = st.some((q) => q.wo === 'seitlich'), wo = seite ? (unten ? 'Rund um' : 'Neben und über') : unten ? 'Unter und über' : 'Über'
     const zwei = st.filter((q) => q.wo === 'unten' && Math.abs(q.q.u - st[0].q.u) < 1), takt = kurz.length > 4 ? 1.2 : 1.8
     kap.push({
-      titel: `${wo} ${unten ? 'dem Fenster' : 'der Tür'}`, dauer: 2.6 + kurz.length * takt, kamera: { pos: P(us + 500, 4500, 1700), ziel: P(us, 0, unten ? 1400 : 1900) }, farbig: alt,
-      text: `Hier kommen kurze Stücke hin: ${reihung(st.map((q) => `${q.n > 1 ? `${zahl(q.n)} zu ` : ''}${cm(q.q.l)} cm${unten ? ` ${q.wo}` : ''}`))}. Je Stück ${zahl(Math.min(...kurz.map((q) => q.koepfe.length)))}${Math.max(...kurz.map((q) => q.koepfe.length)) > Math.min(...kurz.map((q) => q.koepfe.length)) ? ` oder ${zahl(Math.max(...kurz.map((q) => q.koepfe.length)))}` : ''} Schrauben. Sie enden bündig mit der ${was === 'Tür' ? 'Türöffnung' : 'Fensteröffnung'}.${zwei.length > 1 ? ` Zwischen den zwei unteren Stücken bleiben ${cm(zwei[1].q.z0 - zwei[0].q.z1)} cm frei, dort sitzt bald das Montageblech für den Wasserhahn.` : ''} Bei kurzen Stücken alle Löcher vorbohren.`,
+      titel: seite && unten ? 'Rund um das Fenster' : `${wo} ${unten ? 'dem Fenster' : 'der Tür'}`, dauer: 2.6 + kurz.length * takt, kamera: { pos: P(us + 500, 4500, 1700), ziel: P(us, 0, unten ? 1400 : 1900) }, farbig: alt,
+      text: `Hier kommen kurze Stücke hin: ${reihung(st.map((q) => `${q.n > 1 ? `${zahl(q.n)} zu ` : ''}${cm(q.q.l)} cm${unten || seite ? ` ${q.wo}` : ''}`))}. Je Stück ${zahl(Math.min(...kurz.map((q) => q.koepfe.length)))}${Math.max(...kurz.map((q) => q.koepfe.length)) > Math.min(...kurz.map((q) => q.koepfe.length)) ? ` oder ${zahl(Math.max(...kurz.map((q) => q.koepfe.length)))}` : ''} Schrauben. Sie enden bündig mit der ${was === 'Tür' ? 'Türöffnung' : 'Fensteröffnung'}.${zwei.length > 1 ? ` Zwischen den zwei unteren Stücken bleiben ${cm(zwei[1].q.z0 - zwei[0].q.z1)} cm frei, dort sitzt bald das Montageblech für den Wasserhahn.` : ''}${seite ? ` An den seitlichen Stücken hält später die Verkleidung der ${unten ? 'Fensternische' : 'Türnische'}.` : ''} Bei kurzen Stücken alle Löcher vorbohren.`,
       bewegungen: setze(kurz, 0.6, takt), masse: st.map((q) => ({ a: P(q.q.u + 45, dick, q.q.z0), b: P(q.q.u + 45, dick, q.q.z1), text: `${cm(q.q.l)} cm`, dx: 62, ab: 1.6 + kurz.indexOf(q.q) * takt })),
     })
   }
   if (kabel.length) kap.push(...leitungsKapitel(w, g, exp, { raum, alt, raus, frei, linie, chip }))
-  const br = raeume.map((c) => c.latten.filter((q) => q.z0 < 1200 && q.z1 > 1000)).sort((a, b) => b.length - a.length)[0].map((q) => [q.u0, q.u1]).flat(), b0 = Math.min(...br) - 40, b1 = Math.max(...br) + 40, bz = kurz.length && kurz.some((q) => q.z0 < 1000) ? 900 : 1300
+  const br = raeume.map((c) => c.latten.filter((q) => q.z0 < 1200 && q.z1 > 1000)).sort((a, b) => b.length - a.length)[0].map((q) => [q.u0, q.u1]).flat(), b0 = Math.min(...br) - 40, b1 = Math.max(...br) + 40, bz = kurz.length && kurz.some((q) => stelle(q) === 'unten') ? 900 : 1300
   kap.push({
     titel: kabel.length ? 'Kontrolle, Foto, dann schaut der Betrieb' : 'Kontrolle', dauer: 7, kamera: raum, farbig: alt,
     text: `Ein gerades Brett quer über die Latten halten: Es liegt überall an, sonst bekommt die Wand Wellen. Klötze herausziehen.${kabel.length ? ' Kein Kabel liegt vor einer Latte, dort würde es später angeschraubt. Alles mit Zollstock fotografieren, bevor der Gipskarton kommt.' : ' Die OSB hat keine weiteren Löcher bekommen.'}`,

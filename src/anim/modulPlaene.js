@@ -8,6 +8,7 @@ import { abwasser } from './modulRegie.js'
 import { cm } from './stepPlan.js'
 import { BLATT_DECKE } from './deckePlaene.js'
 import { BLATT_FUSSBODEN } from './fussbodenPlaene.js'
+import { BLATT_GKRAUM } from './gkRaumPlaene.js'
 import { BLATT_KUECHE } from './kuechePlaene.js'
 import { BLATT_LUKE } from './lukePlaene.js'
 import { BLATT_TECHNIK } from './technikPlaene.js'
@@ -16,8 +17,8 @@ import { BLATT_VORWAND } from './vorwandPlaene.js'
 import { BLATT_ZAEHLER } from './zaehlerPlaene.js'
 import { AKZENT, M, TEXT, blatt, linie, nummer, titel } from './zeichnen.js'
 
-/** Zuschnittbreite in mm: Dämmung der Decke 1 cm Übermaß zum Klemmen, Folienbahnen ganze cm (Länge mit 5 cm Reserve), sonst 0 */
-const zuschnittBreite = (b) => (b.rolle === 'DKD' ? b.teile.quader[0][12] + 10 : b.rolle === 'DKF' ? Math.round(b.h / 10) * 10 : 0)
+/** Zuschnittbreite in mm: Dämmung der Decke 1 cm Übermaß zum Klemmen, Folienbahnen ganze cm (Länge mit 5 cm Reserve), Gipskarton genau, sonst 0 */
+const zuschnittBreite = (b) => (b.rolle === 'DKD' ? b.teile.quader[0][12] + 10 : b.rolle === 'DKF' ? Math.round(b.h / 10) * 10 : /^(DKP|GAP|GAL)$/.test(b.rolle) ? b.h : 0)
 
 /** Rahmen für StepPlan.jsx: Schritt + Liste der Bauteile */
 export function buildModulPlan(exp, stepId) {
@@ -186,4 +187,4 @@ function waschtischBlatt(plan, exp) {
   return blatt(o, B.h, plan.step, B.tabs)
 }
 
-export const BLATT_MODUL = { ...BLATT_TRINKWASSER, ...BLATT_DECKE, ...BLATT_LUKE, ...BLATT_ZAEHLER, ...BLATT_KUECHE, ...BLATT_TECHNIK, ...BLATT_VORWAND, ...BLATT_FUSSBODEN, 'AB.01': anzeichnenBlatt, 'AB.02': strangBlatt, 'AB.03': waschtischBlatt }
+export const BLATT_MODUL = { ...BLATT_GKRAUM, ...BLATT_TRINKWASSER, ...BLATT_DECKE, ...BLATT_LUKE, ...BLATT_ZAEHLER, ...BLATT_KUECHE, ...BLATT_TECHNIK, ...BLATT_VORWAND, ...BLATT_FUSSBODEN, 'AB.01': anzeichnenBlatt, 'AB.02': strangBlatt, 'AB.03': waschtischBlatt }

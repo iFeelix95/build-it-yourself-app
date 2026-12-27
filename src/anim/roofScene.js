@@ -228,7 +228,7 @@ export function createRoofScene(container, hooks = {}, source) {
   sun.position.set(-12, 22, 14)
   sun.castShadow = true
   scene.add(sun, sun.target)
-  if (modulId === 'DK') { // Untersicht der Decke liegt sonst im Dunkeln: Baustrahler vom Boden
+  if (modulId === 'DK' || modulId === 'GA') { // Untersicht der Decke liegt sonst im Dunkeln: Baustrahler vom Boden
     const strahler = new THREE.DirectionalLight('#fff8ee', 1.5)
     strahler.position.set(-2, -6, 3)
     scene.add(strahler)
@@ -379,6 +379,7 @@ export function createRoofScene(container, hooks = {}, source) {
         }
         if ((lfdOf.get(b.schritt) ?? 0) > bisSchritt) continue // kommt erst nach diesem Modul
         if (!modulId || !(/^(GLR|GLB|SLR|MAN|HEF|SRR|SRB)$/.test(b.rolle) || ((MODUL_SZENE.test(b.modul) || (modulId === 'ZP' && (b.rolle === 'DKK' || (b.rolle === 'ELD' && b.modul === 'W19')))) && !eigen.has(b.schritt)))) continue
+        if (modulId === 'GA' && (/^(DK|LU|TG)$/.test(b.modul) && b.rolle !== 'DKP')) continue // über der fertigen Decke
         if (modulId === 'ZP' && (/^(AB|DU|VO|AD)$/.test(b.modul) || b.rolle === 'SLR')) continue // steckt in und hinter der Badwand, die für den Blick auf den Zählerplatz wegbleibt
         const g = familieImHaus(b, exp)
         if (g) byKey.set(b.id, { mat: metallMat(b), lfd: lfdOf.get(b.schritt) ?? 0, bis: bewegt.get(b), modul: b.modul, an: null, echt: true, list: [g] })
@@ -457,7 +458,7 @@ export function createRoofScene(container, hooks = {}, source) {
       geo = fam && pg ? mergeGeometries([fam, pg.geo], false) : fam || pg.geo
       if (pg) { drive = pg.drive; len = pg.len }
     } else geo = b.profil ? profileGeometry(b, rand) : boxGeometry(b, rand)
-    if (b.rolle === 'GKS') { // Kopf sitzt 0,3 mm im Karton und wäre ohne Bohrung in der Platte unsichtbar: für das Bild 1 mm vorziehen
+    if (/^(GKS|DKQ|GAS|GAT)$/.test(b.rolle)) { // Kopf sitzt 0,3 mm im Karton und wäre ohne Bohrung in der Platte unsichtbar: für das Bild 1 mm vorziehen
       const [x, y, z] = b.familie.orte[0].slice(4, 7)
       geo.translate(x * MM, z * MM, -y * MM)
     }
@@ -486,9 +487,9 @@ export function createRoofScene(container, hooks = {}, source) {
       const ids = [...new Set(b.kerben.map((k) => k.schritt))].sort((p, q) => lfdVon(p) - lfdVon(q))
       stufen = [{ geo: stufe({ ...b, kerben: null }) }, ...ids.map((id, i) => ({ geo: i === ids.length - 1 ? geo : stufe({ ...b, kerben: b.kerben.filter((k) => ids.indexOf(k.schritt) <= i) }), schritt: id }))]
     }
-    if (!gelocht && (b.bauteilart === 'Beplankung' && b.profil) || !gelocht && /^(FSB|GKP)$/.test(b.rolle)) { // Plattenkanten nachziehen, sonst verschwimmen die Fugen
+    if (!gelocht && (b.bauteilart === 'Beplankung' && b.profil) || !gelocht && /^(FSB|GKP|DKP|GAP|GAL)$/.test(b.rolle)) { // Plattenkanten nachziehen, sonst verschwimmen die Fugen
       const eg = new THREE.EdgesGeometry(geo, 30)
-      if (b.rolle === 'GKP' && exp.familien[b.familie?.typ]?.koerper.length > 1) eg.setAttribute('position', new THREE.Float32BufferAttribute(ohneNaht([...eg.attributes.position.array]), 3))
+      if (/^(GKP|DKP|GAP)$/.test(b.rolle) && exp.familien[b.familie?.typ]?.koerper.length > 1) eg.setAttribute('position', new THREE.Float32BufferAttribute(ohneNaht([...eg.attributes.position.array]), 3))
       geos.push(eg)
       m.add(new THREE.LineSegments(eg, kantenMat))
     }
@@ -697,7 +698,7 @@ export function createRoofScene(container, hooks = {}, source) {
       }
     }
     for (const q of [].concat(k.schnur || [])) {
-      const a = R(q.a), b = R(q.b), m = new THREE.Mesh(new THREE.BoxGeometry(a.distanceTo(b), q.rund ? q.breit * MM : q.holz ? q.holz * MM : 0.0015, (q.breit || 4) * MM), q.holz ? hilfsholzMat : q.dunkel ? lochMat : schnurMat) // holz = Dicke eines Hilfsholzes (Klotz, Richtbrett), kein Bauteil
+      const a = R(q.a), b = R(q.b), m = new THREE.Mesh(new THREE.BoxGeometry(a.distanceTo(b), q.rund ? q.breit * MM : q.holz ? q.holz * MM : 0.0015, (q.breit || 4) * MM), q.metall ? leiterMat : q.holz ? hilfsholzMat : q.dunkel ? lochMat : schnurMat) // holz = Dicke eines Hilfsholzes (Klotz, Richtbrett), mit metall ein Gestell (Plattenlift); kein Bauteil
       geos.push(m.geometry)
       m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), b.clone().sub(a).normalize()); m.visible = false
       scene.add(m); risse.push({ m, s: ph.t0 + (q.ab || 0), step: ph.step, e: q.nur === false ? Infinity : q.bis !== undefined ? ph.t0 + q.bis : ph.t1 })

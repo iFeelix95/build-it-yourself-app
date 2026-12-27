@@ -10,7 +10,7 @@ import { wandLokal } from './regieHilfe.js'
 import { alsStab, hatWandRegie } from './wandRegie.js'
 import { lochMasse, plattenVon, wandSeite } from './gkRegie.js'
 import { kerbenVon, leitungenVon } from './elektroRegie.js'
-import { ebeneVon } from './ebeneRegie.js'
+import { ebeneVon, stelle } from './ebeneRegie.js'
 
 const WOLLE = ['#ecdf8e', '#a8973c'], HFU = ['#a9764a', '#5b3a1f'], OSBF = ['#e3bf85', C.jetztRand], BAND = ['#4a86c5', '#1d3f63'], STAHL = ['#8d9ba7', '#36424d'], BETON = '#dcd8d2'
 const STAENDER = ['ES', 'AS', 'ST', 'KS'], HOLZ = [...STAENDER, 'BP', 'TP', 'TR', 'HD', 'SL', 'CT', 'CB', 'QR']
@@ -597,14 +597,14 @@ function installationsebene(w, step, exp) {
   const dosenKreise = (k, p, r = 34) => p.dosen.forEach((u) => { const c = k.p(G(u, 0, p.z)); kreis(o, c[0], c[1], Math.max(6, r * k.s), C.papier, AKZENT, 2.2) })
   const wolle = w.bis('DAE', 'DGF').filter((q) => q.lage || q.teile).map(w.ort)
   const neben_ = (kabel.length && ganz.find((q) => !q.band && schellen.some((c) => c.hier && !c.oben && Math.abs(q.u - c.p[0]) < 80))) || ganz.find((q) => !q.band && q.holz && [-120, 120].every((d) => wolle.some((o) => o.s0 < q.u + d && o.s1 > q.u + d))) || ganz.find((q) => !q.band && q.holz) || ganz[0]
-  const wo = (q) => (q.band ? 'auf Klebeband' : q.l < 2000 ? (q.z0 < 1400 ? 'unter dem Fenster' : latten.some((c) => c.l < 2000 && c.z0 < 1400) ? 'über dem Fenster' : 'über der Tür') : q.u1 > w.lang + 5 || q.u0 < -5 ? 'auf dem Wandstoß' : '')
+  const wo = (q) => (q.band ? 'auf Klebeband' : q.l < 2400 ? `${{ seitlich: 'neben', unten: 'unter', oben: 'über' }[stelle(q)]} ${latten.some((c) => c.l < 2400 && stelle(c) === 'unten') ? 'dem Fenster' : 'der Tür'}` : q.u1 > w.lang + 5 || q.u0 < -5 ? 'auf dem Wandstoß' : '')
   const wand = (r) => (r.ab.m.art === 'AW' ? 'Raumecke' : r.ab.m.id)
   return fertig(step, o, [
     ['Verlegeplan', (y, n) => {
       const k = bild(o, exp, { nr: n, t: `${w.modul} von innen: ${latten.length} Latten 40 × 60 (${L})`, sub: raeume.length > 1 ? 'Diese Wand steht vor zwei Räumen. In jedem Raum ab seiner eigenen Ecke messen, bis Lattenmitte, in cm.' : `Maße ${raeume[0].ab.m.art === 'AW' ? 'ab der Raumecke' : `ab der Innenwand ${raeume[0].ab.m.id}`} bis Lattenmitte, in cm.`, y, ansicht: V.innen, f: [x0, -60, x1, H + 40], w: 700, h: 780, x: 150, oben: 60 })
       k.zeichne(b(osb), { farbe: LEISE }).zeichne(b(latten), { farbe: LATTE })
       for (const p of plaetze) if (p.dosen[0] > x0 && p.dosen[p.n - 1] < x1) dosenKreise(k, p)
-      for (const q of latten) k.nr(G(q.u, 0, q.l > 2000 ? 1650 : (q.z0 + q.z1) / 2), q.nr, { r: 13 })
+      for (const q of latten) k.nr(G(q.u, 0, q.l > 2400 ? 1650 : stelle(q) === 'seitlich' ? 1900 : (q.z0 + q.z1) / 2), q.nr, { r: 13 })
       let tiefe = 0
       for (const r of raeume) {
         const us = [...new Set(r.latten.map((q) => Math.round(q.u)))].sort((p, q) => r.von(p) - r.von(q)), da = sichtbar.includes(r.ab.u); tiefe = Math.max(tiefe, us.length)

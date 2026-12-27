@@ -33,6 +33,8 @@ function ausFamilie(fam, o, mitRohr) {
     const teil = (a, b, c, e) => koerper(plus(o.slice(1, 4), dir(plus(plus(k.o, k.x, a), k.y, c))), dir(k.x), dir(k.y), dir(kreuz(k.x, k.y)), b - a, e - c, k.dicke)
     const l = k.deckel === undefined && (k.loecher || []).length === 1 && k.loecher[0][2] > 100 && k.loecher[0] // Halter um das Abflussstück: Ring aus vier Stücken
     if (l) { const r = l[2] / 2; return [teil(u0, Math.max(u0, l[0] - r), v0, v1), teil(Math.min(u1, l[0] + r), u1, v0, v1), teil(u0, u1, v0, l[1] - r), teil(u0, u1, l[1] + r, v1)] }
+    const f = (k.fenster || [])[0] // Platte mit Fensterausschnitt: vier Stücke ringsum
+    if (f) return [teil(u0, f[0], v0, v1), teil(f[2], u1, v0, v1), teil(f[0], f[2], v0, f[1]), teil(f[0], f[2], f[3], v1)]
     return streifen(k.kontur).map((q) => teil(...q))
   })]
 }

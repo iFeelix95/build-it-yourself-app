@@ -1,7 +1,7 @@
 /**
  * Prüft Drehbuch und Zeichnung der Dach- und Wandschritte gegen einen Export:
  * jedes Bauteil des Schritts wird genau einmal vollständig gezeigt, Zeiten liegen im Kapitel, die Zeichnung ist sauber.
- * Aufruf: node scripts/test-dach-regie.mjs [pfad/zum/export.json]
+ * Aufruf: node scripts/test-dach-regie.mjs [pfad/zum/export.json] [Muster für Schritte, z. B. '^(DK|GA)\\.']
  */
 import fs from 'node:fs'
 import { normExport } from '../src/data/exportNorm.js'
@@ -18,6 +18,7 @@ import { szeneVon } from '../src/anim/roofPlan.js'
 import { kollisionen } from './kollision.mjs'
 
 const datei = process.argv[2] || new URL('../public/data/project-automation/biy-export.json', import.meta.url)
+const nur = new RegExp(process.argv[3] || '.')
 const exp = normExport(JSON.parse(fs.readFileSync(datei, 'utf8')))
 let fehler = 0
 const pruefe = (ok, t) => { if (!ok) { fehler++; console.error('FEHLER', t) } }
@@ -57,7 +58,7 @@ function pruefeBuch(step, buch, teile) {
 
 const alle = exp.bauteile.filter((b) => /^(DE|DA|DH|HU|GW|GO|BO|WR)\./.test(b.schritt || ''))
 let mitBuch = 0
-for (const step of exp.schritte.filter((s) => /^(DE|DA|DH|HU|GW|GO|BO|WR)\./.test(s.id))) {
+for (const step of exp.schritte.filter((s) => /^(DE|DA|DH|HU|GW|GO|BO|WR)\./.test(s.id) && nur.test(s.id))) {
   const teile = alle.filter((b) => b.schritt === step.id)
   const buch = regie(step, teile, haus, alle, exp)
   if (!buch) continue
@@ -67,7 +68,7 @@ for (const step of exp.schritte.filter((s) => /^(DE|DA|DH|HU|GW|GO|BO|WR)\./.tes
   pruefe(svg && !/NaN|undefined|Infinity/.test(svg), `${step.id}: Zeichnung fehlt oder enthält ungültige Werte`)
   console.log(`ok    ${step.id}: ${buch.kapitel.length} Kapitel, ${teile.length} Bauteile`)
 }
-for (const step of exp.schritte.filter((s) => hatWandRegie(exp, s))) {
+for (const step of exp.schritte.filter((s) => nur.test(s.id) && hatWandRegie(exp, s))) {
   // wie in der Szene: je Bauteil ein festes Stab-Objekt, damit die Zuordnung über das Objekt stimmt
   const stab = new Map(), st = (b) => { if (!stab.has(b)) stab.set(b, alsStab(b)); return stab.get(b) }
   const teile = exp.bauteile.filter((b) => b.schritt === step.id).map(st), buch = wandRegie(step, exp, step.modul, st)
@@ -81,7 +82,7 @@ for (const step of exp.schritte.filter((s) => hatWandRegie(exp, s))) {
   console.log(`ok    ${step.id}: ${buch.kapitel.length} Kapitel, ${teile.length} Bauteile`)
 }
 const modulLoecher = exp.schritte.filter((s) => szeneVon(s, exp)).flatMap((s) => (modulRegie(s, exp) || {}).loecher || [])
-for (const step of exp.schritte.filter((s) => szeneVon(s, exp))) {
+for (const step of exp.schritte.filter((s) => nur.test(s.id) && szeneVon(s, exp))) {
   const teile = exp.bauteile.filter((b) => b.schritt === step.id), buch = modulRegie(step, exp), plan = buildModulPlan(exp, step.id)
   if (!teile.length) continue // Platzhalter: im Baustand als unvollständig markiert
   pruefe(buch && plan, `${step.id}: Drehbuch oder Zeichnung fehlt`)

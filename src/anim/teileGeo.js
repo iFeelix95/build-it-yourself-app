@@ -62,6 +62,7 @@ export const OBERFLAECHE = {
 }
 const ROLLE_OBERFLAECHE = {
   GKP: 'gipskarton', GKS: 'schwarz', GKL: 'latte', GKZ: 'latte',
+  DKP: 'gipskarton', DKQ: 'schwarz', GAP: 'gipskarton', GAL: 'gipskarton', GAS: 'schwarz', GAT: 'schwarz', GAD: 'bunt', // Decke und Außenwände
   DST: 'dachstein', OGS: 'dachstein', FST: 'dachstein', FES: 'dachstein',
   RIN: 'anthrazit', RVB: 'anthrazit', REN: 'anthrazit', RST: 'anthrazit', FAR: 'anthrazit', TBL: 'anthrazit', RHT: 'anthrazit', FRS: 'anthrazit',
   TKM: 'kunststoff', LFR: 'kunststoff', LGT: 'gitter', SKL: 'edelstahl', OSS: 'edelstahl', FKL: 'edelstahl', FLH: 'edelstahl',
@@ -114,11 +115,13 @@ export function ohneNaht(p) {
  * Gebohrte Platte (Dosenlöcher): Kanten der rohen Platte und die Lochränder auf der Sichtseite, getrennt, damit die Löcher
  * im Bild erst beim Sägen erscheinen. Rückgabe null, wenn die Familie keine Löcher hat.
  */
+export const PLATTE = /^(GKP|DKP|GAP)$/
 export function plattenLoecher(b, exp) {
-  const f = b.rolle === 'GKP' && b.familie && exp.familien && exp.familien[b.familie.typ], o = f && b.familie.orte[0]
-  if (!f || !f.koerper.some((k) => (k.loecher || []).length)) return null
+  const f = PLATTE.test(b.rolle) && b.familie && exp.familien && exp.familien[b.familie.typ], o = f && b.familie.orte[0]
+  if (!f || !f.koerper.some((k) => (k.loecher || []).length || (k.fenster || []).length)) return null
   const lage = new THREE.Matrix4().makeBasis(Rdir(o.slice(4, 7)), Rdir(o.slice(7, 10)), Rdir(o.slice(10, 13))).setPosition(R(o.slice(1, 4)))
-  const roh = { ...f, koerper: f.koerper.map((k) => ({ ...k, loecher: [] })) }, tafel = familieGeometry({ ...f, koerper: [roh.koerper[0]] }), vorn = f.koerper[f.koerper.length - 1], pts = []
+  const roh = { ...f, koerper: f.koerper.map((k) => ({ ...k, loecher: [], fenster: [] })) }, tafel = familieGeometry({ ...f, koerper: [roh.koerper[0]] }), vorn = f.koerper[f.koerper.length - 1], pts = []
+  for (const [x0, y0, x1, y1] of vorn.fenster || []) { const r = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; r.forEach((q, i) => { for (const e of [q, r[(i + 1) % 4]]) pts.push(new THREE.Vector3(...e, vorn.o[2] + vorn.dicke + 0.3).multiplyScalar(MM)) }) }
   for (const [x, y, d] of vorn.loecher) for (let i = 0; i < 48; i++) for (const j of [i, i + 1]) { const a = (j * Math.PI) / 24; pts.push(new THREE.Vector3(x + (Math.cos(a) * d) / 2, y + (Math.sin(a) * d) / 2, vorn.o[2] + vorn.dicke + 0.3).multiplyScalar(MM)) }
   const g = familieGeometry(roh), kanten = new THREE.EdgesGeometry(tafel, 30), rand = new THREE.BufferGeometry().setFromPoints(pts)
   for (const q of [g, kanten, rand]) q.applyMatrix4(lage)

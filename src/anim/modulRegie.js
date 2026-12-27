@@ -3,6 +3,7 @@
  * AB = Abwasser an der Wand zwischen Bad und Technik, TW = Trinkwasser (trinkwasserRegie.js), KW = Wasser an der Spüle (kuecheRegie.js), TE = Technikraum (technikRegie.js). Alle Punkte in Revit-mm, Lage und Längen aus den Bauteilen.
  */
 import { deckeRegie } from './deckeRegie.js'
+import { gkDecke, gkRaum } from './gkRaumRegie.js'
 import { lukeRegie } from './lukeRegie.js'
 import { zaehlerRegie } from './zaehlerRegie.js'
 import { box } from './regieHilfe.js'
@@ -303,6 +304,8 @@ const DREHBUCH = { 'AB.01': anzeichnen, 'AB.02': strangUndWc, 'AB.03': waschtisc
 
 /** @returns {{kapitel: object[]}|null} */
 export function modulRegie(step, exp) {
+  if (step.id === 'DK.05') return gkDecke(step, exp)
+  if (step.modul === 'GA') return gkRaum(step, exp)
   if (/^(DK|TG)$/.test(step.modul)) return deckeRegie(step, exp)
   if (step.modul === 'LU') return lukeRegie(step, exp)
   if (step.modul === 'ZP') return zaehlerRegie(step, exp)

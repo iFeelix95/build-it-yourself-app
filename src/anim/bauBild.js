@@ -7,6 +7,7 @@ import { C, hull, quaderCorners } from './roofPlan.js'
 import { kerbStuecke, plattenUmriss } from './regieHilfe.js'
 import { AKZENT, TEXT, VW, M, kreis, linie, pfeil, poly, rect, text, titel } from './zeichnen.js'
 
+const PLATTE = /^(DKP|GAP|GAL)$/ // Gipskarton an Decke und Außenwänden: Löcher und Ausschnitte mitzeichnen
 const plus = (a, b, f = 1) => [a[0] + b[0] * f, a[1] + b[1] * f, a[2] + b[2] * f]
 const kreuz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 
@@ -27,7 +28,7 @@ export function bogen(p, radius) {
 }
 
 /** Körper eines Bauteils in Revit-mm: Prismen {basis, dir}, Stäbe {a, b, d}. `nur` = Nummern der Einzelteile */
-export function koerper(b, exp, { nur = null, achse = 0 } = {}) {
+export function koerper(b, exp, { nur = null, achse = 0, geteilt = false } = {}) {
   if (b.profil) { const { von, bis, punkte } = b.profil; return [{ basis: punkte.map((p) => [von, p[0], p[1]]), dir: [bis - von, 0, 0] }] }
   const laengste = (e) => e.map((v, i) => [Math.abs(v[achse]), i]).sort((p, q) => q[0] - p[0])[0][1]
   if (b.lage && b.aussparungen && b.aussparungen.length) {
@@ -52,7 +53,15 @@ export function koerper(b, exp, { nur = null, achse = 0 } = {}) {
           for (let i = 1; i < r.length; i++) out.push({ a: w(r[i - 1]), b: w(r[i]), d: k.d, n })
           continue
         }
-        out.push({ basis: k.kontur.map(([x, y]) => w(plus(plus(k.o, k.x, x), k.y, y))), dir: richt(kreuz(k.x, k.y).map((v) => v * k.dicke)), n })
+        const eck = (l) => l.map(([x, y]) => w(plus(plus(k.o, k.x, x), k.y, y))), dir = richt(kreuz(k.x, k.y).map((v) => v * k.dicke)), fe = (k.fenster || [])[0]
+        const rund = PLATTE.test(b.rolle) ? (k.loecher || []).map(([x, y, d]) => Array.from({ length: 24 }, (_, i) => [x + (Math.cos((i * Math.PI) / 12) * d) / 2, y + (Math.sin((i * Math.PI) / 12) * d) / 2])) : []
+        if (fe && geteilt) { // Schnitt durch die Platte: vier Stücke rings um den Ausschnitt
+          const xs = k.kontur.map((q) => q[0]), ys = k.kontur.map((q) => q[1]), [a, c] = [Math.min(...xs), Math.max(...xs)], [u, o1] = [Math.min(...ys), Math.max(...ys)], [x0, y0, x1, y1] = fe
+          for (const [p, q, r, t] of [[a, x0, u, o1], [x1, c, u, o1], [x0, x1, u, y0], [x0, x1, y1, o1]]) out.push({ basis: eck([[p, r], [q, r], [q, t], [p, t]]), dir, n })
+          continue
+        }
+        const loecher = [...(fe ? [[[fe[0], fe[1]], [fe[2], fe[1]], [fe[2], fe[3]], [fe[0], fe[3]]]] : []), ...rund].map(eck)
+        out.push({ basis: eck(k.kontur), dir, n, ...(loecher.length ? { loecher } : {}) })
       }
     })
   } else {
@@ -132,7 +141,7 @@ export function bild(o, exp, { nr, t, sub, y, x = M + 60, oben = 60, ansicht, f,
     /** Bauteile zeichnen: art 'jetzt' | 'vorher' | 'leise'; schnitt = Tiefe der Schnittebene (sonst Ansicht); farbe überschreibt */
     zeichne(teile, { art = 'vorher', schnitt: c = null, nur = null, farbe = null, rand = 1.6, deck = 1, strich = '', vm = true, tol = 45, kreise = false } = {}) {
       const liste = []
-      for (const b of teile) for (const q of koerper(b, exp, { nur, achse: ansicht.achse === 2 ? 0 : ansicht.achse })) {
+      for (const b of teile) for (const q of koerper(b, exp, { nur, achse: ansicht.achse === 2 ? 0 : ansicht.achse, geteilt: c != null })) {
         const [fi, ra] = farbe ? [].concat(farbe, C.jetztRand) : farbeVon(b, art)
         if (q.a) {
           if (q.vm && !vm) continue
