@@ -563,7 +563,7 @@ export function createRoofScene(container, hooks = {}, source) {
           angel: w.angel ? mm3(w.angel) : null, winkel0: w.winkel0 || 0,
           kurve: w.kurve ? biegsam(tm.m, w.b, { f: w.kurve.f, laenge: w.kurve.laenge, stellen: w.kurve.stellen, stationen: w.kurve.stationen.map((q) => ({ s: start[q.kapitel ?? i] + q.start, e: start[q.kapitel ?? i] + q.start + q.dauer, von: q.von, bis: q.bis })) }) : null,
           // Gelenk: Teil klappt in der Ebene y/z (Bodentreppe), f(wert) = [Winkel um x, dy, dz], kommt zur Lage aus den Stationen dazu
-          gelenk: w.gelenk ? { f: w.gelenk.f, stationen: w.gelenk.stationen.map((q) => ({ s: start[q.kapitel ?? i] + q.start, e: start[q.kapitel ?? i] + q.start + q.dauer, von: q.von, bis: q.bis })) } : null,
+          gelenk: w.gelenk ? { f: w.gelenk.f, quer: w.gelenk.quer, stationen: w.gelenk.stationen.map((q) => ({ s: start[q.kapitel ?? i] + q.start, e: start[q.kapitel ?? i] + q.start + q.dauer, von: q.von, bis: q.bis })) } : null,
           kipp: w.kipp ? { s: start[w.kipp.kapitel ?? i] + w.kipp.start, e: start[w.kipp.kapitel ?? i] + w.kipp.start + w.kipp.dauer, p: mm3([w.kipp.x, 0, w.kipp.z]), sgn: w.kipp.sgn || 1 } : null,
           kran: w.kran ? { s: start[w.kran.kapitel] + w.kran.start, e: start[w.kran.kapitel] + w.kran.start + w.kran.dauer, h: w.kran.hoehe * MM } : null,
         })
@@ -815,7 +815,7 @@ export function createRoofScene(container, hooks = {}, source) {
   for (const tr of tracks) { const w = weg.find((q) => q.b === tr.m.userData.part && (!q.teil || q.teil.includes(tr.teil))); tr.weg = w ? w.s : Infinity }
   const bisLfd = Math.max(0, ...phases.map((p) => p.step.lfd ?? lfdVon(p.step.id)))
   for (const tr of tracks) if (tr.stufen) for (const q of tr.stufen.slice(1)) { const v = saegen.find((c) => c.b === tr.m.userData.part && (!c.schritt || c.schritt === q.schritt)); q.s = v ? v.s : lfdVon(q.schritt) <= bisLfd ? 0 : Infinity }
-  const HOCHACHSE = new THREE.Vector3(0, 1, 0), FIRSTACHSE = new THREE.Vector3(1, 0, 0)
+  const HOCHACHSE = new THREE.Vector3(0, 1, 0), FIRSTACHSE = new THREE.Vector3(1, 0, 0), QUERACHSE = new THREE.Vector3(0, 0, 1)
   const drehung = (tt, q) => { const x = clamp((tt - q.s) / (q.e - q.s)); return x * x * (3 - 2 * x) }
   /** Eine lange Wand läuft oft durch mehrere Räume: alle auf der Seite, von der aus gearbeitet wird */
   function nebenraeume(v) {
@@ -893,8 +893,8 @@ export function createRoofScene(container, hooks = {}, source) {
         let wert = tr.gelenk.stationen[0].von
         for (const q of tr.gelenk.stationen) { if (tt <= q.s) break; wert = q.von + (q.bis - q.von) * drehung(tt, q) }
         const [w, y, z] = tr.gelenk.f(wert)
-        m.quaternion.setFromAxisAngle(FIRSTACHSE, w)
-        m.position.add(mm3([0, y, z]))
+        m.quaternion.setFromAxisAngle(tr.gelenk.quer ? QUERACHSE : FIRSTACHSE, w)
+        m.position.add(mm3(tr.gelenk.quer ? [y, 0, z] : [0, y, z])) // quer: Drehung in der Ebene x/z
       }
       if (tr.stufen) {
         m.geometry = tr.stufen[0].geo

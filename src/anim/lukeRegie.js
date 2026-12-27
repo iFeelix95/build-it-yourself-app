@@ -1,5 +1,5 @@
 /**
- * Drehbuch Bodenluke im Flur (LU.01 Wechsel, LU.02 Öffnung, LU.03 Bodentreppe). Spielt in der Decken-Szene (Modul DK).
+ * Drehbuch Bodenluke im Flur (LU.01 Wechsel, LU.02 Öffnung, LU.03 Bodentreppe, LU.04 Schutzgeländer). Spielt in der Decken-Szene (Modul DK).
  * Öffnung = lichter Raum zwischen zwei Deckenbalken und den beiden Wechseln (Rolle LUW), alles in Revit-mm aus den Bauteilen.
  */
 import { cm } from './stepPlan.js'
@@ -22,7 +22,7 @@ function lesen(exp) {
   const platten = exp.bauteile.filter((b) => b.rolle === 'DBL' && b.profil && b.profil.von < x[1] && b.profil.bis > x[0]).filter((b) => { const v = b.profil.punkte.map((p) => p[0]); return Math.min(...v) < y[1] && Math.max(...v) > y[0] })
   const balken = exp.bauteile.filter((b) => b.rolle === 'DB' && b.lage).filter((b) => { const [bx, by] = huelleHolz(b); return by[0] < y[0] && by[1] > y[1] && (Math.abs(bx[1] - x[0]) < 5 || Math.abs(bx[0] - x[1]) < 5) })
   const nord = Math.max(...exp.bauteile.filter((b) => b.rolle === 'DKF').flatMap((b) => raender(b)).map((h) => h[1][1]))
-  return { x, y, u, o, m: [(x[0] + x[1]) / 2, (y[0] + y[1]) / 2], wechsel, platten, balken, nord, vg: art('LUV'), hb: art('LUS'), kasten: art('LUK')[0], halt: art('LUF')[0], deckel: art('LUD')[0], treppe: art('LUL').sort((p, q) => p.reihenfolge - q.reihenfolge) }
+  return { x, y, u, o, m: [(x[0] + x[1]) / 2, (y[0] + y[1]) / 2], wechsel, platten, balken, nord, vg: art('LUV'), hb: art('LUS'), kasten: art('LUK')[0], halt: art('LUF')[0], deckel: art('LUD')[0], treppe: art('LUL').sort((p, q) => p.reihenfolge - q.reihenfolge), pfosten: art('LUG'), rohre: art('LUR'), buegel: art('LUB')[0], fuss: art('LUH')[0], klein: art('LUM')[0] }
 }
 function huelleHolz(b) { const { ursprung: o, x, y, z } = b.lage, e = [0, 1, 2].map((i) => { const v = [0, b.laenge].flatMap((p) => [0, b.b].flatMap((q) => [0, b.h].map((r) => o[i] + x[i] * p + y[i] * q + z[i] * r))); return [Math.min(...v), Math.max(...v)] }); return e }
 
@@ -43,6 +43,8 @@ export function klappen(L) {
   return { auf, lang, f: [deckel, deckel, zwei, (s) => nach(zwei(s), um(P3, Math.PI * teil(s, 2)))] } // Deckel, Teil 1, 2, 3
 }
 
+/** Rest OSB, der die Öffnung oben abdeckt, bis das Geländer steht: liegt links und rechts auf den Balken, passt zwischen die Pfosten */
+const deckplatte = (L, mehr = {}) => ({ a: [L.m[0], L.y[0] + 10, L.o + 33], b: [L.m[0], L.y[1] - 10, L.o + 33], breit: L.x[1] - L.x[0] + 320, holz: 20, ...mehr })
 /** Ränder der Öffnung als Linienzug auf der Höhe z */
 const rand = (L, z, ab, takt = 0, breit = 6, dunkel = false) => { const { x, y } = L, e = [[x[0], y[0], z], [x[1], y[0], z], [x[1], y[1], z], [x[0], y[1], z]]; return e.map((p, i) => ({ ...strich(p, e[(i + 1) % 4], ab + i * takt, breit), dunkel })) }
 const von = (L, d = 1500, tief = 2050, dx = -260) => ({ pos: [L.m[0] + dx, L.y[0] - d, L.u - tief], ziel: [L.m[0], L.m[1] + 80, L.u] })
@@ -127,8 +129,8 @@ function oeffnung(L) {
     },
     {
       titel: 'Öffnung oben abdecken', dauer: 7.5, schnitt: ['DEP'], kamera: { pos: [m[0] - 1450, y[0] - 1550, o + 1900], ziel: [m[0], m[1], o] },
-      text: 'Ab jetzt ist hier eine Absturzstelle. Solange die Treppe fehlt, liegt oben ein Rest OSB darüber, mit vier Schrauben gesichert und mit „Loch“ beschriftet.',
-      schnur: [{ a: [m[0], y[0] - 160, o + 33], b: [m[0], y[1] + 160, o + 33], breit: x[1] - x[0] + 320, holz: 20, ab: 1.2 }], fahnen: [{ an: [m[0], m[1], o + 45], text: 'Rest OSB, angeschraubt', dx: 90, dy: -80, ab: 2 }],
+      text: `Ab jetzt ist hier eine Absturzstelle. Einen Rest OSB, ${cm(y[1] - y[0] - 20)} × ${cm(x[1] - x[0] + 320)} cm, schräg durch die Öffnung schieben und oben querlegen, die lange Kante längs. Er liegt breit auf beiden Balken. Von unten zwei kurze Latten dagegenschrauben, die stramm zwischen den Balken sitzen. So rutscht nichts weg. Mit „Loch“ beschriften.`,
+      schnur: [deckplatte(L, { ab: 1.2 })], fahnen: [{ an: [m[0], m[1], o + 45], text: 'Rest OSB, von unten gesichert', dx: 90, dy: -80, ab: 2 }],
     },
   ]
   const e = [[x[0] + 4, y[0] + 4], [x[0] + 4, y[1] - 4], [x[1] - 4, y[1] - 4], [x[1] - 4, y[0] + 4]]
@@ -167,7 +169,7 @@ function treppe(L) {
     },
     {
       titel: 'Kasten hochschieben', dauer: 9.5, schnitt: S, kamera: seite, personen: buehnen(L).personen,
-      text: 'Zu zweit von unten in die Öffnung schieben, der Deckel bleibt zu. Dann dreht jeder mit einer Hand eine Hilfslatte unter den Kasten und setzt die zweite Schraube. Erst loslassen, wenn beide Latten fest sind.',
+      text: 'Vorher die zwei Latten unter der Abdeckung abschrauben, die Platte bleibt oben lose liegen. Dann den Kasten zu zweit in die Öffnung schieben, der Deckel bleibt zu. Jeder dreht mit einer Hand eine Hilfslatte unter den Kasten und setzt die zweite Schraube. Erst loslassen, wenn beide Latten fest sind.',
       schnur: [...buehnen(L).schnur, ...kloetze, ...latten(6)],
     },
     {
@@ -194,11 +196,76 @@ function treppe(L) {
     },
     {
       titel: 'Schließen, Fuge ausstopfen', dauer: 14, schnitt: S, kamera: { pos: [m[0] - 420, y[0] - 1500, u - 1750], ziel: [m[0], m[1] - 60, u - 40] },
-      text: 'Hinaufsteigen und oben den Rest OSB abnehmen. Im Spitzboden fehlt noch ein Geländer um die Öffnung: gleich mitbestellen und jetzt montieren. Treppe wieder zusammenklappen und schließen, der Deckel darf nirgends streifen. Fuge rundum mit Mineralwolle ausstopfen. Luftdicht wird sie erst mit der Folie.',
+      text: 'Oben bleibt die Abdeckung liegen, bis im nächsten Schritt das Geländer steht. Treppe wieder zusammenklappen und schließen, der Deckel darf nirgends streifen. Fuge rundum mit Mineralwolle ausstopfen. Luftdicht wird sie erst mit der Folie.',
       schnur: rand(L, u - 2, 10.4, 0.5, 9).map((q) => ({ ...q, holz: 8 })), fahnen: [{ an: [x[0] + 6, m[1], u], text: 'Mineralwolle in die Fuge', dx: -60, dy: 100, ab: 11 }],
     },
   ]
-  for (const q of kapitel) q.farbig = L.wechsel.map((w) => w.b)
+  for (const q of kapitel) { q.farbig = L.wechsel.map((w) => w.b); q.schnur = [deckplatte(L), ...(q.schnur || [])] }
+  return kapitel
+}
+
+/* ── LU.04 ── */
+const lage = (b) => b.familie.orte[0].slice(1, 4)
+function gelaender(L) {
+  const { x, y, o, m, pfosten, rohre, buegel, fuss, klein } = L, ok = Math.min(...pfosten.map((b) => lage(b)[2])), nr = pfosten[0].buchstabe, S4 = ['DEP'], oben = Math.max(...pfosten.map((b) => huelle(b)[2][1])) - ok
+  const P = pfosten.map(lage), h = new Map([...pfosten, ...rohre, buegel].map((b) => [b, huelle(b)])), frei = P.map((p) => Math.min(Math.abs(p[1] - y[0]), Math.abs(p[1] - y[1])))[0]
+  // Lager: alle Teile liegen westlich der Öffnung nebeneinander auf dem Boden
+  const west = x[0] - 420, rohrLager = rohre.map((b, i) => { const q = h.get(b), lang = q[1][1] - q[1][0] > 500; return lang ? [west - i * 70 - q[0][0], 0, ok - q[2][0]] : [west - 1270 - q[0][0], m[1] - 200 + i * 70 - q[1][0], ok - q[2][0]] })
+  const pfostenLager = P.map((p, i) => [west - 340 - i * 90 - p[0], m[1] - 550 - p[1], 25])
+  const stehen = (p) => (s) => um([p[1], ok], -GRAD * 90 * (1 - s)) // 0 liegt nach Norden, 1 steht
+  const pf = pfosten.map((b, i) => ({ b, start: 0.2, dauer: 0.1, von: pfostenLager[i], stationen: [{ kapitel: 2, start: 1 + i * 1.6, dauer: 1.3, lage: [0, 0, 0] }], gelenk: { f: stehen(P[i]), stationen: [{ kapitel: 2, start: 1 + i * 1.6, dauer: 1.2, von: 0, bis: 1 }] } }))
+  const ro = rohre.map((b, i) => { const q = h.get(b), quer = q[0][1] - q[0][0] > 200, s = 0.8 + i * 1.5; return { b, start: 0.2, dauer: 0.1, von: rohrLager[i], stationen: [...(quer ? [{ kapitel: 3, start: s, dauer: 0.35, lage: [rohrLager[i][0], 260, ok + 1120 - q[2][0]] }, { kapitel: 3, start: s + 0.35, dauer: 0.45, lage: [0, 260, ok + 1120 - q[2][0]] }, { kapitel: 3, start: s + 0.8, dauer: 0.3, lage: [0, 260, 0] }] : [{ kapitel: 3, start: s, dauer: 0.7, lage: [Math.sign(q[0][0] - m[0]) * 260, 0, 200] }]), { kapitel: 3, start: s + 1.1, dauer: 0.35, lage: [0, 0, 0] }] } })
+  const bq = h.get(buegel), H = [P.filter((p) => p[1] < m[1]).sort((a, b) => a[0] - b[0])[0][0] + 35, bq[2][0] + 17], zu = (s) => um(H, GRAD * 80 * s)
+  const bu = { b: buegel, start: 0.2, dauer: 0.1, von: [west - 1270 - bq[0][0], m[1] + 250 - bq[1][0], ok - bq[2][0]], stationen: [{ kapitel: 6, start: 0.8, dauer: 1.4, lage: [0, 0, 0] }], gelenk: { f: zu, quer: true, stationen: [{ kapitel: 6, start: 0.7, dauer: 0.05, von: 0, bis: 1 }, { kapitel: 6, start: 4.4, dauer: 1.4, von: 1, bis: 0 }, { kapitel: 7, start: 5, dauer: 1.2, von: 0, bis: 1 }, { kapitel: 7, start: 7.6, dauer: 1.2, von: 1, bis: 0 }] } }
+  const weit = { pos: [m[0] - 1900, y[0] - 1750, o + 1900], ziel: [m[0] - 120, m[1], o + 330], hochkant: { pos: [m[0] - 1900, y[0] - 2100, o + 2250], ziel: [m[0] - 60, m[1], o + 330] } }
+  const lager = { pos: [m[0] - 1300, y[0] - 2100, o + 2300], ziel: [m[0] - 750, m[1], o], hochkant: { pos: [m[0] - 1100, y[0] - 2500, o + 2700], ziel: [m[0] - 780, m[1] - 60, o] } }
+  const person = (px, py, i = 0) => ({ nr: i + 1, pos: [px, py, o + 22], blick: [m[0], py, o] }), d2 = Math.hypot(P[3][0] - P[0][0], P[3][1] - P[0][1]), so = fuss.familie.orte, vorn = so.filter((q) => q[2] < m[1]), ecke = P[0], eckS = vorn.filter((q) => Math.abs(q[1] - ecke[0]) < 5)
+  const kapitel = [
+    {
+      titel: 'Teile hochreichen', dauer: 9, schnitt: S4, kamera: lager,
+      text: `Ihr schaut von oben in den Spitzboden, das Dach ist weggelassen. Das Geländer (${nr}) kommt als Paket mit allen Schrauben. Abdeckung zur Seite schieben, eine Person steigt hinauf, die andere reicht die Teile einzeln hoch. Kopf einziehen, am Ausstieg sind es nur rund 163 cm bis zu den Sparren.`,
+      bewegungen: [...pf, ...ro, bu], fahnen: [{ an: [west, m[1] - 500, ok + 40], text: 'Rohre zum Ausziehen', chip: nr, dx: 60, dy: 100, ab: 1.5 }, { an: [west - 480, m[1] + 300, ok + 40], text: '4 Pfosten', chip: nr, dx: -30, dy: -90, ab: 2.5 }],
+    },
+    {
+      titel: 'Öffnung wieder abdecken', dauer: 7, schnitt: S4, kamera: lager,
+      text: 'Bevor ihr anfangt, kommt die Platte zurück über das Loch, genau zwischen die Plätze der Pfosten. Wer oben arbeitet, schaut auf die Schrauben und nicht auf seine Füße. Die zweite Person bleibt unten und meldet sich, bevor die Platte wieder aufgeht.',
+      schnur: [deckplatte(L, { ab: 1.2 })],
+    },
+    {
+      titel: 'Vier Pfosten an die Ecken stellen', dauer: 11, schnitt: S4, kamera: weit,
+      text: `Die Pfosten kommen dorthin, wo Holz unter der Platte ist: auf die Mitte von Balken und Querholz, ${cm(frei)} cm neben die Kanten der Öffnung. Die Nagelreihen im Boden zeigen euch die Balken. Der Pfosten mit dem kleinen Auflager gehört in die Südostecke, dort liegt später der Bügel auf.`,
+      schnur: P.flatMap((p, i) => kreis([p[0], p[1], ok + 2], [1, 0, 0], [0, 1, 0], 70, 0.4 + i * 1.6)),
+      masse: [{ a: [P[0][0] - 60, P[0][1], ok + 6], b: [P[2][0] - 60, P[2][1], ok + 6], text: `${cm(P[2][1] - P[0][1])} cm`, dx: -60, ab: 7.6 }, { a: [P[0][0], P[0][1] - 90, ok + 6], b: [P[1][0], P[1][1] - 90, ok + 6], text: `${cm(P[1][0] - P[0][0])} cm`, dy: 34, ab: 8.6 }],
+    },
+    {
+      titel: 'Rohre ausziehen und einstecken', dauer: 11.5, schnitt: S4, kamera: weit,
+      text: 'Jedes Rohr besteht aus einem dicken und einem dünnen Teil. Ausziehen, bis es genau zwischen zwei Pfosten passt. An drei Seiten kommt je eines nach oben und eines auf halbe Höhe. Die Seite zum Süden bleibt frei, dort steigt ihr aus.',
+      fahnen: [{ an: [m[0], P[0][1], ok + 850], text: 'bleibt frei: Ausstieg', dx: 110, dy: 130, ab: 9.6 }],
+    },
+    {
+      titel: 'Pfosten festschrauben', dauer: 12, schnitt: S4, kamera: { pos: [ecke[0] - 300, ecke[1] - 420, ok + 420], ziel: [ecke[0] + 40, ecke[1] + 20, ok + 40] },
+      text: `Erst ausrichten: Beide Diagonalen von Pfostenmitte zu Pfostenmitte messen ${cm(d2)} cm, die Pfosten stehen lotrecht. Dann die Schrauben 6 × 50 (${fuss.buchstabe}) durch die Fußplatte und den Boden ins Holz drehen. An der Ausstiegsseite je Pfosten zwei, weil dort kein Rohr quer hält. Hinten je eine.`,
+      bewegungen: [...eckS, ...so.filter((q) => !eckS.includes(q))].map((q, i) => ({ b: fuss, teil: so.indexOf(q), start: 1.4 + i * 1.3, dauer: 1, von: [0, 0, 160] })),
+      fahnen: [{ an: eckS[0].slice(1, 4), text: 'bis ins Holz darunter', chip: fuss.buchstabe, dx: -80, dy: 80, ab: 2.6 }],
+    },
+    {
+      titel: 'Rohre mit Blechschrauben sichern', dauer: 10, schnitt: S4, kamera: { pos: [P[2][0] - 700, P[2][1] - 750, ok + 1550], ziel: [P[2][0] + 120, P[2][1] - 60, ok + 900] },
+      text: `Jedes Rohrende bekommt eine kleine Blechschraube (${klein.buchstabe}), zusammen ${klein.familie.orte.length} Stück. Danach lässt sich kein Rohr mehr auseinanderziehen. Handfest genügt, sonst dreht das Gewinde im dünnen Blech durch.`,
+      bewegungen: klein.familie.orte.map((q, i) => ({ q, i })).sort((a, b) => Math.hypot(a.q[1] - P[2][0], a.q[2] - P[2][1]) - Math.hypot(b.q[1] - P[2][0], b.q[2] - P[2][1])).map(({ i }, k) => ({ b: klein, teil: i, start: 0.8 + k * 0.65, dauer: 0.55, von: [0, 0, 130] })),
+      fahnen: [{ an: [P[2][0], P[2][1] - 50, ok + oben], text: 'je Rohrende eine', chip: klein.buchstabe, dx: -90, dy: -70, ab: 2.4 }],
+    },
+    {
+      titel: 'Bügel am Ausstieg einhängen', dauer: 9, schnitt: S4, kamera: { pos: [m[0] - 500, y[0] - 1500, ok + 1450], ziel: [m[0], P[0][1], ok + 900] },
+      text: 'Der Bügel dreht sich um den langen Bolzen M8 am westlichen Pfosten. Mutter nur so fest ziehen, dass er sich noch leicht bewegt. Auf der anderen Seite fällt er von oben in das Auflager und bleibt von allein liegen.',
+      fahnen: [{ an: [H[0], P[0][1], ok + oben - 20], text: 'Bolzen M8', dx: -70, dy: 90, ab: 2.6 }, { an: [P[1][0] - 30, P[1][1], ok + oben - 30], text: 'Auflager', dx: 70, dy: 90, ab: 6.4 }],
+    },
+    {
+      titel: 'Rütteln, dann Abdeckung weg', dauer: 11, schnitt: S4, kamera: { ...weit, pos: [m[0] - 2350, y[0] - 2150, o + 2000], ziel: [m[0] + 100, m[1], o + 700] }, personen: [person(x[1] + 650, m[1])],
+      text: 'An allen Seiten kräftig rütteln, nichts darf wackeln oder knarren. Erst dann die Abdeckung unter der Knieleiste zur Seite herausziehen. Zum Hinuntersteigen den Bügel anheben, durchgehen und hinter euch wieder schließen. Ab jetzt bleibt er immer zu, wenn niemand durchsteigt.',
+      schnur: [deckplatte(L, { bis: 3.4 })], masse: [{ a: [P[2][0] - 60, P[2][1] + 60, ok], b: [P[2][0] - 60, P[2][1] + 60, ok + oben], text: `${cm(oben)} cm`, dx: -56, ab: 9 }],
+    },
+  ]
+  for (const q of kapitel.slice(2, 7)) q.schnur = [deckplatte(L), ...(q.schnur || [])]
   return kapitel
 }
 
@@ -206,6 +273,6 @@ export function lukeRegie(step, exp) {
   const L = luke(exp)
   if (!L) return null
   if (step.id === 'LU.02') return oeffnung(L)
-  const f = { 'LU.01': wechsel, 'LU.03': treppe }[step.id]
+  const f = { 'LU.01': wechsel, 'LU.03': treppe, 'LU.04': L.buegel && gelaender }[step.id]
   return f ? { kapitel: f(L) } : null
 }

@@ -43,6 +43,7 @@ export const OBERFLAECHE = {
   wolle: { color: '#d9c25e', metalness: 0, roughness: 1 },
   klebeband: { color: '#2c5f9e', metalness: 0, roughness: 0.55 },
   miete: { color: '#d9822b', metalness: 0.2, roughness: 0.5 },
+  gelblack: { color: '#e3b21c', metalness: 0.15, roughness: 0.45 }, // pulverbeschichtetes Lukengeländer
   duofix: { color: '#2f6ea3', metalness: 0.2, roughness: 0.5 }, // blau lackierter Rahmen
   gipskarton: { color: '#ece8de', metalness: 0, roughness: 0.95 },
   gipsbad: { color: '#b9cfb2', metalness: 0, roughness: 0.95 }, // imprägniert, Karton grün
@@ -81,7 +82,7 @@ const ROLLE_OBERFLAECHE = {
   GRN: 'netz', // Dachfang-Schutzwand
   ELK: 'kabel', ELH: 'bunt', ELD: 'bunt', ILA: 'latte', ILB: 'klebeband', // Elektro in den Wänden, Installationsebene
   DKD: 'wolle', DKF: 'folie', DKC: 'edelstahl', DKB: 'klebeband', DKL: 'latte', DKH: 'bunt', DKK: 'kabel', // Decke von unten
-  LUW: 'latte', LUK: 'weiss', LUD: 'weiss', LUL: 'latte', ZPQ: 'latte', ZPG: 'weiss', ZPI: 'grau', ZPT: 'weiss', ZPU: 'weiss', ZPO: 'weiss', ZPN: 'grau', ZPP: 'kunststoff', ZPA: 'glas', // Bodenluke, Zählerplatz
+  LUW: 'latte', LUK: 'weiss', LUD: 'weiss', LUL: 'latte', LUG: 'gelblack', LUR: 'gelblack', LUB: 'gelblack', ZPQ: 'latte', ZPG: 'weiss', ZPI: 'grau', ZPT: 'weiss', ZPU: 'weiss', ZPO: 'weiss', ZPN: 'grau', ZPP: 'kunststoff', ZPA: 'glas', // Bodenluke, Zählerplatz
   FLP: 'alu', FLV: 'verzinkt', FEV: 'edelstahl', FSS: 'edelstahl',
 }
 const MATERIAL_OBERFLAECHE = [[/^GKBI/, 'gipsbad'], [/^SCH-GK/, 'schwarz'], [/^ISO-.*-ROT$/, 'isorot'], [/^ISO-.*-BLAU$/, 'isoblau'], [/^FF-(WW|UEB|UEW|UE)-|^MAP-/, 'messing']]
