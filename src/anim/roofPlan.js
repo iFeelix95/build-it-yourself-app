@@ -43,7 +43,7 @@ export function dachSchritte(exp) {
 /** Ausbau-Module, die in einem Raum statt am ganzen Haus gezeigt werden (modulRegie.js, modulPlaene.js) */
 export const MODUL_SZENE = /^(AB|TW|KW|TE|DU|VO|DK|FB|AD|ZP|GA)$/
 /** Decke von unten: eine Szene aus Schritten dreier Module (Luke, Decke, Kabel), nur wenn die Deckenteile im Export stehen */
-const DECKE = /^(LU\.0[123]|DK\.0[1245]|TG\.04)$/, mitDecke = new WeakMap()
+const DECKE = /^(LU\.0[1234]|DK\.0[1245]|TG\.04)$/, mitDecke = new WeakMap()
 const hatDecke = (exp) => { if (!mitDecke.has(exp)) mitDecke.set(exp, exp.bauteile.some((b) => b.rolle === 'DKF')); return mitDecke.get(exp) }
 /** Gipskarton an Decke und Außenwänden zeigt nur, was schon geplant ist: leere Schritte bleiben ohne Bild */
 const GK_LEER = /^(DK\.05|GA\.\d+)$/, belegt = new WeakMap()

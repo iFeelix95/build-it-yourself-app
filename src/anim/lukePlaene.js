@@ -1,11 +1,11 @@
-/** Zeichenblätter Bodenluke im Flur (LU.01 bis LU.03). Grundriss von oben, Norden (Außenwand) oben. */
+/** Zeichenblätter Bodenluke im Flur (LU.01 bis LU.04). Grundriss von oben, Norden (Außenwand) oben. */
 import { C } from './roofPlan.js'
 import { ANSICHT, bild, liste, stapel } from './bauBild.js'
 import { cm } from './stepPlan.js'
 import { klappen, luke } from './lukeRegie.js'
 import { M, blatt, titel } from './zeichnen.js'
 
-const HOLZ = ['#efe4cd', '#b59f78'], NEU = ['#dcb984', '#7a5a2a'], WEISS = ['#ffffff', '#4b4b4b'], PLATTE = ['#e6d3b0', '#8a6a3c'], ROT = '#a92f22'
+const HOLZ = ['#efe4cd', '#b59f78'], NEU = ['#dcb984', '#7a5a2a'], WEISS = ['#ffffff', '#4b4b4b'], PLATTE = ['#e6d3b0', '#8a6a3c'], ROT = '#a92f22', GELB = ['#ecc94b', '#7d5f0c']
 const kontrolle = (o, y, nr, kopf, zeilen) => { titel(o, String(nr), M, y + 40, 'Fertig, wenn alles stimmt'); return liste(o, 90, y + 90, kopf, zeilen, { haken: true }) + 20 }
 const oeffnung = (k, L) => { const { x: [a, b], y: [c, d] } = L; [[a, c, b, c], [b, c, b, d], [b, d, a, d], [a, d, a, c]].forEach(([p, q, s, t]) => k.schnur([p, q, 0], [s, t, 0], { farbe: ROT, w: 3.5, strich: '' })) }
 
@@ -78,12 +78,43 @@ function treppenBlatt(plan, exp) {
       k.zeichne([...wechsel.map((q) => q.b)], { farbe: HOLZ, schnitt: m[0] }).zeichne([kasten], { farbe: WEISS, schnitt: m[0] })
       k.schnur([m[0], yy[0] - 700, -15], [m[0], yy[1] + 900, -15], { farbe: C.linie, w: 4, strich: '' }).schnur([m[0], yy[0] - 700, 175], [m[0], yy[1] + 900, 175], { strich: '10 7' }).schnur(H, fuss, { farbe: NEU[1], w: 22, strich: '' }).schnur(H, fuss, { farbe: NEU[0], w: 16, strich: '' })
       k.mass([m[0], H[1], 60], [m[0], fuss[1], 60], cm(fuss[1] - H[1]), { ab: 0 }).label([m[0], yy[1] + 560, 175], 'später fertiger Boden', { dy: -16 }).label([m[0], yy[1] + 640, -15], 'Rohplatte', { dy: 22 })
-      const r = liste(o, k.x1 + 60, k.y0 + 60, 'Merken', [['Maß des Herstellers für den', 'Platz davor geht vor'], ['unteres Teil erst kürzen, wenn', 'der Fußboden fertig ist (19 cm höher)'], ['Geländer oben um die Öffnung,', 'Pflicht wegen Absturz'], ['Größe ist ein Sondermaß:', 'vom Händler bestätigen lassen']])
+      const r = liste(o, k.x1 + 60, k.y0 + 60, 'Merken', [['Maß des Herstellers für den', 'Platz davor geht vor'], ['unteres Teil erst kürzen, wenn', 'der Fußboden fertig ist (19 cm höher)'], ['Abdeckung oben bleibt, bis das', 'Geländer steht (nächster Schritt)'], ['Größe ist ein Sondermaß:', 'vom Händler bestätigen lassen']])
       return Math.max(k.y1, r) + 40
     }],
-    ['Kontrolle', (y, nr) => kontrolle(o, y, nr, 'Bodentreppe', [[`Unterkante ${cm(tief)} cm unter den Balken, an allen vier Ecken`], ['Diagonalen im Kasten gleich'], [`${halt.familie.orte.length} Schrauben 6 × 100, dünnes Holz dahinter`], ['Deckel geht auf und zu, ohne zu streifen'], ['Fuge rundum mit Mineralwolle gefüllt'], ['Schutzgeländer oben montiert']])],
+    ['Kontrolle', (y, nr) => kontrolle(o, y, nr, 'Bodentreppe', [[`Unterkante ${cm(tief)} cm unter den Balken, an allen vier Ecken`], ['Diagonalen im Kasten gleich'], [`${halt.familie.orte.length} Schrauben 6 × 100, dünnes Holz dahinter`], ['Deckel geht auf und zu, ohne zu streifen'], ['Fuge rundum mit Mineralwolle gefüllt'], ['Abdeckung liegt oben noch über der Öffnung']])],
   ])
   return blatt(o, B.h, plan.step, B.tabs)
 }
 
-export const BLATT_LUKE = { 'LU.01': wechselBlatt, 'LU.02': saegeBlatt, 'LU.03': treppenBlatt }
+function gelaenderBlatt(plan, exp) {
+  const L = luke(exp), o = [], { x, y: yy, m, balken, wechsel, pfosten, rohre, buegel, fuss, klein } = L
+  const P = pfosten.map((b) => b.familie.orte[0].slice(1, 4)), ok = P[0][2], nr = pfosten[0].buchstabe, so = fuss.familie.orte, [dx, dy] = [P[1][0] - P[0][0], P[2][1] - P[0][1]]
+  const hz = (b) => { const q = b.teile.quader[b.teile.quader.length - 1]; return q[2] + q[14] }, oben = Math.max(...pfosten.map(hz)), knie = Math.min(...rohre.map((b) => b.teile.quader[0][2]))
+  const B = stapel(o, [
+    ['Aufstellen', (y, n) => {
+      const k = bild(o, exp, { nr: n, t: 'Wo die Pfosten stehen', sub: 'Von oben gesehen, Norden oben. Beige: Holz unter dem Boden. Punkte: Schrauben 6 × 50.', y, ansicht: ANSICHT.oben, f: [x[0] - 420, yy[0] - 330, x[1] + 420, yy[1] + 250], w: 900, h: 1050, x: 200, oben: 60 })
+      k.zeichne([...balken, ...wechsel.map((q) => q.b)], { farbe: HOLZ }); oeffnung(k, L); k.zeichne([...rohre, ...pfosten], { farbe: GELB }).zeichne([buegel], { farbe: ['#fff', ROT] })
+      so.forEach((q) => k.nr([q[1], q[2], 0], '', { r: 5, fill: '#1d1d1d' }))
+      k.mass([P[0][0], P[0][1] - 170, 0], [P[1][0], P[0][1] - 170, 0], cm(dx), { ab: 0 }).mass([P[1][0] + 230, P[1][1], 0], [P[1][0] + 230, P[3][1], 0], cm(dy), { ab: 0, seite: -1 })
+      k.mass([x[0] - 200, P[0][1], 0], [x[0] - 200, yy[0], 0], cm(yy[0] - P[0][1]), { ab: 0 }).mass([P[2][0], P[2][1] + 130, 0], [x[0], P[2][1] + 130, 0], cm(x[0] - P[2][0]), { ab: 0 })
+      k.label([m[0], m[1], 0], 'Öffnung', { fett: true, farbe: ROT }).hin([m[0] - 120, P[0][1], 0], -150, 150, 'Bügel zum Hochheben', { farbe: ROT })
+      const r = liste(o, k.x1 + 60, k.y0 + 60, 'Im Paket', [[`4 Pfosten (${nr})`], [`${rohre.length} Rohre zum Ausziehen`], ['1 Bügel mit Bolzen M8'], [`${so.length} Schrauben 6 × 50 (${fuss.buchstabe})`], [`${klein.familie.orte.length} Blechschrauben 4,2 × 19 (${klein.buchstabe})`], [`Diagonale: ${cm(Math.hypot(dx, dy))} cm,`, 'Mitte bis Mitte, beide gleich']])
+      return Math.max(k.y1, r) + 30
+    }],
+    ['Höhen', (y, n) => {
+      const k = bild(o, exp, { nr: n, t: 'Schnitt längs durch den Spitzboden', sub: 'Süden links. Darüber die Unterkante der Sparren. Höhen ab Oberkante Boden.', y, ansicht: ANSICHT.quer, f: [yy[0] - 700, ok - 330, yy[1] + 700, ok + 2250], w: 1000, h: 1000, x: 190, oben: 40 })
+      const first = Math.max(...exp.bauteile.filter((b) => b.rolle === 'SP' && b.profil).slice(0, 1).flatMap((b) => { const q = b.profil.punkte, mitte = Math.max(...q.map((p) => p[0])); return [Math.min(...q.filter((p) => Math.abs(p[0] - mitte) < 1).map((p) => p[1]))] })), fy = Math.max(...exp.bauteile.filter((b) => b.rolle === 'SP' && b.profil).slice(0, 1).flatMap((b) => b.profil.punkte.map((p) => p[0]))), dach = (v) => first - Math.abs(v - fy) * Math.tan(Math.PI / 6)
+      k.schnur([0, yy[0] - 700, dach(yy[0] - 700)], [0, fy, first], { farbe: C.linie, w: 4, strich: '' }).schnur([0, fy, first], [0, yy[1] + 700, dach(yy[1] + 700)], { farbe: C.linie, w: 4, strich: '' })
+      k.schnur([0, yy[0] - 700, ok], [0, yy[0], ok], { farbe: C.linie, w: 4, strich: '' }).schnur([0, yy[1], ok], [0, yy[1] + 700, ok], { farbe: C.linie, w: 4, strich: '' }).zeichne(wechsel.map((q) => q.b), { farbe: HOLZ }).zeichne([...rohre.filter((b) => b.laenge > 700), ...pfosten], { farbe: GELB })
+      const h = (v, z0, z1, dreh = {}) => k.mass([0, v, z0], [0, v, z1], cm(Math.round((z1 - z0) / 5) * 5), { ab: 0, ...dreh })
+      h(yy[1] + 300, ok, oben, { seite: -1 }); h(yy[1] + 480, ok, knie, { seite: -1 }); h(yy[0] - 160, ok, dach(yy[0] - 160)); h(fy, oben, first)
+      k.label([0, yy[0] - 420, ok - 120], 'Ausstieg', { fett: true }).label([0, yy[1] + 420, ok - 120], 'Norden', { farbe: '#6b5a48' })
+      const r = liste(o, k.x1 + 60, k.y0 + 60, 'Merken', [['vorgeschrieben sind', 'mindestens 90 cm Höhe'], ['am Ausstieg Kopf einziehen'], ['Anleitung des Herstellers', 'geht vor']])
+      return Math.max(k.y1, r) + 40
+    }],
+    ['Kontrolle', (y, n) => kontrolle(o, y, n, 'Schutzgeländer', [['alle vier Pfosten stehen über Holz'], ['Pfosten lotrecht, Diagonalen gleich'], ['alle Rohrenden mit Blechschraube gesichert'], ['Bügel bleibt von allein im Auflager'], ['nichts wackelt beim Rütteln'], ['erst danach Abdeckung weggenommen']])],
+  ])
+  return blatt(o, B.h, plan.step, B.tabs)
+}
+
+export const BLATT_LUKE = { 'LU.04': gelaenderBlatt, 'LU.01': wechselBlatt, 'LU.02': saegeBlatt, 'LU.03': treppenBlatt }
