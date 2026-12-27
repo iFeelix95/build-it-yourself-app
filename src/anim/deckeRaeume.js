@@ -23,7 +23,7 @@ function blick(r, box = null, flach = 1) {
 }
 const nah = (p, d, [dx, dy] = [-0.5, -0.8], tief = 0.75) => ({ pos: [p[0] + dx * d, p[1] + dy * d, p[2] - tief * d], ziel: p })
 /** Alles, was in diesem Raum vor dem Schritt schon hängt: Es bleibt farbig */
-const bis = (r, stufe) => [r.felder.flatMap((f) => f.stuecke), [...r.bahnen, ...r.klammern, ...r.stoss, ...r.rand, ...(r.manschette ? [r.manschette] : [])], r.latten.flatMap((q) => [q, q.schrauben])].slice(0, stufe).flat().map((q) => q.b)
+const bis = (r, stufe) => [r.felder.flatMap((f) => f.stuecke), [...r.bahnen, ...r.klammern, ...r.stoss, ...r.rand, ...(r.luke ? r.luke.band : []), ...(r.manschette ? [r.manschette] : [])], r.latten.flatMap((q) => [q, q.schrauben])].slice(0, stufe).flat().map((q) => q.b).concat(r.luke ? [r.luke.kasten, r.luke.deckel, ...r.luke.wechsel.map((q) => q.b)] : [])
 /** Außenwand, an der man anfängt: Norden, sonst Süden */
 export const vonNord = (r) => !/^(S2|WO)$/.test(r.kurz)
 export const abAussen = (r, y) => (vonNord(r) ? r.y[1] - y : y - r.y[0])
@@ -31,7 +31,7 @@ export const abAussen = (r, y) => (vonNord(r) ? r.y[1] - y : y - r.y[0])
 /* ── DK.01 Dämmung ── */
 const WOLLE = {
   S2: 'Schlafzimmer 2 hat dieselben Felder. Die Außenwand ist hier im Süden, dort anfangen. Danach das 30 cm lange Stück im Norden: Es schließt die Lücke über der Wand zwischen den beiden Zimmern. Die mittleren kommen zuletzt.',
-  FL: 'Im Flur gibt es ein breites Feld und links und rechts einen Streifen bis zur Mitte der Wand. Zuerst das Stück an der Außenwand, dann das 82,5 cm lange am anderen Ende, zuletzt die mittleren.',
+  FL: 'Im Flur gibt es ein breites Feld und links und rechts einen Streifen bis zur Mitte der Wand. Zuerst das Stück an der Außenwand, dann das am anderen Ende, zuletzt die mittleren. Im breiten Feld sitzt die Bodentreppe: Die Dämmung stößt vorn und hinten dicht an die Querhölzer.',
   BA: 'Im Bad drei breite Felder und zwei Streifen neben den Wänden. Zuerst das Stück an der Außenwand, dann das 82,5 cm lange über der Wand zum Wohnraum. Das mittlere kommt zuletzt: So habt ihr Platz, die anderen über die Wand zu schieben.',
   WO: 'Die größte Fläche. In jedem Feld zuerst die beiden Stücke, die auf den Wänden liegen, dann die mittleren. Über dem Wohnraum passen drei ganze Stücke und ein Rest von 67,5 cm in jedes Feld, über der Küche vier ganze und ein Rest von 30 cm.',
   WF: 'Im Windfang zwei Stücke je Feld. Der Streifen an der Ostwand ist nur 11 cm breit: an einem geraden Brett entlang schneiden, dann hineindrücken.',
@@ -42,7 +42,7 @@ function wolle(r) {
   const ueber = (q) => { const [lo, hi] = r.tiefe(q.m[0]); return q.y[1] > hi + 5 || q.y[0] < lo - 5 }
   const alle = r.felder.flatMap((f) => { const l = vonNord(r) ? f.stuecke : f.stuecke.slice().reverse(); return [...l.filter(ueber), ...l.filter((q) => !ueber(q))] }), takt = Math.min(0.42, 9 / alle.length), schmal = r.felder.filter((f) => f.breite < r.voll - 5)
   const hoch = (q, start) => { // außen und über Innenwänden liegt das Stück oben auf der Wand: erst im Raum hochheben, dann schieben
-    const [lo, hi] = r.tiefe(q.m[0]), v = [0, q.y[1] > hi ? hi - 60 - q.y[1] : q.y[0] < lo ? lo + 60 - q.y[0] : 0, 0]
+    const [lo, hi] = r.tiefe(q.m[0]), eng = r.luke && q.y[1] > r.luke.y[0] - 90 && q.y[0] < lo ? 0.4 : 1, v = [0, eng * (q.y[1] > hi ? hi - 60 - q.y[1] : q.y[0] < lo ? lo + 60 - q.y[0] : 0), 0] // eng: zwischen Wand und Querholz der Luke wird das Stück gestaucht
     return { b: q.b, start, dauer: 0.1, von: plus(v, [0, 0, -520]), stationen: [{ start, dauer: 0.7, lage: v }, { start: start + 0.7, dauer: 0.4, lage: [0, 0, 0] }] }
   }
   const gezeigt = einmal(schmal.map((f) => Math.round(f.breite))).map((b) => schmal.find((f) => Math.round(f.breite) === b)), rohr = r.manschette && r.manschette.m
@@ -57,7 +57,7 @@ function wolle(r) {
 /* ── DK.02 Folie ── */
 const FOLIE = {
   S2: 'Wie in Schlafzimmer 1: drei Bahnen, im Osten beginnen, jede weitere über die Kante der vorigen legen.',
-  FL: 'Im Flur reicht eine einzige Bahn, 115 cm breit geschnitten. In der Mitte anfangen, zu beiden Enden glatt streichen. Einen Stoß gibt es hier nicht.',
+  FL: 'Im Flur reicht eine einzige Bahn, 115 cm breit geschnitten. In der Mitte anfangen, zu beiden Enden glatt streichen. An der Bodentreppe die Folie noch nicht ausschneiden, das zeigt der nächste Schritt. Einen Stoß gibt es hier nicht.',
   BA: 'Im Bad drei Bahnen, im Osten beginnen. Hier entsteht die meiste Feuchte im Haus: Jeden Rand besonders sorgfältig anreiben.',
   WO: 'Im Wohnraum sechs Bahnen. Über der Küche an der Ostwand beginnen und nach Westen arbeiten. Die Wand springt zweimal: Dort bleibt die Bahn ein Stück und wird nur eingeschnitten.',
   WF: 'Im Windfang zwei Bahnen, an der Ostwand beginnen.',
@@ -67,7 +67,7 @@ function folie(r) {
   const { x, y, u, bahnen, klammern, stoss, rand } = r, alt = bis(r, 1), out = [], je = bahnen.length > 4 ? 1.5 : 2.1, t1 = 0.6 + bahnen.length * je, t2 = t1 + stoss.length * 0.6, t3 = t2 + rand.length * 0.35
   const lang = einmal(bahnen.map((q) => cm(q.y[1] - q.y[0] + 50)))
   // Ecke, an der eine Bahn eingeschnitten wird
-  const stufe = bahnen.flatMap((q) => (q.h.length > 1 ? [{ q, x: Math.max(...q.h.map((h) => h[0][0])) }] : []))
+  const stufe = bahnen.flatMap((q) => (q.h.length > 1 && !r.luke ? [{ q, x: Math.max(...q.h.map((h) => h[0][0])) }] : []))
   out.push({
     titel: `${r.name}: Folie`, dauer: t3 + 2, schnitt: S, kamera: blick(r), farbig: alt,
     text: `${FOLIE[r.kurz] || ''} Zuschnitt ${aufzaehlen(lang)} cm lang. Dann ${stoss.length ? 'Stöße und ' : ''}Ränder verkleben.`,
@@ -84,6 +84,20 @@ function folie(r) {
       text: `So sieht die Stelle fertig aus. Die Bahn läuft links und rechts verschieden weit. Folie in die Ecke drücken und mit dem Messer genau von der Ecke nach außen schneiden, nie in die Fläche hinein. Genau in der Ecke bleibt leicht ein Loch: dort ein Stück Klebeband zusätzlich setzen. Das kommt ${zahl(stufe.length)}mal vor.`,
       schnur: [strich([p[0], p[1] - 4, u - 34], [p[0], p[1] - 4, u - 5], 1, 5), ...kreis([p[0], p[1] - 6, u - 6], [1, 0, 0], [0, 1, 0], 130, 1.6)],
       fahnen: [{ an: [p[0], p[1] - 10, u - 6], text: 'Ecke doppelt kleben', chip: rand[0].b.buchstabe, dx: 90, dy: 100, ab: 1.8 }, { an: [q.m[0], r.y[0] + 900, u], text: 'eine Bahn', dx: -90, dy: 60, ab: 0.8 }],
+    })
+  }
+  if (r.luke) {
+    const L = r.luke, p = [L.x[0], L.y[0], u], nb = L.band[0].b.buchstabe
+    out.push({
+      titel: 'Flur: Folie an der Bodentreppe ausschneiden', dauer: 9, schnitt: S, kamera: nah([p[0] + 60, p[1] + 60, u - 30], 1000, [-0.35, -0.85], 0.8), farbig: [...alt, ...[...bahnen, ...klammern, ...rand].map((v) => v.b)],
+      text: 'Die Folie läuft erst über die Bodentreppe hinweg. Rund um die Öffnung alle 20 cm in Balken und Querhölzer tackern. Dann von der Mitte aus über Kreuz in die Ecken schneiden und die Folie am Kasten abschneiden. Lieber 1 cm stehen lassen als zu viel wegnehmen.',
+      schnur: [strich([L.x[0], L.y[0], u - 5], [L.x[1], L.y[0], u - 5], 1, 6), strich([L.x[1], L.y[0], u - 5], [L.x[1], L.y[1], u - 5], 1.6, 6), strich([L.x[1], L.y[1], u - 5], [L.x[0], L.y[1], u - 5], 2.2, 6), strich([L.x[0], L.y[1], u - 5], [L.x[0], L.y[0], u - 5], 2.8, 6)],
+      fahnen: [{ an: [L.x[0] + 150, L.y[0], u - 5], text: 'am Kasten abschneiden', dx: 60, dy: 110, ab: 1.6 }],
+    }, {
+      titel: 'Flur: Folie an den Kasten kleben', dauer: 9.5, schnitt: S, kamera: nah([p[0] + 60, p[1] + 60, u - 30], 800, [-0.35, -0.85], 0.8), farbig: [...alt, ...[...bahnen, ...klammern, ...rand].map((v) => v.b)],
+      text: `Klebeband (${nb}) der Länge nach falten: 3 cm auf die Folie, 3 cm auf den Kasten, an allen vier Seiten. In den Ecken ein zweites Stück darüber. Das Band klebt nur am festen Kasten, nie am Deckel, der muss sich bewegen. Hier entscheidet sich, ob die Decke dicht ist.`,
+      bewegungen: L.band.map((q, i) => ({ b: q.b, start: 0.8 + i * 1.4, dauer: 1.1, von: [(L.m[0] - q.m[0]) * 0.3, (L.m[1] - q.m[1]) * 0.15, -160] })),
+      fahnen: [{ an: [p[0], p[1] + 200, u - 15], text: 'halb Folie, halb Kasten', chip: nb, dx: -40, dy: 110, ab: 6.4 }],
     })
   }
   if (r.manschette) {
@@ -107,7 +121,7 @@ function folie(r) {
 /* ── DK.04 Latten ── */
 const LATTEN = {
   S2: 'Die Maße zählen ab der Außenwand im Süden.',
-  FL: 'Der Flur ist nur 115 cm breit, die Latten sind kurz und greifen in zwei Balken.',
+  FL: 'Der Flur ist nur 115 cm breit, die Latten sind kurz und greifen in zwei Balken. Neben der Bodentreppe hängt links und rechts nur ein kurzes Stück an einem Balken, dafür mit zwei Schrauben. Die Maße am Bau prüfen, der Deckel muss frei aufgehen.',
   BA: 'Vier Latten liegen dichter zusammen: Daran laufen später acht Kabel nebeneinander zum Technikraum.',
   WO: 'Die Maße zählen ab der Südwand. Die langen Latten bestehen aus zwei Stücken, über der Küche kommen zwei kurze dazu.',
   WF: 'Der Abstand zur Wand zum Wohnraum ist kleiner als sonst, dort kommen keine Kabel aus der Wand.',
@@ -162,14 +176,14 @@ export const KABEL = {
   'WO:W15 K7': ['Licht', 'Leuchte Wohnen'], 'WO:AW K20': ['Licht', 'Leuchte Wohnen bis Schalter Küche'], 'WO:Leselicht': ['Licht', 'Leuchte Leseecke'], 'WO:AW K21': ['Licht', 'Leuchte Küche'], 'WO:Esstisch': ['Licht', 'Leuchte Esstisch'],
   'WO:AW K19': ['Strom', 'Strom Lichtschalter Küche'], 'WO:AW K11': ['Strom', 'Strom Steckdosen Arbeitsplatte'], 'WO:AW K16': ['Strom', 'Strom Spülmaschine'], 'WO:AW K17': ['Strom', 'Strom Herd'], 'WO:AW K18': ['Strom', 'Strom Backofen'],
   'WF:AW K25': ['Licht', 'Leuchte Windfang'], 'WF:AW K26': ['Netz', 'Türsprechstelle'], 'WF:AW K23': ['Strom', 'Strom Lichtschalter Haustür'],
-  'TE:W18 K1': ['Strom', 'Strom Waschmaschine'], 'TE:W18 K2': ['Strom', 'Strom Trockner'], 'TE:W18 K3': ['Strom', 'Strom Ventile der Fußbodenheizung'], 'TE:W18 K5': ['Strom', 'Strom Handtuchheizkörper'], 'TE:W16 K1': ['Strom', 'Strom Wohnraum'], 'TE:Licht': ['Licht', 'Leuchte Technikraum'],
+  'TE:W18 K1': ['Strom', 'Strom Waschmaschine'], 'TE:W18 K2': ['Strom', 'Strom Trockner'], 'TE:W18 K3': ['Strom', 'Strom Ventile der Fußbodenheizung'], 'TE:W18 K5': ['Strom', 'Strom Handtuchheizkörper'], 'TE:W16 K1': ['Strom', 'Strom Wohnraum'], 'TE:W16 K3': ['Strom', 'Strom Lichtschalter Technikraum'], 'TE:W16 K4': ['Netz', 'Fernseher'], 'TE:W19 K1': ['Strom', 'Strom Steckdosen Technikraum'], 'TE:W19 K4': ['Strom', 'Strom Hydraulikturm der Wärmepumpe'], 'TE:Licht': ['Licht', 'Leuchte Technikraum'],
 }
 export const kabelInfo = (r, k) => KABEL[`${r.kurz}:${k.id}`] || KABEL[k.id] || ['Strom', k.id]
 /** Kapitel je Raum: [Titel, Kabel in Reihenfolge, Text] */
 const LEGEN = {
   S2: [['Licht und Schalter', ['W14 K7', 'W14 K8'], 'Beide Rollen hängen an der Wand zum Flur. Das erste Kabel geht zur Leuchte, dort 25 cm hängen lassen. Das zweite läuft quer durch das Zimmer bis zur Außenwand und dort hinunter zu den Schaltern am Bett. Die Enden, die aus der Außenwand kommen, gehören zum selben Kabel: nicht schneiden.']],
   FL: [
-    ['zwei Leuchten', ['W15 K5', 'Licht 2'], 'Das Kabel vom Schalter endet an der südlichen Leuchte. Von dort führt ein zweites durch sieben Löcher in den Latten zur nördlichen Leuchte. An jeder Leuchte 25 cm hängen lassen.'],
+    ['zwei Leuchten', ['W15 K5', 'Licht 2'], 'Das Kabel vom Schalter endet an der südlichen Leuchte. Von dort führt ein zweites an der Bodentreppe vorbei durch {Licht 2} Löcher in den Latten zur nördlichen Leuchte. An jeder Leuchte 25 cm hängen lassen.'],
     ['Netzwerk aus Schlafzimmer 2', ['W14 K11', 'W14 K12'], 'Beide Rollen hängen im Süden an der Wand. Die Kabel laufen erst an der Latte entlang, dann durch die Löcher nach Norden und dort durch die Wand ins Bad. Zu zweit: Einer schiebt, einer zieht. Netzwerkkabel nie knicken.'],
     ['Netzwerk aus Schlafzimmer 1 und WLAN', ['AW K4', 'AW K5', 'WLAN'], 'Zwei Rollen hängen seit Schlafzimmer 1 hier. Dazu kommt ein Kabel vom WLAN-Sender in der Mitte des Flurs. Alle drei gehen durch die Wand ins Bad.'],
     ['Strom für die Schlafzimmer', ['W14 K5', 'W14 K1'], 'Die beiden Stromkabel kommen aus der Wand zu den Schlafzimmern. Eines geht durch ein Loch auf die andere Seite der Latte. Beide weiter ins Bad.'],
@@ -181,23 +195,24 @@ const LEGEN = {
   ],
   WO: [
     ['Leuchten im Wohnraum', ['W15 K7', 'AW K20', 'Leselicht'], 'An der Leuchte Wohnen treffen sich drei Kabel: eines vom Schalter im Flur, eines weiter zum zweiten Schalter in der Küche, eines zur Leseecke. Alle drei Enden dort 25 cm hängen lassen und beschriften.'],
-    ['Leuchten Küche und Esstisch', ['AW K21', 'Esstisch'], 'Vom Schalter in der Küche zur Küchenleuchte, von dort weiter über den Esstisch. Das Kabel geht durch sechs Löcher in den Latten.'],
+    ['Leuchten Küche und Esstisch', ['AW K21', 'Esstisch'], 'Vom Schalter in der Küche zur Küchenleuchte, von dort weiter über den Esstisch. Das Kabel geht durch {Esstisch} Löcher in den Latten.'],
     ['Strom für Arbeitsplatte, Spülmaschine und Schalter', ['AW K19', 'AW K11', 'AW K16'], 'Drei Rollen hängen in der Ecke am Fenster zum Windfang hin. Die Kabel laufen nach Westen, durch die Wand und hängen dann im Technikraum.'],
     ['Strom für Herd und Backofen', ['AW K17', 'AW K18'], 'Das Herdkabel ist dicker und steifer, in weiten Bögen legen. Beide laufen erst nach Westen, dann durch die Löcher in den Latten nach Norden und durch die Wand in den Technikraum.'],
   ],
-  WF: [['drei Kabel', ['AW K25', 'AW K26', 'AW K23'], 'Eines geht zur Leuchte. Die Leitung der Türsprechstelle und der Strom für die Schalter an der Haustür laufen durch die Löcher in den Latten nach Süden und dort durch die Wand in den Technikraum.']],
+  WF: [['drei Kabel', ['AW K25', 'AW K26', 'AW K23'], 'Eines geht zur Leuchte. Die Leitung der Türsprechstelle läuft geradeaus durch die Wand in den Technikraum. Der Strom für die Schalter an der Haustür führt durch die Löcher in den Latten nach Süden und erst dort durch die Wand.']],
   TE: [
-    ['Netzwerkkabel zum Zählerplatz', ['W14 K11', 'W14 K12', 'AW K4', 'WLAN', 'AW K5'], 'Die fünf Netzwerkkabel aus dem Bad laufen geradeaus zum Zählerplatz und hängen dort herunter. Jedes sofort beschriften, später sehen alle gleich aus.'],
-    ['Stromkabel aus dem Bad', ['W15 K1', 'W14 K5', 'W14 K1'], 'Die drei Stromkabel aus dem Bad genauso.'],
-    ['Waschmaschine, Trockner, Heizung', ['W18 K2', 'W18 K1', 'W18 K3', 'W18 K5'], 'Vier Kabel kommen hier aus der Badwand. Zwei davon laufen erst durch die Löcher in den Latten zum Zählerplatz hin.'],
+    ['Netzwerkkabel zum Zählerplatz', ['W14 K11', 'W14 K12', 'AW K4', 'WLAN', 'AW K5'], 'Die fünf Netzwerkkabel aus dem Bad laufen geradeaus bis vor die Wand zum Windfang. Dort biegen sie im freien Streifen nach links ab und hängen über dem Platz für den Netzwerkkasten herunter. Jedes sofort beschriften, später sehen alle gleich aus.'],
+    ['Stromkabel aus dem Bad', ['W15 K1', 'W14 K5', 'W14 K1'], 'Die drei Stromkabel aus dem Bad biegen im freien Streifen nach rechts ab, zum Zählerschrank. Merkt euch: Strom liegt unten und geht nach rechts, Netzwerk liegt darüber und geht nach links.'],
+    ['Waschmaschine, Trockner, Heizung', ['W18 K2', 'W18 K1', 'W18 K3', 'W18 K5'], 'Vier Kabel kommen hier aus der Badwand. Zwei davon laufen erst durch die Löcher in den Latten, alle enden über dem Zählerschrank.'],
     ['Wohnraum und Licht', ['W16 K1', 'Licht'], 'Das Kabel für den Wohnraum führt um das Lüftungsrohr herum. Das Lichtkabel geht vom Zählerplatz zur Leuchte. Der Schalter dafür ist schon in der Wand verkabelt.'],
+    ['Kabel aus den Wänden daneben', ['W16 K3', 'W19 K1', 'W19 K4', 'W16 K4'], 'Vier Kabel kommen gleich hier aus den Wänden und haben es nicht weit. Drei Stromkabel hängen danach über dem Zählerschrank, das Netzwerkkabel vom Fernseher geht im Streifen nach links zum Netzwerkkasten.'],
   ],
 }
 const NACH = { FL: 'ins Bad', BA: 'in den Technikraum', WO: 'in den Technikraum', WF: 'in den Technikraum' }
 /** Löcher durch die Wand zum nächsten Raum: Punkt auf der Wandfläche dieses Raums, von der Außenwand her sortiert */
 export function wandLoecher(r) {
   return r.kabel.filter((k) => k.durch).map((k) => {
-    const w = k.ende[0] > r.x[1] ? r.x[1] : Math.max(...r.bahnen.flatMap((q) => q.h).map((h) => h[0][0]).filter((v) => v > k.ende[0])), innen = k.p.findIndex((p, i) => i > 0 && (p[0] - w) * (k.p[i - 1][0] - w) <= 0 && Math.abs(p[1] - k.ende[1]) < 60)
+    const w = k.ende[0] > r.x[1] ? r.x[1] : Math.min(...r.bahnen.flatMap((q) => q.h).map((h) => h[0][0]).filter((v) => v > k.ende[0])), quer = k.p.map((p, i) => (i > 0 && (p[0] - w) * (k.p[i - 1][0] - w) <= 0 ? i : -1)).filter((i) => i > 0), innen = quer.find((i) => Math.abs(k.p[i][1] - k.ende[1]) < 60) ?? quer[quer.length - 1] ?? -1 // sonst knickt das Kabel erst hinter der Wand ab
     return { k, p: [w, innen > 0 ? k.p[innen][1] : k.ende[1], k.ende[2] > r.u - 60 ? k.ende[2] : r.u - 36], seite: Math.sign(k.ende[0] - w) }
   }).sort((a, b) => b.p[1] - a.p[1])
 }
@@ -205,7 +220,7 @@ export function wandLoecher(r) {
 export const lochWand = (r) => ({ WF: 'Innenwand Süd', WO: 'Innenwand Nord' }[r.kurz] || 'Außenwand')
 export const lochAb = (r, p) => { const [a, b] = r.tiefe(p[0] + (p[0] >= r.x[1] - 1 ? -30 : 30)); return r.kurz === 'WF' ? p[1] - a : b - p[1] }
 /** Rauchmelder (Batterie, ohne Kabel) aus dem Elektroplan; im Flur und Windfang um 8 bzw. 10 cm verschoben, frei von Kabeln */
-export const RAUCHMELDER = { '': [17600, 6400], S2: [18000, 1300], FL: [19450, 4000], WO: [21100, 1700], WF: [25400, 5600] }
+export const RAUCHMELDER = { '': [17600, 6400], S2: [18000, 1300], FL: [19450, 4600], WO: [21100, 1700], WF: [25400, 5600] }
 
 /** Kabel wächst von der Rolle aus durch Schellen und Löcher bis zu seinem Ende */
 const ziehen = (k, start, dauer) => ({ b: k.b, start, dauer: 0.2, von: [0, 0, 0], kurve: { laenge: k.l, f: (s, rest) => k.at(Math.min(s, k.l - rest)), stationen: [{ start, dauer, von: k.l * 0.985, bis: 0 }] } })
@@ -230,7 +245,8 @@ function kabelRaum(r) {
       fahnen: [loch[0], loch[loch.length - 1]].filter((q, i, a) => a.indexOf(q) === i).map((q, i) => ({ an: [w - s * 3, q.p[1], q.p[2]], text: `${cm(lochAb(r, q.p))} cm`, dx: (i ? 100 : -100) * s, dy: 110, ab: 2.6 + i * 1.4 })),
     })
   }
-  for (const [t, ids, text] of LEGEN[r.kurz] || []) {
+  for (const [t, ids, roh] of LEGEN[r.kurz] || []) {
+    const text = roh.replace(/\{(.+?)\}/, (_, id) => { const k = kabel.find((q) => q.id === id); return k ? zahl(k.loecher.length) : 'die' }) // Zahl der Löcher aus dem Modell
     const ks = ids.map((i) => kabel.find((k) => k.id === i)).filter(Boolean), start = [], pkt = ks.flatMap((k) => k.p.filter((p) => p[0] > r.x[0] - 100 && p[0] < r.x[1] + 100))
     let z = 0.6
     const box = [0, 1].map((i) => { const v = pkt.map((p) => p[i]), a = Math.min(...v), b = Math.max(...v), rand = Math.max(0, 1300 - (b - a)) / 2 + 150; return [Math.max(r.x[0] * (i ? 0 : 1) + (i ? r.y[0] : 0) - 100, a - rand), Math.min((i ? r.y[1] : r.x[1]) + 100, b + rand)] })
@@ -244,9 +260,9 @@ function kabelRaum(r) {
   if (r.kurz === 'TE') {
     const p = kabel.filter((k) => k.licht && k.id !== 'Licht').map((k) => k.ende), m = [0, 1, 2].map((i) => mitteVon([Math.min(...p.map((q) => q[i])), Math.max(...p.map((q) => q[i]))]))
     out.push({
-      titel: 'Zählerplatz: jedes Kabel beschriften', dauer: 9, schnitt: S, kamera: { pos: [m[0] - 1900, m[1] - 500, u - 1000], ziel: [m[0], m[1], u - 200] }, farbig: alt,
-      text: 'Hier kommen alle Stromkreise und Netzwerkkabel des Hauses zusammen. Jedes Ende mindestens 2,5 m lang lassen, aufrollen, zubinden und mit Raum und Zweck beschriften. Zählerschrank, Anschluss und Prüfung macht der Elektrobetrieb. Bevor die Decke geschlossen wird, soll er die Kabel ansehen.',
-      fahnen: [{ an: m, text: 'mindestens 2,5 m Reserve', dx: -120, dy: 90, ab: 1 }],
+      titel: 'Zählerplatz: bündeln und beschriften', dauer: 11, schnitt: S, kamera: { pos: [m[0] - 1900, m[1] - 300, u - 1000], ziel: [m[0], m[1], u - 350] }, farbig: alt,
+      text: 'Rechts hängen die Stromkabel für den Zählerschrank, links die Netzwerkkabel für den Netzwerkkasten. Im Streifen vor der Wand gibt es keine Latte für Schellen: Kabel dort alle 30 cm mit Kabelbindern bündeln und an die Lattenenden binden, Strom und Netzwerk getrennt. Jedes Ende 2,5 m lang lassen, aufrollen und beschriften. Der Elektrobetrieb sieht alles an, bevor die Decke zugeht.',
+      fahnen: [['Strom', 'Stromkabel', 90], ['Netz', 'Netzwerkkabel', -90]].map(([w, text, dx], i) => { const q = kabel.filter((k) => k.licht && k.id !== 'Licht' && kabelInfo(r, k)[0] === w).map((k) => k.ende); return { an: [m[0], q.reduce((s, v) => s + v[1], 0) / q.length, q[0][2] + 250], text, dx, dy: 90, ab: 1 + i * 1.2 } }),
     })
   }
   return out

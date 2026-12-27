@@ -9,9 +9,11 @@ import { cm } from './stepPlan.js'
 import { BLATT_DECKE } from './deckePlaene.js'
 import { BLATT_FUSSBODEN } from './fussbodenPlaene.js'
 import { BLATT_KUECHE } from './kuechePlaene.js'
+import { BLATT_LUKE } from './lukePlaene.js'
 import { BLATT_TECHNIK } from './technikPlaene.js'
 import { BLATT_TRINKWASSER } from './trinkwasserPlaene.js'
 import { BLATT_VORWAND } from './vorwandPlaene.js'
+import { BLATT_ZAEHLER } from './zaehlerPlaene.js'
 import { AKZENT, M, TEXT, blatt, linie, nummer, titel } from './zeichnen.js'
 
 /** Zuschnittbreite in mm: Dämmung der Decke 1 cm Übermaß zum Klemmen, Folienbahnen ganze cm (Länge mit 5 cm Reserve), sonst 0 */
@@ -23,7 +25,7 @@ export function buildModulPlan(exp, stepId) {
   if (!step || !szeneVon(step, exp) || !abwasser(exp)) return null
   const gruppen = new Map()
   for (const b of exp.bauteile.filter((q) => q.schritt === stepId).sort((p, q) => p.reihenfolge - q.reihenfolge)) {
-    const rohr = /^(Rohr|Dämmung)$/.test(b.bauteilart) || /^(MSC|TWH|TWZ|VWH|DKL)$/.test(b.rolle), breite = zuschnittBreite(b), key = `${b.buchstabe}|${rohr ? Math.round(b.laenge) : ''}|${breite || ''}`
+    const rohr = /^(Rohr|Dämmung)$/.test(b.bauteilart) || /^(MSC|TWH|TWZ|VWH|DKL|LUW|ZPQ|ZPU|ZPO)$/.test(b.rolle), breite = zuschnittBreite(b), key = `${b.buchstabe}|${rohr ? Math.round(b.laenge) : ''}|${breite || ''}`
     if (!gruppen.has(key)) gruppen.set(key, { letter: b.buchstabe, name: b.name, mass: breite ? `${cm(breite)} × ${cm(b.laenge + (b.rolle === 'DKF' ? 50 : 0))}` : rohr ? cm(b.laenge) : '', einheit: rohr || breite ? ' cm' : '', stueck: 0, kz: [], art: b.bauteilart })
     const g = gruppen.get(key); g.stueck += b.menge || 1; g.kz.push(b.id)
   }
@@ -184,4 +186,4 @@ function waschtischBlatt(plan, exp) {
   return blatt(o, B.h, plan.step, B.tabs)
 }
 
-export const BLATT_MODUL = { ...BLATT_TRINKWASSER, ...BLATT_DECKE, ...BLATT_KUECHE, ...BLATT_TECHNIK, ...BLATT_VORWAND, ...BLATT_FUSSBODEN, 'AB.01': anzeichnenBlatt, 'AB.02': strangBlatt, 'AB.03': waschtischBlatt }
+export const BLATT_MODUL = { ...BLATT_TRINKWASSER, ...BLATT_DECKE, ...BLATT_LUKE, ...BLATT_ZAEHLER, ...BLATT_KUECHE, ...BLATT_TECHNIK, ...BLATT_VORWAND, ...BLATT_FUSSBODEN, 'AB.01': anzeichnenBlatt, 'AB.02': strangBlatt, 'AB.03': waschtischBlatt }

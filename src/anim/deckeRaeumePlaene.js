@@ -14,7 +14,9 @@ const X2 = 1260 // rechts neben dem Bild
 function plan(o, exp, r, y, nr, t, sub, { rand = 330, h = 1000 } = {}) {
   const f = [r.x[0] - rand, r.y[0] - rand, r.x[1] + rand, r.y[1] + rand], k = bild(o, exp, { nr, t: `${r.name}: ${t}`, sub, y, ansicht: ANSICHT.oben, f, w: 960, h, x: 200, oben: 60 })
   k.balken = () => { for (const q of r.balken) { const [a, b] = r.tiefe(q.x); for (const s of [-40, 40]) k.schnur([q.x + s, a, 0], [q.x + s, b, 0], { farbe: HOLZ[1], w: 1.6, strich: '7 6' }) } return k }
-  k.waende = () => { for (const q of r.rand) { const lang = q.x[1] - q.x[0] > q.y[1] - q.y[0], aussen = q.h.find((c) => c[2][1] - c[2][0] > 10) || q.h[0]; if (lang) k.schnur([aussen[0][0], mitteVon(aussen[1]), 0], [aussen[0][1], mitteVon(aussen[1]), 0], { farbe: C.linie, w: 4, strich: '' }); else k.schnur([mitteVon(aussen[0]), aussen[1][0], 0], [mitteVon(aussen[0]), aussen[1][1], 0], { farbe: C.linie, w: 4, strich: '' }) } return k }
+  // Bodentreppe: Öffnung mit Kreuz, in jedem Blatt an derselben Stelle
+  k.luke = () => { if (r.luke) { const { x: [a, b], y: [c, d], m } = r.luke; [[a, c, b, c], [b, c, b, d], [b, d, a, d], [a, d, a, c], [a, c, b, d], [a, d, b, c]].forEach(([p, q, s, t], i) => k.schnur([p, q, 0], [s, t, 0], { farbe: ROT, w: i < 4 ? 3 : 1.2, strich: '' })); k.label([m[0], m[1], 0], 'Luke', { fett: true, farbe: ROT }) } return k }
+  k.waende = () => { k.luke(); for (const q of r.rand) { const lang = q.x[1] - q.x[0] > q.y[1] - q.y[0], aussen = q.h.find((c) => c[2][1] - c[2][0] > 10) || q.h[0]; if (lang) k.schnur([aussen[0][0], mitteVon(aussen[1]), 0], [aussen[0][1], mitteVon(aussen[1]), 0], { farbe: C.linie, w: 4, strich: '' }); else k.schnur([mitteVon(aussen[0]), aussen[1][0], 0], [mitteVon(aussen[0]), aussen[1][1], 0], { farbe: C.linie, w: 4, strich: '' }) } return k }
   k.namen = (d = 190) => {
     const n = (aussen, seite) => (aussen ? `Außenwand ${seite}` : `Innenwand ${seite}`), m = mitteVon(r.x)
     return k.label([m, r.y[1] + d, 0], n(r.y[1] > AUSSEN[3] - 5, 'Nord'), { farbe: '#6b5a48', dy: -8 }).label([m, r.y[0] - d, 0], n(r.y[0] < AUSSEN[2] + 5, 'Süd'), { farbe: '#6b5a48', dy: 8 })
@@ -41,7 +43,7 @@ function wolle(o, exp, r, y, nr) {
 function folie(o, exp, r, y, nr) {
   const k = plan(o, exp, r, y, nr, r.bahnen.length > 1 ? `${r.bahnen.length} Bahnen Folie` : 'eine Bahn Folie', 'Von oben gesehen, im Osten (rechts) beginnen. Blau: Klebeband.').balken()
   r.bahnen.forEach((q) => k.zeichne([q.b], { farbe: FOLIE, deck: 0.55, rand: 2.4 }))
-  k.zeichne(teile([...r.stoss, ...r.rand]), { farbe: BAND, deck: 0.8 }).waende().namen(270)
+  k.zeichne(teile([...r.stoss, ...r.rand, ...(r.luke ? r.luke.band : [])]), { farbe: BAND, deck: 0.8 }).waende().namen(270)
   r.bahnen.forEach((q, i) => { const lo = i ? r.bahnen[i - 1].x[0] : r.x[1], hi = r.bahnen[i + 1] ? r.bahnen[i + 1].x[1] : q.x[0], m = mitteVon([Math.max(q.x[0], hi), lo]); k.nr([m, mitteVon(r.tiefe(m)), 0], i + 1, { r: 22 }).mass([q.x[0], r.y[1] + 60 + (i % 2) * 90, 0], [q.x[1], r.y[1] + 60 + (i % 2) * 90, 0], String(Math.round((q.x[1] - q.x[0]) / 10)), { ab: 0 }) })
   if (r.manschette) { const m = r.manschette.m; k.nr([m[0], m[1], 0], '', { r: 10, fill: '#222' }).hin([m[0], m[1], 0], -130, 60, [`Manschette (${r.manschette.b.buchstabe})`, `${cm(m[0] - r.x[0])} cm von links,`, `${cm(r.y[1] - m[1])} cm ab Außenwand`]) }
   const e = tabelle(o, X2, k.y0 + 30, `Zuschnitt (${r.bahnen[0].b.buchstabe})`, [['Bahn', 70], ['breit', 80, 'end'], ['lang', 90, 'end']], r.bahnen.map((q, i) => [String(i + 1), String(Math.round((q.x[1] - q.x[0]) / 10)), cm(q.y[1] - q.y[0] + 50)]))

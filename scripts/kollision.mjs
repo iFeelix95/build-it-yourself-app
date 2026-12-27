@@ -96,7 +96,9 @@ export function kollisionen(buch, haus, familien) {
     const ks = HALB.test(w.teil) ? haelfte(w.b, familien, w.teil) : koerperVon(w.b, familien), teil = w.teil === undefined || HALB.test(w.teil) ? ks : [].concat(w.teil).map((n) => ks[typeof n === 'string' ? +n.slice(1) : n]).filter(Boolean)
     const st = (w.stationen || []).map((q) => ({ s: start[q.kapitel ?? i] + q.start, e: start[q.kapitel ?? i] + q.start + q.dauer, v: q.lage, w: q.winkel || 0 }))
     const zeiten = [[s, e], ...st.map((q) => [q.s, q.e])].flatMap(([a, b]) => [0.05, 0.15, 0.3, 0.5, 0.75, 1].map((f) => a + f * (b - a)))
+    const klappt = w.gelenk ? start[w.gelenk.stationen[0].kapitel ?? i] + w.gelenk.stationen[0].start : Infinity // ab da dreht sich das Teil um sein Gelenk, das kennt diese Prüfung nicht
     for (const tt of zeiten) {
+      if (tt >= klappt) break
       let v, wi = w.winkel0 || 0
       if (st.length) { v = w.von; for (const q of st) { const f = sanft((tt - q.s) / (q.e - q.s)); if (f <= 0) break; v = v.map((c, n) => c + (q.v[n] - c) * f); wi += (q.w - wi) * f } } else v = w.von.map((c) => c * (1 - sanft((tt - s) / (e - s))))
       const min = { DGF: 15, DKD: 55 }[w.b.rolle] || MIN // Mineralwolle lässt sich an einer 12,5er Gipskartonkante vorbeidrücken, 28 cm dicke auch am Rähm vorbei bis zur Wandmitte

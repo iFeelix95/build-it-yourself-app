@@ -113,6 +113,11 @@ function gebohrt(p, [x0, y0, z0, , y1, z1, d], depth) {
   return mergeGeometries([prisma(p.punkte, 0, u - R0), prisma(p.punkte, u + R0, depth - u - R0), prisma(unten, u - R0, 2 * R0), prisma(oben, u - R0, 2 * R0), block])
 }
 
+/** Querschnitt [[y, z], ...] an der Linie y = v abschneiden; seite 1 = der Teil darüber bleibt, -1 = der Teil darunter */
+function halb(punkte, v, seite) {
+  const d = (p) => (p[0] - v) * seite
+  return punkte.flatMap((a, i) => { const b = punkte[(i + 1) % punkte.length], s = d(a), t = d(b), f = s / (s - t); return [...(s >= 0 ? [a] : []), ...(s * t < 0 ? [[v, a[1] + (b[1] - a[1]) * f]] : [])] })
+}
 function profileGeometry(b, r) {
   const p = b.profil
   const depth = Math.max(1, p.bis - p.von)
@@ -289,7 +294,7 @@ export function createRoofScene(container, hooks = {}, source) {
     const byKey = new Map(), gebohrt = []
     for (const b of exp.bauteile) {
       if (!/^W\d+$/.test(b.modul) || !b.lage || b.bauteilart === 'Verbindungsmittel' || b.bauteilart === 'Zugverankerung' || b.rolle === 'GKP' || eigen.has(b.schritt)) continue // Gipskarton zeichnet gipskarton(), mit Löchern
-      if (modulId && ((/^(TW|DK)$/.test(modulId) ? /^(Hilfsmittel|Dämmung)$/ : /^(Hilfsmittel|Ständer|Sturz\/Riegel|Dämmung)$/).test(b.bauteilart) || /^KL[FR]$/.test(b.rolle))) continue // steckt hinter dem Gipskarton, Stützen und Unterleghölzer sind längst weg
+      if (modulId && ((/^(TW|DK|ZP)$/.test(modulId) ? /^(Hilfsmittel|Dämmung)$/ : /^(Hilfsmittel|Ständer|Sturz\/Riegel|Dämmung)$/).test(b.bauteilart) || /^KL[FR]$/.test(b.rolle))) continue // steckt hinter dem Gipskarton, Stützen und Unterleghölzer sind längst weg
       const l0 = modulLoecher.find((q) => q.stab === b)
       if (l0) { gebohrt.push(b); continue }
       const wolle = modulId && b.bauteilart === 'Dämmung' // behält ihre Farbe, sonst sind die Ständer nicht zu erkennen
@@ -301,10 +306,19 @@ export function createRoofScene(container, hooks = {}, source) {
     }
     if (modulId === 'DK') for (const b of exp.bauteile) { // Balken, Deckenplatten und Winkel, an denen von unten gearbeitet wird
       if (!/^(DB|RB|DBL|WV)$/.test(b.rolle)) continue
+      const luke = b.profil && modulLoecher.find((q) => q.stab === b && q.rechteck)
       const mat = b.teile ? metallMat(b) : holzMat(b), modul = b.rolle === 'DBL' ? 'DEP' : 'DE', key = `${modul}|${mat.uuid}`, g = b.teile ? (partsGeometry(b, false) || {}).geo : b.profil ? profileGeometry(b, rand) : boxGeometry(b, rand)
       if (!g) continue
       if (!byKey.has(key)) byKey.set(key, { mat, lfd: 0, modul, farbe: true, list: [] })
-      byKey.get(key).list.push(g)
+      if (!luke) { byKey.get(key).list.push(g); continue }
+      // Öffnung der Bodenluke: Platte ringsum, dazu das Stück im Loch, bis es gesägt ist
+      g.dispose()
+      const [[x0, x1], [y0, y1]] = luke.rechteck, { von, bis, punkte } = b.profil, m0 = Math.max(von, x0), m1 = Math.min(bis, x1), form = (v, w, p) => profileGeometry({ ...b, profil: { von: v, bis: w, punkte: p } }, rand)
+      byKey.get(key).list.push(...[[von, m0, punkte], [m1, bis, punkte], [m0, m1, halb(punkte, y0, -1)], [m0, m1, halb(punkte, y1, 1)]].filter(([v, w, p]) => w - v > 1 && p.length > 2).map((q) => form(...q)))
+      const m = new THREE.Mesh(form(m0, m1, halb(halb(punkte, y0, 1), y1, -1)), mat)
+      m.castShadow = m.receiveShadow = true
+      m.userData = { lfd: 0, modul, bis: Infinity, farbe: true, stopfen: luke }
+      scene.add(m); geos.push(m.geometry); wandKontext.push(m)
     }
     // zu welcher Wand gehört ein Teil der Umgebung? Die, an deren unterer Schwelle seine Mitte am nächsten liegt
     const fuss = exp.bauteile.filter((b) => b.rolle === 'BP' && b.lage && b.lage.ursprung[2] < 10).map((b) => {
@@ -364,7 +378,8 @@ export function createRoofScene(container, hooks = {}, source) {
           byKey.get(key).list.push(g)
         }
         if ((lfdOf.get(b.schritt) ?? 0) > bisSchritt) continue // kommt erst nach diesem Modul
-        if (!modulId || !(/^(GLR|GLB|SLR|MAN|HEF|SRR|SRB)$/.test(b.rolle) || (MODUL_SZENE.test(b.modul) && !eigen.has(b.schritt)))) continue
+        if (!modulId || !(/^(GLR|GLB|SLR|MAN|HEF|SRR|SRB)$/.test(b.rolle) || ((MODUL_SZENE.test(b.modul) || (modulId === 'ZP' && (b.rolle === 'DKK' || (b.rolle === 'ELD' && b.modul === 'W19')))) && !eigen.has(b.schritt)))) continue
+        if (modulId === 'ZP' && (/^(AB|DU|VO|AD)$/.test(b.modul) || b.rolle === 'SLR')) continue // steckt in und hinter der Badwand, die für den Blick auf den Zählerplatz wegbleibt
         const g = familieImHaus(b, exp)
         if (g) byKey.set(b.id, { mat: metallMat(b), lfd: lfdOf.get(b.schritt) ?? 0, bis: bewegt.get(b), modul: b.modul, an: null, echt: true, list: [g] })
       }
@@ -547,6 +562,8 @@ export function createRoofScene(container, hooks = {}, source) {
           stationen: w.stationen ? w.stationen.map((q) => ({ s: start[q.kapitel ?? i] + q.start, e: start[q.kapitel ?? i] + q.start + q.dauer, v: mm3(q.lage), w: q.winkel || 0 })) : null,
           angel: w.angel ? mm3(w.angel) : null, winkel0: w.winkel0 || 0,
           kurve: w.kurve ? biegsam(tm.m, w.b, { f: w.kurve.f, laenge: w.kurve.laenge, stellen: w.kurve.stellen, stationen: w.kurve.stationen.map((q) => ({ s: start[q.kapitel ?? i] + q.start, e: start[q.kapitel ?? i] + q.start + q.dauer, von: q.von, bis: q.bis })) }) : null,
+          // Gelenk: Teil klappt in der Ebene y/z (Bodentreppe), f(wert) = [Winkel um x, dy, dz], kommt zur Lage aus den Stationen dazu
+          gelenk: w.gelenk ? { f: w.gelenk.f, stationen: w.gelenk.stationen.map((q) => ({ s: start[q.kapitel ?? i] + q.start, e: start[q.kapitel ?? i] + q.start + q.dauer, von: q.von, bis: q.bis })) } : null,
           kipp: w.kipp ? { s: start[w.kipp.kapitel ?? i] + w.kipp.start, e: start[w.kipp.kapitel ?? i] + w.kipp.start + w.kipp.dauer, p: mm3([w.kipp.x, 0, w.kipp.z]), sgn: w.kipp.sgn || 1 } : null,
           kran: w.kran ? { s: start[w.kran.kapitel] + w.kran.start, e: start[w.kran.kapitel] + w.kran.start + w.kran.dauer, h: w.kran.hoehe * MM } : null,
         })
@@ -798,7 +815,7 @@ export function createRoofScene(container, hooks = {}, source) {
   for (const tr of tracks) { const w = weg.find((q) => q.b === tr.m.userData.part && (!q.teil || q.teil.includes(tr.teil))); tr.weg = w ? w.s : Infinity }
   const bisLfd = Math.max(0, ...phases.map((p) => p.step.lfd ?? lfdVon(p.step.id)))
   for (const tr of tracks) if (tr.stufen) for (const q of tr.stufen.slice(1)) { const v = saegen.find((c) => c.b === tr.m.userData.part && (!c.schritt || c.schritt === q.schritt)); q.s = v ? v.s : lfdVon(q.schritt) <= bisLfd ? 0 : Infinity }
-  const HOCHACHSE = new THREE.Vector3(0, 1, 0)
+  const HOCHACHSE = new THREE.Vector3(0, 1, 0), FIRSTACHSE = new THREE.Vector3(1, 0, 0)
   const drehung = (tt, q) => { const x = clamp((tt - q.s) / (q.e - q.s)); return x * x * (3 - 2 * x) }
   /** Eine lange Wand läuft oft durch mehrere Räume: alle auf der Seite, von der aus gearbeitet wird */
   function nebenraeume(v) {
@@ -871,6 +888,13 @@ export function createRoofScene(container, hooks = {}, source) {
           m.quaternion.setFromAxisAngle(HOCHACHSE, w)
           m.position.add(tr.angel).sub(tr.angel.clone().applyQuaternion(m.quaternion))
         }
+      }
+      if (tr.gelenk) {
+        let wert = tr.gelenk.stationen[0].von
+        for (const q of tr.gelenk.stationen) { if (tt <= q.s) break; wert = q.von + (q.bis - q.von) * drehung(tt, q) }
+        const [w, y, z] = tr.gelenk.f(wert)
+        m.quaternion.setFromAxisAngle(FIRSTACHSE, w)
+        m.position.add(mm3([0, y, z]))
       }
       if (tr.stufen) {
         m.geometry = tr.stufen[0].geo

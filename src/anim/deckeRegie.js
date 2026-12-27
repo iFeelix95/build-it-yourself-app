@@ -8,6 +8,7 @@ import { kabelWeg } from './elektroRegie.js'
 import { ZAHL } from './gkRegie.js'
 import { kreis, strich } from './trinkwasserRegie.js'
 import { RAUCHMELDER, raumKapitel } from './deckeRaeume.js'
+import { luke } from './lukeRegie.js'
 
 export const ROH = -15 // Oberkante Bodenplatte
 const plus = (a, b, f = 1) => a.map((v, i) => v + b[i] * f), mitteVon = (q) => (q[0] + q[1]) / 2, zahl = (n) => ZAHL[n] || String(n)
@@ -45,19 +46,21 @@ function raeumeVon(exp) {
   const raeume = gruppen.map((g) => { const k = kabel.find((c) => { const p = c.at(c.l / 2); return flaeche(g, [p[0] - 5, p[0] + 5], [p[1] - 5, p[1] + 5]) > 0 }); return { g, kurz: k ? k.kurz : '?' } }).sort((p, q) => FOLGE.indexOf(p.kurz) - FOLGE.indexOf(q.kurz))
   // Dämmstücke reichen bis über die Wände: Sie gehören dem Raum mit der größeren Fläche, bei Gleichstand dem späteren
   const wolleVon = (q) => raeume.reduce((a, r) => { const f = flaeche(r.g, q.x, q.y); return f > 0 && f > a.f - 1 ? { r, f } : a }, { f: 0 }).r
-  return raeume.map((r) => raumTeile(r, { alle, holz, kabel: kabel.filter((k) => k.kurz === r.kurz), wolle: alle.DKD.filter((q) => wolleVon(q) === r), in: (l) => l.filter((q) => innen(r.g, q)) }))
+  return raeume.map((r) => raumTeile(r, { alle, L: luke(exp), holz, kabel: kabel.filter((k) => k.kurz === r.kurz), wolle: alle.DKD.filter((q) => wolleVon(q) === r), in: (l) => l.filter((q) => innen(r.g, q)) }))
 }
 
-function raumTeile({ g, kurz }, { alle, holz, kabel, wolle, in: im }) {
+function raumTeile({ g, kurz }, { alle, L, holz, kabel, wolle, in: im }) {
   const bahnen = g.slice().sort((p, q) => q.x[1] - p.x[1]), latten = im(alle.DKL).sort((p, q) => q.m[1] - p.m[1] || p.x[0] - q.x[0])
   const x = [Math.min(...bahnen.map((q) => q.x[0])), Math.max(...bahnen.map((q) => q.x[1]))], y = [Math.min(...bahnen.map((q) => q.y[0])), Math.max(...bahnen.map((q) => q.y[1]))]
   const balken = holz.filter((q) => q.b.rolle === 'DB' && q.lo[0] > x[0] - 50 && q.hi[0] < x[1] + 50 && q.lo[1] < y[1] && q.hi[1] > y[0]).sort((p, q) => p.x - q.x), u = Math.min(...balken.map((q) => q.lo[2]))
   const xs = einmal(balken.map((q) => q.x))
   // Felder von West nach Ost, je Feld die Stücke von Nord nach Süd
   const felder = einmal(wolle.map((q) => q.x[0])).map((v, i) => { const s = wolle.filter((q) => q.x[0] === v).sort((p, q) => q.m[1] - p.m[1]); return { nr: i + 1, x: s[0].x, breite: s[0].x[1] - s[0].x[0], stuecke: s } })
-  const voll = Math.max(...felder.map((f) => f.breite)), band = im(alle.DKB)
+  // Bodenluke in diesem Raum: Folie und Band laufen um die Öffnung, das ist weder Wand noch Bahnstoß
+  const oeffnung = L && bahnen.some((q) => [q.x, q.y].every(([v, w], i) => v < [L.x, L.y][i][0] && w > [L.x, L.y][i][1])) ? L : null
+  const voll = Math.max(...felder.map((f) => f.breite)), baender = im(alle.DKB), anLuke = (q) => oeffnung && [0, 1].every((i) => [q.x, q.y][i][0] > [oeffnung.x, oeffnung.y][i][0] - 80 && [q.x, q.y][i][1] < [oeffnung.x, oeffnung.y][i][1] + 80), band = baender.filter((q) => !anLuke(q))
   /** lichter Raum in Nord-Süd-Richtung an der Stelle v */
-  const tiefe = (v) => { const h = bahnen.flatMap((q) => q.h).filter((c) => c[0][0] - 1 <= v && v <= c[0][1] + 1); return h.length ? [Math.max(...h.map((c) => c[1][0])), Math.max(...h.map((c) => c[1][1]))] : y }
+  const tiefe = (v) => { if (oeffnung) return y; const h = bahnen.flatMap((q) => q.h).filter((c) => c[0][0] - 1 <= v && v <= c[0][1] + 1); return h.length ? [Math.max(...h.map((c) => c[1][0])), Math.max(...h.map((c) => c[1][1]))] : y }
   const schellen = im(alle.DKH).map((q) => {
     const l = latten.slice().sort((a, b) => Math.abs(a.m[1] - q.m[1]) - Math.abs(b.m[1] - q.m[1]))[0], s = Math.sign(q.m[1] - l.m[1]), rand = l.m[1] + (s * (l.y[1] - l.y[0])) / 2
     return { ...q, achse: q.b.familie.orte[0].slice(1, 4), latte: l, weg: [0, s, 0], m: [q.m[0], rand + s * 8, q.m[2]] }
@@ -77,7 +80,7 @@ function raumTeile({ g, kurz }, { alle, holz, kabel, wolle, in: im }) {
     k.loecher = latten.flatMap((l) => k.p.slice(1).flatMap((b, i) => { const a = k.p[i]; if ((a[1] - l.m[1]) * (b[1] - l.m[1]) >= 0) return []; const t = (l.m[1] - a[1]) / (b[1] - a[1]), v = a.map((c, j) => c + (b[j] - c) * t); return v[0] > l.x[0] && v[0] < l.x[1] && v[2] > l.z[0] - 1 ? [{ latte: l, p: v }] : [] }))
   }
   for (const l of latten) l.loecher = kabel.flatMap((k) => k.loecher.filter((q) => q.latte === l).map((q) => q.p)).sort((p, q) => p[0] - q[0])
-  return { kurz, name: RAUM[kurz] || 'Raum', x, y, u, tiefe, balken, holz, xs, felder, voll, bahnen, klammern: im(alle.DKC).sort((p, q) => q.m[0] - p.m[0]), stoss: band.filter((q) => q.h.length === 1).sort((p, q) => q.m[0] - p.m[0]), rand: band.filter((q) => q.h.length > 1), latten, schellen, kabel, manschette: im(alle.MAN)[0] || null, mitte: [mitteVon(x), mitteVon(y)] }
+  return { kurz, name: RAUM[kurz] || 'Raum', x, y, u, tiefe, balken, holz, xs, felder, voll, bahnen, klammern: im(alle.DKC).sort((p, q) => q.m[0] - p.m[0]), stoss: band.filter((q) => q.h.length === 1).sort((p, q) => q.m[0] - p.m[0]), rand: band.filter((q) => q.h.length > 1), luke: oeffnung && { ...oeffnung, band: baender.filter(anLuke) }, latten, schellen, kabel, manschette: im(alle.MAN)[0] || null, mitte: [mitteVon(x), mitteVon(y)] }
 }
 
 /** Bohrloch 12 mm als dunkle Scheibe, v = Richtung quer zum Loch */
