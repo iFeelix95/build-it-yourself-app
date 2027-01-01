@@ -5,6 +5,10 @@ import { cm } from './stepPlan.js'
 export const cm2 = (mm) => (Math.round(mm * 10) / 100).toLocaleString('de-DE', { maximumFractionDigits: 2 })
 
 export const box = (b) => {
+  if (!b.lage && b.profil) { // schräg geschnittenes Holz (Seitenwände Gartenstudio): Kontur in y/z, Dicke in x
+    const ys = b.profil.punkte.map((p) => p[0]), zs = b.profil.punkte.map((p) => p[1])
+    return { lo: [b.profil.von, Math.min(...ys), Math.min(...zs)], hi: [b.profil.bis, Math.max(...ys), Math.max(...zs)] }
+  }
   const { ursprung: o, x, y, z } = b.lage
   const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]
   for (const p of [0, b.laenge]) for (const q of [0, b.b]) for (const r of [0, b.h]) {
@@ -119,7 +123,7 @@ export function plattenUmriss(l, w, cuts) {
  */
 export function wandLokal(exp, modul) {
   const m = exp.module.find((q) => q.id === modul), teile = exp.bauteile.filter((b) => b.modul === modul)
-  const holz = teile.filter((b) => b.lage && b.bauteilart !== 'Verbindungsmittel' && !/^P[IA]$/.test(b.rolle))
+  const holz = teile.filter((b) => (b.lage || b.profil) && b.bauteilart !== 'Verbindungsmittel' && !/^P[IA]$/.test(b.rolle))
   if (!m || !m.aussen || !holz.length) return null
   // Innenwand: rein = Seite, auf der der Rahmen liegt; dort sitzen auch die Unterleghölzer
   const ulh = m.art === 'IW' && teile.find((b) => b.rolle === 'ULH' && b.teile)
@@ -141,7 +145,7 @@ export function wandLokal(exp, modul) {
   const Q = (p) => [punkt(p, d) - u0, punkt(p, rein) - s0, p[2]]
   const richt = (u, s, z) => [d[0] * u + rein[0] * s, d[1] * u + rein[1] * s, z]
   const ort = (b) => { // Ausdehnung eines Bauteils (Holz, Platte, Einzelteile) in u, s, z
-    const pts = b.lage ? (({ lo, hi }) => [lo, hi])(box(b)) : [...(b.teile.zyl || []).flatMap((q) => [q.slice(0, 3), q.slice(3, 6)]),
+    const pts = b.lage || b.profil ? (({ lo, hi }) => [lo, hi])(box(b)) : [...(b.teile.zyl || []).flatMap((q) => [q.slice(0, 3), q.slice(3, 6)]),
       ...(b.teile.quader || []).flatMap((q) => [0, 1].flatMap((i) => [0, 1].flatMap((j) => [0, 1].map((k) => [0, 1, 2].map((a) => q[a] + i * q[3 + a] * q[12] + j * q[6 + a] * q[13] + k * q[9 + a] * q[14])))))]
     const q = pts.map(Q), g = (i, f) => f(...q.map((p) => p[i]))
     return { b, u0: g(0, Math.min), u1: g(0, Math.max), s0: g(1, Math.min), s1: g(1, Math.max), z0: g(2, Math.min), z1: g(2, Math.max), get u() { return (this.u0 + this.u1) / 2 } }

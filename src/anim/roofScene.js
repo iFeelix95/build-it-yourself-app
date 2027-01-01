@@ -290,7 +290,7 @@ export function createRoofScene(container, hooks = {}, source) {
       const lfd = lfdOf.get(b.schritt) ?? 0
       const key = `${mat.uuid}|${lfd}|${b.modul}`
       if (!byKey.has(key)) byKey.set(key, { mat, lfd, modul: b.modul, farbe: wolle, list: [] })
-      byKey.get(key).list.push(boxGeometry(b, rand))
+      byKey.get(key).list.push(b.profil ? profileGeometry(b, rand) : boxGeometry(b, rand))
     }
     // zu welcher Wand gehört ein Teil der Umgebung? Die, an deren unterer Schwelle seine Mitte am nächsten liegt
     const fuss = exp.bauteile.filter((b) => b.rolle === 'BP' && b.lage && b.lage.ursprung[2] < 10).map((b) => {
@@ -424,7 +424,7 @@ export function createRoofScene(container, hooks = {}, source) {
       geo.translate(x * MM, z * MM, -y * MM)
     }
     geos.push(geo)
-    const base = (typeof [].concat(stueck)[0] === 'number' && b.teile.zyl && !(b.familie && b.familie.orte)) || (metall && /^NAG/.test(b.material || '')) ? nagelMat : metall ? metallMat(b) : holzMat(b)
+    const base = (typeof [].concat(stueck)[0] === 'number' && b.teile.zyl && !(b.familie && b.familie.orte)) || (metall && /^NAG/.test(b.material || '')) ? nagelMat : metall || b.rolle === 'PIR' ? metallMat(b) : holzMat(b)
     const m = new THREE.Mesh(geo, base)
     m.castShadow = true; m.receiveShadow = !metall || !!(b.teile.quader && b.teile.quader.length) // Bänder im Schatten sonst hell
     m.userData.part = b
@@ -448,7 +448,7 @@ export function createRoofScene(container, hooks = {}, source) {
       const ids = [...new Set(b.kerben.map((k) => k.schritt))].sort((p, q) => lfdVon(p) - lfdVon(q))
       stufen = [{ geo: stufe({ ...b, kerben: null }) }, ...ids.map((id, i) => ({ geo: i === ids.length - 1 ? geo : stufe({ ...b, kerben: b.kerben.filter((k) => ids.indexOf(k.schritt) <= i) }), schritt: id }))]
     }
-    if (!gelocht && (b.bauteilart === 'Beplankung' && b.profil) || !gelocht && /^(FSB|GKP)$/.test(b.rolle)) { // Plattenkanten nachziehen, sonst verschwimmen die Fugen
+    if (!gelocht && (b.bauteilart === 'Beplankung' && (b.profil || exp.projekt?.gelaende != null)) || !gelocht && /^(FSB|GKP|FPR|FEC|PIR|BOB|TRS)$/.test(b.rolle)) { // Plattenkanten nachziehen, sonst verschwimmen die Fugen
       const eg = new THREE.EdgesGeometry(geo, 30)
       if (b.rolle === 'GKP' && exp.familien[b.familie?.typ]?.koerper.length > 1) eg.setAttribute('position', new THREE.Float32BufferAttribute(ohneNaht([...eg.attributes.position.array]), 3))
       geos.push(eg)
@@ -781,7 +781,7 @@ export function createRoofScene(container, hooks = {}, source) {
     for (const tr of tracks) {
       const x = (tt - tr.s) / (tr.e - tr.s)
       const m = tr.m
-      m.visible = (tt >= tr.s || (!!tr.kran && tt >= tr.kran.s)) && tt < tr.weg && !ohne.includes(m.userData.seite) && !ohne.includes(m.userData.part.rolle)
+      m.visible = (tt >= tr.s || (!!tr.kran && tt >= tr.kran.s)) && tt < tr.weg && !ohne.includes(m.userData.seite) && !ohne.includes(m.userData.part.rolle) && !ohne.includes(m.userData.part.modul) && !ohne.includes(m.userData.part)
       // Bewegung: Holz sanft absetzen, Schrauben gleichmäßig eintreiben
       const k = tr.schraube ? clamp((x - 0.25) / 0.75) : ease(x)
       const op = tr.kran ? clamp((tt - tr.kran.s) * 3) : clamp(x * 3.5)
@@ -863,9 +863,9 @@ export function createRoofScene(container, hooks = {}, source) {
     const da = (!state.free && kap && kap.waende) || null // nur diese Nachbarwände zeigen (Innenwände stünden sonst im Bild)
     for (const m of wandKontext) {
       const u = m.userData
-      m.visible = u.lfd < jetztLfd && jetztLfd < u.bis && !(u.echt && ohne.includes(u.modul)) && !(da && !(u.echt && !u.an) && !da.includes(u.echt ? u.an : u.modul)) && !(schnitt && schnitt.has(u.an || u.modul))
+      m.visible = u.lfd < jetztLfd && jetztLfd < u.bis && !(u.echt && ohne.includes(u.modul)) && !(da && u.modul !== 'GB' && !(u.echt && !u.an) && !da.includes(u.echt ? u.an : u.modul)) && !(schnitt && schnitt.has(u.an || u.modul))
         && !(u.stopfen && (jetztLfd > u.stopfen.lfd || tt >= u.stopfen.t))
-      m.material = glas.includes('wand') || glas.includes(u.modul) ? glasMat : kap ? (u.echt || u.farbe || (u.modul === 'GB' && !kap.bodenGrau) ? u.farbig : grauMat) : u.farbig
+      m.material = glas.includes('wand') || glas.includes(u.modul) ? glasMat : kap && !kap.voll ? (u.echt || u.farbe || (u.modul === 'GB' && !kap.bodenGrau) ? u.farbig : grauMat) : u.farbig
     }
     zone.material.opacity = ph.leer ? 0.07 : 0
     zoneEdges.material.opacity = ph.leer ? 0.9 : 0
@@ -942,7 +942,7 @@ export function createRoofScene(container, hooks = {}, source) {
   }
   raf = requestAnimationFrame(loop)
   apply()
-  if (import.meta.env.DEV) window.__roof = { scene, camera, controls, state, apply }
+  if (import.meta.env.DEV) window.__roof = { scene, camera, controls, state, apply, phases }
 
   return {
     TOTAL,

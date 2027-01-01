@@ -57,11 +57,11 @@ function ueberStutzen(buch, exp) {
 /** Stehende Wände, die zwischen Kamera und Geschehen liegen, im jeweiligen Kapitel ausblenden (Innenräume sind sonst zugestellt) */
 function ohneSichtsperre(buch, w, step, exp) {
   const waende = exp.module.filter((m) => /^W\d/.test(m.id)).map((m) => m.id)
-  const stehen = waende.filter((id) => id !== w.modul && exp.schritte.some((s) => s.modul === id && s.vorlage === 'wand.aufrichten' && s.lfd < step.lfd)).map((id) => {
+  const stehen = waende.filter((id) => id !== w.modul && exp.schritte.some((s) => s.modul === id && /^(wand|studio)\.aufrichten$/.test(s.vorlage) && s.lfd < step.lfd)).map((id) => {
     const o = exp.bauteile.filter((b) => b.modul === id && b.lage && /^(BP|TP)$/.test(b.rolle)).map(w.ort)
     return { id, a: [Math.min(...o.map((q) => q.u0)), Math.min(...o.map((q) => q.s0))], b: [Math.max(...o.map((q) => q.u1)), Math.max(...o.map((q) => q.s1))] }
   })
-  const liegt = step.vorlage === 'wand.vormontage' || step.vorlage === 'wand.aufrichten'
+  const liegt = /^(wand\.vormontage|wand\.aufrichten|studio\..*)$/.test(step.vorlage)
   const sperrt = (q, von, zu) => { // Strahl trifft den Quader der Wand, bevor er am Ziel ist
     let t0 = 0, t1 = 1
     for (let i = 0; i < 3; i++) {
@@ -78,6 +78,7 @@ function ohneSichtsperre(buch, w, step, exp) {
   }
   let gesagt = false
   for (const k of buch.kapitel) {
+    if (k.alleWaende) continue
     const von = w.Q(k.kamera.pos), ziel = w.Q(k.kamera.ziel), weit = Math.hypot(...von.map((v, i) => v - ziel[i])) > 3000
     const punkte = [k.kamera.ziel, ...(k.fahnen || []).map((q) => q.an), ...(k.masse || []).flatMap((q) => [q.a, q.b]), ...(k.personen || []).map((p) => [p.pos[0], p.pos[1], p.pos[2] + 1000])].map(w.Q)
     if (weit) for (const u of [0, w.lang / 2, w.lang]) punkte.push(...(liegt ? [[u, w.tief, 100], [u, w.tief + 1300, 100], [u, w.tief + 2600, 100]] : [[u, w.tief, 100], [u, w.tief, 1300], [u, w.tief, 2600]]))

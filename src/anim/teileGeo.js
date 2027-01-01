@@ -27,6 +27,7 @@ export const OBERFLAECHE = {
   isorot: { color: '#c23b2e', metalness: 0, roughness: 0.75 },
   isoblau: { color: '#2f6fb5', metalness: 0, roughness: 0.75 },
   grau: { color: '#8d959b', metalness: 0, roughness: 0.55 }, // Spülkasten
+  netzgitter: { color: '#aeb6bc', metalness: 0.7, roughness: 0.45 }, bahn: { color: '#5b6f86', metalness: 0, roughness: 0.85 }, alufolie: { color: '#c3c9cd', metalness: 0.5, roughness: 0.5 }, epdm: { color: '#2b2d2f', metalness: 0, roughness: 0.8 }, diele: { color: '#b99a72', metalness: 0, roughness: 0.6 }, kies: { color: '#a9a69f', metalness: 0, roughness: 1 }, pir: { color: '#ead9a0', metalness: 0, roughness: 0.9 },
   bunt: { color: '#ffffff', metalness: 0.15, roughness: 0.5, bunt: true }, // Farbe je Körper (vertexColors)
   weiss: { color: '#eceeee', metalness: 0, roughness: 0.45 },
   gitter: { color: '#d0d4d8', metalness: 0.6, roughness: 0.4, opacity: 0.25 },
@@ -64,6 +65,7 @@ const ROLLE_OBERFLAECHE = {
   // Fassade (M3): Stülpschalung Douglasie
   FSB: 'douglasie', FLB: 'douglasie', FAL: 'douglasie', FGA: 'douglasie', FEB: 'douglasie', FLA: 'latte',
   MLT: 'latte', // Montagelatten
+  FUN: 'moertel', SCB: 'latte', AUL: 'dichtband', NGI: 'netzgitter', UDB: 'bahn', DSP: 'alufolie', DFO: 'epdm', FPR: 'douglasie', FEC: 'douglasie', FLI: 'douglasie', BOB: 'diele', TRS: 'moertel', KIE: 'kies', PIR: 'pir', RBL: 'anthrazit', // Gartenstudio
   // Rohbauwände (22.12.2026)
   ULH: 'latte', ALL: 'latte', ANB: 'latte', TRL: 'latte', MDG: 'latte', DGF: 'wolle', KLF: 'klebeband', KLR: 'klebeband', AUK: 'kunststoff', PFL: 'latte', QMB: 'moertel', SPB: 'dichtband',
   GRN: 'netz', // Dachfang-Schutzwand

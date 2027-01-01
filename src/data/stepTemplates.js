@@ -211,8 +211,8 @@ export const stepTemplatesV4 = {
   'studio.aufrichten': {
     focus: 'Aufrichten',
     time: '45 min bei 2 Personen',
-    text: 'Der Rahmen wird hochgekippt, bis er an zwei Anschlagbrettern steht. Zwei Stützen hinter dem Studio halten ihn. Dann kommen {n:SF} Schrauben durch die Schwelle in den Randbalken und innen eine Latte schräg über die Ständer.',
-    notes: ['Die Stützen bleiben stehen, bis beide Seitenwände angeschraubt sind.', 'Die Zuganker kommen erst, wenn alle vier Wände stehen.'],
+    text: 'Der Rahmen wird hochgekippt, bis er an zwei Anschlagbrettern steht. Zwei Stützen hinter dem Studio halten ihn. Dann kommen {n:SF} Schrauben durch die Schwelle in den Randbalken.',
+    notes: ['Die Stützen bleiben stehen, bis innen die Platten sitzen.', 'Die Zuglaschen an den Ecken kommen später von außen.'],
   },
   'wand.vormontage': {
     focus: 'Rahmen',

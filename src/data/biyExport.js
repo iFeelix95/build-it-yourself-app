@@ -6,6 +6,7 @@
  * Aus der App kommen nur: Katalog je Buchstabe (Bild, Preis) und Schrittvorlagen (Texte, Hinweise).
  */
 import { BLATT_HUELLE } from '../anim/huellePlaene.js'
+import { BLATT_STUDIO } from '../anim/studioPlaene.js'
 import { normExport } from './exportNorm.js'
 import { grundFuer, raeumeAblaufAuf, schrittStaende } from './baustand.js'
 import { toolsForStep, toolsFromText, toolList } from './tools'
@@ -428,7 +429,7 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
         : istDach || istModul ? { scene: 'dach', steps: [s.id], source: sourceOf(istModul ? s.modul : 'DACH') } : undefined,
       // Maßzeichnung (Reiter „Maße“, src/components/StepPlan.jsx) aus derselben Wand-Geometrie
       plan: ohneBild ? undefined : (istWand && MASSE_WAENDE.test(s.modul)) || istVorwand ? { source: sourceOf(s.modul), typ: istVorwand ? 'vorwand' : 'wand' }
-        : istDach ? { source: sourceOf('DACH'), typ: boIds.has(s.id) || s.modul === 'WR' ? 'anriss' : huelleIds.has(s.id) && !BLATT_HUELLE[s.id] ? 'fassade' : 'dach' } : istModul ? { source: sourceOf(s.modul), typ: 'modul' } : undefined,
+        : istDach ? { source: sourceOf('DACH'), typ: boIds.has(s.id) || s.modul === 'WR' ? 'anriss' : huelleIds.has(s.id) && !BLATT_HUELLE[s.id] && !BLATT_STUDIO[s.id] ? 'fassade' : 'dach' } : istModul ? { source: sourceOf(s.modul), typ: 'modul' } : undefined,
       // Handgriffe und Werkzeug aus steps.json `montage` (Dach, R17): nummerierte Arbeitsanweisung unter dem Text
       // Wandschritte (steps.json 4.10): Platzhalter {n:X}, {raster}, [[…]] wie im Schritttext füllen, leere Sätze weglassen
       handgriffe: ((s.montage && s.montage.handgriffe) || [])

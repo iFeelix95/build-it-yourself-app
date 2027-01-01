@@ -1240,7 +1240,7 @@ export function createWallScene(container, hooks = {}, source) {
   resize(); apply()
   raf = requestAnimationFrame(loop)
 
-  if (import.meta.env.DEV) window.__wall = { scene, camera, controls, state, apply }
+  if (import.meta.env.DEV) window.__wall = { scene, camera, controls, state, apply, phases }
 
   /* ── Steuerung von außen ── */
   return {
