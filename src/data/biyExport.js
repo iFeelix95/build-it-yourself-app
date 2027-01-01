@@ -264,7 +264,7 @@ function daemmFlaeche(exp, p) {
 }
 
 /** Material-Eintrag der Liste (Katalog je Buchstabe + Mengen) */
-function materialEntry(exp, p) {
+function materialEntry(exp, p, eigen = {}) {
   const kat = catalog[p.buchstabe] || {}
   // Marktpreis (preise.js) vor Platzhalter (catalog.js)
   const markt = preise[p.material] || null
@@ -280,7 +280,7 @@ function materialEntry(exp, p) {
   const ohneBetrag = { enthalten: 'enthalten', vorhanden: 'kein Kauf', offen: 'offen' }[preisStufe] || (preis == null ? 'auf Anfrage' : null)
   return {
     key: p.buchstabe,
-    name: kat.name || p.name || p.bauteilart || 'Bauteil',
+    name: eigen[p.buchstabe]?.name || kat.name || p.name || p.bauteilart || 'Bauteil',
     dimension: formatMaterial(p.material),
     detail: zuschnittText(p) || formatMaterial(p.material),
     material: p.material,
@@ -292,7 +292,7 @@ function materialEntry(exp, p) {
     total: ohneBetrag ? '–' : (ungefaehr && total != null ? '≈ ' : '') + formatEuro(total),
     // Herkunft des Preises, Stufen siehe data/preise.js, dazu 'platzhalter' (catalog.js) und 'offen'
     preisStufe,
-    angebot: markt,
+    angebot: markt && eigen[p.buchstabe]?.hinweis ? { ...markt, hinweis: eigen[p.buchstabe].hinweis } : markt,
     totalValue: total || 0,
     unmapped: !catalog[p.buchstabe],
     // Beispielbauteil für das gerenderte Materialbild (Maße aus Revit)
@@ -469,7 +469,7 @@ export function buildGuideModule(meta, exp) {
   } else {
     const modul = meta.export.modul
     if (!exp.module.some((m) => m.id === modul)) throw new Error(`Modul ${modul} fehlt im Export.`)
-    materials = exp.positionen.filter((p) => p.modul === modul).sort(byLetter).map((p) => materialEntry(exp, p))
+    materials = exp.positionen.filter((p) => p.modul === modul).sort(byLetter).map((p) => materialEntry(exp, p, meta.material))
     schritte = exp.schritte.filter((s) => s.modul === modul).sort((a, b) => a.nr - b.nr)
     meldungen = (exp.meldungen || []).filter((m) => !m.bauteil || m.bauteil.startsWith(modul + '-'))
   }

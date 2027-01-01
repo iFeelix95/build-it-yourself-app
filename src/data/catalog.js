@@ -144,6 +144,10 @@ export const catalog = {
   DS: { name: 'Futterstreifen OSB 12', preis: null },
   DT: { name: 'Klappbock bis 1,30 m', preis: null },
   DU: { name: 'Erdnagel 80 cm', preis: null },
+  // Gartenstudio (Buchstaben SA–SZ, biy-revit-tools rules/studio/codes.json)
+  SA: { name: 'Schwelle / Rähm 60/160', preis: 7.85, einheit: 'lfm', richtpreis: true },
+  SB: { name: 'Bodenbalken 60/200', preis: 11.32, einheit: 'lfm', richtpreis: true },
+  SC: { name: 'Schraubfundament 76 × 1400', preis: 113, richtpreis: true },
   DQ: { name: 'Luftdicht-Klebeband 60 mm', preis: 0.9, einheit: 'lfm', richtpreis: true },
   DR: { name: 'Luftdicht-Anschlussband 150 mm', preis: 2.6, einheit: 'lfm', richtpreis: true },
   DV: { name: 'Fensterflügel mit Glas (im Fenster 103×136)', preis: 0, richtpreis: true },

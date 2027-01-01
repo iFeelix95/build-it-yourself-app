@@ -130,7 +130,7 @@ export function wandLokal(exp, modul) {
   const u0 = Math.min(...ecken.map((p) => punkt(p, d))), s0 = Math.min(...ecken.map((p) => punkt(p, rein)))
   const tief = Math.max(...ecken.map((p) => punkt(p, rein))) - s0
   const P = (u, s, z) => [0, 1].map((i) => d[i] * (u0 + u) + rein[i] * (s0 + s)).concat(z)
-  const zp = 80 // Oberkante untere Schwelle
+  const zp = holz.some((b) => b.rolle === 'BP' && box(b).lo[2] > 40) ? 80 : 0 // Oberkante untere Schwelle; mit nur einer Schwelle (Gartenstudio) liegt der Rahmen direkt auf dem Boden
   // Ist der Raum schmaler als die Wand hoch, liegt der Rahmen schräg auf Böcken: neigung = Winkel zum Boden
   const bok = teile.find((b) => b.rolle === 'BOK' && b.teile), neigung = !bok ? 0 : (() => {
     const q = bok.teile.quader[0], v = punkt(q.slice(0, 2).map((x, i) => x + (q[3 + i] * q[12] + q[6 + i] * q[13]) / 2), rein) - s0 - tief

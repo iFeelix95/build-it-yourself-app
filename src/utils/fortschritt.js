@@ -40,8 +40,8 @@ export function useFortschritt() {
   return useSyncExternalStore((f) => { hoerer.add(f); return () => hoerer.delete(f) }, () => daten)
 }
 
-/** Kennung eines Schritts; Module ohne Export-Kennung bekommen eine eigene */
-export const schrittKey = (modul, schritt) => schritt.id || `${modul.id}:${schritt.no}`
+/** Kennung eines Schritts; Module ohne Export-Kennung bekommen eine eigene. vorsatz trennt Projekte: W1.01 gibt es im Haus und im Studio */
+export const schrittKey = (modul, schritt) => (modul.vorsatz || '') + (schritt.id || `${modul.id}:${schritt.no}`)
 
 export function setzeErledigt(key, fertig) {
   const erledigt = { ...daten.erledigt }
@@ -50,9 +50,9 @@ export function setzeErledigt(key, fertig) {
   schreiben({ ...daten, erledigt })
 }
 
-/** Letzte Stelle im Modul merken: { schritt, bereich, titel, alle } */
-export function merkeStand(modulId, stand) {
-  schreiben({ ...daten, stand: { ...daten.stand, [modulId]: stand }, zuletzt: modulId })
+/** Letzte Stelle im Modul merken: { schritt, bereich, titel, alle }. „Weitermachen“ in der Übersicht gilt nur fürs Haus: andere Projekte (fremd) ändern es nicht */
+export function merkeStand(modulId, stand, fremd = false) {
+  schreiben({ ...daten, stand: { ...daten.stand, [modulId]: stand }, zuletzt: fremd ? daten.zuletzt : modulId })
 }
 
 export const standVon = (modulId) => daten.stand[modulId] || null

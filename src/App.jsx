@@ -3,6 +3,8 @@ import GuidePage from './pages/GuidePage'
 import ImportTestPage from './pages/ImportTestPage'
 import BaustandPage from './pages/BaustandPage'
 import MenuPage from './pages/MenuPage'
+import StudioPage from './pages/StudioPage'
+import { studioModule } from './data/studio'
 import { findModule, useModules } from './data/useModules'
 import { aktualisieren, useOffline } from './utils/offline'
 import { asset } from './utils/asset'
@@ -18,11 +20,12 @@ function HouseLogo() {
   )
 }
 
-/** Adresse: leer = Übersicht, #anleitung/ba02-w1 = Anleitung, #baustand = Stand aller Bauabschnitte, #import-test = Prüfseite für Revit-Exporte (nicht verlinkt) */
+/** Adresse: leer = Übersicht, #anleitung/ba02-w1 = Anleitung, #baustand = Stand aller Bauabschnitte, #studio = Gartenstudio (Entwurf, nicht verlinkt), #import-test = Prüfseite für Revit-Exporte (nicht verlinkt) */
 function leseRoute(hash = window.location.hash.slice(1)) {
   const h = decodeURIComponent(hash)
   if (h === 'import-test') return { screen: 'import-test', id: null }
   if (h === 'baustand') return { screen: 'baustand', id: null }
+  if (h === 'studio') return { screen: 'studio', id: null }
   const m = /^anleitung\/(.+)$/.exec(h)
   return m ? { screen: 'guide', id: m[1] } : { screen: 'menu', id: null }
 }
@@ -64,12 +67,14 @@ export default function App() {
   let modul = null
   if (route.screen === 'guide') {
     if (gewaehlt && gewaehlt.id === route.id) modul = gewaehlt
+    else if (studioModule.some((m) => m.id === route.id)) modul = studioModule.find((m) => m.id === route.id)
     else {
       const treffer = findModule(modules, route.id)
       if (treffer && (demo || !treffer.module.locked)) modul = treffer.module
     }
   }
   const zurUebersicht = () => {
+    if (studioModule.some((m) => m.id === modul?.id)) { geheZu('studio'); return }
     const treffer = modul && findModule(modules, modul.id)
     if (treffer) setMenuPfad(treffer.pfad)
     geheZu('')
@@ -103,8 +108,9 @@ export default function App() {
       {!modul && <main>
       {sucht && <section className="page-shell"><div className="gd-no-media" role="status"><span>Anleitung wird geladen …</span></div></section>}
       {route.screen === 'import-test' && <ImportTestPage onOpenModule={openModule} />}
+      {route.screen === 'studio' && <StudioPage onOpenModule={openModule} />}
       {route.screen === 'baustand' && <BaustandPage onOpenPfad={(m) => { setMenuPfad({ gruppe: m.phase, modul: (m.wandAuswahl || []).length > 1 ? m.id : null }); geheZu('') }} />}
-      {!['import-test', 'baustand'].includes(route.screen) && !modul && !sucht && <MenuPage onOpenModule={openModule} pfad={menuPfad} setPfad={setMenuPfad} onBaustand={() => geheZu('baustand')} />}
+      {!['import-test', 'baustand', 'studio'].includes(route.screen) && !modul && !sucht && <MenuPage onOpenModule={openModule} pfad={menuPfad} setPfad={setMenuPfad} onBaustand={() => geheZu('baustand')} />}
       </main>}
       {modul && <GuidePage key={modul.id} module={modul} onBack={zurUebersicht} />}
     </div>

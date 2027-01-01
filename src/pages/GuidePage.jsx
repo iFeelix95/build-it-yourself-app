@@ -599,12 +599,13 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
   const totalSteps = actualSteps.length
   // Kopfzeile kurz halten, damit die Wand auch auf dem Handy lesbar bleibt: „W1“ + „Rohbau: alle Wände …“
   const kopf = useMemo(() => {
+    if (module.kurz) return { kurz: module.kurz, titel: module.title }
     const [, nr, rest] = /^Bauabschnitt (\d+) – (.*)$/.exec(module.title) || []
     if (!nr) return { kurz: module.id.toUpperCase(), titel: module.title }
     const [titel, teil] = rest.split(' · ')
     if (!teil) return { kurz: `Abschnitt ${nr}`, titel }
     return /^W\d+$/.test(teil) ? { kurz: teil, titel } : { kurz: `Abschnitt ${nr}`, titel: teil }
-  }, [module.id, module.title])
+  }, [module.id, module.title, module.kurz])
   const isLastStep = currentStepIndex === totalSteps - 1
 
   const totalCost = useMemo(() => {
@@ -673,7 +674,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
       titel: actualSteps[currentStepIndex].title,
       no: actualSteps[currentStepIndex].no,
       modulTitel: module.title,
-    })
+    }, !!module.vorsatz)
   }, [module, view, currentStepIndex, actualSteps, schrittKeys])
 
   const istErledigt = completedSteps.has(currentStepIndex)
@@ -1248,7 +1249,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
             {/* Visual Footer */}
             <div className="gd-visual-footer">
               <span className="gd-vf-caption">Schritt {currentStep.no} — {currentStep.title}</span>
-              <span className="gd-vf-sub">{visualTab === 'mass' ? 'Maßzeichnung aus dem Revit-Modell' : visualTab === 'anim' ? 'Interaktive 3D-Ansicht' : currentStep.image ? 'Schritt-Foto' : ''}</span>
+              <span className="gd-vf-sub">{visualTab === 'mass' ? (module.projekt?.quelle === 'planung' ? 'Maßzeichnung aus der Planung, noch kein Revit-Modell' : 'Maßzeichnung aus dem Revit-Modell') : visualTab === 'anim' ? 'Interaktive 3D-Ansicht' : currentStep.image ? 'Schritt-Foto' : ''}</span>
             </div>
           </section>
 

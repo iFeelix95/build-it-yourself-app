@@ -1,0 +1,6224 @@
+{
+  "schema": "biy-export/1",
+  "projekt": {
+    "name": "Gartenstudio",
+    "revit_datei": null,
+    "revit_version": null,
+    "exportiert_am": "2027-01-01T00:00:00",
+    "generator_version": "hsb-export 1.4",
+    "regeln": {
+      "codes": "2.15 + studio 0.1",
+      "steps": "4.30-studio0.1",
+      "connectors": null
+    },
+    "quelle": "planung",
+    "gelaende": -372
+  },
+  "einheiten": {
+    "laenge": "mm",
+    "flaeche": "m2",
+    "lfm": "m",
+    "koordinaten": "mm, Revit-Projektkoordinaten (interner Ursprung), z nach oben"
+  },
+  "module": [
+    {
+      "id": "GB",
+      "typ": "modul",
+      "titel": "Studioboden"
+    },
+    {
+      "id": "W1",
+      "typ": "wand",
+      "art": "AW",
+      "ebene": "Studioboden",
+      "wandtyp": "Gartenstudio Rückwand",
+      "laenge": 5000,
+      "hoehe": 2415,
+      "rahmentiefe": 160,
+      "achse": {
+        "start": [
+          0,
+          3670,
+          0
+        ],
+        "ende": [
+          5000,
+          3670,
+          0
+        ]
+      },
+      "aussen": [
+        0,
+        1,
+        0
+      ],
+      "oeffnungen": [],
+      "anschluesse_text": [],
+      "revit": null
+    }
+  ],
+  "decken": [],
+  "ablauf": [
+    {
+      "id": "boden",
+      "titel": "Studioboden",
+      "schritte": [
+        "GB.01"
+      ]
+    },
+    {
+      "id": "waende",
+      "titel": "Wände",
+      "schritte": [
+        "W1.01",
+        "W1.02"
+      ]
+    }
+  ],
+  "schritte": [
+    {
+      "id": "GB.01",
+      "modul": "GB",
+      "nr": 1,
+      "vorlage": "modul.gb",
+      "titel": "Fundamente, Balken und OSB-Boden",
+      "bauteile": [
+        "GB-RB02",
+        "GB-DB01",
+        "GB-RB01",
+        "GB-OB13",
+        "GB-OB11",
+        "GB-OB08",
+        "GB-OB06",
+        "GB-OB03",
+        "GB-OB01",
+        "GB-SF01",
+        "GB-SF02",
+        "GB-SF03",
+        "GB-SF04",
+        "GB-SF05",
+        "GB-SF06",
+        "GB-SF07",
+        "GB-SF08",
+        "GB-SF09",
+        "GB-SF10",
+        "GB-DB02",
+        "GB-DB03",
+        "GB-OB14",
+        "GB-OB09",
+        "GB-OB04",
+        "GB-DB04",
+        "GB-DB05",
+        "GB-OB12",
+        "GB-OB07",
+        "GB-OB02",
+        "GB-DB06",
+        "GB-DB07",
+        "GB-OB15",
+        "GB-OB10",
+        "GB-OB05",
+        "GB-DB08",
+        "GB-DB09"
+      ],
+      "phase": "boden",
+      "lfd": 1
+    },
+    {
+      "id": "W1.01",
+      "modul": "W1",
+      "nr": 1,
+      "vorlage": "studio.rahmen",
+      "titel": "Rückwand liegend auf dem Studioboden zusammenbauen",
+      "bauteile": [
+        "W1-SW01",
+        "W1-RA01",
+        "W1-RS01",
+        "W1-RS02",
+        "W1-AS01",
+        "W1-AS02",
+        "W1-ST01",
+        "W1-ST02",
+        "W1-ST03",
+        "W1-ST04",
+        "W1-ST05",
+        "W1-ST06",
+        "W1-ST07",
+        "W1-SU01",
+        "W1-SU02",
+        "W1-SU03",
+        "W1-SU04",
+        "W1-SU05",
+        "W1-SU06",
+        "W1-SU07",
+        "W1-SU08",
+        "W1-SU09",
+        "W1-SU10",
+        "W1-SU11",
+        "W1-SU12",
+        "W1-SU13",
+        "W1-SU14",
+        "W1-SU15",
+        "W1-SU16",
+        "W1-SU17",
+        "W1-SU18",
+        "W1-SU19",
+        "W1-SU20",
+        "W1-SU21",
+        "W1-SU22",
+        "W1-SO01",
+        "W1-SO02",
+        "W1-SO03",
+        "W1-SO04",
+        "W1-SO05",
+        "W1-SO06",
+        "W1-SO07",
+        "W1-SO08",
+        "W1-SO09",
+        "W1-SO10",
+        "W1-SO11",
+        "W1-SO12",
+        "W1-SO13",
+        "W1-SO14",
+        "W1-SO15",
+        "W1-SO16",
+        "W1-SO17",
+        "W1-SO18",
+        "W1-SO19",
+        "W1-SO20",
+        "W1-SO21",
+        "W1-SO22"
+      ],
+      "montage": {
+        "personen": 2,
+        "stand": "Studioboden",
+        "hinweis": "Der nackte Rahmen ist noch weich. Nur an Schwelle und Rähm anfassen, nie an einer Ecke hochheben.",
+        "handgriffe": [
+          "Boden abfegen. Schwelle und Rähm nebeneinander auf den Boden legen, linke Enden bündig, und alle Ständermitten in einem Strich über beide Hölzer anzeichnen (Maße im Reiter „Maße“).",
+          "Die Schwelle hochkant 16 cm vor die hintere Bodenkante stellen, das Rähm auf Wandhöhe zur Türseite ziehen.",
+          "Die {n:Ständer} Ständer dazwischenlegen. Jeder sitzt mittig auf seinem Strich, oben und unten dicht am Holz.",
+          "An jedem Ständer unten und oben 2 Schrauben 6×140 durch Schwelle und Rähm ins Ende drehen. Die Köpfe unter der Schwelle müssen bündig sein, sonst steht die Wand später nicht satt auf.",
+          "Beide Diagonalen messen. Bei mehr als 3 mm Unterschied den Rahmen an der langen Diagonale zusammenschieben."
+        ],
+        "werkzeug": [
+          "Zollstock / Maßband",
+          "Zimmermannswinkel",
+          "Bleistift",
+          "Akku-Schlagschrauber mit Bit",
+          "Schraubzwingen",
+          "Hammer"
+        ],
+        "zeit_min": 60
+      },
+      "phase": "waende",
+      "lfd": 2
+    },
+    {
+      "id": "W1.02",
+      "modul": "W1",
+      "nr": 2,
+      "vorlage": "studio.aufrichten",
+      "titel": "Rückwand aufrichten, abstützen und am Boden festschrauben",
+      "bauteile": [
+        "W1-SF01",
+        "W1-SF02",
+        "W1-SF03",
+        "W1-SF04",
+        "W1-SF05",
+        "W1-SF06",
+        "W1-SF07",
+        "W1-SF08",
+        "W1-ANB01",
+        "W1-MDG01",
+        "W1-STW01",
+        "W1-ERN01",
+        "W1-STW02",
+        "W1-ERN02"
+      ],
+      "montage": {
+        "personen": 2,
+        "stand": "Studioboden",
+        "hebehilfe": "dritte Person am Rähm, falls ihr eine bekommt",
+        "hinweis": "Nur bei wenig Wind aufrichten. Während der Rahmen schwebt, steht außer euch niemand davor, dahinter oder darunter.",
+        "handgriffe": [
+          "Zwei Anschlagbretter hinten an den Randbalken des Bodens schrauben, je 4 Schrauben 5×80. Sie stehen 15 cm über den Boden und stoppen die Schwelle.",
+          "Stützen, Erdnägel, Latte und Schrauber bereitlegen, bevor ihr anhebt.",
+          "Das Rähm mit dem Hammer kurz anhebeln und Lattenreste darunterschieben. So kommt ihr mit den Fingern darunter.",
+          "Zu zweit am Rähm anfassen und aus den Knien anheben. Auf die Rückwand zugehen, erst am Rähm, dann an den Ständern weiter hochdrücken, bis die Schwelle an den Anschlagbrettern steht.",
+          "Eine Person hält die Wand. Die andere geht außen herum und schraubt die zwei Richtstützen an. Jede Fußplatte mit 2 Erdnägeln sichern.",
+          "An beiden Enden mit der 2-m-Wasserwaage das Lot prüfen und an den Stützen nachdrehen.",
+          "Prüfen, ob die Schwelle hinten und an beiden Enden bündig mit dem Boden ist. Dann in jedes Feld 1 Schraube 8×160, 3 cm von der Außenkante, senkrecht durch die Schwelle in den Randbalken.",
+          "Innen eine Dachlatte schräg über die Ständer nageln, je Ende 4 Nägel 3,1×90, an jedem Ständer dazwischen 1 Nagel. Danach die Anschlagbretter abschrauben."
+        ],
+        "werkzeug": [
+          "Akku-Schlagschrauber mit Bit",
+          "Wasserwaage 2 m",
+          "Hammer",
+          "Richtstützen (Miete)"
+        ],
+        "zeit_min": 45,
+        "gewicht_kg": 152
+      },
+      "phase": "waende",
+      "lfd": 3
+    }
+  ],
+  "bauteile": [
+    {
+      "id": "GB-RB02",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 1,
+      "rolle": "RB",
+      "rolle_name": "Randbalken",
+      "bauteilart": "Balken",
+      "buchstabe": "SB",
+      "material": "KVH-C24-60x200",
+      "name": "Bodenbalken KVH C24 60x200",
+      "laenge": 5000,
+      "b": 60,
+      "h": 200,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          0,
+          3690,
+          -222
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 12,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-DB01",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 2,
+      "rolle": "DB",
+      "rolle_name": "Bodenbalken",
+      "bauteilart": "Balken",
+      "buchstabe": "SB",
+      "material": "KVH-C24-60x200",
+      "name": "Bodenbalken KVH C24 60x200",
+      "laenge": 3630,
+      "b": 60,
+      "h": 200,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          0,
+          60,
+          -222
+        ],
+        "x": [
+          0,
+          1,
+          0
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 13,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-RB01",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 3,
+      "rolle": "RB",
+      "rolle_name": "Randbalken",
+      "bauteilart": "Balken",
+      "buchstabe": "SB",
+      "material": "KVH-C24-60x200",
+      "name": "Bodenbalken KVH C24 60x200",
+      "laenge": 5000,
+      "b": 60,
+      "h": 200,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          0,
+          0,
+          -222
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 11,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB13",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 4,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 1250,
+      "b": 375,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          0,
+          3375,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 34,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB11",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 5,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 2500,
+      "b": 675,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          0,
+          2700,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 32,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB08",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 6,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 1250,
+      "b": 675,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          0,
+          2025,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 29,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB06",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 7,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 2500,
+      "b": 675,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          0,
+          1350,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 27,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB03",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 8,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 1250,
+      "b": 675,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          0,
+          675,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 24,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB01",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 9,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 2500,
+      "b": 675,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          0,
+          0,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 22,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-SF01",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 10,
+      "rolle": "SFU",
+      "rolle_name": "Schraubfundament",
+      "bauteilart": "Fundament",
+      "buchstabe": "SC",
+      "material": "SFU-76x1400",
+      "name": "Schraubfundament 76x1400",
+      "laenge": 1400,
+      "b": 76,
+      "h": 76,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            60,
+            30,
+            -230,
+            60,
+            30,
+            -1622,
+            76
+          ]
+        ],
+        "quader": [
+          [
+            -10,
+            -40,
+            -230,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            140,
+            140,
+            8
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 1,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-SF02",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 11,
+      "rolle": "SFU",
+      "rolle_name": "Schraubfundament",
+      "bauteilart": "Fundament",
+      "buchstabe": "SC",
+      "material": "SFU-76x1400",
+      "name": "Schraubfundament 76x1400",
+      "laenge": 1400,
+      "b": 76,
+      "h": 76,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            60,
+            3720,
+            -230,
+            60,
+            3720,
+            -1622,
+            76
+          ]
+        ],
+        "quader": [
+          [
+            -10,
+            3650,
+            -230,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            140,
+            140,
+            8
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 2,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-SF03",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 12,
+      "rolle": "SFU",
+      "rolle_name": "Schraubfundament",
+      "bauteilart": "Fundament",
+      "buchstabe": "SC",
+      "material": "SFU-76x1400",
+      "name": "Schraubfundament 76x1400",
+      "laenge": 1400,
+      "b": 76,
+      "h": 76,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            1250,
+            30,
+            -230,
+            1250,
+            30,
+            -1622,
+            76
+          ]
+        ],
+        "quader": [
+          [
+            1180,
+            -40,
+            -230,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            140,
+            140,
+            8
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 3,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-SF04",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 13,
+      "rolle": "SFU",
+      "rolle_name": "Schraubfundament",
+      "bauteilart": "Fundament",
+      "buchstabe": "SC",
+      "material": "SFU-76x1400",
+      "name": "Schraubfundament 76x1400",
+      "laenge": 1400,
+      "b": 76,
+      "h": 76,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            1250,
+            3720,
+            -230,
+            1250,
+            3720,
+            -1622,
+            76
+          ]
+        ],
+        "quader": [
+          [
+            1180,
+            3650,
+            -230,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            140,
+            140,
+            8
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 4,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-SF05",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 14,
+      "rolle": "SFU",
+      "rolle_name": "Schraubfundament",
+      "bauteilart": "Fundament",
+      "buchstabe": "SC",
+      "material": "SFU-76x1400",
+      "name": "Schraubfundament 76x1400",
+      "laenge": 1400,
+      "b": 76,
+      "h": 76,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            2500,
+            30,
+            -230,
+            2500,
+            30,
+            -1622,
+            76
+          ]
+        ],
+        "quader": [
+          [
+            2430,
+            -40,
+            -230,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            140,
+            140,
+            8
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 5,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-SF06",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 15,
+      "rolle": "SFU",
+      "rolle_name": "Schraubfundament",
+      "bauteilart": "Fundament",
+      "buchstabe": "SC",
+      "material": "SFU-76x1400",
+      "name": "Schraubfundament 76x1400",
+      "laenge": 1400,
+      "b": 76,
+      "h": 76,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            2500,
+            3720,
+            -230,
+            2500,
+            3720,
+            -1622,
+            76
+          ]
+        ],
+        "quader": [
+          [
+            2430,
+            3650,
+            -230,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            140,
+            140,
+            8
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 6,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-SF07",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 16,
+      "rolle": "SFU",
+      "rolle_name": "Schraubfundament",
+      "bauteilart": "Fundament",
+      "buchstabe": "SC",
+      "material": "SFU-76x1400",
+      "name": "Schraubfundament 76x1400",
+      "laenge": 1400,
+      "b": 76,
+      "h": 76,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            3750,
+            30,
+            -230,
+            3750,
+            30,
+            -1622,
+            76
+          ]
+        ],
+        "quader": [
+          [
+            3680,
+            -40,
+            -230,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            140,
+            140,
+            8
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 7,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-SF08",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 17,
+      "rolle": "SFU",
+      "rolle_name": "Schraubfundament",
+      "bauteilart": "Fundament",
+      "buchstabe": "SC",
+      "material": "SFU-76x1400",
+      "name": "Schraubfundament 76x1400",
+      "laenge": 1400,
+      "b": 76,
+      "h": 76,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            3750,
+            3720,
+            -230,
+            3750,
+            3720,
+            -1622,
+            76
+          ]
+        ],
+        "quader": [
+          [
+            3680,
+            3650,
+            -230,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            140,
+            140,
+            8
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 8,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-SF09",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 18,
+      "rolle": "SFU",
+      "rolle_name": "Schraubfundament",
+      "bauteilart": "Fundament",
+      "buchstabe": "SC",
+      "material": "SFU-76x1400",
+      "name": "Schraubfundament 76x1400",
+      "laenge": 1400,
+      "b": 76,
+      "h": 76,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            4940,
+            30,
+            -230,
+            4940,
+            30,
+            -1622,
+            76
+          ]
+        ],
+        "quader": [
+          [
+            4870,
+            -40,
+            -230,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            140,
+            140,
+            8
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 9,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-SF10",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 19,
+      "rolle": "SFU",
+      "rolle_name": "Schraubfundament",
+      "bauteilart": "Fundament",
+      "buchstabe": "SC",
+      "material": "SFU-76x1400",
+      "name": "Schraubfundament 76x1400",
+      "laenge": 1400,
+      "b": 76,
+      "h": 76,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            4940,
+            3720,
+            -230,
+            4940,
+            3720,
+            -1622,
+            76
+          ]
+        ],
+        "quader": [
+          [
+            4870,
+            3650,
+            -230,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            140,
+            140,
+            8
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 10,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-DB02",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 20,
+      "rolle": "DB",
+      "rolle_name": "Bodenbalken",
+      "bauteilart": "Balken",
+      "buchstabe": "SB",
+      "material": "KVH-C24-60x200",
+      "name": "Bodenbalken KVH C24 60x200",
+      "laenge": 3630,
+      "b": 60,
+      "h": 200,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          595,
+          60,
+          -222
+        ],
+        "x": [
+          0,
+          1,
+          0
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 14,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-DB03",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 21,
+      "rolle": "DB",
+      "rolle_name": "Bodenbalken",
+      "bauteilart": "Balken",
+      "buchstabe": "SB",
+      "material": "KVH-C24-60x200",
+      "name": "Bodenbalken KVH C24 60x200",
+      "laenge": 3630,
+      "b": 60,
+      "h": 200,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          1220,
+          60,
+          -222
+        ],
+        "x": [
+          0,
+          1,
+          0
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 15,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB14",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 22,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 2500,
+      "b": 375,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          1250,
+          3375,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 35,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB09",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 23,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 2500,
+      "b": 675,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          1250,
+          2025,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 30,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB04",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 24,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 2500,
+      "b": 675,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          1250,
+          675,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 25,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-DB04",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 25,
+      "rolle": "DB",
+      "rolle_name": "Bodenbalken",
+      "bauteilart": "Balken",
+      "buchstabe": "SB",
+      "material": "KVH-C24-60x200",
+      "name": "Bodenbalken KVH C24 60x200",
+      "laenge": 3630,
+      "b": 60,
+      "h": 200,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          1845,
+          60,
+          -222
+        ],
+        "x": [
+          0,
+          1,
+          0
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 16,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-DB05",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 26,
+      "rolle": "DB",
+      "rolle_name": "Bodenbalken",
+      "bauteilart": "Balken",
+      "buchstabe": "SB",
+      "material": "KVH-C24-60x200",
+      "name": "Bodenbalken KVH C24 60x200",
+      "laenge": 3630,
+      "b": 60,
+      "h": 200,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          2470,
+          60,
+          -222
+        ],
+        "x": [
+          0,
+          1,
+          0
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 17,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB12",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 27,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 2500,
+      "b": 675,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          2500,
+          2700,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 33,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB07",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 28,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 2500,
+      "b": 675,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          2500,
+          1350,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 28,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB02",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 29,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 2500,
+      "b": 675,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          2500,
+          0,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 23,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-DB06",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 30,
+      "rolle": "DB",
+      "rolle_name": "Bodenbalken",
+      "bauteilart": "Balken",
+      "buchstabe": "SB",
+      "material": "KVH-C24-60x200",
+      "name": "Bodenbalken KVH C24 60x200",
+      "laenge": 3630,
+      "b": 60,
+      "h": 200,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          3095,
+          60,
+          -222
+        ],
+        "x": [
+          0,
+          1,
+          0
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 18,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-DB07",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 31,
+      "rolle": "DB",
+      "rolle_name": "Bodenbalken",
+      "bauteilart": "Balken",
+      "buchstabe": "SB",
+      "material": "KVH-C24-60x200",
+      "name": "Bodenbalken KVH C24 60x200",
+      "laenge": 3630,
+      "b": 60,
+      "h": 200,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          3720,
+          60,
+          -222
+        ],
+        "x": [
+          0,
+          1,
+          0
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 19,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB15",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 32,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 1250,
+      "b": 375,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          3750,
+          3375,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 36,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB10",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 33,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 1250,
+      "b": 675,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          3750,
+          2025,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 31,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB05",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 34,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 1250,
+      "b": 675,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          3750,
+          675,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 26,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-DB08",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 35,
+      "rolle": "DB",
+      "rolle_name": "Bodenbalken",
+      "bauteilart": "Balken",
+      "buchstabe": "SB",
+      "material": "KVH-C24-60x200",
+      "name": "Bodenbalken KVH C24 60x200",
+      "laenge": 3630,
+      "b": 60,
+      "h": 200,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          4345,
+          60,
+          -222
+        ],
+        "x": [
+          0,
+          1,
+          0
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 20,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-DB09",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 36,
+      "rolle": "DB",
+      "rolle_name": "Bodenbalken",
+      "bauteilart": "Balken",
+      "buchstabe": "SB",
+      "material": "KVH-C24-60x200",
+      "name": "Bodenbalken KVH C24 60x200",
+      "laenge": 3630,
+      "b": 60,
+      "h": 200,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          4940,
+          60,
+          -222
+        ],
+        "x": [
+          0,
+          1,
+          0
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 21,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SW01",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 1,
+      "rolle": "BP",
+      "rolle_name": "Schwelle",
+      "bauteilart": "Schwelle/Rähm",
+      "buchstabe": "SA",
+      "material": "KVH-C24-60x160",
+      "name": "Schwelle/Rähm KVH C24 60x160",
+      "laenge": 5000,
+      "b": 60,
+      "h": 160,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          0,
+          3590,
+          0
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          0,
+          1
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 37,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-RA01",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 2,
+      "rolle": "TP",
+      "rolle_name": "Rähm",
+      "bauteilart": "Schwelle/Rähm",
+      "buchstabe": "SA",
+      "material": "KVH-C24-60x160",
+      "name": "Schwelle/Rähm KVH C24 60x160",
+      "laenge": 5000,
+      "b": 60,
+      "h": 160,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          0,
+          3590,
+          2355
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          0,
+          1
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 38,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-RS01",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 3,
+      "rolle": "ES",
+      "rolle_name": "Randständer",
+      "bauteilart": "Ständer",
+      "buchstabe": "AQ",
+      "material": "KVH-C24-60x160",
+      "name": "Ständer KVH C24 60x160",
+      "laenge": 2295,
+      "b": 60,
+      "h": 160,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          0,
+          3590,
+          60
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 39,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-RS02",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 4,
+      "rolle": "ES",
+      "rolle_name": "Randständer",
+      "bauteilart": "Ständer",
+      "buchstabe": "AQ",
+      "material": "KVH-C24-60x160",
+      "name": "Ständer KVH C24 60x160",
+      "laenge": 2295,
+      "b": 60,
+      "h": 160,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          4940,
+          3590,
+          60
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 89,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-AS01",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 5,
+      "rolle": "AS",
+      "rolle_name": "Eckständer",
+      "bauteilart": "Ständer",
+      "buchstabe": "AQ",
+      "material": "KVH-C24-60x160",
+      "name": "Ständer KVH C24 60x160",
+      "laenge": 2295,
+      "b": 60,
+      "h": 160,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          160,
+          3590,
+          60
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 44,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-AS02",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 6,
+      "rolle": "AS",
+      "rolle_name": "Eckständer",
+      "bauteilart": "Ständer",
+      "buchstabe": "AQ",
+      "material": "KVH-C24-60x160",
+      "name": "Ständer KVH C24 60x160",
+      "laenge": 2295,
+      "b": 60,
+      "h": 160,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          4780,
+          3590,
+          60
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 84,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-ST01",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 7,
+      "rolle": "ST",
+      "rolle_name": "Ständer",
+      "bauteilart": "Ständer",
+      "buchstabe": "AQ",
+      "material": "KVH-C24-60x160",
+      "name": "Ständer KVH C24 60x160",
+      "laenge": 2295,
+      "b": 60,
+      "h": 160,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          595,
+          3590,
+          60
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 49,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-ST02",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 8,
+      "rolle": "ST",
+      "rolle_name": "Ständer",
+      "bauteilart": "Ständer",
+      "buchstabe": "AQ",
+      "material": "KVH-C24-60x160",
+      "name": "Ständer KVH C24 60x160",
+      "laenge": 2295,
+      "b": 60,
+      "h": 160,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          1220,
+          3590,
+          60
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 54,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-ST03",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 9,
+      "rolle": "ST",
+      "rolle_name": "Ständer",
+      "bauteilart": "Ständer",
+      "buchstabe": "AQ",
+      "material": "KVH-C24-60x160",
+      "name": "Ständer KVH C24 60x160",
+      "laenge": 2295,
+      "b": 60,
+      "h": 160,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          1845,
+          3590,
+          60
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 59,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-ST04",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 10,
+      "rolle": "ST",
+      "rolle_name": "Ständer",
+      "bauteilart": "Ständer",
+      "buchstabe": "AQ",
+      "material": "KVH-C24-60x160",
+      "name": "Ständer KVH C24 60x160",
+      "laenge": 2295,
+      "b": 60,
+      "h": 160,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          2470,
+          3590,
+          60
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 64,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-ST05",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 11,
+      "rolle": "ST",
+      "rolle_name": "Ständer",
+      "bauteilart": "Ständer",
+      "buchstabe": "AQ",
+      "material": "KVH-C24-60x160",
+      "name": "Ständer KVH C24 60x160",
+      "laenge": 2295,
+      "b": 60,
+      "h": 160,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          3095,
+          3590,
+          60
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 69,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-ST06",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 12,
+      "rolle": "ST",
+      "rolle_name": "Ständer",
+      "bauteilart": "Ständer",
+      "buchstabe": "AQ",
+      "material": "KVH-C24-60x160",
+      "name": "Ständer KVH C24 60x160",
+      "laenge": 2295,
+      "b": 60,
+      "h": 160,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          3720,
+          3590,
+          60
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 74,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-ST07",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 13,
+      "rolle": "ST",
+      "rolle_name": "Ständer",
+      "bauteilart": "Ständer",
+      "buchstabe": "AQ",
+      "material": "KVH-C24-60x160",
+      "name": "Ständer KVH C24 60x160",
+      "laenge": 2295,
+      "b": 60,
+      "h": 160,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          4345,
+          3590,
+          60
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 79,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SU01",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 14,
+      "rolle": "SU",
+      "rolle_name": "Schraube unten",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          30,
+          3710,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 40,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SU02",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 15,
+      "rolle": "SU",
+      "rolle_name": "Schraube unten",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          30,
+          3630,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 42,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SU03",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 16,
+      "rolle": "SU",
+      "rolle_name": "Schraube unten",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          190,
+          3710,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 45,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SU04",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 17,
+      "rolle": "SU",
+      "rolle_name": "Schraube unten",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          190,
+          3630,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 47,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SU05",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 18,
+      "rolle": "SU",
+      "rolle_name": "Schraube unten",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          625,
+          3710,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 50,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SU06",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 19,
+      "rolle": "SU",
+      "rolle_name": "Schraube unten",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          625,
+          3630,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 52,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SU07",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 20,
+      "rolle": "SU",
+      "rolle_name": "Schraube unten",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          1250,
+          3710,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 55,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SU08",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 21,
+      "rolle": "SU",
+      "rolle_name": "Schraube unten",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          1250,
+          3630,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 57,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SU09",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 22,
+      "rolle": "SU",
+      "rolle_name": "Schraube unten",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          1875,
+          3710,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 60,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SU10",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 23,
+      "rolle": "SU",
+      "rolle_name": "Schraube unten",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          1875,
+          3630,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 62,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SU11",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 24,
+      "rolle": "SU",
+      "rolle_name": "Schraube unten",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          2500,
+          3710,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 65,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SU12",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 25,
+      "rolle": "SU",
+      "rolle_name": "Schraube unten",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          2500,
+          3630,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 67,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SU13",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 26,
+      "rolle": "SU",
+      "rolle_name": "Schraube unten",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          3125,
+          3710,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 70,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SU14",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 27,
+      "rolle": "SU",
+      "rolle_name": "Schraube unten",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          3125,
+          3630,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 72,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SU15",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 28,
+      "rolle": "SU",
+      "rolle_name": "Schraube unten",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          3750,
+          3710,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 75,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SU16",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 29,
+      "rolle": "SU",
+      "rolle_name": "Schraube unten",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          3750,
+          3630,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 77,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SU17",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 30,
+      "rolle": "SU",
+      "rolle_name": "Schraube unten",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          4375,
+          3710,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 80,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SU18",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 31,
+      "rolle": "SU",
+      "rolle_name": "Schraube unten",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          4375,
+          3630,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 82,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SU19",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 32,
+      "rolle": "SU",
+      "rolle_name": "Schraube unten",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          4810,
+          3710,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 85,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SU20",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 33,
+      "rolle": "SU",
+      "rolle_name": "Schraube unten",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          4810,
+          3630,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 87,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SU21",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 34,
+      "rolle": "SU",
+      "rolle_name": "Schraube unten",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          4970,
+          3710,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 90,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SU22",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 35,
+      "rolle": "SU",
+      "rolle_name": "Schraube unten",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          4970,
+          3630,
+          0
+        ],
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 92,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SO01",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 36,
+      "rolle": "SO",
+      "rolle_name": "Schraube oben",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          30,
+          3710,
+          2415
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 41,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SO02",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 37,
+      "rolle": "SO",
+      "rolle_name": "Schraube oben",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          30,
+          3630,
+          2415
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 43,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SO03",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 38,
+      "rolle": "SO",
+      "rolle_name": "Schraube oben",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          190,
+          3710,
+          2415
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 46,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SO04",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 39,
+      "rolle": "SO",
+      "rolle_name": "Schraube oben",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          190,
+          3630,
+          2415
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 48,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SO05",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 40,
+      "rolle": "SO",
+      "rolle_name": "Schraube oben",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          625,
+          3710,
+          2415
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 51,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SO06",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 41,
+      "rolle": "SO",
+      "rolle_name": "Schraube oben",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          625,
+          3630,
+          2415
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 53,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SO07",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 42,
+      "rolle": "SO",
+      "rolle_name": "Schraube oben",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          1250,
+          3710,
+          2415
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 56,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SO08",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 43,
+      "rolle": "SO",
+      "rolle_name": "Schraube oben",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          1250,
+          3630,
+          2415
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 58,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SO09",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 44,
+      "rolle": "SO",
+      "rolle_name": "Schraube oben",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          1875,
+          3710,
+          2415
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 61,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SO10",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 45,
+      "rolle": "SO",
+      "rolle_name": "Schraube oben",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          1875,
+          3630,
+          2415
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 63,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SO11",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 46,
+      "rolle": "SO",
+      "rolle_name": "Schraube oben",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          2500,
+          3710,
+          2415
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 66,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SO12",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 47,
+      "rolle": "SO",
+      "rolle_name": "Schraube oben",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          2500,
+          3630,
+          2415
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 68,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SO13",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 48,
+      "rolle": "SO",
+      "rolle_name": "Schraube oben",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          3125,
+          3710,
+          2415
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 71,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SO14",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 49,
+      "rolle": "SO",
+      "rolle_name": "Schraube oben",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          3125,
+          3630,
+          2415
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 73,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SO15",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 50,
+      "rolle": "SO",
+      "rolle_name": "Schraube oben",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          3750,
+          3710,
+          2415
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 76,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SO16",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 51,
+      "rolle": "SO",
+      "rolle_name": "Schraube oben",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          3750,
+          3630,
+          2415
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 78,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SO17",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 52,
+      "rolle": "SO",
+      "rolle_name": "Schraube oben",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          4375,
+          3710,
+          2415
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 81,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SO18",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 53,
+      "rolle": "SO",
+      "rolle_name": "Schraube oben",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          4375,
+          3630,
+          2415
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 83,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SO19",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 54,
+      "rolle": "SO",
+      "rolle_name": "Schraube oben",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          4810,
+          3710,
+          2415
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 86,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SO20",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 55,
+      "rolle": "SO",
+      "rolle_name": "Schraube oben",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          4810,
+          3630,
+          2415
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 88,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SO21",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 56,
+      "rolle": "SO",
+      "rolle_name": "Schraube oben",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          4970,
+          3710,
+          2415
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 91,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SO22",
+      "modul": "W1",
+      "schritt": "W1.01",
+      "reihenfolge": 57,
+      "rolle": "SO",
+      "rolle_name": "Schraube oben",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "laenge": 140,
+      "b": 6,
+      "h": 6,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          4970,
+          3630,
+          2415
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 93,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SF01",
+      "modul": "W1",
+      "schritt": "W1.02",
+      "reihenfolge": 1,
+      "rolle": "SF",
+      "rolle_name": "Schraube Schwelle in Randbalken",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "V",
+      "material": "SCH-VG-8x160",
+      "name": "Würth ASSY plus VG 8x160 (Schwelle/Rähm–Ständer)",
+      "laenge": 160,
+      "b": 8,
+      "h": 8,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          407.5,
+          3720,
+          60
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 94,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SF02",
+      "modul": "W1",
+      "schritt": "W1.02",
+      "reihenfolge": 2,
+      "rolle": "SF",
+      "rolle_name": "Schraube Schwelle in Randbalken",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "V",
+      "material": "SCH-VG-8x160",
+      "name": "Würth ASSY plus VG 8x160 (Schwelle/Rähm–Ständer)",
+      "laenge": 160,
+      "b": 8,
+      "h": 8,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          937.5,
+          3720,
+          60
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 95,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SF03",
+      "modul": "W1",
+      "schritt": "W1.02",
+      "reihenfolge": 3,
+      "rolle": "SF",
+      "rolle_name": "Schraube Schwelle in Randbalken",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "V",
+      "material": "SCH-VG-8x160",
+      "name": "Würth ASSY plus VG 8x160 (Schwelle/Rähm–Ständer)",
+      "laenge": 160,
+      "b": 8,
+      "h": 8,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          1562.5,
+          3720,
+          60
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 96,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SF04",
+      "modul": "W1",
+      "schritt": "W1.02",
+      "reihenfolge": 4,
+      "rolle": "SF",
+      "rolle_name": "Schraube Schwelle in Randbalken",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "V",
+      "material": "SCH-VG-8x160",
+      "name": "Würth ASSY plus VG 8x160 (Schwelle/Rähm–Ständer)",
+      "laenge": 160,
+      "b": 8,
+      "h": 8,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          2187.5,
+          3720,
+          60
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 97,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SF05",
+      "modul": "W1",
+      "schritt": "W1.02",
+      "reihenfolge": 5,
+      "rolle": "SF",
+      "rolle_name": "Schraube Schwelle in Randbalken",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "V",
+      "material": "SCH-VG-8x160",
+      "name": "Würth ASSY plus VG 8x160 (Schwelle/Rähm–Ständer)",
+      "laenge": 160,
+      "b": 8,
+      "h": 8,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          2812.5,
+          3720,
+          60
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 98,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SF06",
+      "modul": "W1",
+      "schritt": "W1.02",
+      "reihenfolge": 6,
+      "rolle": "SF",
+      "rolle_name": "Schraube Schwelle in Randbalken",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "V",
+      "material": "SCH-VG-8x160",
+      "name": "Würth ASSY plus VG 8x160 (Schwelle/Rähm–Ständer)",
+      "laenge": 160,
+      "b": 8,
+      "h": 8,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          3437.5,
+          3720,
+          60
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 99,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SF07",
+      "modul": "W1",
+      "schritt": "W1.02",
+      "reihenfolge": 7,
+      "rolle": "SF",
+      "rolle_name": "Schraube Schwelle in Randbalken",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "V",
+      "material": "SCH-VG-8x160",
+      "name": "Würth ASSY plus VG 8x160 (Schwelle/Rähm–Ständer)",
+      "laenge": 160,
+      "b": 8,
+      "h": 8,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          4062.5,
+          3720,
+          60
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 100,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-SF08",
+      "modul": "W1",
+      "schritt": "W1.02",
+      "reihenfolge": 8,
+      "rolle": "SF",
+      "rolle_name": "Schraube Schwelle in Randbalken",
+      "bauteilart": "Verbindungsmittel",
+      "buchstabe": "V",
+      "material": "SCH-VG-8x160",
+      "name": "Würth ASSY plus VG 8x160 (Schwelle/Rähm–Ständer)",
+      "laenge": 160,
+      "b": 8,
+      "h": 8,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          4592.5,
+          3720,
+          60
+        ],
+        "x": [
+          0,
+          0,
+          -1
+        ],
+        "y": [
+          1,
+          0,
+          0
+        ],
+        "z": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 101,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-ANB01",
+      "modul": "W1",
+      "schritt": "W1.02",
+      "reihenfolge": 9,
+      "rolle": "ANB",
+      "rolle_name": "Anschlagbrett",
+      "bauteilart": "Hilfsmittel",
+      "buchstabe": "DN",
+      "material": "ANB-24x200",
+      "name": "Anschlagbrett 24x200, 30 cm (Verschnitt, wiederverwenden)",
+      "laenge": 300,
+      "b": 24,
+      "h": 200,
+      "menge": 2,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            700,
+            3774,
+            -50,
+            700,
+            3694,
+            -50,
+            5
+          ],
+          [
+            820,
+            3774,
+            -50,
+            820,
+            3694,
+            -50,
+            5
+          ],
+          [
+            700,
+            3774,
+            -110,
+            700,
+            3694,
+            -110,
+            5
+          ],
+          [
+            820,
+            3774,
+            -110,
+            820,
+            3694,
+            -110,
+            5
+          ],
+          [
+            4180,
+            3774,
+            -50,
+            4180,
+            3694,
+            -50,
+            5
+          ],
+          [
+            4300,
+            3774,
+            -50,
+            4300,
+            3694,
+            -50,
+            5
+          ],
+          [
+            4180,
+            3774,
+            -110,
+            4180,
+            3694,
+            -110,
+            5
+          ],
+          [
+            4300,
+            3774,
+            -110,
+            4300,
+            3694,
+            -110,
+            5
+          ]
+        ],
+        "quader": [
+          [
+            660,
+            3750,
+            -150,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            200,
+            24,
+            300
+          ],
+          [
+            4140,
+            3750,
+            -150,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            200,
+            24,
+            300
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 102,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-MDG01",
+      "modul": "W1",
+      "schritt": "W1.02",
+      "reihenfolge": 10,
+      "rolle": "MDG",
+      "rolle_name": "Montagediagonale",
+      "bauteilart": "Hilfsmittel",
+      "buchstabe": "DM",
+      "material": "MDG-LAT-30x50",
+      "name": "Dachlatte 30/50 als Montagediagonale mit Nägeln 3,1x90 (wiederverwenden)",
+      "laenge": 3893.9,
+      "b": 30,
+      "h": 50,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            4703.2,
+            3560,
+            16.9,
+            4703.2,
+            3650,
+            16.9,
+            3.1
+          ],
+          [
+            4720.4,
+            3560,
+            29.5,
+            4720.4,
+            3650,
+            29.5,
+            3.1
+          ],
+          [
+            4679.6,
+            3560,
+            30.5,
+            4679.6,
+            3650,
+            30.5,
+            3.1
+          ],
+          [
+            4696.8,
+            3560,
+            43.1,
+            4696.8,
+            3650,
+            43.1,
+            3.1
+          ],
+          [
+            1703.2,
+            3560,
+            2371.9,
+            1703.2,
+            3650,
+            2371.9,
+            3.1
+          ],
+          [
+            1720.4,
+            3560,
+            2384.5,
+            1720.4,
+            3650,
+            2384.5,
+            3.1
+          ],
+          [
+            1679.6,
+            3560,
+            2385.5,
+            1679.6,
+            3650,
+            2385.5,
+            3.1
+          ],
+          [
+            1696.8,
+            3560,
+            2398.1,
+            1696.8,
+            3650,
+            2398.1,
+            3.1
+          ],
+          [
+            1875,
+            3560,
+            2247.6,
+            1875,
+            3650,
+            2247.6,
+            3.1
+          ],
+          [
+            2500,
+            3560,
+            1757,
+            2500,
+            3650,
+            1757,
+            3.1
+          ],
+          [
+            3125,
+            3560,
+            1266.4,
+            3125,
+            3650,
+            1266.4,
+            3.1
+          ],
+          [
+            3750,
+            3560,
+            775.8,
+            3750,
+            3650,
+            775.8,
+            3.1
+          ],
+          [
+            4375,
+            3560,
+            285.1,
+            4375,
+            3650,
+            285.1,
+            3.1
+          ]
+        ],
+        "quader": [
+          [
+            4716,
+            3560,
+            -14.4,
+            -0.78659,
+            0,
+            0.61747,
+            0.61747,
+            0,
+            0.78659,
+            0,
+            1,
+            0,
+            3893.9,
+            50,
+            30
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 107,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-STW01",
+      "modul": "W1",
+      "schritt": "W1.02",
+      "reihenfolge": 11,
+      "rolle": "STW",
+      "rolle_name": "Richtstütze",
+      "bauteilart": "Hilfsmittel",
+      "buchstabe": "DL",
+      "material": "RST-ST-260",
+      "name": "Richtstütze Stahl, ausziehbar bis 2,60 m (Miete)",
+      "laenge": 2510,
+      "b": 60,
+      "h": 120,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            625,
+            3800,
+            1800,
+            625,
+            5100,
+            -342,
+            48
+          ],
+          [
+            625,
+            4346,
+            900.4,
+            625,
+            5100,
+            -342,
+            60
+          ],
+          [
+            625,
+            3758,
+            1730,
+            625,
+            3678,
+            1730,
+            8
+          ],
+          [
+            625,
+            3758,
+            1870,
+            625,
+            3678,
+            1870,
+            8
+          ]
+        ],
+        "quader": [
+          [
+            590,
+            3750,
+            1700,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            70,
+            8,
+            200
+          ],
+          [
+            615,
+            3758,
+            1770,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            20,
+            62,
+            60
+          ],
+          [
+            525,
+            5000,
+            -372,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            200,
+            220,
+            8
+          ],
+          [
+            615,
+            5070,
+            -364,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            20,
+            60,
+            50
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 103,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-ERN01",
+      "modul": "W1",
+      "schritt": "W1.02",
+      "reihenfolge": 12,
+      "rolle": "ERN",
+      "rolle_name": "Erdnägel",
+      "bauteilart": "Hilfsmittel",
+      "buchstabe": "DU",
+      "material": "ERN-ST-800",
+      "name": "Erdnagel Stahl 20 mm, 80 cm lang (Miete)",
+      "laenge": 800,
+      "b": 20,
+      "h": 20,
+      "menge": 2,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            585,
+            5170,
+            -272,
+            585,
+            5170,
+            -1072,
+            20
+          ],
+          [
+            665,
+            5170,
+            -272,
+            665,
+            5170,
+            -1072,
+            20
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 104,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-STW02",
+      "modul": "W1",
+      "schritt": "W1.02",
+      "reihenfolge": 13,
+      "rolle": "STW",
+      "rolle_name": "Richtstütze",
+      "bauteilart": "Hilfsmittel",
+      "buchstabe": "DL",
+      "material": "RST-ST-260",
+      "name": "Richtstütze Stahl, ausziehbar bis 2,60 m (Miete)",
+      "laenge": 2510,
+      "b": 60,
+      "h": 120,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            4375,
+            3800,
+            1800,
+            4375,
+            5100,
+            -342,
+            48
+          ],
+          [
+            4375,
+            4346,
+            900.4,
+            4375,
+            5100,
+            -342,
+            60
+          ],
+          [
+            4375,
+            3758,
+            1730,
+            4375,
+            3678,
+            1730,
+            8
+          ],
+          [
+            4375,
+            3758,
+            1870,
+            4375,
+            3678,
+            1870,
+            8
+          ]
+        ],
+        "quader": [
+          [
+            4340,
+            3750,
+            1700,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            70,
+            8,
+            200
+          ],
+          [
+            4365,
+            3758,
+            1770,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            20,
+            62,
+            60
+          ],
+          [
+            4275,
+            5000,
+            -372,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            200,
+            220,
+            8
+          ],
+          [
+            4365,
+            5070,
+            -364,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            20,
+            60,
+            50
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 105,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "W1-ERN02",
+      "modul": "W1",
+      "schritt": "W1.02",
+      "reihenfolge": 14,
+      "rolle": "ERN",
+      "rolle_name": "Erdnägel",
+      "bauteilart": "Hilfsmittel",
+      "buchstabe": "DU",
+      "material": "ERN-ST-800",
+      "name": "Erdnagel Stahl 20 mm, 80 cm lang (Miete)",
+      "laenge": 800,
+      "b": 20,
+      "h": 20,
+      "menge": 2,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            4335,
+            5170,
+            -272,
+            4335,
+            5170,
+            -1072,
+            20
+          ],
+          [
+            4415,
+            5170,
+            -272,
+            4415,
+            5170,
+            -1072,
+            20
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 106,
+        "unique_id": null,
+        "kategorie": null
+      }
+    }
+  ],
+  "positionen": [
+    {
+      "modul": "GB",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "bauteilart": "Beplankung",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "stueck": 15,
+      "lfm": null,
+      "m2": 18.75,
+      "zuschnitte": [
+        {
+          "laenge": 2500,
+          "b": 675,
+          "stueck": 8
+        },
+        {
+          "laenge": 2500,
+          "b": 375,
+          "stueck": 1
+        },
+        {
+          "laenge": 1250,
+          "b": 675,
+          "stueck": 4
+        },
+        {
+          "laenge": 1250,
+          "b": 375,
+          "stueck": 2
+        }
+      ],
+      "schritte": [
+        "GB.01"
+      ],
+      "bauteile": [
+        "GB-OB13",
+        "GB-OB11",
+        "GB-OB08",
+        "GB-OB06",
+        "GB-OB03",
+        "GB-OB01",
+        "GB-OB14",
+        "GB-OB09",
+        "GB-OB04",
+        "GB-OB12",
+        "GB-OB07",
+        "GB-OB02",
+        "GB-OB15",
+        "GB-OB10",
+        "GB-OB05"
+      ]
+    },
+    {
+      "modul": "GB",
+      "buchstabe": "SB",
+      "material": "KVH-C24-60x200",
+      "bauteilart": "Balken",
+      "name": "Bodenbalken KVH C24 60x200",
+      "stueck": 11,
+      "lfm": 42.67,
+      "m2": null,
+      "zuschnitte": [
+        {
+          "laenge": 5000,
+          "stueck": 2
+        },
+        {
+          "laenge": 3630,
+          "stueck": 9
+        }
+      ],
+      "schritte": [
+        "GB.01"
+      ],
+      "bauteile": [
+        "GB-RB02",
+        "GB-DB01",
+        "GB-RB01",
+        "GB-DB02",
+        "GB-DB03",
+        "GB-DB04",
+        "GB-DB05",
+        "GB-DB06",
+        "GB-DB07",
+        "GB-DB08",
+        "GB-DB09"
+      ]
+    },
+    {
+      "modul": "GB",
+      "buchstabe": "SC",
+      "material": "SFU-76x1400",
+      "bauteilart": "Fundament",
+      "name": "Schraubfundament 76x1400",
+      "stueck": 10,
+      "lfm": null,
+      "m2": null,
+      "zuschnitte": [],
+      "schritte": [
+        "GB.01"
+      ],
+      "bauteile": [
+        "GB-SF01",
+        "GB-SF02",
+        "GB-SF03",
+        "GB-SF04",
+        "GB-SF05",
+        "GB-SF06",
+        "GB-SF07",
+        "GB-SF08",
+        "GB-SF09",
+        "GB-SF10"
+      ]
+    },
+    {
+      "modul": "W1",
+      "buchstabe": "V",
+      "material": "SCH-VG-8x160",
+      "bauteilart": "Verbindungsmittel",
+      "name": "Würth ASSY plus VG 8x160 (Schwelle/Rähm–Ständer)",
+      "stueck": 8,
+      "lfm": null,
+      "m2": null,
+      "zuschnitte": [],
+      "schritte": [
+        "W1.02"
+      ],
+      "bauteile": [
+        "W1-SF01",
+        "W1-SF02",
+        "W1-SF03",
+        "W1-SF04",
+        "W1-SF05",
+        "W1-SF06",
+        "W1-SF07",
+        "W1-SF08"
+      ]
+    },
+    {
+      "modul": "W1",
+      "buchstabe": "AO",
+      "material": "SCH-VG-6x140",
+      "bauteilart": "Verbindungsmittel",
+      "name": "Würth ASSY plus VG 6x140 (Schwelle/Rähm–Ständer bei 60er Ständern, vorläufig R4)",
+      "stueck": 44,
+      "lfm": null,
+      "m2": null,
+      "zuschnitte": [],
+      "schritte": [
+        "W1.01"
+      ],
+      "bauteile": [
+        "W1-SU01",
+        "W1-SU02",
+        "W1-SU03",
+        "W1-SU04",
+        "W1-SU05",
+        "W1-SU06",
+        "W1-SU07",
+        "W1-SU08",
+        "W1-SU09",
+        "W1-SU10",
+        "W1-SU11",
+        "W1-SU12",
+        "W1-SU13",
+        "W1-SU14",
+        "W1-SU15",
+        "W1-SU16",
+        "W1-SU17",
+        "W1-SU18",
+        "W1-SU19",
+        "W1-SU20",
+        "W1-SU21",
+        "W1-SU22",
+        "W1-SO01",
+        "W1-SO02",
+        "W1-SO03",
+        "W1-SO04",
+        "W1-SO05",
+        "W1-SO06",
+        "W1-SO07",
+        "W1-SO08",
+        "W1-SO09",
+        "W1-SO10",
+        "W1-SO11",
+        "W1-SO12",
+        "W1-SO13",
+        "W1-SO14",
+        "W1-SO15",
+        "W1-SO16",
+        "W1-SO17",
+        "W1-SO18",
+        "W1-SO19",
+        "W1-SO20",
+        "W1-SO21",
+        "W1-SO22"
+      ]
+    },
+    {
+      "modul": "W1",
+      "buchstabe": "AQ",
+      "material": "KVH-C24-60x160",
+      "bauteilart": "Ständer",
+      "name": "Ständer KVH C24 60x160",
+      "stueck": 11,
+      "lfm": 25.25,
+      "m2": null,
+      "zuschnitte": [
+        {
+          "laenge": 2295,
+          "stueck": 11
+        }
+      ],
+      "schritte": [
+        "W1.01"
+      ],
+      "bauteile": [
+        "W1-RS01",
+        "W1-RS02",
+        "W1-AS01",
+        "W1-AS02",
+        "W1-ST01",
+        "W1-ST02",
+        "W1-ST03",
+        "W1-ST04",
+        "W1-ST05",
+        "W1-ST06",
+        "W1-ST07"
+      ]
+    },
+    {
+      "modul": "W1",
+      "buchstabe": "DL",
+      "material": "RST-ST-260",
+      "bauteilart": "Hilfsmittel",
+      "name": "Richtstütze Stahl, ausziehbar bis 2,60 m (Miete)",
+      "stueck": 2,
+      "lfm": null,
+      "m2": null,
+      "zuschnitte": [],
+      "schritte": [
+        "W1.02"
+      ],
+      "bauteile": [
+        "W1-STW01",
+        "W1-STW02"
+      ]
+    },
+    {
+      "modul": "W1",
+      "buchstabe": "DM",
+      "material": "MDG-LAT-30x50",
+      "bauteilart": "Hilfsmittel",
+      "name": "Dachlatte 30/50 als Montagediagonale mit Nägeln 3,1x90 (wiederverwenden)",
+      "stueck": 1,
+      "lfm": null,
+      "m2": null,
+      "zuschnitte": [],
+      "schritte": [
+        "W1.02"
+      ],
+      "bauteile": [
+        "W1-MDG01"
+      ]
+    },
+    {
+      "modul": "W1",
+      "buchstabe": "DN",
+      "material": "ANB-24x200",
+      "bauteilart": "Hilfsmittel",
+      "name": "Anschlagbrett 24x200, 30 cm (Verschnitt, wiederverwenden)",
+      "stueck": 2,
+      "lfm": null,
+      "m2": null,
+      "zuschnitte": [],
+      "schritte": [
+        "W1.02"
+      ],
+      "bauteile": [
+        "W1-ANB01"
+      ]
+    },
+    {
+      "modul": "W1",
+      "buchstabe": "DU",
+      "material": "ERN-ST-800",
+      "bauteilart": "Hilfsmittel",
+      "name": "Erdnagel Stahl 20 mm, 80 cm lang (Miete)",
+      "stueck": 4,
+      "lfm": null,
+      "m2": null,
+      "zuschnitte": [],
+      "schritte": [
+        "W1.02"
+      ],
+      "bauteile": [
+        "W1-ERN01",
+        "W1-ERN02"
+      ]
+    },
+    {
+      "modul": "W1",
+      "buchstabe": "SA",
+      "material": "KVH-C24-60x160",
+      "bauteilart": "Schwelle/Rähm",
+      "name": "Schwelle/Rähm KVH C24 60x160",
+      "stueck": 2,
+      "lfm": 10,
+      "m2": null,
+      "zuschnitte": [
+        {
+          "laenge": 5000,
+          "stueck": 2
+        }
+      ],
+      "schritte": [
+        "W1.01"
+      ],
+      "bauteile": [
+        "W1-SW01",
+        "W1-RA01"
+      ]
+    }
+  ],
+  "einkauf": [
+    {
+      "material": "ANB-24x200",
+      "buchstaben": [
+        "DN"
+      ],
+      "stueck": 2,
+      "m2": null,
+      "lfm": null
+    },
+    {
+      "material": "ERN-ST-800",
+      "buchstaben": [
+        "DU"
+      ],
+      "stueck": 4,
+      "m2": null,
+      "lfm": null
+    },
+    {
+      "material": "KVH-C24-60x160",
+      "buchstaben": [
+        "AQ",
+        "SA"
+      ],
+      "stueck": 13,
+      "m2": null,
+      "lfm": 35.24
+    },
+    {
+      "material": "KVH-C24-60x200",
+      "buchstaben": [
+        "SB"
+      ],
+      "stueck": 11,
+      "m2": null,
+      "lfm": 42.67
+    },
+    {
+      "material": "MDG-LAT-30x50",
+      "buchstaben": [
+        "DM"
+      ],
+      "stueck": 1,
+      "m2": null,
+      "lfm": null
+    },
+    {
+      "material": "OSB-3-22-NF",
+      "buchstaben": [
+        "BC"
+      ],
+      "stueck": 15,
+      "m2": 18.75,
+      "lfm": null
+    },
+    {
+      "material": "RST-ST-260",
+      "buchstaben": [
+        "DL"
+      ],
+      "stueck": 2,
+      "m2": null,
+      "lfm": null
+    },
+    {
+      "material": "SCH-VG-6x140",
+      "buchstaben": [
+        "AO"
+      ],
+      "stueck": 44,
+      "m2": null,
+      "lfm": null
+    },
+    {
+      "material": "SCH-VG-8x160",
+      "buchstaben": [
+        "V"
+      ],
+      "stueck": 8,
+      "m2": null,
+      "lfm": null
+    },
+    {
+      "material": "SFU-76x1400",
+      "buchstaben": [
+        "SC"
+      ],
+      "stueck": 10,
+      "m2": null,
+      "lfm": null
+    }
+  ],
+  "verbinder": [],
+  "meldungen": [
+    {
+      "stufe": "info",
+      "regel": "statik_vorlaeufig",
+      "bauteil": null,
+      "element_id": null,
+      "text": "Statik des Gartenstudios ist vorläufig gerechnet und nicht geprüft."
+    }
+  ]
+}

@@ -281,7 +281,7 @@ export function createRoofScene(container, hooks = {}, source) {
     const lfdOf = new Map(exp.schritte.map((s) => [s.id, s.lfd ?? 0]))
     const byKey = new Map(), gebohrt = []
     for (const b of exp.bauteile) {
-      if (!/^W\d+$/.test(b.modul) || !b.lage || b.bauteilart === 'Verbindungsmittel' || b.bauteilart === 'Zugverankerung' || b.rolle === 'GKP' || eigen.has(b.schritt)) continue // Gipskarton zeichnet gipskarton(), mit Löchern
+      if (!/^(W\d+|GB)$/.test(b.modul) || !b.lage || b.bauteilart === 'Verbindungsmittel' || b.bauteilart === 'Zugverankerung' || b.rolle === 'GKP' || eigen.has(b.schritt)) continue // Gipskarton zeichnet gipskarton(), mit Löchern
       if (modulId && ((modulId === 'TW' ? /^(Hilfsmittel|Dämmung)$/ : /^(Hilfsmittel|Ständer|Sturz\/Riegel|Dämmung)$/).test(b.bauteilart) || /^KL[FR]$/.test(b.rolle))) continue // steckt hinter dem Gipskarton, Stützen und Unterleghölzer sind längst weg
       const l0 = modulLoecher.find((q) => q.stab === b)
       if (l0) { gebohrt.push(b); continue }
@@ -310,7 +310,7 @@ export function createRoofScene(container, hooks = {}, source) {
     }
     // Wand-Szene: Sperrbahn, Klötze, Zuganker und Windrispen gehören zur Umgebung (in der Haus-Szene sind es eigene Schritte)
     if (wandId) for (const b of exp.bauteile) {
-      if (!/^(BO|WR)$/.test(b.modul) || !b.teile) continue
+      if (!/^(BO|WR|GB)$/.test(b.modul) || !b.teile) continue // GB = Studioboden mit Schraubfundamenten
       const mat = metallMat(b), lfd = lfdOf.get(b.schritt) ?? 0, an = wandVon(b), key = `${mat.uuid}|${lfd}|${b.modul}|${an}`
       const pg = partsGeometry(b, false)
       if (!pg) continue
@@ -616,7 +616,8 @@ export function createRoofScene(container, hooks = {}, source) {
   for (const m of slabs) site.union(new THREE.Box3().setFromObject(m))
   const siteC = site.getCenter(new THREE.Vector3()), siteS = site.getSize(new THREE.Vector3())
   const slabBox = slabs.length ? new THREE.Box3().setFromObject(slabs[0]) : null
-  const groundY = slabBox ? slabBox.max.y - 0.25 : -0.31
+  const studio = exp.projekt?.gelaende != null // kein Beton: Boden auf Schraubfundamenten, Geländehöhe steht im Export
+  const groundY = studio ? exp.projekt.gelaende * MM : slabBox ? slabBox.max.y - 0.25 : -0.31
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: '#647a48', roughness: 1 }))
   ground.rotation.x = -Math.PI / 2
   ground.position.y = groundY
@@ -630,7 +631,7 @@ export function createRoofScene(container, hooks = {}, source) {
     if (look) {
       look.aimSun(siteC, r + 20)
       ground.visible = false
-      const sb = slabBox || site
+      const sb = slabBox || (studio ? exp.bauteile.filter((b) => b.modul === 'GB' && b.lage).reduce((q, b) => { const { lo, hi } = wandBox(b); return q.expandByPoint(R(lo)).expandByPoint(R(hi)) }, new THREE.Box3()) : site)
       look.terrain(groundY, { cx: (sb.min.x + sb.max.x) / 2, cz: (sb.min.z + sb.max.z) / 2, w: sb.max.x - sb.min.x, d: sb.max.z - sb.min.z })
     } else {
       sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004
@@ -864,7 +865,7 @@ export function createRoofScene(container, hooks = {}, source) {
       const u = m.userData
       m.visible = u.lfd < jetztLfd && jetztLfd < u.bis && !(u.echt && ohne.includes(u.modul)) && !(da && !(u.echt && !u.an) && !da.includes(u.echt ? u.an : u.modul)) && !(schnitt && schnitt.has(u.an || u.modul))
         && !(u.stopfen && (jetztLfd > u.stopfen.lfd || tt >= u.stopfen.t))
-      m.material = glas.includes('wand') || glas.includes(u.modul) ? glasMat : kap ? (u.echt || u.farbe ? u.farbig : grauMat) : u.farbig
+      m.material = glas.includes('wand') || glas.includes(u.modul) ? glasMat : kap ? (u.echt || u.farbe || (u.modul === 'GB' && !kap.bodenGrau) ? u.farbig : grauMat) : u.farbig
     }
     zone.material.opacity = ph.leer ? 0.07 : 0
     zoneEdges.material.opacity = ph.leer ? 0.9 : 0
