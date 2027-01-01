@@ -28,9 +28,8 @@ const stueck = (b) => (b.bauteilart === 'Verbindungsmittel' ? (b.teile && b.teil
 const FLACH = /^(NGI|UDB|DGF|DBL|PI|PIR|PA|DFO|DSP|BOB)$/, OHNE_MASS = /^(FUN|SCB|PFL|AUL|BSH|FWI|STW|ERN|ANB|RIN|RHT|FAR|RBL|ZLA|FEN|FFL|FGL|FMB|KIE|TRS|KLF|LRO|WBA|EUV|EST|ESL|ELL|EHZ)$/
 
 /** Paketliste des Schritts: links Hölzer und Platten mit Länge, rechts Schrauben, Nägel und Zubehör */
-export function paket(o, exp, step, y, nr, { alt = [], merk = null } = {}) {
+export function paketListe(exp, step, { alt = [] } = {}) {
   const teile = exp.bauteile.filter((b) => b.schritt === step.id && !/^F(FL|GL)$/.test(b.rolle)), links = [], rechts = []
-  titel(o, String(nr), M, y + 40, 'Das liegt im Paket', 'Alles ist fertig gesägt und mit dem Buchstaben beschriftet. Vor dem Anfangen einmal durchzählen.')
   const dazu = (l, key, z) => { const g = l.find((q) => q.key === key); if (g) { g.n += z.n; g.l.push(...z.l) } else l.push({ key, ...z }) }
   for (const b of teile) {
     const name = (b.rolle === 'FLI' && b.buchstabe === 'SV' && 'Brett zwischen den Sparren') || (ROLLE[b.rolle] && b.buchstabe !== 'SU' && ROLLE[b.rolle]) || NAMEN[b.buchstabe] || b.rolle_name || b.name, quer = [b.b, b.h].map((v) => cm(v)).sort((p, q) => parseFloat(p.replace(',', '.')) - parseFloat(q.replace(',', '.')))
@@ -44,10 +43,18 @@ export function paket(o, exp, step, y, nr, { alt = [], merk = null } = {}) {
     if (sort.length > 6) { const ls = g.l.map((b) => b.laenge); return [[g.chip, g.name, FLACH.test(g.l[0].rolle) ? 'siehe Plan' : g.quer.join(' × '), FLACH.test(g.l[0].rolle) ? '' : `${cm(Math.round(Math.min(...ls)))} bis ${cm(Math.round(Math.max(...ls)))} cm`, String(g.n)]] }
     return sort.map(([k, n]) => [g.chip, g.name, ...k.split('|'), g.l[0].bauteilart === 'Dichtband' ? '' : String(n)])
   })
+  return { zeilen, zubehoer: rechts.flatMap((g) => (g.menge ? g.menge.map(([was, n]) => [g.chip, was, n]) : [[g.chip, g.name + (g.alt ? ' (habt ihr schon)' : ''), String(g.n)]])) }
+}
+/** Hilfsmittel, die aus dem Paket der ersten Wand noch da sind */
+export const altTeile = (modul) => (/^W[234]$/.test(modul) ? ['ANB', ...(modul === 'W2' ? ['ERN'] : [])] : [])
+
+export function paket(o, exp, step, y, nr, { alt = [], merk = null } = {}) {
+  const { zeilen, zubehoer: rechts } = paketListe(exp, step, { alt })
+  titel(o, String(nr), M, y + 40, 'Das liegt im Paket', 'Alles ist fertig gesägt und mit dem Buchstaben beschriftet. Vor dem Anfangen einmal durchzählen.')
   let e = y + 120
   if (zeilen.length) e = tabelle(o, 90, y + 120, 'Hölzer, Platten, Bahnen', [['Teil', 60], ['Bauteil', 330], ['Maß in cm', 170, 'end'], ['Länge', 180, 'end'], ['Stück', 90, 'end']], zeilen, { g: 19, zh: 32 })
   const x = zeilen.length ? 1000 : 90
-  if (rechts.length) e = Math.max(e, tabelle(o, x, y + 120, 'Schrauben und Zubehör', [['Teil', 60], ['Was', 370], ['Stück', 80, 'end']], rechts.flatMap((g) => (g.menge ? g.menge.map(([was, n]) => [g.chip, was, n]) : [[g.chip, g.name + (g.alt ? ' (habt ihr schon)' : ''), String(g.n)]])), { g: 19, zh: 32 }))
+  if (rechts.length) e = Math.max(e, tabelle(o, x, y + 120, 'Schrauben und Zubehör', [['Teil', 60], ['Was', 370], ['Stück', 80, 'end']], rechts, { g: 19, zh: 32 }))
   if (merk) e = liste(o, rechts.length || !zeilen.length ? 90 : 1000, rechts.length || !zeilen.length ? e + 40 : y + 120, merk[0], merk[1])
   return Math.max(e, y + 260) + 10
 }

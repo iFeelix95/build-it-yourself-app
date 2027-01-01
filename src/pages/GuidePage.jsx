@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import StepAnimation from '../components/StepAnimation'
 import StepPlan from '../components/StepPlan'
+import StudioGuide from './StudioGuide'
 import { useGuideModule } from '../data/biyExport'
 import { partThumb } from '../anim/partThumb'
 import { useDialog } from '../utils/useDialog'
@@ -551,7 +552,14 @@ export default function GuidePage({ module: meta, onBack, onScroll }) {
       </section>
     )
   }
+  // Gartenstudio: eigene Schrittseite im neuen Aufbau, das Haus bleibt bei GuideView
+  if (module.projekt?.quelle === 'planung') return <StudioView module={module} onBack={onBack} />
   return <GuideView module={module} onBack={onBack} onScroll={onScroll} />
+}
+
+function StudioView({ module, onBack }) {
+  const mitBildern = useMemo(() => ({ ...module, materials: module.materials.map((m) => (m.sample ? { ...m, icon: partThumb(m.sample) || m.icon } : m)) }), [module])
+  return <StudioGuide module={mitBildern} onBack={onBack} />
 }
 
 function GuideView({ module: rawModule, onBack, onScroll }) {
@@ -1249,7 +1257,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
             {/* Visual Footer */}
             <div className="gd-visual-footer">
               <span className="gd-vf-caption">Schritt {currentStep.no} — {currentStep.title}</span>
-              <span className="gd-vf-sub">{visualTab === 'mass' ? (module.projekt?.quelle === 'planung' ? 'Maßzeichnung aus der Planung, noch kein Revit-Modell' : 'Maßzeichnung aus dem Revit-Modell') : visualTab === 'anim' ? 'Interaktive 3D-Ansicht' : currentStep.image ? 'Schritt-Foto' : ''}</span>
+              <span className="gd-vf-sub">{visualTab === 'mass' ? 'Maßzeichnung aus dem Revit-Modell' : visualTab === 'anim' ? 'Interaktive 3D-Ansicht' : currentStep.image ? 'Schritt-Foto' : ''}</span>
             </div>
           </section>
 

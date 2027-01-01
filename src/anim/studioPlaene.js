@@ -7,7 +7,7 @@ import { AKZENT, M, blatt, cm2, linie, poly, text, titel } from './zeichnen.js'
 import { C } from './roofPlan.js'
 import { ANSICHT, bild, liste, stapel, tabelle } from './bauBild.js'
 import { studioGrund } from './studioRegie.js'
-import { BLATT_STUDIO2, paket } from './studioPlaene2.js'
+import { altTeile, BLATT_STUDIO2, paket } from './studioPlaene2.js'
 
 const STAENDER = ['ES', 'AS', 'ST', 'KS'], HOLZ = [...STAENDER, 'BP', 'TP', 'TR', 'HD', 'SL', 'CT', 'CB'], LATTE = ['#caa36a', C.jetztRand], STAHL = ['#8d9ba7', '#36424d'], OSB = ['#e3bf85', C.jetztRand], ERDE = ['#c9b08c', '#8d7350'], BETON = ['#c9ccce', '#6f767b'], HELL = ['#ecd0a0', C.jetztRand]
 const NAME = { W1: 'Rückwand', W2: 'Vorderwand', W3: 'Linke Seitenwand', W4: 'Rechte Seitenwand' }
@@ -154,7 +154,7 @@ export function studioAufrichten({ neben, laufend, kette, fertig, flaeche, cm1 }
       return Math.max(k.y1 + 320, s.y1 + 20)
     }]
   const alle = seite ? [...blattA.slice(0, 3), E] : blattA
-  return geplant(fertig(step, o, [...alle, ['Paket', (y, nr) => paket(o, exp, step, y, nr, { alt: w.modul === 'W1' ? [] : ['ANB', ...(w.modul === 'W2' ? ['ERN'] : [])] })]]))
+  return geplant(fertig(step, o, [...alle, ['Paket', (y, nr) => paket(o, exp, step, y, nr, { alt: altTeile(w.modul) })]]))
 }
 
 /* ── Studioboden ── */

@@ -38,9 +38,6 @@ export default function StepPlan({ source, stepId, Zoom, label, typ = 'wand' }) 
     }
   }, [plan, source, typ])
   const [bild, setBild] = useState(0)
-  // Projekt aus der Planung (Gartenstudio): am Handy Blatt in lesbarer Größe zum Schieben, Listen ohne Doppelungen
-  const planung = source.exp.projekt?.quelle === 'planung'
-  const [gross, setGross] = useState(false)
   useEffect(() => { setBild(0) }, [stepId])
   const nr = blatt ? Math.min(bild, blatt.bilder.length - 1) : 0
   const svg = useMemo(() => (blatt ? blattBild(blatt, nr) : plan && plan.typ !== 'modul' ? (plan.typ === 'vorwand' ? vorwandSvg(plan) : plan.typ === 'dach' ? roofSvg(plan) : plan.typ === 'fassade' ? facadeSvg(plan) : plan.typ === 'anriss' ? anrissSvg(plan) : planSvg(plan)) : null), [plan, blatt, nr])
@@ -67,7 +64,7 @@ export default function StepPlan({ source, stepId, Zoom, label, typ = 'wand' }) 
 
   const holz = plan.liste.filter((z) => z.art !== 'Verbindungsmittel')
   const vm = plan.liste.filter((z) => z.art === 'Verbindungsmittel')
-  const run = planung ? null : plan.runs[0]
+  const run = plan.runs[0]
 
   return (
     <div className={`sp${full ? ' sp--full' : ''}`} ref={rootRef}>
@@ -78,10 +75,8 @@ export default function StepPlan({ source, stepId, Zoom, label, typ = 'wand' }) 
           ))}
         </div>
       )}
-      <div className={`sp-draw${planung && gross ? ' sp-draw--gross' : ''}`} style={vb ? { aspectRatio: `${vb[1]} / ${vb[2]}` } : undefined}>
-        {planung && gross && !full
-          ? <div className="sp-gross"><img src={src} alt={label || `Maßzeichnung ${plan.step.id}`} /></div>
-          : <Zoom src={src} alt={label || `Maßzeichnung ${plan.step.id}`} />}
+      <div className="sp-draw" style={vb ? { aspectRatio: `${vb[1]} / ${vb[2]}` } : undefined}>
+        <Zoom src={src} alt={label || `Maßzeichnung ${plan.step.id}`} />
         <button type="button" className="sa-fs" onClick={toggleFull} aria-label={full ? 'Vollbild beenden' : 'Vollbild'} title={full ? 'Vollbild beenden' : 'Vollbild'}>
           {full ? '✕' : '⛶'}
         </button>
@@ -89,9 +84,6 @@ export default function StepPlan({ source, stepId, Zoom, label, typ = 'wand' }) 
           {['dach', 'fassade', 'modul'].includes(plan.typ) ? 'Maße, Verbinder und Zuschnitt ↓' : 'Anreißen und Zuschnitt ↓'}
         </button>
       </div>
-      {planung && !full && (
-        <button type="button" className="sp-lupe" aria-pressed={gross} onClick={() => setGross((g) => !g)}>{gross ? 'Ganzes Blatt zeigen' : 'Groß ansehen'}</button>
-      )}
       <div className="sp-info" ref={infoRef}>
         {plan.leer && (
           <p className="sp-leer">
@@ -119,7 +111,7 @@ export default function StepPlan({ source, stepId, Zoom, label, typ = 'wand' }) 
 
         {(plan.extra || []).map((t) => (
           <div className="sp-block" key={t.titel}>
-            <h4>{t.titel} {t.sub && <small>{planung ? t.sub.replace('aus dem Revit-Modell', 'aus der Planung') : t.sub}</small>}</h4>
+            <h4>{t.titel} {t.sub && <small>{t.sub}</small>}</h4>
             <table className="sp-table">
               <thead><tr>{t.kopf.map((k, i) => <th key={i}>{k}</th>)}</tr></thead>
               <tbody>
@@ -157,7 +149,7 @@ export default function StepPlan({ source, stepId, Zoom, label, typ = 'wand' }) 
           </div>
         )}
 
-        {vm.length > 0 && !(planung && (plan.extra || []).length > 0) && (
+        {vm.length > 0 && (
           <div className="sp-block">
             <h4>Verbindungsmittel</h4>
             <ul className="sp-vm">
