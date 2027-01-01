@@ -281,6 +281,16 @@ const dachplatten = blattAus((S) => {
       k.mass([-ue, 0, z.z], [0, 0, z.z], cm(ue), { ab: 50 }).hin([-ue / 2, 0, z.z], -10, 100, 'nie betreten').hin([sp[2].x, 0, z.z0 - 60], 90, 60, 'Sparren')
       S.liste(k, FERTIG, [['Jeder Stoß auf einer Sparrenmitte'], ['Auf jedem Sparren alle 12,5 cm', 'eine Schraube 5 × 60'], ['Schöne Seite nach unten'], ['Von innen schaut keine', 'Schraube heraus'], ['Bis zur Folie abgedeckt']], { haken: true })
       return k.y1 + 40
+    }],
+    ['Sicherung', (y, nr) => {
+      const v = -414, h = 3964, m = (v + h) / 2, a = [2500, v, 0], r = 3200, k = S.bild({ nr, t: 'So weit reicht das Halteseil', sub: 'Von oben. Schlinge vorn: Ihr arbeitet nur auf der grünen Fläche hinter der Mittellinie.', y, ansicht: ANSICHT.oben, f: [-ue - 60, v - 60, L + ue + 60, h + 60], w: 1000, h: 820, x: 170, oben: 40 })
+      const w0 = Math.acos((m - v) / r), bogen = [...Array(25)].map((_, i) => { const w = -w0 + 2 * w0 * i / 24; return [a[0] + r * Math.sin(w), v + r * Math.cos(w), 0] })
+      poly(S.o, [[-ue, v, 0], [L + ue, v, 0], [L + ue, h, 0], [-ue, h, 0]].map(k.p), '#f6f1e8', C.wand, 2); poly(S.o, [[-ue, v, 0], [L + ue, v, 0], [L + ue, m, 0], [-ue, m, 0]].map(k.p), '#f3d9d0', 'none', 0); poly(S.o, bogen.map(k.p), '#cfe3c4', '#4c7a3a', 2)
+      k.schnur([-ue, m, 0], [L + ue, m, 0], { strich: '12 8', w: 3 }).schnur(a, [2500, v + r, 0], { strich: '', w: 5 }); k.nr(a, 1)
+      const q = bogen[24]; k.mass([2500, v + r, 0], [2500, h, 0], cm(Math.round(h - v - r)), { ab: 0 }).mass(q, [L + ue, m, 0], cm(Math.round(L + ue - q[0])), { ab: 0 })
+      k.label([2500, m, 0], 'Mittellinie', { dy: -12, g: 18 }).label([900, 700, 0], 'hier nicht arbeiten', { g: 19, farbe: '#9a3b22' }).label([3350, 2250, 0], 'hier arbeiten', { g: 19, farbe: '#2f5a22' }).label([800, 3500, 0], 'Ecken: von der Leiter', { g: 18 }).label([1900, 200, 0], 'Seil 3,2 m', { g: 18 })
+      S.liste(k, 'Jedes Mal, bevor ihr hochgeht', [['Schlinge um den mittleren Sparren (1)'], ['Seil auf 3,2 m, Versteller gesperrt'], ['Auf der Leiter einhaken, dann erst', 'übersteigen'], ['Trocken, kein Wind, nie allein'], ['Für die vordere Hälfte: absteigen,', 'Schlinge hinten anlegen'], ['Jede Person hat ihr eigenes Seil']], { haken: true })
+      return k.y1 + 60
     }], S.paket(),
   ]
 })

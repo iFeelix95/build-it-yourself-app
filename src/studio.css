@@ -156,3 +156,42 @@
 .sgu .sg-t small { font-size: 15px; line-height: 1.4; }
 .sgu .sgu-zeit { margin-top: 3px; font-weight: 600 !important; color: var(--dk) !important; }
 .sgu-entwurf { margin: 18px 0 0; padding: 12px 14px; border-radius: 10px; background: #FBE9C8; font-size: 15px; line-height: 1.45; }
+.sgu .sgu-extra { display: block; width: 100%; margin: 18px 0 0; padding: 14px 16px; border: 1.5px solid var(--oc); border-radius: 12px; background: #fff; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.sgu-extra b { display: block; font-size: 18px; }
+.sgu-extra small { font-size: 15px; color: var(--mu); }
+
+/* Elektroplan (#studio-strom) */
+.sst { font-size: 16px; line-height: 1.5; }
+.sst h2 { margin: 30px 0 8px; font-size: 22px; line-height: 1.2; }
+.sst h3 { margin: 0 0 4px; font-size: 17px; }
+.sst p { margin: 8px 0 0; }
+.sst .sst-zurueck { min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--dk); text-decoration: underline; text-decoration-color: var(--oc); text-underline-offset: 4px; cursor: pointer; }
+.sst-wahl { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 10px; }
+.sst-wahl button { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 13px; border: 1.5px solid var(--li); border-radius: 22px; background: #fff; font: inherit; font-size: 15px; font-weight: 600; color: var(--dk); cursor: pointer; }
+.sst-wahl i { width: 12px; height: 12px; border-radius: 50%; }
+.sst-wahl [aria-pressed=true] { background: var(--dk); border-color: var(--dk); color: #fff; }
+.ssp { display: block; width: 100%; height: auto; font-family: 'DM Sans Variable', system-ui, sans-serif; }
+.ssp g { transition: opacity .2s; }
+.ssp text { text-anchor: middle; fill: #2C1A0E; font-size: 185px; font-weight: 600; }
+.ssp text[text-anchor=end] { text-anchor: end; }
+.ssp .ssp-t { paint-order: stroke; stroke: #fff; stroke-width: 50px; stroke-linejoin: round; }
+.ssp .ssp-n { fill: #fff; font-size: 180px; font-weight: 700; }
+.ssp .ssp-k { fill: #5D5044; font-size: 165px; font-weight: 500; }
+.sst table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.sst th { text-align: left; font-size: 14px; color: var(--mu); }
+.sst td, .sst th { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--li); vertical-align: top; }
+.sst td:last-child, .sst th:last-child { padding-right: 0; text-align: right; white-space: nowrap; }
+.sst tbody td:first-child { font-weight: 600; }
+.sst tfoot td { font-weight: 700; font-size: 17px; border: 0; }
+.sst a { color: inherit; text-decoration-color: var(--oc); text-underline-offset: 3px; }
+.sst .sst-klein { font-size: 14px; color: var(--mu); }
+.sgu .sst-kette { border: 0; margin: 6px 0 0; }
+.sst-kette li { position: relative; padding: 0 0 14px 26px; }
+.sst-kette li::before { content: ''; position: absolute; left: 4px; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: var(--oc); }
+.sst-kette li:not(:last-child)::after { content: ''; position: absolute; left: 9px; top: 19px; bottom: -7px; width: 2px; background: var(--oc); }
+.sst-kette b, .sst-kette span { display: block; }
+.sst-kette span { color: var(--mu); }
+.sst-merk { margin-top: 10px; padding: 14px 16px; border-radius: 12px; background: #fff; }
+.sst-zwei { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.sst ul { margin: 0; padding-left: 20px; }
+.sst-liste li { margin-bottom: 8px; }

@@ -456,7 +456,7 @@
           "Bleistift",
           "Kappsäge",
           "Seitenschneider",
-          "Stehleiter",
+          "Stehleiter, 6 Stufen",
           "Kleinmaterial: Schrauben 3,5 × 16"
         ],
         "zeit_min": 360
@@ -974,12 +974,12 @@
       ],
       "montage": {
         "personen": 2,
-        "stand": "Arbeitsbühne",
+        "stand": "Studioboden, zwei Stehleitern",
         "hebehilfe": "Sparren zu zweit heben, je 19 kg",
-        "hinweis": "Das Dach ist innen sichtbar. Bleistiftstriche und Stempel nach oben drehen. Arbeitet von der Arbeitsbühne, nicht von der Leiter.",
+        "hinweis": "Ihr arbeitet von innen: Die Stehleitern stehen auf dem ebenen Studioboden, niemand steigt auf die Wand oder die Sparren. Das Dach ist innen sichtbar, also Bleistiftstriche und Stempel nach oben drehen.",
         "handgriffe": [
           "Auf Vorder- und Rückwand die Sparrenmitten anzeichnen. Sie liegen genau über den Ständern.",
-          "Links anfangen. Den Sparren auflegen, vorn steht er 41 cm über. Je eine Schraube 8×220 senkrecht durch den Sparren ins Rähm.",
+          "Links anfangen. Den Sparren mit einem Ende auf die Vorderwand schieben, dann das andere Ende auf die Rückwand heben, jeder auf seiner Leiter. Vorn steht er 41 cm über. Je eine Schraube 8×220 senkrecht durch den Sparren ins Rähm.",
           "Das Füllholz innen bündig dazwischenstellen und mit 2 schrägen Schrauben am Sparren befestigen.",
           "Den nächsten Sparren dagegen schieben und mit 2 Schrauben 6×140 gerade ins Füllholz schrauben. So geht es Feld für Feld weiter.",
           "Die beiden äußeren Sparren zusätzlich dreimal in die Seitenwand schrauben."
@@ -988,7 +988,7 @@
           "Akku-Schlagschrauber mit Bit",
           "Zollstock / Maßband",
           "Zimmermannswinkel",
-          "Arbeitsbühne (Miete)"
+          "Stehleiter, 6 Stufen"
         ],
         "zeit_min": 240
       },
@@ -1047,22 +1047,25 @@
       ],
       "montage": {
         "personen": 2,
-        "stand": "Arbeitsbühne",
-        "hinweis": "Absturzgefahr. Die Platten von vorn nach hinten verlegen und nur auf festgeschraubte Platten treten. Am Rand immer mit Arbeitsbühne arbeiten.",
+        "stand": "Stehleiter innen, Anlegeleiter, Dach mit Halteseil",
+        "hinweis": "Absturzgefahr, der Dachrand liegt rund 3 m hoch. Auf das Dach nur mit Gurt und Halteseil, nur auf festgeschraubte Platten, nie bei Nässe oder Wind und nie allein auf der Baustelle.",
         "handgriffe": [
-          "Hinten an der tiefen Seite sitzt die schmale letzte Reihe, vorn beginnt die erste volle Reihe. Die Reihenfolge steht im Reiter „Maße“.",
-          "Nut und Feder zusammentreiben. Stöße liegen auf den Sparren und sind versetzt.",
-          "An jedem Sparren alle 12,5 cm eine Schraube 5×60.",
-          "Links und rechts stehen die Platten 16 cm über den äußeren Sparren hinaus. Dort nicht hintreten. Am Rand geht es fast 3 m tief: Auf dem Dach 1,5 m Abstand zum Rand halten, alles am Rand von der Arbeitsbühne aus machen."
+          "Reihe 1 bis 5 von innen: Eine Person steht auf der Stehleiter zwischen den Sparren, die andere schiebt die Platte hochkant durch die Lücke. Oben umlegen und an die Reihe davor treiben.",
+          "Nut und Feder leimen. Stöße liegen auf den Sparren und sind versetzt. An jedem Sparren alle 12,5 cm eine Schraube 5×60.",
+          "Vor dem Schließen der Lücke die Platten für Reihe 6 und 7 hochgeben und auf der fertigen Fläche ablegen.",
+          "Bandschlinge vorn um den mittleren Sparren legen, Halteseil auf 3,2 m einstellen. Auf der Anlegeleiter einhaken, erst dann übersteigen. Reihe 6 und 7 von der fertigen Fläche aus verlegen.",
+          "Alles, was näher als 1 m am Rand liegt, schraubt ihr von der Anlegeleiter aus. Links und rechts stehen die Platten 16 cm über: dort nie hintreten."
         ],
         "werkzeug": [
           "Akku-Schlagschrauber mit Bit",
           "Schlagholz",
           "Hammer",
-          "Arbeitsbühne (Miete)",
+          "Stehleiter, 6 Stufen",
+          "Anlegeleiter, 4,5 m lang",
+          "Auffanggurt, Halteseil und Bandschlinge (je Person)",
           "Kleinmaterial: Wasserfester Holzleim D3, 2 Flaschen"
         ],
-        "zeit_min": 180
+        "zeit_min": 270
       },
       "phase": "dach",
       "lfd": 18
@@ -1121,11 +1124,11 @@
       ],
       "montage": {
         "personen": 2,
-        "stand": "Dach",
-        "hinweis": "Die Dachplatten müssen trocken und sauber sein. Eingesperrte Nässe kommt nicht mehr heraus.",
+        "stand": "Dach mit Halteseil, Rand von der Anlegeleiter",
+        "hinweis": "Immer angeseilt: Schlinge vorn heißt hinten arbeiten, Schlinge hinten heißt vorn arbeiten. Die Dachplatten müssen trocken und sauber sein, eingesperrte Nässe kommt nicht mehr heraus.",
         "handgriffe": [
-          "Auf dem Dach 1,5 m Abstand zum Rand halten, den Rand von der Arbeitsbühne aus bearbeiten. Die selbstklebende Dampfsperre in Bahnen abrollen, 10 cm überlappen und fest andrücken.",
-          "Rundum das Randholz aufsetzen. Vorn und hinten Schrauben 8×220 in jeden Sparren, seitlich von unten 5×80 durch die Dachplatte.",
+          "Erst die hintere Dachhälfte, dann die Schlinge umhängen und die vordere. Die selbstklebende Dampfsperre in Bahnen abrollen, 10 cm überlappen und mit dem Besen am langen Stiel fest andrücken.",
+          "Rundum das Randholz aufsetzen. Die langen wiegen 19 kg: Eine Person schiebt von unten über die Kante, die andere zieht vom Dach. Vorn und hinten Schrauben 8×220 in jeden Sparren, seitlich von unten 5×80 durch die Dachplatte, beides von der Leiter.",
           "Dachkleber in Streifen auftragen und die Dämmplatten dicht an dicht verlegen, Querfugen versetzt.",
           "Lücken über 2 mm mit Dämmschaum füllen und eben abschneiden."
         ],
@@ -1134,11 +1137,13 @@
           "Andrückrolle",
           "Cuttermesser",
           "Zollstock",
-          "Arbeitsbühne (Miete)",
+          "Anlegeleiter, 4,5 m lang",
+          "Auffanggurt, Halteseil und Bandschlinge (je Person)",
+          "Besen mit langem Stiel",
           "Kleinmaterial: PIR-Dachkleber",
           "Kleinmaterial: Dämmschaum"
         ],
-        "zeit_min": 240
+        "zeit_min": 300
       },
       "phase": "dach",
       "lfd": 19
@@ -1172,23 +1177,26 @@
       ],
       "montage": {
         "personen": 2,
-        "stand": "Dach",
-        "hinweis": "Nur bei trockenem Wetter und mindestens 5 Grad kleben. Keine Schuhe mit harten Kanten.",
+        "stand": "Dach mit Halteseil, Rand von der Anlegeleiter",
+        "hinweis": "Nur bei trockenem, windstillem Wetter und mindestens 5 Grad kleben. Wind greift unter die Folie und zieht euch mit. Keine Schuhe mit harten Kanten.",
         "handgriffe": [
           "Auf die Randhölzer vorn und seitlich die Latte schrauben. Hinten bleibt es offen, dort läuft das Wasser ab.",
           "Hinten das Traufblech aufschrauben. Die Rinnenhalter so setzen, dass die Rinne auf 5 m rund 1,5 cm zum Fallrohr fällt.",
-          "Nur bei trockenem Wetter kleben, die Mindesttemperatur steht auf dem Kleber. Die Folie in einem Stück auslegen und eine halbe Stunde ruhen lassen. Zur Hälfte zurückschlagen, kleben, andrücken. Dann die andere Hälfte.",
+          "Die Folie wiegt rund 36 kg und kommt nicht über die Leiter: zwei Bohlen schräg ans Dach lehnen, zwei Seile um die Rolle legen und sie von der anderen Seite des Studios aus vom Boden hinaufziehen. Auslegen und eine halbe Stunde ruhen lassen. Zur Hälfte zurückschlagen, mit der Rolle am langen Stiel kleben, andrücken. Dann die andere Hälfte.",
           "Die Folie vorn und seitlich über die Latte ziehen, hinten auf das Traufblech kleben.",
-          "Vorn und seitlich das Randblech aufsetzen. Rinne einhängen, Fallrohr anschließen."
+          "Vorn und seitlich das Randblech aufsetzen, Rinne einhängen, Fallrohr anschließen. Das geht zu zweit von zwei Leitern."
         ],
         "werkzeug": [
           "Akku-Schlagschrauber mit Bit",
           "Andrückrolle",
           "Blechschere",
           "Wasserwaage",
-          "Arbeitsbühne (Miete)"
+          "Anlegeleiter, 4,5 m lang",
+          "Auffanggurt, Halteseil und Bandschlinge (je Person)",
+          "2 Bohlen 4 m und 2 Seile 10 m",
+          "Besen und Farbrolle mit langem Stiel"
         ],
-        "zeit_min": 300
+        "zeit_min": 360
       },
       "phase": "dach",
       "lfd": 20
@@ -1297,7 +1305,7 @@
       ],
       "montage": {
         "personen": 2,
-        "stand": "Gelände, Arbeitsbühne",
+        "stand": "Gelände, Leiter",
         "hinweis": "Hinter der Fassade muss Luft von unten nach oben durchziehen. Nichts quer davor bauen.",
         "handgriffe": [
           "Unten zuerst das Lüftungsgitter befestigen. Es hält Mäuse und Insekten draußen.",
@@ -1309,7 +1317,7 @@
           "Akku-Schlagschrauber mit Bit",
           "Wasserwaage 2 m",
           "Zollstock",
-          "Arbeitsbühne (Miete)"
+          "Stehleiter, 6 Stufen"
         ],
         "zeit_min": 240
       },
@@ -1614,11 +1622,11 @@
       ],
       "montage": {
         "personen": 2,
-        "stand": "Gelände, Arbeitsbühne",
+        "stand": "Gelände, Leiter",
         "hinweis": "Nur Edelstahlschrauben verwenden. Andere machen dunkle Flecken auf der Lärche.",
         "handgriffe": [
           "Das erste Brett unten genau waagerecht ansetzen, 2 cm tiefer als der Randbalken. Die Feder zeigt nach oben.",
-          "Jedes weitere Brett mit der Nut aufstecken und 2 mm Luft in der Fuge lassen. Holz arbeitet.",
+          "Jedes weitere Brett mit der Nut aufstecken und 2 mm Luft in der Fuge lassen. Holz arbeitet. Ab Kopfhöhe steht an jedem Ende eine Person auf der Leiter.",
           "Je Latte eine Schraube 4,5×50, 3 cm über der Unterkante. So kann das Brett quellen, ohne zu reißen. An den Brettenden mit 3 mm vorbohren, sonst spaltet die Lärche.",
           "Stöße liegen auf einer Latte. Alle fünf Reihen nachmessen, ob ihr noch waagerecht seid."
         ],
@@ -1627,7 +1635,8 @@
           "Wasserwaage 2 m",
           "Zollstock",
           "Schlagholz",
-          "Arbeitsbühne (Miete)"
+          "Stehleiter, 6 Stufen",
+          "Anlegeleiter, 4,5 m lang"
         ],
         "zeit_min": 720
       },
@@ -1710,7 +1719,7 @@
       ],
       "montage": {
         "personen": 2,
-        "stand": "Gelände, Arbeitsbühne",
+        "stand": "Gelände, Leiter",
         "hinweis": "Jedes Blech fällt nach außen, damit Wasser abläuft.",
         "handgriffe": [
           "Eckbretter anschrauben: vorn und hinten laufen sie durch, die seitlichen stoßen dagegen.",
@@ -1723,7 +1732,8 @@
           "Wasserwaage",
           "Zollstock",
           "Schraubzwingen",
-          "Arbeitsbühne (Miete)",
+          "Stehleiter, 6 Stufen",
+          "Anlegeleiter, 4,5 m lang",
           "Kleinmaterial: Fugendichtband"
         ],
         "zeit_min": 300
@@ -1783,7 +1793,7 @@
       ],
       "montage": {
         "personen": 2,
-        "stand": "Gelände, Arbeitsbühne",
+        "stand": "Gelände, Leiter",
         "hinweis": "Ab jetzt schützt das Dach die Wände. Die Dämmung am selben Tag abdecken oder verkleiden.",
         "handgriffe": [
           "An jeder Ecke zwei Zuglaschen außen annageln: 8 Nägel in den Balken, 8 in den Ständer. Sie halten das Studio bei Sturm am Boden.",
@@ -1795,7 +1805,7 @@
           "Arbeitshandschuhe",
           "Staubmaske",
           "Cuttermesser",
-          "Arbeitsbühne (Miete)"
+          "Stehleiter, 6 Stufen"
         ],
         "zeit_min": 240
       },
@@ -1899,12 +1909,12 @@
       ],
       "montage": {
         "personen": 2,
-        "stand": "Gelände, Arbeitsbühne",
+        "stand": "Gelände, Leiter",
         "hinweis": "Die Platten dürfen höchstens acht Wochen ohne Fassade bleiben.",
         "handgriffe": [
           "Unten anfangen, bündig mit der Unterkante des Randbalkens. Die Feder zeigt nach oben.",
           "Vorn und hinten laufen die Platten 6 cm über die Ecke, die seitlichen stoßen dagegen.",
-          "Jede Platte an jedem Ständer mit 2 Tellerkopfschrauben 6×120 befestigen. Die Köpfe liegen bündig.",
+          "Jede Platte an jedem Ständer mit 2 Tellerkopfschrauben 6×120 befestigen. Die Köpfe liegen bündig. Die obersten Platten halten zwei Personen auf zwei Leitern.",
           "Die Füllstücke zwischen den Sparren einsetzen. Fugen über 2 mm mit Dichtband schließen."
         ],
         "werkzeug": [
@@ -1912,7 +1922,8 @@
           "Schlagholz",
           "Hammer",
           "Wasserwaage",
-          "Arbeitsbühne (Miete)",
+          "Stehleiter, 6 Stufen",
+          "Anlegeleiter, 4,5 m lang",
           "Kleinmaterial: Fugendichtband"
         ],
         "zeit_min": 360
@@ -2360,7 +2371,7 @@
           "Hammer",
           "Zollstock / Maßband",
           "Wasserwaage",
-          "Stehleiter"
+          "Stehleiter, 6 Stufen"
         ],
         "zeit_min": 60
       }
