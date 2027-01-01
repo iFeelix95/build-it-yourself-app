@@ -1,5 +1,21 @@
-/** Gartenstudio: eigenes Projekt neben dem Haus, mit eigenem Export und eigenem Fortschritt (vorsatz). Pilot: nur die Rückwand */
+/** Gartenstudio: eigenes Projekt neben dem Haus, mit eigenem Export und eigenem Fortschritt (vorsatz). Bisher Fundamente und Rückwand */
 export const studioModule = [{
+  id: 'gs-gb',
+  kurz: 'Studio',
+  title: 'Fundamente',
+  projektTitel: 'Gartenstudio',
+  duration: 'ca. 1 Tag zu zweit',
+  locked: false,
+  description: 'Abstecken, zehn Schraubfundamente eindrehen und auf Höhe bringen',
+  export: { datei: '/data/gartenstudio/biy-export.json', modul: 'GB', schritte: ['GB.01', 'GB.02'] },
+  vorsatz: 'GS:',
+  tools: [], steps: [], materials: [],
+  texte: {
+    'GB.01': 'Ihr spannt vier Schnüre, die sich genau über den vier Eckfundamenten kreuzen. Daran messt ihr die zehn Stellen für die Fundamente ab. Nehmt euch dafür Zeit: Was hier schief ist, bleibt im ganzen Studio schief.',
+    'GB.02': 'Zehn Schraubfundamente tragen das Studio, Beton braucht ihr keinen. Ihr dreht sie mit einem gemieteten Gerät 1,31 m tief ein, bis alle gleich hoch stehen.',
+  },
+  material: { SK: { hinweis: 'Angespitzte Lattenreste reichen. Ihr braucht sie nur zum Abstecken.' } },
+}, {
   id: 'gs-w1',
   kurz: 'Studio',
   title: 'Rückwand',

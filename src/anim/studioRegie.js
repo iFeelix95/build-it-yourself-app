@@ -128,3 +128,110 @@ export function studioAufrichten(w, im, step, exp) {
     masse: [{ a: P(-70, tief, 0), b: P(-70, tief, H), text: `${cm(H)} cm`, dx: -44, ab: 2 }],
   }] }
 }
+
+/* ── Studioboden: gemeinsame Maße aus dem Export ── */
+export function studioGrund(exp) {
+  const ort = (b) => b.familie.orte[0].slice(1, 4), sfu = exp.bauteile.filter((b) => b.rolle === 'SFU').sort((a, b) => ort(a)[1] - ort(b)[1] || ort(a)[0] - ort(b)[0]), pfl = exp.bauteile.filter((b) => b.rolle === 'PFL')
+  const p = sfu.map(ort), xs = [...new Set(p.map((q) => q[0]))].sort((a, b) => a - b), ys = [...new Set(p.map((q) => q[1]))].sort((a, b) => a - b)
+  const x0 = xs[0], x1 = xs[xs.length - 1], y0 = ys[0], y1 = ys[1], kopf = p[0][2], gel = exp.projekt.gelaende, schnur = kopf + 30
+  const aussen = (i) => [Math.min, Math.max].map((f) => f(...pfl.map((b) => ort(b)[i])))
+  const [px0, px1] = aussen(0), [py0, py1] = aussen(1), randy = exp.bauteile.filter((b) => b.rolle === 'RB').map((b) => b.lage.ursprung[1]), lang = exp.bauteile.find((b) => b.rolle === 'RB').laenge
+  /** vier Schnüre: vorn, links, rechts, hinten */
+  const seile = [[[px0, y0], [px1, y0]], [[x0, py0], [x0, py1]], [[x1, py0], [x1, py1]], [[px0, y1], [px1, y1]]]
+  const anSchnur = ([a, b]) => pfl.filter((q) => { const o = ort(q); return [a, b].some((c) => Math.hypot(c[0] - o[0], c[1] - o[1]) < 2) })
+  return { sfu, pfl, ort, xs, ys, x0, x1, y0, y1, kopf, gel, schnur, seile, anSchnur, weit: -px0, tief: -(kopf - sfu[0].laenge - gel), lang, breit: Math.max(...randy) + exp.bauteile.find((b) => b.rolle === 'RB').b, diag: Math.hypot(x1 - x0, y1 - y0) }
+}
+const dm = (mm) => cm(Math.round(mm))
+
+/* ── GB.01 Abstecken ── */
+function studioAbstecken(step, teile, haus, alle, exp) {
+  const g = studioGrund(exp), { xs, x0, x1, y0, y1, gel, schnur: z, seile } = g, mx = (x0 + x1) / 2, my = (y0 + y1) / 2
+  const seil = (i, ab = 0) => ({ a: [...seile[i][0], z], b: [...seile[i][1], z], breit: 12, rund: true, ab }), alleS = (ab = 0) => [0, 1, 2, 3].map((i) => seil(i, ab))
+  const setz = (i, start) => g.anSchnur(seile[i]).map((b, j) => ({ b, start: start + j * 0.6, dauer: 0.6, von: [0, 0, 500] }))
+  const weit = { pos: [x0 - 2600, y0 - 5600, 4300], ziel: [mx - 100, my - 200, gel] }, oben = { pos: [mx, y0 - 2900, 7600], ziel: [mx, my - 50, gel] }
+  const p = (nr, x, y, bx, by) => ({ nr, pos: [x, y, gel], blick: [bx, by, gel] })
+  const kreuz = (x, y, ab) => [[-60, -60, 60, 60], [-60, 60, 60, -60]].map(([a, b, c, d]) => ({ a: [x + a, y + b, gel + 30], b: [x + c, y + d, gel + 30], breit: 26, ab, dunkel: false }))
+  return { kapitel: [{
+    titel: 'Überblick', dauer: 6, kamera: weit,
+    text: `Das Studio steht auf zehn Schraubfundamenten, ganz ohne Beton. In diesem Schritt steckt ihr ab, wo sie hinkommen. Ihr braucht dafür nur acht Pflöcke, Schnur und ein langes Maßband.`,
+    schnur: [[[0, 0], [g.lang, 0]], [[g.lang, 0], [g.lang, g.breit]], [[g.lang, g.breit], [0, g.breit]], [[0, g.breit], [0, 0]]].map(([a, b]) => ({ a: [...a, gel + 30], b: [...b, gel + 30], breit: 50 })),
+    fahnen: [{ an: [mx, 0, gel], text: 'Türseite', dx: 20, dy: 90, ab: 0.8 }, { an: [mx, my, gel], text: `Boden des Studios, ${(g.lang / 1000).toLocaleString('de-DE', { minimumFractionDigits: 2 })} × ${(g.breit / 1000).toLocaleString('de-DE', { minimumFractionDigits: 2 })} m`, dx: 60, dy: -120, ab: 1.6 }],
+    personen: [p(1, x1 + 500, y0 + 900, mx, my), p(2, x1 + 300, y1 + 300, mx, my)],
+  }, {
+    titel: 'Vordere Schnur spannen', dauer: 8, kamera: weit,
+    text: `Zwei Pflöcke (${g.pfl[0].buchstabe}) einschlagen, je ${cm(g.weit)} cm außerhalb des Studios, und die Schnur straff dazwischen spannen. An ihr richtet sich alles andere aus. Nehmt euch hier Zeit: Steht sie parallel zum Zaun oder Haus?`,
+    bewegungen: setz(0, 0.6), schnur: [{ ...seil(0, 2.2), nur: false }],
+    masse: [{ a: [-g.weit, y0, gel + 4], b: [0, y0, gel + 4], text: `${cm(g.weit)} cm`, dy: 26, ab: 3.6 }],
+    fahnen: [{ an: [0, y0, gel], text: 'Hier beginnt später das Studio', dx: 60, dy: -130, ab: 3.6 }],
+    personen: [p(1, -g.weit - 500, y0 - 200, mx, y0), p(2, g.lang + g.weit + 500, y0 - 200, mx, y0)],
+  }, {
+    titel: 'Die drei anderen Schnüre', dauer: 9, kamera: weit,
+    text: `Links, rechts und hinten genauso. Zwischen linker und rechter Schnur liegen ${dm(x1 - x0)} cm, zwischen vorderer und hinterer ${dm(y1 - y0)} cm. Wo sich zwei Schnüre kreuzen, kommt ein Eckfundament hin.`,
+    bewegungen: [1, 2, 3].flatMap((i) => setz(i, 0.4 + (i - 1) * 1.9)), schnur: [1, 2, 3].map((i) => ({ ...seil(i, 1.7 + (i - 1) * 1.9), nur: false })),
+    masse: [{ a: [x0, y0 - 420, z], b: [x1, y0 - 420, z], text: `${dm(x1 - x0)} cm`, dy: 26, ab: 6.2 }, { a: [x1 + 420, y0, z], b: [x1 + 420, y1, z], text: `${dm(y1 - y0)} cm`, dx: 56, ab: 6.8 }],
+  }, {
+    titel: 'Rechter Winkel: beide Diagonalen gleich', dauer: 8, kamera: oben,
+    text: `Von Kreuzung zu Kreuzung messen. Beide Diagonalen müssen ${dm(g.diag)} cm lang sein, höchstens 5 mm Unterschied. Sonst die beiden hinteren Enden der Seitenschnüre gemeinsam nach links oder rechts versetzen.`,
+    masse: [{ a: [x0, y0, z], b: [x1, y1, z], text: `1.  ${dm(g.diag)} cm`, dx: -120, dy: -46, ab: 0.8 }, { a: [x1, y0, z], b: [x0, y1, z], text: `2.  ${dm(g.diag)} cm`, dx: 130, dy: -46, ab: 3 }],
+  }, {
+    titel: 'Alle Schnüre auf eine Höhe', dauer: 8, kamera: { pos: [x0 - 1900, y0 - 1700, 700], ziel: [x0 + 250, y0 + 250, gel + 60] },
+    text: `Am höchsten Punkt des Geländes anfangen: dort hängt die Schnur ${cm(z - gel)} cm über dem Boden. Diese Höhe mit dem Laser auf alle acht Pflöcke übertragen. Die Schnüre geben später auch die Höhe der Fundamente vor.`,
+    masse: [{ a: [x0, y0 - 330, gel], b: [x0, y0 - 330, z], text: `${cm(z - gel)} cm`, dx: -50, ab: 1 }],
+    fahnen: [{ an: [x0, y0, z], text: 'Kreuzung = Mitte Eckfundament', dx: 120, dy: -90, ab: 2.4 }],
+  }, {
+    titel: 'Zehn Punkte markieren', dauer: 10, kamera: oben,
+    text: `Auf der vorderen Schnur von der linken Kreuzung aus messen: ${xs.slice(1).map((x) => dm(x - x0)).join(', ')} cm. Auf der hinteren genauso. An jedem Maß ein Lot an die Schnur halten und den Punkt am Boden mit Farbe markieren.`,
+    schnur: [y0, y1].flatMap((y, j) => xs.flatMap((x, i) => kreuz(x, y, 0.8 + (j * xs.length + i) * 0.6))),
+    masse: xs.slice(1).map((x, i) => ({ a: [xs[i], y0 - 260, gel + 4], b: [x, y0 - 260, gel + 4], text: dm(x - xs[i]), dy: 24, ab: 1.4 + i * 0.6 })),
+    fahnen: [y0, y1].flatMap((y, j) => xs.map((x, i) => ({ an: [x, y, gel + 4], text: String(j * xs.length + i + 1), dx: 0, dy: -38, ab: 1 + (j * xs.length + i) * 0.6 }))),
+  }] }
+}
+
+/* ── GB.02 Eindrehen ── */
+function studioEindrehen(step, teile, haus, alle, exp) {
+  const g = studioGrund(exp), { xs, x0, x1, y0, y1, gel, kopf, schnur: z, seile, sfu } = g, mx = (x0 + x1) / 2, my = (y0 + y1) / 2, n = xs.length, hoch = sfu[0].laenge - 100
+  const seil = [0, 1, 2, 3].map((i) => ({ a: [...seile[i][0], z], b: [...seile[i][1], z], breit: 12, rund: true })), oben = { pos: [mx - 400, y0 - 3900, 6000], ziel: [mx, my - 250, gel] }
+  const p = (nr, x, y, bx, by) => ({ nr, pos: [x, y, gel], blick: [bx, by, gel] }), e = sfu[0], nah = { pos: [x0 - 2100, y0 - 2500, 1250], ziel: [x0 + 100, y0, 250] }
+  const kreuz = (x, y) => [[-60, -60, 60, 60], [-60, 60, 60, -60]].map(([a, b, c, d]) => ({ a: [x + a, y + b, gel + 30], b: [x + c, y + d, gel + 30], breit: 26 }))
+  const ecken = [n - 1, 2 * n - 1, n], rest = [...Array(n - 2).keys()].flatMap((i) => [i + 1]).concat([...Array(n - 2).keys()].map((i) => n + 1 + i))
+  return { kapitel: [{
+    titel: 'Überblick', dauer: 6, kamera: oben, farbig: g.pfl,
+    text: `Schnüre aushängen, die Pflöcke bleiben stehen. Auf jeden Farbpunkt kommt ein Schraubfundament (${e.buchstabe}), ${cm(e.laenge)} cm lang. Das Eindrehgerät mietet ihr für einen Tag. Vorher geklärt: Hier liegen keine Leitungen im Boden.`,
+    schnur: [y0, y1].flatMap((y) => xs.flatMap((x) => kreuz(x, y))),
+    fahnen: [y0, y1].flatMap((y, j) => xs.map((x, i) => ({ an: [x, y, gel + 4], text: String(j * n + i + 1), dx: 0, dy: -38, ab: 0.4 }))),
+  }, {
+    titel: 'Ansetzen und ins Lot stellen', dauer: 8, kamera: nah, farbig: g.pfl,
+    text: 'Die Spitze genau auf den Farbpunkt setzen. Eine Person hält das Fundament, die andere legt die Wasserwaage an das Rohr, erst von vorn, dann von der Seite. Auf den ersten 30 cm langsam drehen und immer wieder prüfen. Danach lässt es sich nicht mehr geraderücken.',
+    bewegungen: [{ b: e, start: 0.4, dauer: 1, von: [0, 0, hoch + 500], stationen: [{ start: 0.4, dauer: 1, lage: [0, 0, hoch] }, { start: 3, dauer: 3.5, lage: [0, 0, hoch - 300] }, { kapitel: 2, start: 0.8, dauer: 5, lage: [0, 0, 40] }, { kapitel: 3, start: 2.4, dauer: 1.6, lage: [0, 0, 0] }] }],
+    schnur: kreuz(x0, y0),
+    fahnen: [{ an: [x0 + 38, y0, 500], text: 'Wasserwaage hier anlegen', dx: 130, dy: -50, ab: 1.8 }],
+    personen: [p(1, x0 - 620, y0 + 250, x0, y0), p(2, x0 + 750, y0 + 350, x0, y0)],
+  }, {
+    titel: 'Eindrehen', dauer: 7, kamera: nah, farbig: g.pfl,
+    text: 'Gleichmäßig weiterdrehen, das Gerät drückt nicht, das Gewinde zieht sich selbst hinein. Es soll spürbar schwerer gehen. Dreht es bis zuletzt ganz leicht, trägt der Boden hier zu wenig: nicht weiterbauen, erst nachfragen. Bei einem Stein herausdrehen und ihn ausgraben.',
+    personen: [p(1, x0 - 620, y0 + 250, x0, y0), p(2, x0 + 750, y0 + 350, x0, y0)],
+  }, {
+    titel: 'Auf Höhe bringen', dauer: 8, kamera: { pos: [x0 - 620, y0 - 820, 130], ziel: [x0 + 20, y0, kopf] }, farbig: g.pfl,
+    text: `Kurz vor dem Ziel die Schnur wieder einhängen. Der Flansch sitzt richtig, wenn er ${cm(z - kopf)} cm unter der Schnur liegt und die Kreuzung über seiner Mitte hängt. Nie zurückdrehen, sonst sitzt das Fundament locker. Lieber 5 mm zu hoch lassen: die Träger gleichen das später aus.`,
+    schnur: [seil[0], seil[1]].map((q) => ({ ...q, ab: 0.8 })),
+    masse: [{ a: [x0 - 80, y0 - 60, kopf], b: [x0 - 80, y0 - 60, z], text: `${cm(z - kopf)} cm`, dx: -50, ab: 4.4 }, { a: [x0 + 130, y0 - 60, gel], b: [x0 + 130, y0 - 60, kopf], text: `${cm(kopf - gel)} cm`, dx: 50, ab: 5 }],
+    fahnen: [{ an: [x0, y0, kopf], text: 'Flansch, 19 cm breit', chip: e.buchstabe, dx: 130, dy: 70, ab: 5 }],
+  }, {
+    titel: 'Die drei anderen Ecken', dauer: 8, kamera: oben, farbig: [...g.pfl, e],
+    text: 'Zuerst die vier Ecken, denn an ihnen hängt die Höhe der ganzen Reihe. Nach jeder Ecke die Schnur einhängen und die Höhe prüfen.',
+    bewegungen: ecken.map((i, j) => ({ b: sfu[i], start: 0.6 + j * 2.2, dauer: 2, von: [0, 0, hoch] })),
+    schnur: [y0, y1].flatMap((y) => xs.slice(1, -1).flatMap((x) => kreuz(x, y))),
+    fahnen: ecken.map((i, j) => ({ an: [...g.ort(sfu[i]).slice(0, 2), kopf], text: String(i + 1), dx: 0, dy: -40, ab: 2.4 + j * 2.2 })),
+  }, {
+    titel: 'Die sechs dazwischen', dauer: 10, kamera: oben, farbig: g.pfl,
+    text: 'Erst vorn, dann hinten. Hier tragen die Fundamente am meisten, also besonders darauf achten, dass sie sich schwer genug eindrehen lassen.',
+    bewegungen: rest.map((i, j) => ({ b: sfu[i], start: 0.5 + j * 1.4, dauer: 1.3, von: [0, 0, hoch] })),
+    fahnen: rest.map((i, j) => ({ an: [...g.ort(sfu[i]).slice(0, 2), kopf], text: String(i + 1), dx: 0, dy: -40, ab: 1.7 + j * 1.4 })),
+  }, {
+    titel: 'Kontrolle', dauer: 8, kamera: { pos: [x0 - 2600, y0 - 4600, 2700], ziel: [mx - 100, my - 100, gel] }, farbig: g.pfl,
+    text: 'Alle Schnüre noch einmal einhängen. Jeder Flansch liegt 3 cm darunter, höchstens 1 cm daneben. Jede Mitte sitzt auf der Schnur, höchstens 1 cm daneben. Dann die Pflöcke ziehen und aufheben.',
+    schnur: seil.map((q) => ({ ...q, ab: 0.4 })), weg: g.pfl.map((b) => ({ b, start: 6.8 })),
+    masse: [{ a: [x0, y0, z], b: [x1, y0, z], text: `${dm(x1 - x0)} cm`, dy: 30, ab: 1.4 }, { a: [x0, y0, z], b: [x0, y1, z], text: `${dm(y1 - y0)} cm`, dx: -60, ab: 2 }],
+  }] }
+}
+export const DREHBUCH_STUDIO = { 'GB.01': studioAbstecken, 'GB.02': studioEindrehen }

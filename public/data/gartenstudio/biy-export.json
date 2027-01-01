@@ -63,7 +63,11 @@
       "id": "boden",
       "titel": "Studioboden",
       "schritte": [
-        "GB.01"
+        "GB.01",
+        "GB.02",
+        "GB.03",
+        "GB.04",
+        "GB.05"
       ]
     },
     {
@@ -81,47 +85,142 @@
       "modul": "GB",
       "nr": 1,
       "vorlage": "modul.gb",
-      "titel": "Fundamente, Balken und OSB-Boden",
+      "titel": "Lage abstecken: vier Schnüre für zehn Fundamente",
+      "bauteile": [
+        "GB-PFL07",
+        "GB-PFL05",
+        "GB-PFL02",
+        "GB-PFL01",
+        "GB-PFL04",
+        "GB-PFL03",
+        "GB-PFL08",
+        "GB-PFL06"
+      ],
+      "montage": {
+        "personen": 2,
+        "stand": "Gelände",
+        "hinweis": "Vor dem ersten Loch beim Versorger und im Haus klären, ob hier Strom, Gas, Wasser oder Telefon liegt. Die Fundamente gehen 1,30 m tief.",
+        "handgriffe": [
+          "Leitungspläne besorgen. Steine, Wurzeln und hohes Gras auf der Fläche wegräumen.",
+          "Die vordere Schnur zuerst spannen, so wie die Türseite stehen soll. Alle Pflöcke stehen 80 cm außerhalb, dann sind sie beim Eindrehen nicht im Weg.",
+          "Die drei anderen Schnüre spannen. Sie kreuzen sich an den vier Eckfundamenten.",
+          "Beide Diagonalen von Kreuzung zu Kreuzung messen. Sind sie ungleich, die hinteren Pflöcke seitlich versetzen.",
+          "Alle Schnüre mit dem Laser auf eine Höhe bringen. Sie geben später die Höhe der Fundamente vor.",
+          "Auf der vorderen und der hinteren Schnur die Maße abtragen, zum Boden loten und jeden Punkt mit Farbe markieren."
+        ],
+        "werkzeug": [
+          "Maßband 10 m",
+          "Maurerschnur",
+          "Fäustel",
+          "Kreuzlinienlaser",
+          "Lot",
+          "Markierspray"
+        ],
+        "zeit_min": 90
+      },
+      "phase": "boden",
+      "lfd": 1
+    },
+    {
+      "id": "GB.02",
+      "modul": "GB",
+      "nr": 2,
+      "vorlage": "modul.gb",
+      "titel": "Zehn Schraubfundamente eindrehen und auf Höhe bringen",
+      "bauteile": [
+        "GB-SF06",
+        "GB-SF01",
+        "GB-SF07",
+        "GB-SF02",
+        "GB-SF08",
+        "GB-SF03",
+        "GB-SF09",
+        "GB-SF04",
+        "GB-SF10",
+        "GB-SF05"
+      ],
+      "montage": {
+        "personen": 2,
+        "stand": "Gelände",
+        "hinweis": "Dreht sich ein Fundament bis zum Schluss ganz leicht, trägt der Boden dort zu wenig. Dann nicht weiterbauen, erst den Händler oder einen Fachbetrieb fragen.",
+        "handgriffe": [
+          "Schnüre aushängen, die Pflöcke bleiben stehen.",
+          "Die Spitze auf den Farbpunkt setzen. Eine Person führt das Eindrehgerät, die andere hält die Wasserwaage an das Rohr.",
+          "Auf den ersten 30 cm langsam drehen und zweimal über Eck das Lot prüfen. Später lässt sich nichts mehr geraderücken.",
+          "Stoßt ihr auf einen Stein: herausdrehen, Stein ausgraben, Loch verdichten, neu ansetzen.",
+          "Kurz vor dem Ziel die Schnur wieder einhängen. Der Flansch sitzt richtig, wenn er 3 cm unter der Schnur liegt.",
+          "Zuerst die vier Ecken, dann die sechs dazwischen. Am Ende alle zehn mit dem Laser prüfen: höchstens 1 cm Unterschied."
+        ],
+        "werkzeug": [
+          "Eindrehgerät (Miete)",
+          "Wasserwaage",
+          "Kreuzlinienlaser",
+          "Maurerschnur",
+          "Zollstock",
+          "Spaten"
+        ],
+        "zeit_min": 240
+      },
+      "phase": "boden",
+      "lfd": 2
+    },
+    {
+      "id": "GB.03",
+      "modul": "GB",
+      "nr": 3,
+      "vorlage": "modul.gb",
+      "titel": "Randbalken und Bodenbalken auflegen und verbinden",
       "bauteile": [
         "GB-RB02",
         "GB-DB01",
         "GB-RB01",
+        "GB-DB02",
+        "GB-DB03",
+        "GB-DB04",
+        "GB-DB05",
+        "GB-DB06",
+        "GB-DB07",
+        "GB-DB08",
+        "GB-DB09"
+      ],
+      "phase": "boden",
+      "lfd": 3
+    },
+    {
+      "id": "GB.04",
+      "modul": "GB",
+      "nr": 4,
+      "vorlage": "modul.gb",
+      "titel": "Gitter, winddichte Bahn und Dämmung von oben einlegen",
+      "bauteile": [],
+      "phase": "boden",
+      "lfd": 4
+    },
+    {
+      "id": "GB.05",
+      "modul": "GB",
+      "nr": 5,
+      "vorlage": "modul.gb",
+      "titel": "OSB-Boden verlegen",
+      "bauteile": [
         "GB-OB13",
         "GB-OB11",
         "GB-OB08",
         "GB-OB06",
         "GB-OB03",
         "GB-OB01",
-        "GB-SF01",
-        "GB-SF02",
-        "GB-SF03",
-        "GB-SF04",
-        "GB-SF05",
-        "GB-SF06",
-        "GB-SF07",
-        "GB-SF08",
-        "GB-SF09",
-        "GB-SF10",
-        "GB-DB02",
-        "GB-DB03",
         "GB-OB14",
         "GB-OB09",
         "GB-OB04",
-        "GB-DB04",
-        "GB-DB05",
         "GB-OB12",
         "GB-OB07",
         "GB-OB02",
-        "GB-DB06",
-        "GB-DB07",
         "GB-OB15",
         "GB-OB10",
-        "GB-OB05",
-        "GB-DB08",
-        "GB-DB09"
+        "GB-OB05"
       ],
       "phase": "boden",
-      "lfd": 1
+      "lfd": 5
     },
     {
       "id": "W1.01",
@@ -210,7 +309,7 @@
         "zeit_min": 60
       },
       "phase": "waende",
-      "lfd": 2
+      "lfd": 6
     },
     {
       "id": "W1.02",
@@ -259,14 +358,1330 @@
         "gewicht_kg": 152
       },
       "phase": "waende",
-      "lfd": 3
+      "lfd": 7
     }
   ],
   "bauteile": [
     {
-      "id": "GB-RB02",
+      "id": "GB-PFL07",
       "modul": "GB",
       "schritt": "GB.01",
+      "reihenfolge": 1,
+      "rolle": "PFL",
+      "rolle_name": "Holzpflock",
+      "bauteilart": "Hilfsmittel",
+      "buchstabe": "SK",
+      "material": "PFL-FI-40x40",
+      "name": "Holzpflock 40x40, 50 cm, angespitzt",
+      "laenge": 500,
+      "b": 40,
+      "h": 40,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "quader": [
+          [
+            -820,
+            3700,
+            -622,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            40,
+            40,
+            500
+          ]
+        ]
+      },
+      "familie": {
+        "typ": "PFL-FI-40x40",
+        "orte": [
+          [
+            "PFL-FI-40x40",
+            -800,
+            3720,
+            -122,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 7,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-PFL05",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 2,
+      "rolle": "PFL",
+      "rolle_name": "Holzpflock",
+      "bauteilart": "Hilfsmittel",
+      "buchstabe": "SK",
+      "material": "PFL-FI-40x40",
+      "name": "Holzpflock 40x40, 50 cm, angespitzt",
+      "laenge": 500,
+      "b": 40,
+      "h": 40,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "quader": [
+          [
+            -820,
+            10,
+            -622,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            40,
+            40,
+            500
+          ]
+        ]
+      },
+      "familie": {
+        "typ": "PFL-FI-40x40",
+        "orte": [
+          [
+            "PFL-FI-40x40",
+            -800,
+            30,
+            -122,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 5,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-PFL02",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 3,
+      "rolle": "PFL",
+      "rolle_name": "Holzpflock",
+      "bauteilart": "Hilfsmittel",
+      "buchstabe": "SK",
+      "material": "PFL-FI-40x40",
+      "name": "Holzpflock 40x40, 50 cm, angespitzt",
+      "laenge": 500,
+      "b": 40,
+      "h": 40,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "quader": [
+          [
+            40,
+            4530,
+            -622,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            40,
+            40,
+            500
+          ]
+        ]
+      },
+      "familie": {
+        "typ": "PFL-FI-40x40",
+        "orte": [
+          [
+            "PFL-FI-40x40",
+            60,
+            4550,
+            -122,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 2,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-PFL01",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 4,
+      "rolle": "PFL",
+      "rolle_name": "Holzpflock",
+      "bauteilart": "Hilfsmittel",
+      "buchstabe": "SK",
+      "material": "PFL-FI-40x40",
+      "name": "Holzpflock 40x40, 50 cm, angespitzt",
+      "laenge": 500,
+      "b": 40,
+      "h": 40,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "quader": [
+          [
+            40,
+            -820,
+            -622,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            40,
+            40,
+            500
+          ]
+        ]
+      },
+      "familie": {
+        "typ": "PFL-FI-40x40",
+        "orte": [
+          [
+            "PFL-FI-40x40",
+            60,
+            -800,
+            -122,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 1,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-PFL04",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 5,
+      "rolle": "PFL",
+      "rolle_name": "Holzpflock",
+      "bauteilart": "Hilfsmittel",
+      "buchstabe": "SK",
+      "material": "PFL-FI-40x40",
+      "name": "Holzpflock 40x40, 50 cm, angespitzt",
+      "laenge": 500,
+      "b": 40,
+      "h": 40,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "quader": [
+          [
+            4920,
+            4530,
+            -622,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            40,
+            40,
+            500
+          ]
+        ]
+      },
+      "familie": {
+        "typ": "PFL-FI-40x40",
+        "orte": [
+          [
+            "PFL-FI-40x40",
+            4940,
+            4550,
+            -122,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 4,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-PFL03",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 6,
+      "rolle": "PFL",
+      "rolle_name": "Holzpflock",
+      "bauteilart": "Hilfsmittel",
+      "buchstabe": "SK",
+      "material": "PFL-FI-40x40",
+      "name": "Holzpflock 40x40, 50 cm, angespitzt",
+      "laenge": 500,
+      "b": 40,
+      "h": 40,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "quader": [
+          [
+            4920,
+            -820,
+            -622,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            40,
+            40,
+            500
+          ]
+        ]
+      },
+      "familie": {
+        "typ": "PFL-FI-40x40",
+        "orte": [
+          [
+            "PFL-FI-40x40",
+            4940,
+            -800,
+            -122,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 3,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-PFL08",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 7,
+      "rolle": "PFL",
+      "rolle_name": "Holzpflock",
+      "bauteilart": "Hilfsmittel",
+      "buchstabe": "SK",
+      "material": "PFL-FI-40x40",
+      "name": "Holzpflock 40x40, 50 cm, angespitzt",
+      "laenge": 500,
+      "b": 40,
+      "h": 40,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "quader": [
+          [
+            5780,
+            3700,
+            -622,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            40,
+            40,
+            500
+          ]
+        ]
+      },
+      "familie": {
+        "typ": "PFL-FI-40x40",
+        "orte": [
+          [
+            "PFL-FI-40x40",
+            5800,
+            3720,
+            -122,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 8,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-PFL06",
+      "modul": "GB",
+      "schritt": "GB.01",
+      "reihenfolge": 8,
+      "rolle": "PFL",
+      "rolle_name": "Holzpflock",
+      "bauteilart": "Hilfsmittel",
+      "buchstabe": "SK",
+      "material": "PFL-FI-40x40",
+      "name": "Holzpflock 40x40, 50 cm, angespitzt",
+      "laenge": 500,
+      "b": 40,
+      "h": 40,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "quader": [
+          [
+            5780,
+            10,
+            -622,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            40,
+            40,
+            500
+          ]
+        ]
+      },
+      "familie": {
+        "typ": "PFL-FI-40x40",
+        "orte": [
+          [
+            "PFL-FI-40x40",
+            5800,
+            30,
+            -122,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 6,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-SF06",
+      "modul": "GB",
+      "schritt": "GB.02",
+      "reihenfolge": 1,
+      "rolle": "SFU",
+      "rolle_name": "Schraubfundament",
+      "bauteilart": "Fundament",
+      "buchstabe": "SC",
+      "material": "SFU-76x1400",
+      "name": "Schraubfundament 76x1400",
+      "laenge": 1400,
+      "b": 190,
+      "h": 190,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            60,
+            3720,
+            -290,
+            60,
+            3720,
+            -1682,
+            76
+          ]
+        ],
+        "quader": [
+          [
+            -35,
+            3625,
+            -290,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            190,
+            190,
+            8
+          ]
+        ]
+      },
+      "familie": {
+        "typ": "SFU-76x1400",
+        "orte": [
+          [
+            "SFU-76x1400",
+            60,
+            3720,
+            -282,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 14,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-SF01",
+      "modul": "GB",
+      "schritt": "GB.02",
+      "reihenfolge": 2,
+      "rolle": "SFU",
+      "rolle_name": "Schraubfundament",
+      "bauteilart": "Fundament",
+      "buchstabe": "SC",
+      "material": "SFU-76x1400",
+      "name": "Schraubfundament 76x1400",
+      "laenge": 1400,
+      "b": 190,
+      "h": 190,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            60,
+            30,
+            -290,
+            60,
+            30,
+            -1682,
+            76
+          ]
+        ],
+        "quader": [
+          [
+            -35,
+            -65,
+            -290,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            190,
+            190,
+            8
+          ]
+        ]
+      },
+      "familie": {
+        "typ": "SFU-76x1400",
+        "orte": [
+          [
+            "SFU-76x1400",
+            60,
+            30,
+            -282,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 9,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-SF07",
+      "modul": "GB",
+      "schritt": "GB.02",
+      "reihenfolge": 3,
+      "rolle": "SFU",
+      "rolle_name": "Schraubfundament",
+      "bauteilart": "Fundament",
+      "buchstabe": "SC",
+      "material": "SFU-76x1400",
+      "name": "Schraubfundament 76x1400",
+      "laenge": 1400,
+      "b": 190,
+      "h": 190,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            1250,
+            3720,
+            -290,
+            1250,
+            3720,
+            -1682,
+            76
+          ]
+        ],
+        "quader": [
+          [
+            1155,
+            3625,
+            -290,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            190,
+            190,
+            8
+          ]
+        ]
+      },
+      "familie": {
+        "typ": "SFU-76x1400",
+        "orte": [
+          [
+            "SFU-76x1400",
+            1250,
+            3720,
+            -282,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 15,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-SF02",
+      "modul": "GB",
+      "schritt": "GB.02",
+      "reihenfolge": 4,
+      "rolle": "SFU",
+      "rolle_name": "Schraubfundament",
+      "bauteilart": "Fundament",
+      "buchstabe": "SC",
+      "material": "SFU-76x1400",
+      "name": "Schraubfundament 76x1400",
+      "laenge": 1400,
+      "b": 190,
+      "h": 190,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            1250,
+            30,
+            -290,
+            1250,
+            30,
+            -1682,
+            76
+          ]
+        ],
+        "quader": [
+          [
+            1155,
+            -65,
+            -290,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            190,
+            190,
+            8
+          ]
+        ]
+      },
+      "familie": {
+        "typ": "SFU-76x1400",
+        "orte": [
+          [
+            "SFU-76x1400",
+            1250,
+            30,
+            -282,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 10,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-SF08",
+      "modul": "GB",
+      "schritt": "GB.02",
+      "reihenfolge": 5,
+      "rolle": "SFU",
+      "rolle_name": "Schraubfundament",
+      "bauteilart": "Fundament",
+      "buchstabe": "SC",
+      "material": "SFU-76x1400",
+      "name": "Schraubfundament 76x1400",
+      "laenge": 1400,
+      "b": 190,
+      "h": 190,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            2500,
+            3720,
+            -290,
+            2500,
+            3720,
+            -1682,
+            76
+          ]
+        ],
+        "quader": [
+          [
+            2405,
+            3625,
+            -290,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            190,
+            190,
+            8
+          ]
+        ]
+      },
+      "familie": {
+        "typ": "SFU-76x1400",
+        "orte": [
+          [
+            "SFU-76x1400",
+            2500,
+            3720,
+            -282,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 16,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-SF03",
+      "modul": "GB",
+      "schritt": "GB.02",
+      "reihenfolge": 6,
+      "rolle": "SFU",
+      "rolle_name": "Schraubfundament",
+      "bauteilart": "Fundament",
+      "buchstabe": "SC",
+      "material": "SFU-76x1400",
+      "name": "Schraubfundament 76x1400",
+      "laenge": 1400,
+      "b": 190,
+      "h": 190,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            2500,
+            30,
+            -290,
+            2500,
+            30,
+            -1682,
+            76
+          ]
+        ],
+        "quader": [
+          [
+            2405,
+            -65,
+            -290,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            190,
+            190,
+            8
+          ]
+        ]
+      },
+      "familie": {
+        "typ": "SFU-76x1400",
+        "orte": [
+          [
+            "SFU-76x1400",
+            2500,
+            30,
+            -282,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 11,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-SF09",
+      "modul": "GB",
+      "schritt": "GB.02",
+      "reihenfolge": 7,
+      "rolle": "SFU",
+      "rolle_name": "Schraubfundament",
+      "bauteilart": "Fundament",
+      "buchstabe": "SC",
+      "material": "SFU-76x1400",
+      "name": "Schraubfundament 76x1400",
+      "laenge": 1400,
+      "b": 190,
+      "h": 190,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            3750,
+            3720,
+            -290,
+            3750,
+            3720,
+            -1682,
+            76
+          ]
+        ],
+        "quader": [
+          [
+            3655,
+            3625,
+            -290,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            190,
+            190,
+            8
+          ]
+        ]
+      },
+      "familie": {
+        "typ": "SFU-76x1400",
+        "orte": [
+          [
+            "SFU-76x1400",
+            3750,
+            3720,
+            -282,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 17,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-SF04",
+      "modul": "GB",
+      "schritt": "GB.02",
+      "reihenfolge": 8,
+      "rolle": "SFU",
+      "rolle_name": "Schraubfundament",
+      "bauteilart": "Fundament",
+      "buchstabe": "SC",
+      "material": "SFU-76x1400",
+      "name": "Schraubfundament 76x1400",
+      "laenge": 1400,
+      "b": 190,
+      "h": 190,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            3750,
+            30,
+            -290,
+            3750,
+            30,
+            -1682,
+            76
+          ]
+        ],
+        "quader": [
+          [
+            3655,
+            -65,
+            -290,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            190,
+            190,
+            8
+          ]
+        ]
+      },
+      "familie": {
+        "typ": "SFU-76x1400",
+        "orte": [
+          [
+            "SFU-76x1400",
+            3750,
+            30,
+            -282,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 12,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-SF10",
+      "modul": "GB",
+      "schritt": "GB.02",
+      "reihenfolge": 9,
+      "rolle": "SFU",
+      "rolle_name": "Schraubfundament",
+      "bauteilart": "Fundament",
+      "buchstabe": "SC",
+      "material": "SFU-76x1400",
+      "name": "Schraubfundament 76x1400",
+      "laenge": 1400,
+      "b": 190,
+      "h": 190,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            4940,
+            3720,
+            -290,
+            4940,
+            3720,
+            -1682,
+            76
+          ]
+        ],
+        "quader": [
+          [
+            4845,
+            3625,
+            -290,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            190,
+            190,
+            8
+          ]
+        ]
+      },
+      "familie": {
+        "typ": "SFU-76x1400",
+        "orte": [
+          [
+            "SFU-76x1400",
+            4940,
+            3720,
+            -282,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 18,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-SF05",
+      "modul": "GB",
+      "schritt": "GB.02",
+      "reihenfolge": 10,
+      "rolle": "SFU",
+      "rolle_name": "Schraubfundament",
+      "bauteilart": "Fundament",
+      "buchstabe": "SC",
+      "material": "SFU-76x1400",
+      "name": "Schraubfundament 76x1400",
+      "laenge": 1400,
+      "b": 190,
+      "h": 190,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": null,
+      "teile": {
+        "zyl": [
+          [
+            4940,
+            30,
+            -290,
+            4940,
+            30,
+            -1682,
+            76
+          ]
+        ],
+        "quader": [
+          [
+            4845,
+            -65,
+            -290,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            190,
+            190,
+            8
+          ]
+        ]
+      },
+      "familie": {
+        "typ": "SFU-76x1400",
+        "orte": [
+          [
+            "SFU-76x1400",
+            4940,
+            30,
+            -282,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 13,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-RB02",
+      "modul": "GB",
+      "schritt": "GB.03",
       "reihenfolge": 1,
       "rolle": "RB",
       "rolle_name": "Randbalken",
@@ -305,7 +1720,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 12,
+        "element_id": 20,
         "unique_id": null,
         "kategorie": null
       }
@@ -313,7 +1728,7 @@
     {
       "id": "GB-DB01",
       "modul": "GB",
-      "schritt": "GB.01",
+      "schritt": "GB.03",
       "reihenfolge": 2,
       "rolle": "DB",
       "rolle_name": "Bodenbalken",
@@ -352,7 +1767,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 13,
+        "element_id": 21,
         "unique_id": null,
         "kategorie": null
       }
@@ -360,7 +1775,7 @@
     {
       "id": "GB-RB01",
       "modul": "GB",
-      "schritt": "GB.01",
+      "schritt": "GB.03",
       "reihenfolge": 3,
       "rolle": "RB",
       "rolle_name": "Randbalken",
@@ -399,869 +1814,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 11,
-        "unique_id": null,
-        "kategorie": null
-      }
-    },
-    {
-      "id": "GB-OB13",
-      "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 4,
-      "rolle": "DBL",
-      "rolle_name": "OSB-Boden",
-      "bauteilart": "Beplankung",
-      "buchstabe": "BC",
-      "material": "OSB-3-22-NF",
-      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
-      "laenge": 1250,
-      "b": 375,
-      "h": 22,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": {
-        "ursprung": [
-          0,
-          3375,
-          -22
-        ],
-        "x": [
-          1,
-          0,
-          0
-        ],
-        "y": [
-          0,
-          1,
-          0
-        ],
-        "z": [
-          0,
-          0,
-          1
-        ]
-      },
-      "hinweise": [
-        "planung"
-      ],
-      "revit": {
-        "element_id": 34,
-        "unique_id": null,
-        "kategorie": null
-      }
-    },
-    {
-      "id": "GB-OB11",
-      "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 5,
-      "rolle": "DBL",
-      "rolle_name": "OSB-Boden",
-      "bauteilart": "Beplankung",
-      "buchstabe": "BC",
-      "material": "OSB-3-22-NF",
-      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
-      "laenge": 2500,
-      "b": 675,
-      "h": 22,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": {
-        "ursprung": [
-          0,
-          2700,
-          -22
-        ],
-        "x": [
-          1,
-          0,
-          0
-        ],
-        "y": [
-          0,
-          1,
-          0
-        ],
-        "z": [
-          0,
-          0,
-          1
-        ]
-      },
-      "hinweise": [
-        "planung"
-      ],
-      "revit": {
-        "element_id": 32,
-        "unique_id": null,
-        "kategorie": null
-      }
-    },
-    {
-      "id": "GB-OB08",
-      "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 6,
-      "rolle": "DBL",
-      "rolle_name": "OSB-Boden",
-      "bauteilart": "Beplankung",
-      "buchstabe": "BC",
-      "material": "OSB-3-22-NF",
-      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
-      "laenge": 1250,
-      "b": 675,
-      "h": 22,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": {
-        "ursprung": [
-          0,
-          2025,
-          -22
-        ],
-        "x": [
-          1,
-          0,
-          0
-        ],
-        "y": [
-          0,
-          1,
-          0
-        ],
-        "z": [
-          0,
-          0,
-          1
-        ]
-      },
-      "hinweise": [
-        "planung"
-      ],
-      "revit": {
-        "element_id": 29,
-        "unique_id": null,
-        "kategorie": null
-      }
-    },
-    {
-      "id": "GB-OB06",
-      "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 7,
-      "rolle": "DBL",
-      "rolle_name": "OSB-Boden",
-      "bauteilart": "Beplankung",
-      "buchstabe": "BC",
-      "material": "OSB-3-22-NF",
-      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
-      "laenge": 2500,
-      "b": 675,
-      "h": 22,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": {
-        "ursprung": [
-          0,
-          1350,
-          -22
-        ],
-        "x": [
-          1,
-          0,
-          0
-        ],
-        "y": [
-          0,
-          1,
-          0
-        ],
-        "z": [
-          0,
-          0,
-          1
-        ]
-      },
-      "hinweise": [
-        "planung"
-      ],
-      "revit": {
-        "element_id": 27,
-        "unique_id": null,
-        "kategorie": null
-      }
-    },
-    {
-      "id": "GB-OB03",
-      "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 8,
-      "rolle": "DBL",
-      "rolle_name": "OSB-Boden",
-      "bauteilart": "Beplankung",
-      "buchstabe": "BC",
-      "material": "OSB-3-22-NF",
-      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
-      "laenge": 1250,
-      "b": 675,
-      "h": 22,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": {
-        "ursprung": [
-          0,
-          675,
-          -22
-        ],
-        "x": [
-          1,
-          0,
-          0
-        ],
-        "y": [
-          0,
-          1,
-          0
-        ],
-        "z": [
-          0,
-          0,
-          1
-        ]
-      },
-      "hinweise": [
-        "planung"
-      ],
-      "revit": {
-        "element_id": 24,
-        "unique_id": null,
-        "kategorie": null
-      }
-    },
-    {
-      "id": "GB-OB01",
-      "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 9,
-      "rolle": "DBL",
-      "rolle_name": "OSB-Boden",
-      "bauteilart": "Beplankung",
-      "buchstabe": "BC",
-      "material": "OSB-3-22-NF",
-      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
-      "laenge": 2500,
-      "b": 675,
-      "h": 22,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": {
-        "ursprung": [
-          0,
-          0,
-          -22
-        ],
-        "x": [
-          1,
-          0,
-          0
-        ],
-        "y": [
-          0,
-          1,
-          0
-        ],
-        "z": [
-          0,
-          0,
-          1
-        ]
-      },
-      "hinweise": [
-        "planung"
-      ],
-      "revit": {
-        "element_id": 22,
-        "unique_id": null,
-        "kategorie": null
-      }
-    },
-    {
-      "id": "GB-SF01",
-      "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 10,
-      "rolle": "SFU",
-      "rolle_name": "Schraubfundament",
-      "bauteilart": "Fundament",
-      "buchstabe": "SC",
-      "material": "SFU-76x1400",
-      "name": "Schraubfundament 76x1400",
-      "laenge": 1400,
-      "b": 76,
-      "h": 76,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": null,
-      "teile": {
-        "zyl": [
-          [
-            60,
-            30,
-            -230,
-            60,
-            30,
-            -1622,
-            76
-          ]
-        ],
-        "quader": [
-          [
-            -10,
-            -40,
-            -230,
-            1,
-            0,
-            0,
-            0,
-            1,
-            0,
-            0,
-            0,
-            1,
-            140,
-            140,
-            8
-          ]
-        ]
-      },
-      "hinweise": [
-        "planung"
-      ],
-      "revit": {
-        "element_id": 1,
-        "unique_id": null,
-        "kategorie": null
-      }
-    },
-    {
-      "id": "GB-SF02",
-      "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 11,
-      "rolle": "SFU",
-      "rolle_name": "Schraubfundament",
-      "bauteilart": "Fundament",
-      "buchstabe": "SC",
-      "material": "SFU-76x1400",
-      "name": "Schraubfundament 76x1400",
-      "laenge": 1400,
-      "b": 76,
-      "h": 76,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": null,
-      "teile": {
-        "zyl": [
-          [
-            60,
-            3720,
-            -230,
-            60,
-            3720,
-            -1622,
-            76
-          ]
-        ],
-        "quader": [
-          [
-            -10,
-            3650,
-            -230,
-            1,
-            0,
-            0,
-            0,
-            1,
-            0,
-            0,
-            0,
-            1,
-            140,
-            140,
-            8
-          ]
-        ]
-      },
-      "hinweise": [
-        "planung"
-      ],
-      "revit": {
-        "element_id": 2,
-        "unique_id": null,
-        "kategorie": null
-      }
-    },
-    {
-      "id": "GB-SF03",
-      "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 12,
-      "rolle": "SFU",
-      "rolle_name": "Schraubfundament",
-      "bauteilart": "Fundament",
-      "buchstabe": "SC",
-      "material": "SFU-76x1400",
-      "name": "Schraubfundament 76x1400",
-      "laenge": 1400,
-      "b": 76,
-      "h": 76,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": null,
-      "teile": {
-        "zyl": [
-          [
-            1250,
-            30,
-            -230,
-            1250,
-            30,
-            -1622,
-            76
-          ]
-        ],
-        "quader": [
-          [
-            1180,
-            -40,
-            -230,
-            1,
-            0,
-            0,
-            0,
-            1,
-            0,
-            0,
-            0,
-            1,
-            140,
-            140,
-            8
-          ]
-        ]
-      },
-      "hinweise": [
-        "planung"
-      ],
-      "revit": {
-        "element_id": 3,
-        "unique_id": null,
-        "kategorie": null
-      }
-    },
-    {
-      "id": "GB-SF04",
-      "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 13,
-      "rolle": "SFU",
-      "rolle_name": "Schraubfundament",
-      "bauteilart": "Fundament",
-      "buchstabe": "SC",
-      "material": "SFU-76x1400",
-      "name": "Schraubfundament 76x1400",
-      "laenge": 1400,
-      "b": 76,
-      "h": 76,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": null,
-      "teile": {
-        "zyl": [
-          [
-            1250,
-            3720,
-            -230,
-            1250,
-            3720,
-            -1622,
-            76
-          ]
-        ],
-        "quader": [
-          [
-            1180,
-            3650,
-            -230,
-            1,
-            0,
-            0,
-            0,
-            1,
-            0,
-            0,
-            0,
-            1,
-            140,
-            140,
-            8
-          ]
-        ]
-      },
-      "hinweise": [
-        "planung"
-      ],
-      "revit": {
-        "element_id": 4,
-        "unique_id": null,
-        "kategorie": null
-      }
-    },
-    {
-      "id": "GB-SF05",
-      "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 14,
-      "rolle": "SFU",
-      "rolle_name": "Schraubfundament",
-      "bauteilart": "Fundament",
-      "buchstabe": "SC",
-      "material": "SFU-76x1400",
-      "name": "Schraubfundament 76x1400",
-      "laenge": 1400,
-      "b": 76,
-      "h": 76,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": null,
-      "teile": {
-        "zyl": [
-          [
-            2500,
-            30,
-            -230,
-            2500,
-            30,
-            -1622,
-            76
-          ]
-        ],
-        "quader": [
-          [
-            2430,
-            -40,
-            -230,
-            1,
-            0,
-            0,
-            0,
-            1,
-            0,
-            0,
-            0,
-            1,
-            140,
-            140,
-            8
-          ]
-        ]
-      },
-      "hinweise": [
-        "planung"
-      ],
-      "revit": {
-        "element_id": 5,
-        "unique_id": null,
-        "kategorie": null
-      }
-    },
-    {
-      "id": "GB-SF06",
-      "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 15,
-      "rolle": "SFU",
-      "rolle_name": "Schraubfundament",
-      "bauteilart": "Fundament",
-      "buchstabe": "SC",
-      "material": "SFU-76x1400",
-      "name": "Schraubfundament 76x1400",
-      "laenge": 1400,
-      "b": 76,
-      "h": 76,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": null,
-      "teile": {
-        "zyl": [
-          [
-            2500,
-            3720,
-            -230,
-            2500,
-            3720,
-            -1622,
-            76
-          ]
-        ],
-        "quader": [
-          [
-            2430,
-            3650,
-            -230,
-            1,
-            0,
-            0,
-            0,
-            1,
-            0,
-            0,
-            0,
-            1,
-            140,
-            140,
-            8
-          ]
-        ]
-      },
-      "hinweise": [
-        "planung"
-      ],
-      "revit": {
-        "element_id": 6,
-        "unique_id": null,
-        "kategorie": null
-      }
-    },
-    {
-      "id": "GB-SF07",
-      "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 16,
-      "rolle": "SFU",
-      "rolle_name": "Schraubfundament",
-      "bauteilart": "Fundament",
-      "buchstabe": "SC",
-      "material": "SFU-76x1400",
-      "name": "Schraubfundament 76x1400",
-      "laenge": 1400,
-      "b": 76,
-      "h": 76,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": null,
-      "teile": {
-        "zyl": [
-          [
-            3750,
-            30,
-            -230,
-            3750,
-            30,
-            -1622,
-            76
-          ]
-        ],
-        "quader": [
-          [
-            3680,
-            -40,
-            -230,
-            1,
-            0,
-            0,
-            0,
-            1,
-            0,
-            0,
-            0,
-            1,
-            140,
-            140,
-            8
-          ]
-        ]
-      },
-      "hinweise": [
-        "planung"
-      ],
-      "revit": {
-        "element_id": 7,
-        "unique_id": null,
-        "kategorie": null
-      }
-    },
-    {
-      "id": "GB-SF08",
-      "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 17,
-      "rolle": "SFU",
-      "rolle_name": "Schraubfundament",
-      "bauteilart": "Fundament",
-      "buchstabe": "SC",
-      "material": "SFU-76x1400",
-      "name": "Schraubfundament 76x1400",
-      "laenge": 1400,
-      "b": 76,
-      "h": 76,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": null,
-      "teile": {
-        "zyl": [
-          [
-            3750,
-            3720,
-            -230,
-            3750,
-            3720,
-            -1622,
-            76
-          ]
-        ],
-        "quader": [
-          [
-            3680,
-            3650,
-            -230,
-            1,
-            0,
-            0,
-            0,
-            1,
-            0,
-            0,
-            0,
-            1,
-            140,
-            140,
-            8
-          ]
-        ]
-      },
-      "hinweise": [
-        "planung"
-      ],
-      "revit": {
-        "element_id": 8,
-        "unique_id": null,
-        "kategorie": null
-      }
-    },
-    {
-      "id": "GB-SF09",
-      "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 18,
-      "rolle": "SFU",
-      "rolle_name": "Schraubfundament",
-      "bauteilart": "Fundament",
-      "buchstabe": "SC",
-      "material": "SFU-76x1400",
-      "name": "Schraubfundament 76x1400",
-      "laenge": 1400,
-      "b": 76,
-      "h": 76,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": null,
-      "teile": {
-        "zyl": [
-          [
-            4940,
-            30,
-            -230,
-            4940,
-            30,
-            -1622,
-            76
-          ]
-        ],
-        "quader": [
-          [
-            4870,
-            -40,
-            -230,
-            1,
-            0,
-            0,
-            0,
-            1,
-            0,
-            0,
-            0,
-            1,
-            140,
-            140,
-            8
-          ]
-        ]
-      },
-      "hinweise": [
-        "planung"
-      ],
-      "revit": {
-        "element_id": 9,
-        "unique_id": null,
-        "kategorie": null
-      }
-    },
-    {
-      "id": "GB-SF10",
-      "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 19,
-      "rolle": "SFU",
-      "rolle_name": "Schraubfundament",
-      "bauteilart": "Fundament",
-      "buchstabe": "SC",
-      "material": "SFU-76x1400",
-      "name": "Schraubfundament 76x1400",
-      "laenge": 1400,
-      "b": 76,
-      "h": 76,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": null,
-      "teile": {
-        "zyl": [
-          [
-            4940,
-            3720,
-            -230,
-            4940,
-            3720,
-            -1622,
-            76
-          ]
-        ],
-        "quader": [
-          [
-            4870,
-            3650,
-            -230,
-            1,
-            0,
-            0,
-            0,
-            1,
-            0,
-            0,
-            0,
-            1,
-            140,
-            140,
-            8
-          ]
-        ]
-      },
-      "hinweise": [
-        "planung"
-      ],
-      "revit": {
-        "element_id": 10,
+        "element_id": 19,
         "unique_id": null,
         "kategorie": null
       }
@@ -1269,8 +1822,8 @@
     {
       "id": "GB-DB02",
       "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 20,
+      "schritt": "GB.03",
+      "reihenfolge": 4,
       "rolle": "DB",
       "rolle_name": "Bodenbalken",
       "bauteilart": "Balken",
@@ -1308,7 +1861,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 14,
+        "element_id": 22,
         "unique_id": null,
         "kategorie": null
       }
@@ -1316,8 +1869,8 @@
     {
       "id": "GB-DB03",
       "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 21,
+      "schritt": "GB.03",
+      "reihenfolge": 5,
       "rolle": "DB",
       "rolle_name": "Bodenbalken",
       "bauteilart": "Balken",
@@ -1355,148 +1908,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 15,
-        "unique_id": null,
-        "kategorie": null
-      }
-    },
-    {
-      "id": "GB-OB14",
-      "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 22,
-      "rolle": "DBL",
-      "rolle_name": "OSB-Boden",
-      "bauteilart": "Beplankung",
-      "buchstabe": "BC",
-      "material": "OSB-3-22-NF",
-      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
-      "laenge": 2500,
-      "b": 375,
-      "h": 22,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": {
-        "ursprung": [
-          1250,
-          3375,
-          -22
-        ],
-        "x": [
-          1,
-          0,
-          0
-        ],
-        "y": [
-          0,
-          1,
-          0
-        ],
-        "z": [
-          0,
-          0,
-          1
-        ]
-      },
-      "hinweise": [
-        "planung"
-      ],
-      "revit": {
-        "element_id": 35,
-        "unique_id": null,
-        "kategorie": null
-      }
-    },
-    {
-      "id": "GB-OB09",
-      "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 23,
-      "rolle": "DBL",
-      "rolle_name": "OSB-Boden",
-      "bauteilart": "Beplankung",
-      "buchstabe": "BC",
-      "material": "OSB-3-22-NF",
-      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
-      "laenge": 2500,
-      "b": 675,
-      "h": 22,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": {
-        "ursprung": [
-          1250,
-          2025,
-          -22
-        ],
-        "x": [
-          1,
-          0,
-          0
-        ],
-        "y": [
-          0,
-          1,
-          0
-        ],
-        "z": [
-          0,
-          0,
-          1
-        ]
-      },
-      "hinweise": [
-        "planung"
-      ],
-      "revit": {
-        "element_id": 30,
-        "unique_id": null,
-        "kategorie": null
-      }
-    },
-    {
-      "id": "GB-OB04",
-      "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 24,
-      "rolle": "DBL",
-      "rolle_name": "OSB-Boden",
-      "bauteilart": "Beplankung",
-      "buchstabe": "BC",
-      "material": "OSB-3-22-NF",
-      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
-      "laenge": 2500,
-      "b": 675,
-      "h": 22,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": {
-        "ursprung": [
-          1250,
-          675,
-          -22
-        ],
-        "x": [
-          1,
-          0,
-          0
-        ],
-        "y": [
-          0,
-          1,
-          0
-        ],
-        "z": [
-          0,
-          0,
-          1
-        ]
-      },
-      "hinweise": [
-        "planung"
-      ],
-      "revit": {
-        "element_id": 25,
+        "element_id": 23,
         "unique_id": null,
         "kategorie": null
       }
@@ -1504,8 +1916,8 @@
     {
       "id": "GB-DB04",
       "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 25,
+      "schritt": "GB.03",
+      "reihenfolge": 6,
       "rolle": "DB",
       "rolle_name": "Bodenbalken",
       "bauteilart": "Balken",
@@ -1543,7 +1955,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 16,
+        "element_id": 24,
         "unique_id": null,
         "kategorie": null
       }
@@ -1551,8 +1963,8 @@
     {
       "id": "GB-DB05",
       "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 26,
+      "schritt": "GB.03",
+      "reihenfolge": 7,
       "rolle": "DB",
       "rolle_name": "Bodenbalken",
       "bauteilart": "Balken",
@@ -1590,148 +2002,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 17,
-        "unique_id": null,
-        "kategorie": null
-      }
-    },
-    {
-      "id": "GB-OB12",
-      "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 27,
-      "rolle": "DBL",
-      "rolle_name": "OSB-Boden",
-      "bauteilart": "Beplankung",
-      "buchstabe": "BC",
-      "material": "OSB-3-22-NF",
-      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
-      "laenge": 2500,
-      "b": 675,
-      "h": 22,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": {
-        "ursprung": [
-          2500,
-          2700,
-          -22
-        ],
-        "x": [
-          1,
-          0,
-          0
-        ],
-        "y": [
-          0,
-          1,
-          0
-        ],
-        "z": [
-          0,
-          0,
-          1
-        ]
-      },
-      "hinweise": [
-        "planung"
-      ],
-      "revit": {
-        "element_id": 33,
-        "unique_id": null,
-        "kategorie": null
-      }
-    },
-    {
-      "id": "GB-OB07",
-      "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 28,
-      "rolle": "DBL",
-      "rolle_name": "OSB-Boden",
-      "bauteilart": "Beplankung",
-      "buchstabe": "BC",
-      "material": "OSB-3-22-NF",
-      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
-      "laenge": 2500,
-      "b": 675,
-      "h": 22,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": {
-        "ursprung": [
-          2500,
-          1350,
-          -22
-        ],
-        "x": [
-          1,
-          0,
-          0
-        ],
-        "y": [
-          0,
-          1,
-          0
-        ],
-        "z": [
-          0,
-          0,
-          1
-        ]
-      },
-      "hinweise": [
-        "planung"
-      ],
-      "revit": {
-        "element_id": 28,
-        "unique_id": null,
-        "kategorie": null
-      }
-    },
-    {
-      "id": "GB-OB02",
-      "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 29,
-      "rolle": "DBL",
-      "rolle_name": "OSB-Boden",
-      "bauteilart": "Beplankung",
-      "buchstabe": "BC",
-      "material": "OSB-3-22-NF",
-      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
-      "laenge": 2500,
-      "b": 675,
-      "h": 22,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": {
-        "ursprung": [
-          2500,
-          0,
-          -22
-        ],
-        "x": [
-          1,
-          0,
-          0
-        ],
-        "y": [
-          0,
-          1,
-          0
-        ],
-        "z": [
-          0,
-          0,
-          1
-        ]
-      },
-      "hinweise": [
-        "planung"
-      ],
-      "revit": {
-        "element_id": 23,
+        "element_id": 25,
         "unique_id": null,
         "kategorie": null
       }
@@ -1739,8 +2010,8 @@
     {
       "id": "GB-DB06",
       "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 30,
+      "schritt": "GB.03",
+      "reihenfolge": 8,
       "rolle": "DB",
       "rolle_name": "Bodenbalken",
       "bauteilart": "Balken",
@@ -1778,7 +2049,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 18,
+        "element_id": 26,
         "unique_id": null,
         "kategorie": null
       }
@@ -1786,8 +2057,8 @@
     {
       "id": "GB-DB07",
       "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 31,
+      "schritt": "GB.03",
+      "reihenfolge": 9,
       "rolle": "DB",
       "rolle_name": "Bodenbalken",
       "bauteilart": "Balken",
@@ -1825,148 +2096,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 19,
-        "unique_id": null,
-        "kategorie": null
-      }
-    },
-    {
-      "id": "GB-OB15",
-      "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 32,
-      "rolle": "DBL",
-      "rolle_name": "OSB-Boden",
-      "bauteilart": "Beplankung",
-      "buchstabe": "BC",
-      "material": "OSB-3-22-NF",
-      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
-      "laenge": 1250,
-      "b": 375,
-      "h": 22,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": {
-        "ursprung": [
-          3750,
-          3375,
-          -22
-        ],
-        "x": [
-          1,
-          0,
-          0
-        ],
-        "y": [
-          0,
-          1,
-          0
-        ],
-        "z": [
-          0,
-          0,
-          1
-        ]
-      },
-      "hinweise": [
-        "planung"
-      ],
-      "revit": {
-        "element_id": 36,
-        "unique_id": null,
-        "kategorie": null
-      }
-    },
-    {
-      "id": "GB-OB10",
-      "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 33,
-      "rolle": "DBL",
-      "rolle_name": "OSB-Boden",
-      "bauteilart": "Beplankung",
-      "buchstabe": "BC",
-      "material": "OSB-3-22-NF",
-      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
-      "laenge": 1250,
-      "b": 675,
-      "h": 22,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": {
-        "ursprung": [
-          3750,
-          2025,
-          -22
-        ],
-        "x": [
-          1,
-          0,
-          0
-        ],
-        "y": [
-          0,
-          1,
-          0
-        ],
-        "z": [
-          0,
-          0,
-          1
-        ]
-      },
-      "hinweise": [
-        "planung"
-      ],
-      "revit": {
-        "element_id": 31,
-        "unique_id": null,
-        "kategorie": null
-      }
-    },
-    {
-      "id": "GB-OB05",
-      "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 34,
-      "rolle": "DBL",
-      "rolle_name": "OSB-Boden",
-      "bauteilart": "Beplankung",
-      "buchstabe": "BC",
-      "material": "OSB-3-22-NF",
-      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
-      "laenge": 1250,
-      "b": 675,
-      "h": 22,
-      "menge": 1,
-      "einheit": "Stk",
-      "lage": {
-        "ursprung": [
-          3750,
-          675,
-          -22
-        ],
-        "x": [
-          1,
-          0,
-          0
-        ],
-        "y": [
-          0,
-          1,
-          0
-        ],
-        "z": [
-          0,
-          0,
-          1
-        ]
-      },
-      "hinweise": [
-        "planung"
-      ],
-      "revit": {
-        "element_id": 26,
+        "element_id": 27,
         "unique_id": null,
         "kategorie": null
       }
@@ -1974,8 +2104,8 @@
     {
       "id": "GB-DB08",
       "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 35,
+      "schritt": "GB.03",
+      "reihenfolge": 10,
       "rolle": "DB",
       "rolle_name": "Bodenbalken",
       "bauteilart": "Balken",
@@ -2013,7 +2143,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 20,
+        "element_id": 28,
         "unique_id": null,
         "kategorie": null
       }
@@ -2021,8 +2151,8 @@
     {
       "id": "GB-DB09",
       "modul": "GB",
-      "schritt": "GB.01",
-      "reihenfolge": 36,
+      "schritt": "GB.03",
+      "reihenfolge": 11,
       "rolle": "DB",
       "rolle_name": "Bodenbalken",
       "bauteilart": "Balken",
@@ -2060,7 +2190,712 @@
         "planung"
       ],
       "revit": {
-        "element_id": 21,
+        "element_id": 29,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB13",
+      "modul": "GB",
+      "schritt": "GB.05",
+      "reihenfolge": 1,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 1250,
+      "b": 375,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          0,
+          3375,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 42,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB11",
+      "modul": "GB",
+      "schritt": "GB.05",
+      "reihenfolge": 2,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 2500,
+      "b": 675,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          0,
+          2700,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 40,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB08",
+      "modul": "GB",
+      "schritt": "GB.05",
+      "reihenfolge": 3,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 1250,
+      "b": 675,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          0,
+          2025,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 37,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB06",
+      "modul": "GB",
+      "schritt": "GB.05",
+      "reihenfolge": 4,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 2500,
+      "b": 675,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          0,
+          1350,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 35,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB03",
+      "modul": "GB",
+      "schritt": "GB.05",
+      "reihenfolge": 5,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 1250,
+      "b": 675,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          0,
+          675,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 32,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB01",
+      "modul": "GB",
+      "schritt": "GB.05",
+      "reihenfolge": 6,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 2500,
+      "b": 675,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          0,
+          0,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 30,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB14",
+      "modul": "GB",
+      "schritt": "GB.05",
+      "reihenfolge": 7,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 2500,
+      "b": 375,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          1250,
+          3375,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 43,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB09",
+      "modul": "GB",
+      "schritt": "GB.05",
+      "reihenfolge": 8,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 2500,
+      "b": 675,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          1250,
+          2025,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 38,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB04",
+      "modul": "GB",
+      "schritt": "GB.05",
+      "reihenfolge": 9,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 2500,
+      "b": 675,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          1250,
+          675,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 33,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB12",
+      "modul": "GB",
+      "schritt": "GB.05",
+      "reihenfolge": 10,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 2500,
+      "b": 675,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          2500,
+          2700,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 41,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB07",
+      "modul": "GB",
+      "schritt": "GB.05",
+      "reihenfolge": 11,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 2500,
+      "b": 675,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          2500,
+          1350,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 36,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB02",
+      "modul": "GB",
+      "schritt": "GB.05",
+      "reihenfolge": 12,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 2500,
+      "b": 675,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          2500,
+          0,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 31,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB15",
+      "modul": "GB",
+      "schritt": "GB.05",
+      "reihenfolge": 13,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 1250,
+      "b": 375,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          3750,
+          3375,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 44,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB10",
+      "modul": "GB",
+      "schritt": "GB.05",
+      "reihenfolge": 14,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 1250,
+      "b": 675,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          3750,
+          2025,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 39,
+        "unique_id": null,
+        "kategorie": null
+      }
+    },
+    {
+      "id": "GB-OB05",
+      "modul": "GB",
+      "schritt": "GB.05",
+      "reihenfolge": 15,
+      "rolle": "DBL",
+      "rolle_name": "OSB-Boden",
+      "bauteilart": "Beplankung",
+      "buchstabe": "BC",
+      "material": "OSB-3-22-NF",
+      "name": "OSB/3-Verlegeplatte 22 mm Nut und Feder 2500x675 (Deckenplatte)",
+      "laenge": 1250,
+      "b": 675,
+      "h": 22,
+      "menge": 1,
+      "einheit": "Stk",
+      "lage": {
+        "ursprung": [
+          3750,
+          675,
+          -22
+        ],
+        "x": [
+          1,
+          0,
+          0
+        ],
+        "y": [
+          0,
+          1,
+          0
+        ],
+        "z": [
+          0,
+          0,
+          1
+        ]
+      },
+      "hinweise": [
+        "planung"
+      ],
+      "revit": {
+        "element_id": 34,
         "unique_id": null,
         "kategorie": null
       }
@@ -2107,7 +2942,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 37,
+        "element_id": 45,
         "unique_id": null,
         "kategorie": null
       }
@@ -2154,7 +2989,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 38,
+        "element_id": 46,
         "unique_id": null,
         "kategorie": null
       }
@@ -2201,7 +3036,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 39,
+        "element_id": 47,
         "unique_id": null,
         "kategorie": null
       }
@@ -2248,7 +3083,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 89,
+        "element_id": 97,
         "unique_id": null,
         "kategorie": null
       }
@@ -2295,7 +3130,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 44,
+        "element_id": 52,
         "unique_id": null,
         "kategorie": null
       }
@@ -2342,7 +3177,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 84,
+        "element_id": 92,
         "unique_id": null,
         "kategorie": null
       }
@@ -2389,7 +3224,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 49,
+        "element_id": 57,
         "unique_id": null,
         "kategorie": null
       }
@@ -2436,7 +3271,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 54,
+        "element_id": 62,
         "unique_id": null,
         "kategorie": null
       }
@@ -2483,7 +3318,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 59,
+        "element_id": 67,
         "unique_id": null,
         "kategorie": null
       }
@@ -2530,7 +3365,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 64,
+        "element_id": 72,
         "unique_id": null,
         "kategorie": null
       }
@@ -2577,7 +3412,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 69,
+        "element_id": 77,
         "unique_id": null,
         "kategorie": null
       }
@@ -2624,7 +3459,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 74,
+        "element_id": 82,
         "unique_id": null,
         "kategorie": null
       }
@@ -2671,7 +3506,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 79,
+        "element_id": 87,
         "unique_id": null,
         "kategorie": null
       }
@@ -2718,7 +3553,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 40,
+        "element_id": 48,
         "unique_id": null,
         "kategorie": null
       }
@@ -2765,7 +3600,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 42,
+        "element_id": 50,
         "unique_id": null,
         "kategorie": null
       }
@@ -2812,7 +3647,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 45,
+        "element_id": 53,
         "unique_id": null,
         "kategorie": null
       }
@@ -2859,7 +3694,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 47,
+        "element_id": 55,
         "unique_id": null,
         "kategorie": null
       }
@@ -2906,7 +3741,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 50,
+        "element_id": 58,
         "unique_id": null,
         "kategorie": null
       }
@@ -2953,7 +3788,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 52,
+        "element_id": 60,
         "unique_id": null,
         "kategorie": null
       }
@@ -3000,7 +3835,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 55,
+        "element_id": 63,
         "unique_id": null,
         "kategorie": null
       }
@@ -3047,7 +3882,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 57,
+        "element_id": 65,
         "unique_id": null,
         "kategorie": null
       }
@@ -3094,7 +3929,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 60,
+        "element_id": 68,
         "unique_id": null,
         "kategorie": null
       }
@@ -3141,7 +3976,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 62,
+        "element_id": 70,
         "unique_id": null,
         "kategorie": null
       }
@@ -3188,7 +4023,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 65,
+        "element_id": 73,
         "unique_id": null,
         "kategorie": null
       }
@@ -3235,7 +4070,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 67,
+        "element_id": 75,
         "unique_id": null,
         "kategorie": null
       }
@@ -3282,7 +4117,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 70,
+        "element_id": 78,
         "unique_id": null,
         "kategorie": null
       }
@@ -3329,7 +4164,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 72,
+        "element_id": 80,
         "unique_id": null,
         "kategorie": null
       }
@@ -3376,7 +4211,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 75,
+        "element_id": 83,
         "unique_id": null,
         "kategorie": null
       }
@@ -3423,7 +4258,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 77,
+        "element_id": 85,
         "unique_id": null,
         "kategorie": null
       }
@@ -3470,7 +4305,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 80,
+        "element_id": 88,
         "unique_id": null,
         "kategorie": null
       }
@@ -3517,7 +4352,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 82,
+        "element_id": 90,
         "unique_id": null,
         "kategorie": null
       }
@@ -3564,7 +4399,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 85,
+        "element_id": 93,
         "unique_id": null,
         "kategorie": null
       }
@@ -3611,7 +4446,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 87,
+        "element_id": 95,
         "unique_id": null,
         "kategorie": null
       }
@@ -3658,7 +4493,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 90,
+        "element_id": 98,
         "unique_id": null,
         "kategorie": null
       }
@@ -3705,7 +4540,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 92,
+        "element_id": 100,
         "unique_id": null,
         "kategorie": null
       }
@@ -3752,7 +4587,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 41,
+        "element_id": 49,
         "unique_id": null,
         "kategorie": null
       }
@@ -3799,7 +4634,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 43,
+        "element_id": 51,
         "unique_id": null,
         "kategorie": null
       }
@@ -3846,7 +4681,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 46,
+        "element_id": 54,
         "unique_id": null,
         "kategorie": null
       }
@@ -3893,7 +4728,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 48,
+        "element_id": 56,
         "unique_id": null,
         "kategorie": null
       }
@@ -3940,7 +4775,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 51,
+        "element_id": 59,
         "unique_id": null,
         "kategorie": null
       }
@@ -3987,7 +4822,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 53,
+        "element_id": 61,
         "unique_id": null,
         "kategorie": null
       }
@@ -4034,7 +4869,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 56,
+        "element_id": 64,
         "unique_id": null,
         "kategorie": null
       }
@@ -4081,7 +4916,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 58,
+        "element_id": 66,
         "unique_id": null,
         "kategorie": null
       }
@@ -4128,7 +4963,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 61,
+        "element_id": 69,
         "unique_id": null,
         "kategorie": null
       }
@@ -4175,7 +5010,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 63,
+        "element_id": 71,
         "unique_id": null,
         "kategorie": null
       }
@@ -4222,7 +5057,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 66,
+        "element_id": 74,
         "unique_id": null,
         "kategorie": null
       }
@@ -4269,7 +5104,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 68,
+        "element_id": 76,
         "unique_id": null,
         "kategorie": null
       }
@@ -4316,7 +5151,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 71,
+        "element_id": 79,
         "unique_id": null,
         "kategorie": null
       }
@@ -4363,7 +5198,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 73,
+        "element_id": 81,
         "unique_id": null,
         "kategorie": null
       }
@@ -4410,7 +5245,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 76,
+        "element_id": 84,
         "unique_id": null,
         "kategorie": null
       }
@@ -4457,7 +5292,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 78,
+        "element_id": 86,
         "unique_id": null,
         "kategorie": null
       }
@@ -4504,7 +5339,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 81,
+        "element_id": 89,
         "unique_id": null,
         "kategorie": null
       }
@@ -4551,7 +5386,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 83,
+        "element_id": 91,
         "unique_id": null,
         "kategorie": null
       }
@@ -4598,7 +5433,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 86,
+        "element_id": 94,
         "unique_id": null,
         "kategorie": null
       }
@@ -4645,7 +5480,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 88,
+        "element_id": 96,
         "unique_id": null,
         "kategorie": null
       }
@@ -4692,7 +5527,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 91,
+        "element_id": 99,
         "unique_id": null,
         "kategorie": null
       }
@@ -4739,7 +5574,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 93,
+        "element_id": 101,
         "unique_id": null,
         "kategorie": null
       }
@@ -4786,7 +5621,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 94,
+        "element_id": 102,
         "unique_id": null,
         "kategorie": null
       }
@@ -4833,7 +5668,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 95,
+        "element_id": 103,
         "unique_id": null,
         "kategorie": null
       }
@@ -4880,7 +5715,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 96,
+        "element_id": 104,
         "unique_id": null,
         "kategorie": null
       }
@@ -4927,7 +5762,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 97,
+        "element_id": 105,
         "unique_id": null,
         "kategorie": null
       }
@@ -4974,7 +5809,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 98,
+        "element_id": 106,
         "unique_id": null,
         "kategorie": null
       }
@@ -5021,7 +5856,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 99,
+        "element_id": 107,
         "unique_id": null,
         "kategorie": null
       }
@@ -5068,7 +5903,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 100,
+        "element_id": 108,
         "unique_id": null,
         "kategorie": null
       }
@@ -5115,7 +5950,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 101,
+        "element_id": 109,
         "unique_id": null,
         "kategorie": null
       }
@@ -5253,7 +6088,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 102,
+        "element_id": 110,
         "unique_id": null,
         "kategorie": null
       }
@@ -5419,7 +6254,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 107,
+        "element_id": 115,
         "unique_id": null,
         "kategorie": null
       }
@@ -5555,7 +6390,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 103,
+        "element_id": 111,
         "unique_id": null,
         "kategorie": null
       }
@@ -5603,7 +6438,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 104,
+        "element_id": 112,
         "unique_id": null,
         "kategorie": null
       }
@@ -5739,7 +6574,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 105,
+        "element_id": 113,
         "unique_id": null,
         "kategorie": null
       }
@@ -5787,7 +6622,7 @@
         "planung"
       ],
       "revit": {
-        "element_id": 106,
+        "element_id": 114,
         "unique_id": null,
         "kategorie": null
       }
@@ -5826,7 +6661,7 @@
         }
       ],
       "schritte": [
-        "GB.01"
+        "GB.05"
       ],
       "bauteile": [
         "GB-OB13",
@@ -5866,7 +6701,7 @@
         }
       ],
       "schritte": [
-        "GB.01"
+        "GB.03"
       ],
       "bauteile": [
         "GB-RB02",
@@ -5893,19 +6728,43 @@
       "m2": null,
       "zuschnitte": [],
       "schritte": [
+        "GB.02"
+      ],
+      "bauteile": [
+        "GB-SF06",
+        "GB-SF01",
+        "GB-SF07",
+        "GB-SF02",
+        "GB-SF08",
+        "GB-SF03",
+        "GB-SF09",
+        "GB-SF04",
+        "GB-SF10",
+        "GB-SF05"
+      ]
+    },
+    {
+      "modul": "GB",
+      "buchstabe": "SK",
+      "material": "PFL-FI-40x40",
+      "bauteilart": "Hilfsmittel",
+      "name": "Holzpflock 40x40, 50 cm, angespitzt",
+      "stueck": 8,
+      "lfm": null,
+      "m2": null,
+      "zuschnitte": [],
+      "schritte": [
         "GB.01"
       ],
       "bauteile": [
-        "GB-SF01",
-        "GB-SF02",
-        "GB-SF03",
-        "GB-SF04",
-        "GB-SF05",
-        "GB-SF06",
-        "GB-SF07",
-        "GB-SF08",
-        "GB-SF09",
-        "GB-SF10"
+        "GB-PFL07",
+        "GB-PFL05",
+        "GB-PFL02",
+        "GB-PFL01",
+        "GB-PFL04",
+        "GB-PFL03",
+        "GB-PFL08",
+        "GB-PFL06"
       ]
     },
     {
@@ -6175,6 +7034,15 @@
       "lfm": null
     },
     {
+      "material": "PFL-FI-40x40",
+      "buchstaben": [
+        "SK"
+      ],
+      "stueck": 8,
+      "m2": null,
+      "lfm": null
+    },
+    {
       "material": "RST-ST-260",
       "buchstaben": [
         "DL"
@@ -6220,5 +7088,288 @@
       "element_id": null,
       "text": "Statik des Gartenstudios ist vorläufig gerechnet und nicht geprüft."
     }
-  ]
+  ],
+  "familien": {
+    "PFL-FI-40x40": {
+      "name": "BIY Holzpflock 40x40x500",
+      "material": "HSB Nadelholz Studio",
+      "quelle": "Dachlatte 40 x 60 oder Zaunpflock, angespitzt; Maße frei gewählt",
+      "einfuegepunkt": "Mitte Oberkante, z = oben",
+      "koerper": [
+        {
+          "o": [
+            0,
+            0,
+            -400
+          ],
+          "x": [
+            1,
+            0,
+            0
+          ],
+          "y": [
+            0,
+            1,
+            0
+          ],
+          "dicke": 400,
+          "kontur": [
+            [
+              -20,
+              -20
+            ],
+            [
+              20,
+              -20
+            ],
+            [
+              20,
+              20
+            ],
+            [
+              -20,
+              20
+            ]
+          ]
+        },
+        {
+          "o": [
+            0,
+            20,
+            0
+          ],
+          "x": [
+            1,
+            0,
+            0
+          ],
+          "y": [
+            0,
+            0,
+            1
+          ],
+          "dicke": 40,
+          "kontur": [
+            [
+              -20,
+              -400
+            ],
+            [
+              0,
+              -500
+            ],
+            [
+              20,
+              -400
+            ]
+          ]
+        }
+      ]
+    },
+    "SFU-76x1400": {
+      "name": "BIY Schraubfundament 76x1400 Flansch 190",
+      "material": "HSB Stahl verzinkt",
+      "quelle": "Rohr 76 x 3,0, Länge 1400, runder Flansch d 190, Gewinde unten 560 (Datenblatt M76x1400 190xM18). Flanschdicke 8, Gewindetiefe und Spitze ANNAHME, Gewinde als Ringe vereinfacht",
+      "einfuegepunkt": "Mitte Oberkante Flansch, z = oben",
+      "koerper": [
+        {
+          "rohr": [
+            [
+              0,
+              0,
+              -8
+            ],
+            [
+              0,
+              0,
+              -1300
+            ]
+          ],
+          "d": 76,
+          "wand": 3
+        },
+        {
+          "rohr": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              -8
+            ]
+          ],
+          "d": 190,
+          "wand": 86
+        },
+        {
+          "rohr": [
+            [
+              0,
+              0,
+              -840.0
+            ],
+            [
+              0,
+              0,
+              -844.0
+            ]
+          ],
+          "d": 112.0
+        },
+        {
+          "rohr": [
+            [
+              0,
+              0,
+              -902.0
+            ],
+            [
+              0,
+              0,
+              -906.0
+            ]
+          ],
+          "d": 112.0
+        },
+        {
+          "rohr": [
+            [
+              0,
+              0,
+              -964.0
+            ],
+            [
+              0,
+              0,
+              -968.0
+            ]
+          ],
+          "d": 112.0
+        },
+        {
+          "rohr": [
+            [
+              0,
+              0,
+              -1026.0
+            ],
+            [
+              0,
+              0,
+              -1030.0
+            ]
+          ],
+          "d": 112.0
+        },
+        {
+          "rohr": [
+            [
+              0,
+              0,
+              -1088.0
+            ],
+            [
+              0,
+              0,
+              -1092.0
+            ]
+          ],
+          "d": 112.0
+        },
+        {
+          "rohr": [
+            [
+              0,
+              0,
+              -1150.0
+            ],
+            [
+              0,
+              0,
+              -1154.0
+            ]
+          ],
+          "d": 112.0
+        },
+        {
+          "rohr": [
+            [
+              0,
+              0,
+              -1212.0
+            ],
+            [
+              0,
+              0,
+              -1216.0
+            ]
+          ],
+          "d": 112.0
+        },
+        {
+          "rohr": [
+            [
+              0,
+              0,
+              -1274.0
+            ],
+            [
+              0,
+              0,
+              -1278.0
+            ]
+          ],
+          "d": 112.0
+        },
+        {
+          "rohr": [
+            [
+              0,
+              0,
+              -1300
+            ],
+            [
+              0,
+              0,
+              -1335
+            ]
+          ],
+          "d": 62
+        },
+        {
+          "rohr": [
+            [
+              0,
+              0,
+              -1335
+            ],
+            [
+              0,
+              0,
+              -1370
+            ]
+          ],
+          "d": 42
+        },
+        {
+          "rohr": [
+            [
+              0,
+              0,
+              -1370
+            ],
+            [
+              0,
+              0,
+              -1400
+            ]
+          ],
+          "d": 20
+        }
+      ]
+    }
+  }
 }

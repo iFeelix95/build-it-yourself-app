@@ -310,9 +310,9 @@ export function createRoofScene(container, hooks = {}, source) {
     }
     // Wand-Szene: Sperrbahn, Klötze, Zuganker und Windrispen gehören zur Umgebung (in der Haus-Szene sind es eigene Schritte)
     if (wandId) for (const b of exp.bauteile) {
-      if (!/^(BO|WR|GB)$/.test(b.modul) || !b.teile) continue // GB = Studioboden mit Schraubfundamenten
+      if (!/^(BO|WR|GB)$/.test(b.modul) || !b.teile || b.rolle === 'PFL') continue // GB = Studioboden mit Schraubfundamenten
       const mat = metallMat(b), lfd = lfdOf.get(b.schritt) ?? 0, an = wandVon(b), key = `${mat.uuid}|${lfd}|${b.modul}|${an}`
-      const pg = partsGeometry(b, false)
+      const pg = b.modul === 'GB' && b.familie ? { geo: familieImHaus(b, exp) } : partsGeometry(b, false)
       if (!pg) continue
       if (!byKey.has(key)) byKey.set(key, { mat, lfd, modul: b.modul, an, echt: true, list: [] })
       byKey.get(key).list.push(pg.geo)

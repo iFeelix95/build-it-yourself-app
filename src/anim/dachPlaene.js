@@ -13,6 +13,7 @@ import { BLATT2 } from './dachPlaene2.js'
 import { BLATT_HUELLE } from './huellePlaene.js'
 import { BLATT_MODUL } from './modulPlaene.js'
 import { BLATT_BODEN } from './bodenPlaene.js'
+import { BLATT_STUDIO } from './studioPlaene.js'
 
 /* ── DE.01 Gerüst ── */
 function geruestBlatt(plan, exp) {
@@ -243,7 +244,7 @@ function plattenBlatt(plan, exp) {
   return blatt(o, Math.max(ym + 110, B5 + d * S5 + 110), plan.step, [['Verlegeplan', 0, 0, VW, Y2 - 36], ['Nägel', 0, Y2 - 36, 936, ym + 130 - Y2], ['Fugen', 936, Y2 - 36, VW - 936, B5 + d * S5 + 110 - Y2]])
 }
 
-const BLATT = { 'DE.01': geruestBlatt, 'DE.03': balkenBlatt, 'DE.04': plattenBlatt, ...BLATT2, ...BLATT_BODEN, ...BLATT_HUELLE, ...BLATT_MODUL }
+const BLATT = { 'DE.01': geruestBlatt, 'DE.03': balkenBlatt, 'DE.04': plattenBlatt, ...BLATT2, ...BLATT_BODEN, ...BLATT_HUELLE, ...BLATT_MODUL, ...BLATT_STUDIO }
 
 /** Ein Bild des Blatts als eigenes SVG */
 export function blattBild(b, i) {

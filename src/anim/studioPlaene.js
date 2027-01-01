@@ -3,9 +3,10 @@
  * aus den Bauteilen des Exports. hilfe = gemeinsame Zeichenhelfer aus wandPlaene.js. Von innen gesehen: links = Wandanfang.
  */
 import { cm } from './stepPlan.js'
-import { AKZENT, M, cm2, linie, text, titel } from './zeichnen.js'
+import { AKZENT, M, blatt, cm2, linie, poly, text, titel } from './zeichnen.js'
 import { C } from './roofPlan.js'
-import { bild, liste, tabelle } from './bauBild.js'
+import { ANSICHT, bild, liste, stapel, tabelle } from './bauBild.js'
+import { studioGrund } from './studioRegie.js'
 
 const HOLZ = ['ES', 'AS', 'ST', 'BP', 'TP'], LATTE = ['#caa36a', C.jetztRand], STAHL = ['#8d9ba7', '#36424d'], OSB = ['#e3bf85', C.jetztRand], ERDE = ['#c9b08c', '#8d7350']
 const mitte = (q) => (q.s0 + q.s1) / 2
@@ -106,3 +107,71 @@ export function studioAufrichten({ neben, laufend, kette, fertig, flaeche, cm1 }
     }],
   ])
 }
+
+/* ── Studioboden ── */
+const geplant = (b) => ({ ...b, svg: b.svg.replace('aus dem Revit-Modell', 'aus der Planung, noch nicht aus Revit') })
+const ERDSCHNITT = (o, k, x0, x1, gel, unten) => poly(o, [[x0, gel], [x1, gel], [x1, unten], [x0, unten]].map(([x, z]) => k.p([x, 0, z])), ...ERDE, 1.4)
+const KREUZ = (k, [x, y]) => { for (const v of [1, -1]) k.schnur([x - 70, y - 70 * v, 0], [x + 70, y + 70 * v, 0], { farbe: AKZENT, w: 3.4, strich: '' }) }
+
+function absteckBlatt(plan, exp) {
+  const g = studioGrund(exp), o = [], { xs, x0, x1, y0, y1, seile, pfl } = g, dia = `${cm(Math.round(g.diag))} cm`
+  const B = stapel(o, [
+    ['Absteckplan', (y, nr) => {
+      const k = bild(o, exp, { nr, t: 'Absteckplan von oben', sub: 'Unten ist die Türseite. Alle Maße gehen bis zur Mitte der Fundamente und starten an der linken Kreuzung.', y, ansicht: ANSICHT.oben, f: [-g.weit - 100, -g.weit - 100, g.lang + g.weit + 100, g.breit + g.weit + 100], w: 1180, h: 960, x: 190, oben: 30 })
+      const rand = [[0, 0], [g.lang, 0], [g.lang, g.breit], [0, g.breit]]
+      poly(o, rand.map((q) => k.p([...q, 0])), '#f1ebe1', C.wand, 1.6); k.label([g.lang / 2, g.breit / 2, 0], 'Boden des Studios', { g: 20, farbe: '#6b5a48' })
+      for (const [a, b] of seile) k.schnur([...a, 0], [...b, 0], { strich: '', w: 2.4 })
+      k.zeichne(pfl, { art: 'jetzt' })
+      ;[y0, y1].forEach((q, j) => xs.forEach((x, i) => { KREUZ(k, [x, q]); k.nr([x + (i ? -170 : 170), q + (j ? -170 : 170), 0], j * xs.length + i + 1) }))
+      xs.slice(1).forEach((x, i) => k.mass([xs[i], y0, 0], [x, y0, 0], cm(x - xs[i]), { ab: -60, seite: -1 }).mass([x0, y0, 0], [x, y0, 0], '', { ab: 0 }))
+      k.mass([x0, y0, 0], [x1, y0, 0], `${cm(x1 - x0)}`, { ab: -112, seite: -1 }).mass([x0, y0, 0], [x0, y1, 0], cm(y1 - y0), { ab: 74 })
+      k.mass([-g.weit, y1, 0], [0, y1, 0], cm(g.weit), { ab: 40 }).hin([x1, g.breit + g.weit, 0], 60, -4, ['Holzpflock'], { chip: pfl[0].buchstabe }).hin([g.lang + g.weit * 0.5, y1, 0], 40, -60, 'Maurerschnur')
+      text(o, 190, k.y1 + 40, `Maßband ab der linken Kreuzung: ${xs.map((x) => cm(x - x0)).join(' / ')} cm. Vorn und hinten gleich.`, { g: 20, fett: true })
+      return k.y1 + 60
+    }],
+    ['Winkel prüfen', (y, nr) => {
+      const k = bild(o, exp, { nr, t: 'Beide Diagonalen messen', sub: 'Von Kreuzung zu Kreuzung, direkt an der Schnur.', y, ansicht: ANSICHT.oben, f: [-g.weit - 60, -g.weit - 60, g.lang + g.weit + 60, g.breit + g.weit + 60], w: 720, h: 600, x: 110, oben: 20 })
+      for (const [a, b] of seile) k.schnur([...a, 0], [...b, 0], { strich: '', w: 2 })
+      k.zeichne(pfl, { art: 'vorher' }).schnur([x0, y0, 0], [x1, y1, 0], { farbe: AKZENT, w: 3, strich: '' }).schnur([x1, y0, 0], [x0, y1, 0], { farbe: AKZENT, w: 3, strich: '' })
+      for (const u of [0.25, 0.75]) k.label([x0 + (x1 - x0) * u, y0 + (y1 - y0) * 0.25, 0], dia, { g: 22, fett: true, farbe: AKZENT })
+      liste(o, k.x1 + 80, k.y0 + 30, 'Fertig, wenn alles stimmt', [['Leitungspläne geprüft, hier liegt nichts'], ['Beide Diagonalen gleich lang,', 'höchstens 5 mm Unterschied'], ['Alle Schnüre auf einer Höhe,', `am höchsten Punkt ${cm(g.schnur - g.gel)} cm über dem Boden`], ['Keine Schnur berührt den Boden'], ['Zehn Farbpunkte am Boden']], { haken: true })
+      return k.y1 + 30
+    }],
+  ])
+  return geplant(blatt(o, B.h, plan.step, B.tabs))
+}
+
+function eindrehBlatt(plan, exp) {
+  const g = studioGrund(exp), o = [], { xs, x0, x1, y0, y1, sfu, kopf, gel, schnur: z } = g, n = xs.length, unten = kopf - sfu[0].laenge, b = sfu[0].buchstabe
+  const B = stapel(o, [
+    ['Schnitt', (y, nr) => {
+      const k = bild(o, exp, { nr, t: 'Ein Fundament im Boden', sub: 'Schnitt an der vorderen linken Ecke. So tief und so hoch sitzt jedes der zehn Fundamente.', y, ansicht: ANSICHT.sued, f: [x0 - 620, unten - 90, x0 + 620, z + 110], w: 760, h: 1000, x: 170, oben: 20 })
+      ERDSCHNITT(o, k, x0 - 620, x0 + 620, gel, unten - 90)
+      k.zeichne([sfu[0]], { farbe: STAHL }).schnur([x0 - 620, 0, z], [x0 + 620, 0, z], { strich: '', w: 3 })
+      k.mass([x0 + 95, 0, kopf], [x0 + 95, 0, unten], cm(sfu[0].laenge), { ab: -90 }).mass([x0 - 95, 0, gel], [x0 - 95, 0, unten], `${cm(gel - unten)} im Boden`, { ab: 60 })
+      k.hin([x0 - 400, 0, z], -20, -34, 'Richtschnur').hin([x0 + 400, 0, gel], 60, -46, 'Gelände').hin([x0 + 30, 0, gel - 300], 160, 30, 'Schraubfundament', { chip: b })
+      liste(o, k.x1 + 90, k.y0 + 60, 'So sitzt es richtig', [['Rohr steht im Lot, zwei Mal über Eck geprüft'], [`Flansch ${cm(z - kopf)} cm unter der Schnur`], ['Nie zurückdrehen, sonst sitzt es locker'], ['Dreht es bis zuletzt ganz leicht,', 'trägt der Boden nicht: stoppen', 'und beim Händler nachfragen'], ['Der Rasen darf direkt an das Rohr,', 'Beton braucht ihr keinen']])
+      return k.y1 + 20
+    }],
+    ['Höhe', (y, nr) => {
+      const k = bild(o, exp, { nr, t: 'Höhe am Flansch', sub: 'Ausschnitt von vorn. Mit dem Zollstock von der Schnur nach unten messen.', y, ansicht: ANSICHT.sued, f: [x0 - 260, gel - 70, x0 + 260, z + 50], w: 760, h: 420, x: 170, oben: 30 })
+      ERDSCHNITT(o, k, x0 - 260, x0 + 260, gel, gel - 70)
+      k.zeichne([sfu[0]], { farbe: STAHL }).schnur([x0 - 260, 0, z], [x0 + 260, 0, z], { strich: '', w: 3 })
+      k.mass([x0 - 95, 0, kopf], [x0 - 95, 0, z], cm(z - kopf), { ab: 40 }).mass([x0 + 95, 0, gel], [x0 + 95, 0, kopf], cm(kopf - gel), { ab: -40 }).mass([x0 + 95, 0, gel], [x0 + 95, 0, z], cm(z - gel), { ab: -110 })
+      k.hin([x0 - 200, 0, z], -40, -26, 'Schnur').hin([x0 - 80, 0, kopf - 5], -70, 50, ['Flansch,', '19 cm breit'])
+      text(o, k.x1 + 110, k.y0 + 40, 'Zwischen Flansch und Balken bleiben 6 cm.', { g: 19 }); text(o, k.x1 + 110, k.y0 + 68, 'Dort sitzt im nächsten Schritt der Träger,', { g: 19 }); text(o, k.x1 + 110, k.y0 + 96, 'der sich in der Höhe verstellen lässt.', { g: 19 })
+      return k.y1 + 30
+    }],
+    ['Reihenfolge', (y, nr) => {
+      const k = bild(o, exp, { nr, t: 'Reihenfolge und Prüfliste', sub: 'Rot zuerst: die vier Ecken 1, 5, 10, 6. Danach 2, 3, 4 und 7, 8, 9. Gleiche Nummern wie im Absteckplan.', y, ansicht: ANSICHT.oben, f: [-260, -260, g.lang + 260, g.breit + 260], w: 720, h: 540, x: 110, oben: 30 })
+      poly(o, [[0, 0], [g.lang, 0], [g.lang, g.breit], [0, g.breit]].map((q) => k.p([...q, 0])), '#f6f1e8', C.wand, 1.4)
+      const ecke = [0, n - 1, 2 * n - 1, n]
+      sfu.forEach((q, i) => k.nr([...g.ort(q).slice(0, 2), 0], i + 1, { r: 18, fill: ecke.includes(i) ? C.vm : undefined }))
+      k.label([g.lang / 2, 0, 0], 'Türseite', { dy: 44, farbe: '#6b5a48' })
+      liste(o, k.x1 + 80, k.y0 + 30, 'Fertig, wenn alles stimmt', [['Zehn Fundamente, alle im Lot'], ['Höhe überall gleich, höchstens 1 cm Unterschied'], ['Jede Mitte sitzt auf der Schnur, höchstens 1 cm daneben'], [`Außenmaß der Mitten ${cm(x1 - x0)} × ${cm(y1 - y0)} cm`], ['Keines wackelt, wenn ihr kräftig am Flansch drückt']], { haken: true })
+      return k.y1 + 60
+    }],
+  ])
+  return geplant(blatt(o, B.h, plan.step, B.tabs))
+}
+export const BLATT_STUDIO = { 'GB.01': absteckBlatt, 'GB.02': eindrehBlatt }

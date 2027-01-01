@@ -436,7 +436,7 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
       werkzeug: (s.montage && s.montage.werkzeug) || [],
       materials: letters,
       tools: toolList(tools),
-      text: fillText(tplText, { teile, raster: istWand ? rasterOf(exp, s.modul) : null, modul: s.modul, vars: istVorwand ? vorwandVars(exp, s.modul) : {} }) || (istModul ? `${s.titel}. ${(s.montage && s.montage.hinweis) || ''}`.trim() : istDach ? dachText(s, teile) : ''),
+      text: (meta.texte && meta.texte[s.id]) || fillText(tplText, { teile, raster: istWand ? rasterOf(exp, s.modul) : null, modul: s.modul, vars: istVorwand ? vorwandVars(exp, s.modul) : {} }) || (istModul ? `${s.titel}. ${(s.montage && s.montage.hinweis) || ''}`.trim() : istDach ? dachText(s, teile) : ''),
       notes: [...montage, ...(tpl.notes || [])],
       missingTemplate: !templateFor(s.vorlage, exp.projekt?.regeln?.steps),
     }
@@ -470,7 +470,9 @@ export function buildGuideModule(meta, exp) {
     const modul = meta.export.modul
     if (!exp.module.some((m) => m.id === modul)) throw new Error(`Modul ${modul} fehlt im Export.`)
     materials = exp.positionen.filter((p) => p.modul === modul).sort(byLetter).map((p) => materialEntry(exp, p, meta.material))
-    schritte = exp.schritte.filter((s) => s.modul === modul).sort((a, b) => a.nr - b.nr)
+    const nur = meta.export.schritte // Studio-Pilot: nur die Schritte, die schon eine Anleitung haben
+    schritte = exp.schritte.filter((s) => s.modul === modul && (!nur || nur.includes(s.id))).sort((a, b) => a.nr - b.nr)
+    if (nur) materials = positionsOf(exp.bauteile.filter((b) => nur.includes(b.schritt))).map((p) => materialEntry(exp, p, meta.material))
     meldungen = (exp.meldungen || []).filter((m) => !m.bauteil || m.bauteil.startsWith(modul + '-'))
   }
   const steps = guideSteps(meta, exp, schritte, { mitWand: !!meta.export.phase })
