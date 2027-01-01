@@ -78,16 +78,52 @@ export function rahmenMitOeffnung(w, im) {
   })
   if (vorn) kap.push({
     titel: 'Rechter Winkel: beide Diagonalen gleich', dauer: 7, kamera: { pos: P(lang * 0.5, 5200, 6000), ziel: P(lang * 0.5, 1800, 0) },
-    text: `Von Ecke zu Ecke ${dia} cm, höchstens 3 mm Unterschied. Auch beide Öffnungen prüfen: Oben, in der Mitte und unten 103 cm breit.`,
+    text: `Von Ecke zu Ecke ${dia} cm, höchstens 3 mm Unterschied. Zwischen den langen Ständern links und rechts jeder Tür sind jetzt 119 cm frei, auch das oben und unten nachmessen.`,
     schnur: [{ a: L(0, -2, 0), b: L(lang, -2, H), ab: 0.6 }, { a: L(lang, -2, 0), b: L(0, -2, H), ab: 2.4 }],
     masse: [{ a: L(0, -2, 0), b: L(lang, -2, H), text: `1.  ${dia} cm`, dx: 150, dy: 70, ab: 0.8 }, { a: L(lang, -2, 0), b: L(0, -2, H), text: `2.  ${dia} cm`, dx: -150, dy: 70, ab: 2.6 }],
   }, latteKapitel(w, diag))
   kap.push({
     titel: 'Kontrolle', dauer: 6, kamera: oben,
-    text: vorn ? 'Alle Ständer auf dem Strich, beide Diagonalen gleich, beide Öffnungen 103 × 204 cm. Dann ist die Vorderwand bereit.' : 'Beide Außenmaße nachmessen. Stimmen sie, liegt das Rähm richtig schräg, und die Wand ist von selbst im Winkel. Diagonalen messt ihr hier nicht, sie sind ungleich lang.',
+    text: vorn ? 'Alle Ständer auf dem Strich, beide Diagonalen gleich. Die dicken Ständer und die Stürze für die Türen bleiben noch liegen: Ohne sie ist die Wand rund 60 kg leichter.' : 'Beide Außenmaße nachmessen. Stimmen sie, liegt das Rähm richtig schräg, und die Wand ist von selbst im Winkel. Diagonalen messt ihr hier nicht, sie sind ungleich lang.',
     masse: vorn ? [{ a: L(0, 0, H + 40), b: L(lang, 0, H + 40), text: `${cm(lang)} cm`, dy: 22 }, { a: L(-60, 0, 0), b: L(-60, 0, H), text: `${cm(H)} cm`, dx: -44 }] : [{ a: L(-60, 0, 0), b: L(-60, 0, h(0)), text: `${cm(h(0))} cm`, dx: -44, ab: 0.4 }, { a: L(lang + 60, 0, 0), b: L(lang + 60, 0, h(lang)), text: `${cm(h(lang))} cm`, dx: 44, ab: 1 }, { a: L(0, 0, -50), b: L(lang, 0, -50), text: `${cm(lang)} cm`, dy: -24, ab: 1.6 }],
   })
   return { kapitel: kap }
+}
+
+/* ── 03 Türstürze in die stehende Vorderwand ── */
+export function tuerstuerze(w, im) {
+  const { P, L, H, lang, tief, richt } = w, tr = im('TR'), hd = im('HD'), ct = im('CT'), vm = [...im('SRI'), ...im('SO')], um = (q) => (q.u0 + q.u1) / 2, d = w.rolle('BP')[0].z1
+  const teller = vm.filter((q) => /TK/.test(q.b.material)), rest = vm.filter((q) => !teller.includes(q)), beiCt = rest.filter((q) => ct.some((e) => Math.abs(um(e) - um(q)) < 8)), sturz = rest.filter((q) => !beiCt.includes(q))
+  const da = w.rolle(...RAHMEN).filter((q) => q.b.schritt === 'W2.01').map((q) => q.b), id = (i) => `tuer-${i}`, zu = (l, h) => l.filter((q) => um(q) > h.u0 - 5 && um(q) < h.u1 + 5), auf = richt(0, -420, 0), b0 = [...tr, ...hd].map((q) => q.b)
+  const liegt = (q, i, start, von = auf) => ({ b: q.b, start, dauer: 0.7, kippId: id(i), ...(von ? { von } : {}) }), innen = { pos: P(-900, 7300, 3900), ziel: P(lang * 0.5, 1100, 300) }, t0 = zu(tr, hd[0]), oeff = [t0[0].u1, t0[1].u0], nah = { pos: P(oeff[0] + 900, 2300, 1500), ziel: P(oeff[0] - 30, 60, 950) }
+  return { kapitel: [{
+    titel: 'Überblick', dauer: 6, kamera: innen, farbig: da,
+    text: `Jede Tür bekommt einen Rahmen aus zwei dicken Ständern (${tr[0].b.buchstabe}) und einem Sturz (${hd[0].b.buchstabe}). Er trägt das Dach über der Öffnung. Stützen und Montagelatten bleiben dran.`,
+    fahnen: hd.map((h, i) => ({ an: P(um(h), 0, 1100), text: '119 cm frei', dx: i ? 70 : -70, dy: i ? 30 : -40, ab: 0.8 })),
+  }, {
+    titel: 'Zwei Rahmen auf dem Boden bauen', dauer: 9.5, kamera: { pos: P(lang * 0.5, 6300, 4300), ziel: P(lang * 0.5, 1500, 0) }, farbig: da,
+    text: 'Je Tür zwei dicke Ständer parallel hinlegen, den Sturz quer auf die oberen Enden setzen, außen bündig. Je Ende 2 Schrauben 6 × 140 durch den Sturz in den Ständer. Im Liegen kommt ihr gut heran.',
+    bewegungen: hd.flatMap((h, i) => [...zu(tr, h).map((q, j) => liegt(q, i, 0.5 + i * 3.6 + j * 0.6)), liegt(h, i, 1.9 + i * 3.6), ...zu(sturz, h).map((q, j) => liegt(q, i, 2.8 + i * 3.6 + j * 0.2, null))]),
+    masse: [{ a: L(hd[0].u0, 0, hd[0].z1 + 30), b: L(hd[0].u1, 0, hd[0].z1 + 30), text: `${cm(hd[0].u1 - hd[0].u0)} cm`, dy: 24, ab: 3.4 }],
+  }, {
+    titel: 'Aufstellen und hineinschieben', dauer: 11, kamera: innen, farbig: [...da, ...b0],
+    text: 'Zu zweit aufstellen, rund 28 kg, auf die Schwelle heben und zwischen die langen Ständer schieben. Er muss stramm sitzen. Klemmt er, mit Hammer und einem Stück Holz dazwischen nachhelfen, unten und oben abwechselnd.',
+    kippen: hd.map((h, i) => ({ id: id(i), start: 0.8 + i * 4.8, dauer: 3.8, p: P(0, tief, 0), achse: w.achse, rein: w.rein, neigung: w.neigung })),
+    personen: [mann(w, 1, hd[0].u0 - 350, tief + 900, 0, um(hd[0]), 0), mann(w, 2, hd[1].u1 + 350, tief + 900, 0, um(hd[1]), 0)],
+  }, {
+    titel: 'Seitlich festschrauben', dauer: 8.5, kamera: nah, farbig: [...da, ...b0],
+    text: `Von der Öffnung aus durch den dicken in den langen Ständer: je Seite 4 Tellerkopfschrauben 6 × 120 (${teller[0].b.buchstabe}). Vorher prüfen, dass beide Hölzer außen bündig sind.`,
+    bewegungen: teller.map((q, i) => ({ b: q.b, start: 0.8 + i * 0.35, dauer: 0.7 })),
+    masse: [{ a: P(oeff[0] + 2, 80, 0), b: P(oeff[0] + 2, 80, 150), text: '15 cm', dx: 60, ab: 4.4 }, { a: P(oeff[0] + 2, 80, 150), b: P(oeff[0] + 2, 80, 750), text: '60 cm', dx: 60, ab: 4.8 }, { a: P(oeff[0] + 2, 80, 750), b: P(oeff[0] + 2, 80, 1350), text: '60 cm', dx: 60, ab: 5.2 }, { a: P(oeff[0] + 2, 80, 1350), b: P(oeff[0] + 2, 80, 1900), text: '55 cm', dx: 60, ab: 5.6 }],
+  }, {
+    titel: 'Kurzer Ständer über dem Sturz', dauer: 8, kamera: { pos: P(um(ct[0]) + 1100, 2500, 2050), ziel: P(um(ct[0]), 80, 2230) }, farbig: [...da, ...b0],
+    text: `Den Füllständer (${ct[0].b.buchstabe}) mittig über die Tür stellen, genau ${cm2(ct[0].z1 - ct[0].z0)} cm lang. Von unten 2 Schrauben durch den Sturz, von der Leiter aus 2 von oben durch das Rähm.`,
+    bewegungen: [...ct.map((q, i) => ({ b: q.b, start: 0.5 + i * 0.8, dauer: 0.9, von: richt(0, 400, 0) })), ...beiCt.map((q, i) => ({ b: q.b, start: 2.8 + i * 0.4, dauer: 0.8 }))],
+  }, {
+    titel: 'Kontrolle', dauer: 6.5, kamera: innen, farbig: [...da, ...b0, ...ct.map((q) => q.b)],
+    text: 'Jede Öffnung ist 103 cm breit und 202,5 cm hoch, ab Studioboden gemessen. Oben, in der Mitte und unten nachmessen, sonst klemmt später die Tür.',
+    masse: [{ a: P(oeff[0], tief, 1000), b: P(oeff[1], tief, 1000), text: `${cm(oeff[1] - oeff[0])} cm`, dy: -24, ab: 0.8 }, { a: P(um(hd[1]), tief, 0), b: P(um(hd[1]), tief, hd[1].z0), text: `${cm(hd[1].z0)} cm`, dx: 56, ab: 1.6 }],
+  }] }
 }
 
 /* ── 02 Seitenwand einsetzen ── */

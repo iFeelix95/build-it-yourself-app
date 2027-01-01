@@ -14,6 +14,26 @@
  * stand      Tag, von dem die gelesene Seite stammt
  */
 export const preise = {
+  // Gartenstudio (01.01.2027)
+  "FE-KU-1000x1000": { stufe: 'passend', preis: 165, inhalt: 1, einheit: 'stk', stand: "16.10.2026",
+    haendler: "HORNBACH", produkt: "ARON Basic Kunststofffenster 1-flügelig Dreh-Kipp 100x100, 3-fach, Uw 0,92",
+    url: "https://www.hornbach.de/p/aron-basic-kunststofffenster-1-fluegelig-dreh-kipp-100x100-cm-ral-9016-verkehrsweiss-din-rechts-foerderfaehig/12332015/",
+    hinweis: "Fenstergriff ist nicht dabei, extra bestellen." },
+  "GT-KU-1000x2000": { stufe: 'passend', preis: 270, inhalt: 1, einheit: 'stk', stand: "01.01.2027",
+    haendler: "HORNBACH", produkt: "ARON Basic Terrassentür 1-flügelig Dreh-Kipp 100x200, 3-fach, Uw 0,92",
+    url: "https://www.hornbach.de/p/aron-basic-terrassentuer-kunststoff-1-fluegelig-dreh-kipp-100x200-cm-ral-9016-verkehrsweiss-din-rechts-foerderfaehig/12329136/",
+    hinweis: "Griff ist nicht dabei. Öffnet nur von innen. Lieferzeit 3 bis 4 Wochen." },
+  "NT-KU-1000x2000": { stufe: 'passend', preis: 770, inhalt: 1, einheit: 'stk', stand: "01.01.2027",
+    haendler: "HORNBACH", produkt: "Nebeneingangstür A01 100x200 mit Klarglas, Drücker innen und außen, Zylinder mit 5 Schlüsseln, Ud 1,2",
+    url: "https://www.hornbach.de/p/nebeneingangstuer-a01-1000-x-2000-mm-din-rechts-weiss-weiss-mit-glas-klarglas-inkl-griff-set-profilzylinder/10478017/",
+    hinweis: "Von außen abschließbar. Größe der Glasfläche vor dem Kauf auf dem Produktbild prüfen. Lieferzeit 4 bis 5 Wochen." },
+  "RIN-KU-100": { stufe: 'passend', preis: 209.9, inhalt: 1, einheit: 'stk', stand: "15.10.2026",
+    haendler: "HORNBACH (BMSC24)", produkt: "INEFA Dachrinnen-Set NW 100 halbrund, 6 m, PVC grau",
+    url: "https://www.hornbach.de/p/inefa-dachrinnen-set-nw100-kunststoff-halbrund-6m-grau/12728642/",
+    hinweis: "Rinne, Verbinder, Halter und Fallrohr im Set. Stückzahl der Halter vor dem Kauf prüfen, hier sind 9 geplant." },
+  "UDB-DIFF": { stufe: 'richtwert', preis: 1.5, inhalt: 1, einheit: 'm2', stand: "01.01.2027", hinweis: "Geschätzt, noch kein Produkt ausgesucht. Die Bahn muss Wasserdampf durchlassen." },
+  "RHT-KU-100": { stufe: 'enthalten', preis: 0, inhalt: 1, einheit: 'stk', stand: "15.10.2026", hinweis: "Im Dachrinnen-Set enthalten." },
+  "FAR-KU-75": { stufe: 'enthalten', preis: 0, inhalt: 1, einheit: 'stk', stand: "15.10.2026", hinweis: "Im Dachrinnen-Set enthalten." },
   "KVH-C24-80x160": { stufe: 'passend', preis: 13.2, inhalt: 1, einheit: 'lfm', stand: "23.12.2026",
     haendler: "Holzhandel Deutschland", produkt: "KVH Fichte NSi 80x160",
     url: "https://holzhandel-deutschland.de/konstruktionsvollholz-fichte-80x160-mm-nsi-nach-din-4074-holzfeuchte-15-3/00020548",

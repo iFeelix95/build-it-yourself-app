@@ -9,6 +9,7 @@ import { cm2, raender, wandLokal } from './regieHilfe.js'
 import { GK_SCHRITT, gipskartonSeite, hohlraum } from './gkRegie.js'
 import { leitungen } from './elektroRegie.js'
 import { studioAufrichten, studioRahmen } from './studioRegie.js'
+import { tuerstuerze } from './studioRegie3.js'
 
 /** Wände mit Drehbuch: alle (Abnahme 23.12.2026). Voraussetzung ist ein Export mit Unterleghölzern (ULH), siehe hatWandRegie */
 export const WAND_REGIE = /^W\d+$/
@@ -613,6 +614,6 @@ function osbInnen(w, im) {
 const BUCH = {
   'wand.vormontage': vormontage, 'wand.aufrichten': aufrichten, 'wand.befestigen': befestigen, 'wand.wetterschutz': holzfaser,
   'wand.daemmung_klemmfilz': daemmung, 'wand.osb_innen': osbInnen,
-  'studio.rahmen': studioRahmen, 'studio.aufrichten': studioAufrichten,
+  'studio.rahmen': studioRahmen, 'studio.aufrichten': studioAufrichten, 'studio.tuersturz': tuerstuerze,
   'wand.gk_seite1': gipskartonSeite, 'wand.daemmung_hohlraum': hohlraum, 'wand.schliessen': gipskartonSeite, 'wand.leitungen': leitungen,
 }

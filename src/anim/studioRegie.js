@@ -82,7 +82,7 @@ export function studioAufrichten(w, im, step, exp) {
     masse: [{ a: P(anb.u0 - 25, -26, 0), b: P(anb.u0 - 25, -26, anb.z1), text: `${cm(anb.z1)} cm`, dx: -44, ab: 2 }, { a: P(0, -26, 0), b: P(brett[0], -26, 0), text: `${cm(brett[0])} cm`, dy: -30, ab: 2.6 }],
   }, {
     titel: 'Zu zweit am Rähm anfassen', dauer: 6.5, kamera: { pos: P(-2600, 7000, 2700), ziel: P(lang * 0.5, 2400, 0) }, farbig: alt,
-    text: `Das Rähm mit dem Hammer kurz anhebeln, die zwei Unterleghölzer aus dem Paket darunterschieben, dann kommt ihr mit den Fingern darunter. Am Anfang hebt jeder rund ${hand} kg, danach wird es leichter. Das ist viel: Mit einer dritten Person in der Mitte geht es deutlich sicherer.`,
+    text: `Das Rähm mit dem Hammer kurz anhebeln, die zwei Unterleghölzer aus dem Paket darunterschieben, dann kommt ihr mit den Fingern darunter. Am Anfang hebt jeder rund ${hand} kg, danach wird es leichter. Traut sich das jemand nicht zu, holt für diese fünf Minuten Hilfe.`,
     masse: [{ a: L(0, 0, H + 40), b: L(griff[0], 0, H + 40), text: `${cm(griff[0])} cm`, dy: 22, ab: 0.8 }, { a: L(griff[1], 0, H + 40), b: L(lang, 0, H + 40), text: `${cm(lang - griff[1])} cm`, dy: 22, ab: 0.8 }],
     fahnen: griff.map((u, i) => ({ an: L(u, 0, H), text: `Person ${i + 1} fasst hier an`, dx: i ? 110 : -110, dy: -110, ab: 1.6 })),
     personen: [bei(1, 0), bei(2, 1)],

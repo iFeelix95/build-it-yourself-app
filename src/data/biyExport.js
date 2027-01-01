@@ -438,7 +438,7 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
       materials: letters,
       tools: toolList(tools),
       text: (meta.texte && meta.texte[s.id]) || fillText(tplText, { teile, raster: istWand ? rasterOf(exp, s.modul) : null, modul: s.modul, vars: istVorwand ? vorwandVars(exp, s.modul) : {} }) || (istModul ? `${s.titel}. ${(s.montage && s.montage.hinweis) || ''}`.trim() : istDach ? dachText(s, teile) : ''),
-      notes: [...montage, ...(tpl.notes || [])],
+      notes: [...montage, ...(tpl.notes || []).map((t) => (istWand && t.includes('{n:') ? fillText(t, { teile, raster: '', modul: s.modul }) : t))],
       missingTemplate: !templateFor(s.vorlage, exp.projekt?.regeln?.steps),
     }
   })

@@ -208,6 +208,12 @@ export const stepTemplatesV4 = {
     text: 'Ihr baut die Rückwand liegend auf dem fertigen Studioboden, direkt vor ihrem Platz. {n:Ständer} Ständer kommen zwischen Schwelle und Rähm, im Raster von {raster}. Danach müsst ihr den Rahmen nur noch hochkippen.',
     notes: ['Oben und unten an jedem Ständer 2 Schrauben, zusammen {n:AO} Stück.'],
   },
+  'studio.tuersturz': {
+    focus: 'Montage',
+    time: '60 min bei 2 Personen',
+    text: 'Die Vorderwand steht. Jetzt kommen die dicken Ständer und Stürze in die beiden Türöffnungen.',
+    notes: ['Ohne diese Teile darf noch kein Dach auf die Wand.'],
+  },
   'studio.aufrichten': {
     focus: 'Aufrichten',
     time: '45 min bei 2 Personen',

@@ -10,7 +10,7 @@ import { wandLokal } from './regieHilfe.js'
 import { alsStab, hatWandRegie } from './wandRegie.js'
 import { lochMasse, plattenVon, wandSeite } from './gkRegie.js'
 import { kerbenVon, leitungenVon } from './elektroRegie.js'
-import { studioAufrichten, studioRahmen } from './studioPlaene.js'
+import { studioTuersturz, studioAufrichten, studioRahmen } from './studioPlaene.js'
 
 const WOLLE = ['#ecdf8e', '#a8973c'], HFU = ['#a9764a', '#5b3a1f'], OSBF = ['#e3bf85', C.jetztRand], BAND = ['#4a86c5', '#1d3f63'], STAHL = ['#8d9ba7', '#36424d'], BETON = '#dcd8d2'
 const STAENDER = ['ES', 'AS', 'ST', 'KS'], HOLZ = [...STAENDER, 'BP', 'TP', 'TR', 'HD', 'SL', 'CT', 'CB', 'QR']
@@ -581,7 +581,7 @@ function leitungen(w, step, exp) {
 }
 
 const BLATT = {
-  'studio.rahmen': (...a) => studioRahmen(HILFE, ...a), 'studio.aufrichten': (...a) => studioAufrichten(HILFE, ...a),
+  'studio.rahmen': (...a) => studioRahmen(HILFE, ...a), 'studio.aufrichten': (...a) => studioAufrichten(HILFE, ...a), 'studio.tuersturz': (...a) => studioTuersturz(HILFE, ...a),
   'wand.leitungen': leitungen,
   'wand.gk_seite1': gipskarton, 'wand.schliessen': gipskarton, 'wand.daemmung_hohlraum': hohlraum, 'wand.vormontage': vormontage, 'wand.aufrichten': aufrichten, 'wand.befestigen': befestigen, 'wand.wetterschutz': holzfaser, 'wand.daemmung_klemmfilz': daemmung, 'wand.osb_innen': osbInnen }
 

@@ -30,6 +30,7 @@ export default function StepAnimation({ scene = 'wand', steps, source, label }) 
   const viewRef = useRef(null)
   const rootRef = useRef(null)
   const [full, setFull] = useState(false)
+  const unten = source?.exp?.projekt?.quelle === 'planung' // Gartenstudio: Text am Handy unter dem Bild statt darüber
   useEffect(() => {
     const on = () => setFull(document.fullscreenElement === rootRef.current)
     document.addEventListener('fullscreenchange', on)
@@ -101,7 +102,7 @@ export default function StepAnimation({ scene = 'wand', steps, source, label }) 
   if (error) return <div className="gd-no-media" role="status"><span>{error}</span></div>
 
   return (
-    <div className={`sa${full ? ' sa--full' : ''}`} ref={rootRef}>
+    <div className={`sa${full ? ' sa--full' : ''}${unten ? ' sa--unten' : ''}`} ref={rootRef}>
       <div className="sa-view" ref={viewRef} aria-label={label || '3D-Animation'}>
         {frame && frame.selected ? (
           <div className="sa-info">
@@ -205,6 +206,15 @@ export default function StepAnimation({ scene = 'wand', steps, source, label }) 
           </select>
         </div>
       </div>
+      {unten && frame && frame.phase && (
+        <div className="sa-caption sa-caption--unten" aria-live="polite">
+            <span className="sa-cap-k">
+              Teilschritt {cur + 1} von {phases.length} · {frame.phase.lage}
+            </span>
+            {frame.phase.titel && <span className="sa-cap-h">{frame.phase.titel}</span>}
+            <span className="sa-cap-t">{withChips(frame.phase.text)}</span>
+          </div>
+      )}
     </div>
   )
 }

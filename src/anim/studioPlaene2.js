@@ -9,12 +9,13 @@ import { C } from './roofPlan.js'
 import { ANSICHT, bild, koerper, liste, stapel, tabelle } from './bauBild.js'
 
 export const LATTE = ['#caa36a', C.jetztRand], STAHL = ['#8d9ba7', '#36424d'], OSB = ['#e3bf85', C.jetztRand], ERDE = ['#c9b08c', '#8d7350'], BETON = ['#c9ccce', '#6f767b'], WOLLE = ['#ecdf8e', '#a8973c'], HFU = ['#a9764a', '#5b3a1f'], HOLZ = ['#ecd0a0', C.jetztRand], BAHN = ['#4a86c5', '#1d3f63'], PIR = ['#f0e3b4', '#9c8a4a'], FOLIE = ['#4a4f54', '#15181a'], LAERCHE = ['#d39a62', '#7a4a1f'], GUMMI = ['#2f3437', '#000'], GLAS = ['#cfe3ee', '#5d8299'], WEISS = ['#ffffff', '#6d6d6d'], BELAG = ['#c9a27a', '#6b4a2b'], KIES = ['#d8d2c8', '#8b8072']
-const FARBE = { FUN: BETON, SCB: LATTE, AUL: GUMMI, RB: HOLZ, DB: HOLZ, BSH: STAHL, FWI: STAHL, NGI: STAHL, UDB: BAHN, DGF: WOLLE, DBL: OSB, PI: OSB, SP: HOLZ, FUH: ['#d9b36a', C.jetztRand], DSP: BAHN, DRH: HOLZ, PIR, AFL: LATTE, DFO: FOLIE, RBL: STAHL, RIN: STAHL, RHT: STAHL, FAR: STAHL, ZLA: STAHL, PA: HFU, FLA: LATTE, FLP: STAHL, FPR: LAERCHE, FEC: ['#c98850', '#7a4a1f'], FLI: ['#e0b07e', '#7a4a1f'], FBA: STAHL, FEN: WEISS, FFL: ['#e9ecee', '#6d6d6d'], FGL: GLAS, FMB: GUMMI, KLF: BAHN, BOB: BELAG, KIE: KIES, TRS: BETON }
+const FARBE = { FUN: BETON, SCB: LATTE, AUL: GUMMI, RB: HOLZ, DB: HOLZ, BSH: STAHL, FWI: STAHL, NGI: STAHL, UDB: BAHN, DGF: WOLLE, DBL: OSB, PI: OSB, SP: HOLZ, FUH: ['#d9b36a', C.jetztRand], DSP: BAHN, DRH: HOLZ, PIR, AFL: LATTE, DFO: FOLIE, RBL: STAHL, RIN: STAHL, RHT: STAHL, FAR: STAHL, ZLA: STAHL, PA: HFU, FLA: LATTE, FLP: STAHL, FPR: LAERCHE, FEC: ['#c98850', '#7a4a1f'], FLI: ['#e0b07e', '#7a4a1f'], FBA: STAHL, FEN: WEISS, FFL: ['#e9ecee', '#6d6d6d'], FGL: GLAS, FMB: GUMMI, KLF: BAHN, BOB: BELAG, KIE: KIES, TRS: BETON, FPS: STAHL, LRO: ['#e08a3c', '#7a4310'], WBA: ['#f2d23c', '#8a7410'], EKA: ['#8f999f', '#3f474c'], ESK: WEISS, EKN: WEISS, EUV: WEISS, EST: WEISS, ESL: WEISS, ELL: ['#f4f6f7', '#6d6d6d'], EHZ: WEISS }
 const WANDHOLZ = ['BP', 'TP', 'ES', 'AS', 'ST', 'KS', 'TR', 'HD', 'SL', 'CT', 'CB'], L = 5000, B = 3750, T = 160
 /** Was im Paket liegt, in einfachen Worten. Fehlt ein Buchstabe, steht der Name aus dem Export da. */
-const NAMEN = { SK: 'Holzpflock 4 × 4', SW: 'Bretterrahmen 30 × 30', SL: 'Betonfundament (Zement und Kies)', SB: 'Balken', ST: 'Elastomerstreifen', SN: 'Balkenschuh, Lappen innen', SM: 'Balkenschuh 60 × 130', SP: 'Winkel mit Schrauben', SO: 'Kammnagel 4 × 40', SQ: 'Nagergitter', BA: 'winddichte Bahn', SR: 'Dämmplatte, 20 cm dick', BC: 'OSB-Platte 22 mm, Nut und Feder', SS: 'Schraube 5 × 60', SA: 'Schwelle und Rähm', AQ: 'Ständer', B: 'dicker Ständer', SE: 'Sturz, Riegel, Füllholz', AO: 'Schraube 6 × 140', BI: 'Tellerkopfschraube 6 × 120', BK: 'Schraube 5 × 80', V: 'Schraube 8 × 160', DM: 'Montagelatte', DN: 'Anschlagbrett', DL: 'Richtstütze (Miete)', DU: 'Erdnagel, 80 cm', D: 'OSB-Platte 15 mm', AP: 'Rillennagel 2,8 × 60', SF: 'Schraube 8 × 220', SD: 'Sparren', SG: 'Dampfsperre, selbstklebend', SH: 'Randholz', SI: 'Dämmplatte PIR, 12 cm dick', SX: 'Dachrandblech', SY: 'Traufblech', SZ: 'Dachrinne', AZ: 'Dachlatte', TA: 'Rinnenhalter', SJ: 'Dachfolie, mit Überstand', TB: 'Fallrohr', DF: 'Zuglasche mit 16 Nägeln', G: 'Dämmplatte, 16 cm dick', K: 'Holzfaserplatte, 6 cm dick', CP: 'Fugendichtband', TF: 'Glastür', CS: 'Rahmenschraube 7,5 × 132', TG: 'Türflügel', TH: 'Glas im Türflügel', TC: 'Fenster', TD: 'Fensterflügel', TE: 'Glas im Flügel', DA: 'Schraube 6 × 140', CZ: 'Lüftungsprofil', SU: 'Lärchenbrett mit Nut und Feder', SV: 'Lärchenbrett, glatt', TI: 'Fensterbank, Schwellenblech', DQ: 'Luftdicht-Klebeband', TJ: 'Laminatdiele', TK: 'Kies auf Vlies', TL: 'Stufe aus 6 Gehwegplatten' }
+const NAMEN = { UB: 'Eingangstür mit Schloss', SK: 'Holzpflock 4 × 4', SW: 'Bretterrahmen 30 × 30', SL: 'Betonfundament (Zement und Kies)', SB: 'Balken', ST: 'Elastomerstreifen', SN: 'Balkenschuh, Lappen innen', SM: 'Balkenschuh 60 × 130', SP: 'Winkel mit Schrauben', SO: 'Kammnagel 4 × 40', SQ: 'Nagergitter', BA: 'winddichte Bahn', SR: 'Dämmplatte, 20 cm dick', BC: 'OSB-Platte 22 mm, Nut und Feder', SS: 'Schraube 5 × 60', SA: 'Schwelle und Rähm', AQ: 'Ständer', B: 'dicker Ständer', SE: 'Sturz, Riegel, Füllholz', AO: 'Schraube 6 × 140', BI: 'Tellerkopfschraube 6 × 120', BK: 'Schraube 5 × 80', V: 'Schraube 8 × 160', DM: 'Montagelatte', DN: 'Anschlagbrett', DL: 'Richtstütze (Miete)', DU: 'Erdnagel, 80 cm', D: 'OSB-Platte 15 mm', AP: 'Rillennagel 2,8 × 60', SF: 'Schraube 8 × 220', SD: 'Sparren', SG: 'Dampfsperre, selbstklebend', SH: 'Randholz', SI: 'Dämmplatte PIR, 12 cm dick', SX: 'Dachrandblech', SY: 'Traufblech', SZ: 'Dachrinne', AZ: 'Dachlatte', TA: 'Rinnenhalter', SJ: 'Dachfolie, mit Überstand', TB: 'Fallrohr', DF: 'Zuglasche mit 16 Nägeln', G: 'Dämmplatte, 16 cm dick', K: 'Holzfaserplatte, 6 cm dick', CP: 'Fugendichtband', TF: 'Glastür', CS: 'Rahmenschraube 7,5 × 132', TG: 'Türflügel', TH: 'Glas im Türflügel', TC: 'Fenster', TD: 'Fensterflügel', TE: 'Glas im Flügel', DA: 'Schraube 6 × 140', CZ: 'Lüftungsprofil', SU: 'Lärchenbrett mit Nut und Feder', SV: 'Lärchenbrett, glatt', TI: 'Fensterbank, Schwellenblech', DQ: 'Luftdicht-Klebeband', TJ: 'Laminatdiele', TK: 'Kies auf Vlies', TL: 'Stufe aus 6 Gehwegplatten', TM: 'Edelstahlschraube 4,5 × 50', TN: 'Edelstahlschraube 4,5 × 70', TO: 'Leerrohr DN 50', TP: 'Warnband', TQ: 'Erdkabel NYY-J 3 × 2,5', TR: 'Kabel NYM-J 3 × 2,5', FX: 'Kabel NYM-J 3 × 1,5', TT: 'Sockelkanal 2 × 5,5', TU: 'Kabelkanal 6 × 6', TV: 'Kabelkanal 1,5 × 3', TW: 'Kleinverteiler', TX: 'Steckdose, zweifach', TY: 'Lichtschalter', TZ: 'LED-Leuchte, 120 cm', UA: 'Wandheizgerät 1.500 W' }
 /** Statt Stückzahl: lose Ware in Liefermengen */
-const MENGE = { FUN: [['Zement, Sack 25 kg', '15'], ['Kies 0/16, lose', 'gut 2 t']], TRS: [['Gehwegplatte 50 × 50 × 5', '12']], KIE: [['Kies 16/32, lose', 'rund 1,5 t'], ['Gartenvlies, 50 cm breit', '20 m']] }
+const MENGE = { FUN: [['Zement, Sack 25 kg', '15'], ['Kies 0/16, lose', 'gut 2 t']], TRS: [['Gehwegplatte 50 × 50 × 5', '12']], KIE: [['Kies 16/32, lose', 'rund 1,5 t'], ['Gartenvlies, 50 cm breit', '20 m']], LRO: [['Leerrohr DN 50 mit Zugband', 'nach Strecke'], ['Sand, 20 cm hoch im Graben', 'nach Strecke']], WBA: [['Warnband', 'nach Strecke']] }
+const METER = { TT: '15 m', TU: '1,5 m', TV: '5 m', TR: '15 m', FX: '8 m', TQ: 'nach Graben' }
 const ROLLE = { TRS: 'Stufe', FLI: 'Laibungsbrett' }
 
 /** Umhüllung eines Bauteils in mm, aus den echten Körpern */
@@ -24,7 +25,7 @@ export const huelle = (b, exp) => {
   return { ...r, x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2, z: (r.z0 + r.z1) / 2 }
 }
 const stueck = (b) => (b.bauteilart === 'Verbindungsmittel' ? (b.teile && b.teile.zyl && b.teile.zyl.length) || b.menge || 1 : b.menge || 1)
-const FLACH = /^(NGI|UDB|DGF|DBL|PI|PIR|PA|DFO|DSP|BOB)$/, OHNE_MASS = /^(FUN|SCB|PFL|AUL|BSH|FWI|STW|ERN|ANB|RIN|RHT|FAR|RBL|ZLA|FEN|FFL|FGL|FMB|KIE|TRS|KLF)$/
+const FLACH = /^(NGI|UDB|DGF|DBL|PI|PIR|PA|DFO|DSP|BOB)$/, OHNE_MASS = /^(FUN|SCB|PFL|AUL|BSH|FWI|STW|ERN|ANB|RIN|RHT|FAR|RBL|ZLA|FEN|FFL|FGL|FMB|KIE|TRS|KLF|LRO|WBA|EUV|EST|ESL|ELL|EHZ)$/
 
 /** Paketliste des Schritts: links Hölzer und Platten mit Länge, rechts Schrauben, Nägel und Zubehör */
 export function paket(o, exp, step, y, nr, { alt = [], merk = null } = {}) {
@@ -33,7 +34,7 @@ export function paket(o, exp, step, y, nr, { alt = [], merk = null } = {}) {
   const dazu = (l, key, z) => { const g = l.find((q) => q.key === key); if (g) { g.n += z.n; g.l.push(...z.l) } else l.push({ key, ...z }) }
   for (const b of teile) {
     const name = (b.rolle === 'FLI' && b.buchstabe === 'SV' && 'Brett zwischen den Sparren') || (ROLLE[b.rolle] && b.buchstabe !== 'SU' && ROLLE[b.rolle]) || NAMEN[b.buchstabe] || b.rolle_name || b.name, quer = [b.b, b.h].map((v) => cm(v)).sort((p, q) => parseFloat(p.replace(',', '.')) - parseFloat(q.replace(',', '.')))
-    if (b.bauteilart === 'Verbindungsmittel' || (OHNE_MASS.test(b.rolle) && b.rolle !== 'KLF')) dazu(rechts, b.buchstabe, { chip: b.buchstabe, name, n: b.rolle === 'STW' ? 1 : stueck(b), l: [], alt: alt.includes(b.rolle), menge: MENGE[b.rolle] })
+    if (b.bauteilart === 'Verbindungsmittel' || METER[b.buchstabe] || (OHNE_MASS.test(b.rolle) && b.rolle !== 'KLF')) dazu(rechts, b.buchstabe, { chip: b.buchstabe, name, n: b.rolle === 'STW' ? 1 : stueck(b), l: [], alt: alt.includes(b.rolle), menge: MENGE[b.rolle] || (METER[b.buchstabe] && [[name, METER[b.buchstabe]]]) })
     else dazu(links, `${b.buchstabe}|${name}`, { chip: b.buchstabe, name, n: stueck(b), l: [b], quer })
   }
   const zeilen = links.flatMap((g) => {
@@ -145,6 +146,28 @@ const balken = blattAus(({ bild: b_, erde, im, bis, male, gel, liste: ls, paket:
 })
 
 /* ── GB.04 ── */
+const leerrohr = blattAus((S) => {
+  const lr = S.im('LRO')[0], wb = S.im('WBA')[0], zy = lr.b.teile.zyl, x = zy[0][0], yo = zy[zy.length - 1][4], zo = zy[zy.length - 1][5], tief = zy[0][2], g = S.gel
+  return [
+    ['Schnitt', (y, nr) => {
+      const k = S.bild({ nr, t: 'Schnitt durch den Graben', sub: 'Von der Seite, links ist draußen. Das Rohr läuft unter dem vorderen Randbalken hindurch.', y, ansicht: ANSICHT.quer, f: [-1100, g - 720, 620, 120], w: 1000, h: 700, x: 190, oben: 40 })
+      S.erde(k, -1100, 620, 720, 'y', x); poly(S.o, [[-1100, 100], [yo + 120, 100], [yo + 120, -130], [-1100, -130]].map(([a, t]) => k.p([x, a, tief + t])), '#eadfb8', '#a8973c', 1.2)
+      S.male(k, [...S.bis('RB'), ...S.bis('DB').filter((q) => q.x > x && q.x < x + 400)], { schnitt: x }); S.male(k, [lr], { vm: true }); S.male(k, [wb])
+      k.mass([x, -1000, tief], [x, -1000, g], `${cm(Math.round(g - tief))}  tief`, { ab: -30 }).mass([x, -520, wb.z1], [x, -520, g], cm(Math.round(g - wb.z0)), { ab: -30 }).mass([x, 0, zo], [x, yo, zo], cm2(yo), { ab: 30 }).mass([x, yo + 25, -22], [x, yo + 25, zo], cm(zo + 22), { ab: -60 })
+      k.hin([x, -300, wb.z1], 60, -70, 'Warnband', { chip: wb.b.buchstabe }).hin([x, -700, tief], -20, 90, 'Sand, je 10 cm unter und über dem Rohr').hin([x, yo + 20, -330], 110, 30, 'Leerrohr', { chip: lr.b.buchstabe }).hin([x, 30, -120], -130, -40, 'Randbalken')
+      return k.y1 + 70
+    }],
+    ['Lage', (y, nr) => {
+      const k = S.bild({ nr, t: 'Wo das Rohr hochkommt', sub: 'Von oben auf die Balken. Siebtes Feld von links, zwischen zwei Fundamenten.', y, ansicht: ANSICHT.oben, f: [-60, -700, L + 60, 1300], w: 940, h: 400, x: 150, oben: 30 })
+      S.male(k, [...S.bis('FUN'), ...S.bis('RB'), ...S.bis('DB')]); S.male(k, [lr], { vm: true }); k.mass([0, 0, 0], [x, 0, 0], cm2(x), { ab: -60, seite: -1 }).nr([x, yo, 0], 'R', { r: 15, fill: C.vm }).label([x, -600, 0], 'zum Haus', { dx: -70 })
+      S.liste(k, FERTIG, [['Rohr im weiten Bogen, nirgends geknickt'], ['Zugband schaut an beiden Enden heraus'], ['Ende verschlossen und festgebunden'], ['Foto mit Maßband gemacht'], ['Warnband 30 cm unter dem Gelände']], { haken: true })
+      return k.y1 + 90
+    }],
+    S.paket({ merk: ['Vorher mit der Elektrofachkraft klären', [['Kabel: meist NYY-J 3 × 2,5, bei langen', 'Wegen dicker'], ['Absicherung im Haus'], ['Welche Arbeiten ihr selbst macht'], ['Ob ein Netzwerkkabel mit soll']]] }),
+  ]
+})
+
+/* ── GB.05 ── */
 const bodenDaemmung = blattAus(({ bild: b_, erde, im, bis, male, gel, liste: ls, paket: pk }) => [
   ['Schnitt', (y, nr) => {
     const db = bis('DB').sort((a, b) => a.x - b.x), c = -1500, k = b_({ nr, t: 'Ein Feld im Schnitt', sub: 'Von vorn gesehen, zwischen Bodenbalken 2 und 3. Alles kommt von oben hinein.', y, ansicht: ANSICHT.sued, f: [db[1].x0 - 60, gel - 60, db[2].x1 + 60, 60], w: 1000, h: 560, x: 170, oben: 40 })
@@ -343,7 +366,7 @@ const oeffnungen = blattAus((S) => {
   return [
     ['Öffnungen', (y, nr) => {
       const k = S.bild({ nr, t: 'Glastür in der Vorderwand', sub: 'Von außen. Die Öffnung ist rundum 1,5 cm größer als der Rahmen.', y, ansicht: ANSICHT.sued, f: [t.x0 - 260, -60, t.x1 + 260, 2240], w: 560, h: 820, x: 190, oben: 20 })
-      S.male(k, S.wand('W2', ...WANDHOLZ)); alles(k, t); k.mass([t.x0 - 15, 0, 2040], [t.x1 + 15, 0, 2040], `${cm(Math.round(t.x1 - t.x0 + 30))}  Öffnung`, { ab: 40 }).mass([t.x0, 0, t.z0], [t.x1, 0, t.z0], `${cm(Math.round(t.x1 - t.x0))}  Rahmen`, { ab: -40, seite: -1 }).mass([t.x0, 0, t.z0], [t.x0, 0, t.z1], cm(Math.round(t.z1 - t.z0)), { ab: 90 })
+      S.male(k, S.wand('W2', ...WANDHOLZ)); alles(k, t); k.mass([t.x0 - 15, 0, t.z1 + 15], [t.x1 + 15, 0, t.z1 + 15], `${cm(Math.round(t.x1 - t.x0 + 30))}  Öffnung`, { ab: 40 }).mass([t.x0, 0, t.z0], [t.x1, 0, t.z0], `${cm(Math.round(t.x1 - t.x0))}  Rahmen`, { ab: -40, seite: -1 }).mass([t.x0, 0, t.z0], [t.x0, 0, t.z1], cm(Math.round(t.z1 - t.z0)), { ab: 90 })
       const g = S.bild({ nr: '', t: '', sub: '', y, ansicht: ANSICHT.ost, f: [f.y0 - 260, 800, f.y1 + 260, 2240], w: 480, h: 620, x: 960, oben: 20 }); S.male(g, S.wand('W4', ...WANDHOLZ)); alles(g, f)
       g.mass([0, f.y0, f.z1], [0, f.y1, f.z1], cm(Math.round(f.y1 - f.y0)), { ab: 60 }).mass([0, f.y0, 0 + f.z0], [0, f.y0, f.z1], cm(Math.round(f.z1 - f.z0)), { ab: 90 }).label([0, f.y, f.z0], `Fenster, Unterkante ${cm(Math.round(f.z0))} cm über dem Boden`, { dy: 90 })
       return k.y1 + 90
@@ -376,11 +399,11 @@ const bretter = blattAus((S) => [
   ...aussen(S, { t: 'Lärchenbretter', sub: 'Von außen. Unten anfangen, die Fugen laufen ums ganze Studio auf gleicher Höhe.', teile: S.im('FPR'), vor: () => [], nr: false, z0: -320, z1: 2800, mehr: (k, w) => { const r = [...new Set(w.l.map((q) => Math.round(q.z0 / 10)))].length, u = w.l.reduce((p, q) => (q.z0 < p.z0 ? q : p)); k.label([w.l[0].x, w.l[0].y, u.z0], `${r} Reihen, ${w.l.length} Bretter`, { dy: 28, fett: true }) } }),
   ['Schnitt', (y, nr) => {
     const c = 1000, hi = S.im('FPR').filter((q) => seiteVon(q) === 'hinten').sort((a, b) => a.z - b.z), k = S.bild({ nr, t: 'Die ersten zwei Bretter', sub: 'Schnitt durch die Rückwand, rechts ist draußen.', y, ansicht: ANSICHT.quer, f: [B - 120, -280, B + 220, 140], w: 760, h: 840, x: 190, oben: 30 }), a = hi[0], z2 = hi.find((q) => q.z0 > a.z0 + 50)
-    S.male(k, [...S.bis('RB'), ...S.bis('DBL').filter((q) => q.b.modul === 'GB'), ...S.wand('W1', 'BP')], { schnitt: c }); S.male(k, [...S.bis('PA'), ...S.bis('FLP').filter((q) => q.y > B)], { schnitt: c }); S.male(k, S.bis('FLA').filter((q) => q.y > B)); S.male(k, hi, { schnitt: c })
+    S.male(k, [...S.bis('RB'), ...S.bis('DBL').filter((q) => q.b.modul === 'GB'), ...S.wand('W1', 'BP')], { schnitt: c }); S.male(k, [...S.bis('PA'), ...S.bis('FLP').filter((q) => q.y > B)], { schnitt: c }); S.male(k, S.bis('FLA').filter((q) => q.y > B)); S.male(k, hi, { schnitt: c }); S.male(k, S.im('FPS').filter((q) => q.y > B && Math.abs(q.x - 2500) < 340).slice(0, 12), { vm: true })
     k.mass([c, a.y1, a.z0], [c, a.y1, z2.z0], cm2(Math.round(z2.z0 - a.z0)), { ab: -60 }).mass([c, a.y1, a.z0], [c, a.y1, -222], '2', { ab: -130 }).hin([c, a.y1, z2.z0 - 1], 130, 50, '2 mm Luft, Feder oben').hin([c, a.y1, z2.z0 + 30], 130, -40, ['Schraube 4,5 × 50 aus Edelstahl,', '3 cm über der Unterkante'])
     S.liste(k, FERTIG, [['Erstes Brett genau waagerecht'], ['Eine Schraube je Latte'], ['Stöße nur auf Latten, versetzt'], ['Oben 5 mm Luft'], ['Nur Schrauben aus Edelstahl']], { haken: true, ab: 400, dy: 300 })
     return k.y1 + 30
-  }], S.paket({ merk: ['Fehlt noch im Paket', [['Edelstahlschrauben 4,5 × 50, rund 1.500', 'Stück: noch nicht als Bauteil im Modell']] ] }),
+  }], S.paket(),
 ])
 const ecken = blattAus((S) => {
   const wandteile = [...S.wand('W2', 'ES', 'AS', 'KS', 'TR'), ...S.wand('W3', 'ES', 'ST'), ...S.bis('PI'), ...S.bis('PA'), ...S.bis('FLA'), ...S.bis('FPR')], t = S.bis('FEN').sort((a, b) => a.x - b.x)[0], hh = 1010
@@ -432,9 +455,32 @@ const belag = blattAus((S) => {
       const k = S.bild({ nr, t: 'Laminat von oben', sub: 'Unten ist die Türseite. Dort anfangen und nach hinten verlegen.', y, ansicht: ANSICHT.oben, f: [60, 60, L - 60, B - 60], w: 940, h: 700, x: 170, oben: 40 })
       S.male(k, bd); S.male(k, S.bis('PI'), { schnitt: 1250 }); const e = bd.slice(0, 5).filter((q) => Math.abs(q.y - bd[0].y) < 20); e.forEach((q, i) => k.nr([q.x, q.y, 0], i + 1, { r: 11 }))
       k.hin([(T + 15 + x0) / 2, 700, 0], -40, 60, '1 cm')
-      S.liste(k, FERTIG, [['Ringsum 1 cm Abstand'], ['Stöße mindestens 40 cm versetzt'], ['Nichts knarrt oder federt'], ['Leisten nur an der Wand fest']], { haken: true })
+      S.liste(k, FERTIG, [['Ringsum 1 cm Abstand'], ['Stöße mindestens 40 cm versetzt'], ['Nichts knarrt oder federt'], ['Noch keine Leiste angebracht']], { haken: true })
       return k.y1 + 50
     }], S.paket({ merk: ['Gut zu wissen', [[`${r.length - 1} Reihen, die Nummer steht auf der Diele`], ['Die letzte Reihe messt und sägt ihr', 'im Raum, dafür braucht ihr eine Säge'], ['Die Holzfaser-Unterlage kommt als', 'Platten mit und liegt lose darunter']] ] }),
+  ]
+})
+const strom = blattAus((S) => {
+  const sk = S.im('ESK'), kn = S.im('EKN'), uv = S.im('EUV')[0], ls = S.im('ESL')[0], sd = S.im('EST'), le = S.im('ELL').sort((a, b) => a.x - b.x), hz = S.im('EHZ')[0], x1 = L - T - 15
+  return [
+    ['Plan', (y, nr) => {
+      const k = S.bild({ nr, t: 'Wo alles hinkommt', sub: 'Von oben in den Raum gesehen, unten ist die Türseite. Gestrichelt = Leuchten unter den Sparren.', y, ansicht: ANSICHT.oben, f: [-60, -60, L + 60, B + 60], w: 940, h: 720, x: 150, oben: 20 })
+      S.male(k, S.bis('BP').filter((q) => /^W/.test(q.b.modul))); S.male(k, S.bis('PI'), { schnitt: 300 }); S.male(k, sk, { farbe: ['#4a86c5', '#1d3f63'] }); S.male(k, [...sd, hz, ls, uv])
+      le.forEach((q, i) => { k.schnur([q.x0, q.y, 0], [q.x1, q.y, 0], { w: 8, farbe: '#d9a21b' }); k.label([q.x, q.y, 0], `Leuchte ${i + 1}`, { dy: -18, g: 17 }) })
+      sd.forEach((q, i) => k.nr([q.x + (q.x < 400 ? 170 : q.x > L - 400 ? -170 : 0), q.y + (q.y > B - 400 ? -170 : 0), 0], i + 1, { r: 15 }))
+      k.label([uv.x + 60, 420, 0], 'Verteiler', { g: 17 }).label([ls.x - 170, 300, 0], 'Schalter', { g: 17 }).label([hz.x - 330, hz.y - 300, 0], 'Heizgerät', { g: 17 }).label([1875, 300, 0], 'Tür', { g: 16 }).label([3125, 300, 0], 'Tür', { g: 16 })
+      S.liste(k, 'Kabel', [['Blau: Sockelkanal rundum, darin ein', 'Kabel 3 × 2,5 für alle fünf Dosen'], ['Verteiler, Schalter, Leuchte 2, Leuchte 1:', 'ein Kabel 3 × 1,5'], ['Erdkabel vom Haus kommt von unten', 'in den Verteiler'], ['Überall 20 cm Überlänge lassen']])
+      return k.y1 + 20
+    }],
+    ['Türwand', (y, nr) => {
+      const k = S.bild({ nr, t: 'Rechts neben der Tür', sub: 'Von innen zur Türseite geschaut. Höhen ab fertigem Boden.', y, ansicht: ANSICHT.nord, f: [-x1 - 20, 0, -3560, 2640], w: 620, h: 900, x: 230, oben: 30 }), z0 = 15, xr = x1, a = (q) => [q.x, 200, 0]
+      S.male(k, S.bis('PI').filter((q) => q.y < 200)); S.male(k, [...sk, ...kn].filter((q) => q.y < 260)); S.male(k, [uv, ls])
+      k.mass([uv.x - 145, 200, z0], [uv.x - 145, 200, uv.z0], cm(Math.round(uv.z0)), { ab: 0 }).mass([ls.x, 200, z0], [ls.x, 200, ls.z0], cm(Math.round(ls.z0)), { ab: 0 }).mass([3640, 200, 2250], [ls.x, 200, 2250], cm(ls.x - 3640), { ab: 0 }).mass([ls.x, 200, 2250], [uv.x, 200, 2250], cm2(uv.x - ls.x), { ab: 0 })
+      k.hin([uv.x - 60, 260, uv.z1 - 40], -230, -60, 'Verteiler', { chip: uv.b.buchstabe }).hin([ls.x, 230, ls.z1 - 30], 130, 60, 'Schalter', { chip: ls.b.buchstabe })
+      const e = S.liste(k, 'Schritte in dieser Reihenfolge', [['Unterteile der Kanäle anschrauben'], ['Verteiler, Dosen, Schalter, Leuchten'], ['Kabel einlegen, nichts anklemmen'], ['Elektrofachkraft schließt an, prüft,', 'schreibt das Protokoll'], ['Erst dann die Deckel aufdrücken']], { ab: 200 })
+      liste(S.o, k.x1 + 200, e + 40, FERTIG, [['Keine Schraube länger als 20 mm'], ['Kanal nirgends am Boden befestigt'], ['Leerrohr oben abgedichtet'], ['Prüfprotokoll liegt bei den Unterlagen']], { haken: true })
+      return k.y1 + 40
+    }], S.paket({ merk: ['Was nicht im Paket liegt', [['Inhalt des Verteilers, Klemmen und', 'Anschluss: bringt die Elektrofachkraft'], ['Sockelkanal und Kabel kommen in ganzen', 'Längen, ihr sägt sie im Raum auf Maß'], ['Erdkabel: Länge nach eurem Graben']]] }),
   ]
 })
 const aussenanlage = blattAus((S) => {
@@ -457,7 +503,7 @@ const aussenanlage = blattAus((S) => {
 })
 
 export const BLATT_STUDIO2 = {
-  'GB.02': fundamente, 'GB.03': balken, 'GB.04': bodenDaemmung, 'GB.05': osbBoden, 'GI.01': plattenInnen,
+  'GB.02': fundamente, 'GB.03': balken, 'GB.04': leerrohr, 'GB.05': bodenDaemmung, 'GB.06': osbBoden, 'GI.01': plattenInnen,
   'GD.01': sparren, 'GD.02': dachplatten, 'GD.03': dachDaemmung, 'GD.04': dachfolie, 'GH.01': wandDaemmung, 'GH.02': holzfaser, 'GH.03': oeffnungen,
-  'GF.01': fassadenlatten, 'GF.02': bretter, 'GF.03': ecken, 'GA.01': abkleben, 'GA.02': belag, 'GA.03': aussenanlage,
+  'GF.01': fassadenlatten, 'GF.02': bretter, 'GF.03': ecken, 'GA.01': abkleben, 'GA.02': belag, 'GA.03': strom, 'GA.04': aussenanlage,
 }

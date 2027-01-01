@@ -58,11 +58,35 @@ export function studioRahmen({ neben, laufend, kette, fertig }, w, step, exp) {
       k.zeichne(b(holz))
       if (schraeg) k.mass(P(0, 0, 0), P(0, 0, hl), cm(Math.round(hl)), { ab: 40 }).mass(P(lang, 0, 0), P(lang, 0, hr), cm(Math.round(hr)), { ab: -36 }).mass(P(0, 0, H), P(lang, 0, H), cm(Math.round(lang)), { ab: -30, seite: -1 })
       else { k.schnur(P(0, 0, 0), P(lang, 0, H), { farbe: AKZENT, w: 3, strich: '' }).schnur(P(lang, 0, 0), P(0, 0, H), { farbe: AKZENT, w: 3, strich: '' }); for (const u of [0.25, 0.75]) k.label(P(lang * u, 0, H * 0.25), dia, { g: 22, fett: true, farbe: AKZENT }) }
-      liste(o, k.x1 + 110, k.y0 + 20, 'Fertig, wenn alles stimmt', [schraeg ? ['Alle vier Außenmaße stimmen,', 'höchstens 3 mm Unterschied'] : ['Beide Diagonalen gleich lang,', 'höchstens 3 mm Unterschied'], 'Jeder Ständer steht auf seinem Strich', ...(hd.length ? [[sl ? 'Fensteröffnung 103 × 103 cm' : 'Beide Öffnungen 103 × 204 cm,', ...(sl ? [] : ['oben, mittig und unten gemessen'])]] : []), 'Schwelle und Rähm an den Enden bündig', ['An jedem Ständer 2 Schrauben oben', 'und 2 unten'], ...(schraeg ? [] : [['Schräge Latte ist aufgenagelt']]), ['Kein Schraubenkopf steht unter', 'der Schwelle vor']], { haken: true })
+      liste(o, k.x1 + 110, k.y0 + 20, 'Fertig, wenn alles stimmt', [schraeg ? ['Alle vier Außenmaße stimmen,', 'höchstens 3 mm Unterschied'] : ['Beide Diagonalen gleich lang,', 'höchstens 3 mm Unterschied'], 'Jeder Ständer steht auf seinem Strich', ...(hd.length ? [[sl ? 'Fensteröffnung 103 × 103 cm' : 'Beide Öffnungen 103 × 202,5 cm,', ...(sl ? [] : ['oben, mittig und unten gemessen'])]] : []), 'Schwelle und Rähm an den Enden bündig', ['An jedem Ständer 2 Schrauben oben', 'und 2 unten'], ...(schraeg ? [] : [['Schräge Latte ist aufgenagelt']]), ['Kein Schraubenkopf steht unter', 'der Schwelle vor']], { haken: true })
       return k.y1 + 70
     }],
   ])
   return geplant(blattW)
+}
+
+/* ── 03 Türstürze (nur Vorderwand) ── */
+export function studioTuersturz({ neben, fertig }, w, step, exp) {
+  const { P, V, im, b, lang, tief, H } = w, o = [], tr = im('TR'), hd = im('HD'), ct = im('CT'), vm = [...im('SRI'), ...im('SO')], neu = b([...tr, ...hd, ...ct]), h = hd[0], t = tr.filter((q) => q.u1 > h.u0 && q.u0 < h.u1), da = w.rolle(...STAENDER, 'BP', 'TP').map((q) => q.b)
+  return geplant(fertig(step, o, [
+    ['Plan', (y, nr) => {
+      const k = bild(o, exp, { nr, t: 'Zwei Rahmen in der stehenden Wand', sub: 'Von innen gesehen. Hell = neu, der Rest steht schon.', y, ansicht: V.innen, f: [-60, -40, lang + 60, H + 40], w: 1060, h: 560, x: 170, oben: 30 })
+      k.zeichne(da, { vm: false }).zeichne(neu, { art: 'jetzt' }).zeichne(b(vm), { art: 'jetzt' })
+      hd.forEach((q) => { const s = tr.filter((x) => x.u1 > q.u0 && x.u0 < q.u1); k.mass(P(s[0].u1, tief, 400), P(s[1].u0, tief, 400), cm(s[1].u0 - s[0].u1), { ab: 0 }).mass(P((q.u0 + q.u1) / 2 + 200, tief, 0), P((q.u0 + q.u1) / 2 + 200, tief, q.z0), cm(q.z0), { ab: 0 }) })
+      k.hin(P(tr[3].u, tief, 1500), (lang - tr[3].u) * k.s + 90, 0, 'dicker Ständer', { chip: tr[0].b.buchstabe }).hin(P(hd[1].u1 - 30, tief, hd[1].z0 + 30), (lang - hd[1].u1) * k.s + 110, 10, 'Sturz', { chip: h.b.buchstabe }).hin(P(ct[1].u, tief, 2280), (lang - ct[1].u) * k.s + 90, -30, 'Füllständer', { chip: ct[0].b.buchstabe })
+      return k.y1 + 40
+    }],
+    ['Rahmen', (y, nr) => {
+      const k = bild(o, exp, { nr, t: 'Ein Rahmen und seine Schrauben', sub: 'Linke Tür, von innen gesehen', y, ansicht: V.innen, f: [h.u0 - 130, -20, h.u1 + 130, H + 20], w: 560, h: 940, x: 210, oben: 30 }), te = vm.filter((q) => /TK/.test(q.b.material) && q.u0 < t[0].u1 + 5 && q.u1 > h.u0 - 80).sort((p, q) => p.z0 - q.z0), zs = te.map((q) => (q.z0 + q.z1) / 2)
+      k.zeichne(da, { vm: false }).zeichne(neu, { art: 'jetzt' }).zeichne(b(vm), { art: 'jetzt' })
+      zs.forEach((z, i) => k.mass(P(t[0].u1, tief, i ? zs[i - 1] : 0), P(t[0].u1, tief, z), cm(Math.round(z - (i ? zs[i - 1] : 0))), { ab: -40 }))
+      k.mass(P(h.u0, tief, H), P(h.u1, tief, H), cm(h.u1 - h.u0), { ab: 26 })
+      const e = liste(o, k.x1 + 200, k.y0 + 40, 'Reihenfolge', [['Auf dem Boden: Sturz auf beide', 'dicken Ständer, je Ende 2 Schrauben 6 × 140'], ['Rahmen aufstellen, rund 28 kg,', 'und auf die Schwelle schieben'], ['Je Seite 4 Tellerkopfschrauben 6 × 120', 'aus der Öffnung heraus'], ['Füllständer: 2 Schrauben von unten', 'durch den Sturz, 2 von oben durchs Rähm']])
+      liste(o, k.x1 + 200, e + 40, 'Fertig, wenn alles stimmt', [['Öffnung 103 cm breit, unten, mittig, oben'], ['202,5 cm hoch ab Studioboden'], ['Alle Hölzer außen bündig'], ['Stützen und Latten sind noch dran']], { haken: true })
+      return k.y1 + 40
+    }],
+    ['Paket', (y, nr) => paket(o, exp, step, y, nr)],
+  ]))
 }
 
 /* ── 02 Aufrichten und festschrauben ── */
@@ -101,7 +125,7 @@ export function studioAufrichten({ neben, laufend, kette, fertig, flaeche, cm1 }
       k.pfeil(B(0.21), B(0.08)).nr(P(0, tief, 0), 'D', { r: 15, fill: C.vm }).label(T0(tief / 2, r / 2), 'Rahmen liegt').label(T1(tief / 2, r * 0.6), 'unterwegs', { dreh: -42 })
       k.mass(P(0, tief, gel), P(0, tief + r, gel), `${cm(r)}  so viel Platz braucht der Rahmen`, { ab: -30, seite: -1 }).hin(P(0, -12, 100), -30, -90, 'Anschlag')
       const kg = step.montage?.gewicht_kg || 0
-      liste(o, k.x1 + 60, k.y0 + 60, 'Sicher aufrichten', [`Rahmen wiegt rund ${Math.round(kg / 10) * 10} kg`, ['zu zweit am Anfang rund', `${Math.round(kg / 4)} kg je Person,`, `zu dritt rund ${Math.round(kg / 6)} kg`], ['Handschuhe an, aus den', 'Knien heben'], ['Stützen und Schrauber', 'vorher bereitlegen'], ['sonst niemand im', 'Kippbereich'], ['bei Wind nicht', 'aufrichten']])
+      liste(o, k.x1 + 60, k.y0 + 60, 'Sicher aufrichten', [`Rahmen wiegt rund ${Math.round(kg / 10) * 10} kg`, ['zu zweit am Anfang rund', `${Math.round(kg / 4)} kg je Person`], ['Handschuhe an, aus den', 'Knien heben'], ['Stützen und Schrauber', 'vorher bereitlegen'], ['sonst niemand im', 'Kippbereich'], ['bei Wind nicht', 'aufrichten']])
       return k.y1 + 70
     }],
     ['Stützen', (y, nr) => {

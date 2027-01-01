@@ -6715,3 +6715,56 @@ button.bs-zeile:hover { background: #F3E8D8; }
   .hr-grid--plan.hr-grid--sm .hr-card { height: 240px; }
   .topbar .text-btn--baustand { display: none; }
 }
+
+/* Gartenstudio am Handy: Maßblatt auf lesbare Größe stellen und mit dem Finger schieben */
+.sp-lupe { display: none; }
+.sp-gross, .sp-gross img { width: 100%; height: 100%; }
+.sp-gross img { object-fit: contain; }
+
+@media (max-width: 700px) {
+  .sp-lupe {
+    display: block;
+    flex: none;
+    min-height: 44px;
+    border: 0;
+    border-top: 1px solid rgba(44, 26, 14, 0.12);
+    background: #fbf7f1;
+    color: #7a4a10;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .sp-draw--gross { aspect-ratio: auto !important; }
+  .sp-gross { height: auto; max-height: 58vh; overflow: auto; }
+  .sp-gross img { display: block; width: 880px; max-width: none; height: auto; }
+}
+
+@media (max-width: 700px) {
+  .sp-draw--gross .sa-fs { display: none; }
+}
+
+/* Gartenstudio am Handy: Erklärtext unter der Bedienleiste, damit er keine Maße und Teile im Bild verdeckt */
+.sa-caption--unten { display: none; }
+
+@media (max-width: 700px) {
+  .gd-visual-content--anim:has(.sa--unten) { height: auto; min-height: 0; max-height: none; }
+  .sa--unten:not(.sa--full) .sa-view { flex: none; height: max(225px, calc(100svh - 615px)); }
+  .gd-visual:has(.sa--unten) .gd-phone-title span { display: none; }
+  .gd-visual:has(.sa--unten) .gd-phone-title { padding-bottom: 2px; }
+  .gd-visual:has(.sa--unten) .gd-visual-tabs { padding-top: 2px; padding-bottom: 2px; }
+  .sa--unten:not(.sa--full) .sa-view .sa-caption { display: none; }
+  .sa--unten:not(.sa--full) .sa-caption--unten {
+    display: flex;
+    position: static;
+    min-height: 128px;
+    padding: 2px 14px 14px;
+    background: #2c1a0e;
+  }
+  .sa--unten:not(.sa--full) .sa-cap-t { font-size: 14px; line-height: 1.38; }
+}
+
+@media (max-width: 700px) {
+  .sa--unten:not(.sa--full) .sa-fs { top: 8px; }
+  .sa--unten:not(.sa--full) .sa-q { top: 8px; right: 62px; }
+}
