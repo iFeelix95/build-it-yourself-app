@@ -450,7 +450,7 @@ export default function ScrollLanding() {
             <h2 id="sl-h-end" className="sl-display sl-h2" data-rev>
               <Words parts={['Fang mit der', { em: 'ersten' }, 'Wand an.']} />
             </h2>
-            <a className="sl-btn" href={asset('/app.html')} data-rev style={{ '--d': 2 }}>Anleitung W1 ansehen</a>
+            <a className="sl-btn" href={asset('/app.html#anleitung/ba02-w1')} data-rev style={{ '--d': 2 }}>Anleitung W1 ansehen</a>
           </div>
         </section>
       </main>

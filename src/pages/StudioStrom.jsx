@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { loadExport } from '../data/biyExport'
 import { huelle } from '../anim/studioPlaene2'
 import { preise } from '../data/preise'
+import Breadcrumb from '../components/ui/Breadcrumb'
 import '../studio.css'
 
 /** Elektroplan Gartenstudio (#studio-strom): Grundriss, Stromkreise, Aufgaben, Einkauf. Lage und Höhen kommen aus dem Export, Preise aus preise.js */
@@ -47,7 +48,7 @@ function Plan({ t, an }) {
   )
 }
 
-export default function StudioStrom({ onBack, onSchritt }) {
+export default function StudioStrom({ onProjekte, onBack, onSchritt }) {
   const [exp, setExp] = useState(null), [fehler, setFehler] = useState(false), [an, setAn] = useState('alle')
   useEffect(() => { loadExport('/data/gartenstudio/biy-export.json').then(setExp, () => setFehler(true)) }, [])
   const t = useMemo(() => {
@@ -60,9 +61,13 @@ export default function StudioStrom({ onBack, onSchritt }) {
   const ort = (q) => (q.x < 400 ? `linke Wand, ${cm(q.y - IN)} von der Türwand` : q.x > L - 400 ? `rechte Wand, ${cm(q.y - IN)} von der Türwand` : `Rückwand, ${cm(q.x - IN)} von links`)
   const posten = EINKAUF.map(([k, name, n, menge, fest]) => { const p = k && preise[k]; return { name, menge, url: p?.url, summe: n * (fest ?? p.preis) } }), summe = posten.reduce((a, p) => a + p.summe, 0)
   return (
-    <section className="sgu sst">
-      <button type="button" className="sst-zurueck" onClick={onBack}>Zurück zum Gartenstudio</button>
-      <header><h1>Elektroplan Gartenstudio</h1><p>Fünf Doppelsteckdosen, zwei Leuchten, eine Heizung. Alle Leitungen laufen sichtbar in Kanälen, damit die Wände luftdicht bleiben.</p></header>
+    <section className="page-shell mn-page mx-page">
+      <header className="mn-header">
+        <Breadcrumb items={[{ label: 'Projekte', onClick: onProjekte }, { label: 'Gartenstudio', onClick: onBack }, { label: 'Elektroplan' }]} />
+        <h1 className="mn-h1">Elektroplan</h1>
+        <p className="mn-subtitle">Fünf Doppelsteckdosen, zwei Leuchten, eine Heizung. Alle Leitungen laufen sichtbar in Kanälen, damit die Wände luftdicht bleiben.</p>
+      </header>
+      <div className="sgu sst">
       {fehler && <p role="alert">Der Plan konnte nicht geladen werden. Bitte die Seite neu laden.</p>}
       {t && <>
         <div className="sst-wahl" role="group" aria-label="Im Plan zeigen">
@@ -110,6 +115,7 @@ export default function StudioStrom({ onBack, onSchritt }) {
       <ul className="sst-liste"><li><b>Zweites Leerrohr für Internet.</b> Liegt der Graben offen, kostet es nur das Rohr. Strom und Netzwerk gehören in getrennte Rohre.</li><li><b>Licht und Steckdose außen.</b> Sind noch nicht geplant. Sagt es der Elektrofachkraft vor dem Bohren, denn jede Durchführung muss luftdicht verklebt werden.</li></ul>
       <button type="button" className="sgu-extra" onClick={() => { merkeSchritt(); onSchritt() }}><b>Zum Arbeitsschritt</b><small>Sockelkanal, Steckdosen und Licht, Handgriff für Handgriff</small></button>
       <p className="sgu-entwurf"><strong>Entwurf:</strong> Der Plan ersetzt keine Fachplanung. Was eingebaut wird, entscheidet die Elektrofachkraft. Preise brutto, zum Teil von ähnlichen Produkten.</p>
+      </div>
     </section>
   )
 }

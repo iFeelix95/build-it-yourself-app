@@ -3,6 +3,7 @@ import GuidePage from './pages/GuidePage'
 import ImportTestPage from './pages/ImportTestPage'
 import BaustandPage from './pages/BaustandPage'
 import MenuPage from './pages/MenuPage'
+import ProduktPage from './pages/ProduktPage'
 import StudioPage from './pages/StudioPage'
 import StudioStrom from './pages/StudioStrom'
 import { studioModule } from './data/studio'
@@ -19,15 +20,16 @@ function MarkenLogo() {
   )
 }
 
-/** Adresse: leer = Übersicht, #anleitung/ba02-w1 = Anleitung, #baustand = Stand aller Bauabschnitte, #studio = Gartenstudio (Entwurf, nicht verlinkt), #studio-strom = sein Elektroplan, #import-test = Prüfseite für Revit-Exporte (nicht verlinkt) */
+/** Adresse: leer = Produktauswahl, #haus = Übersicht Bungalow, #anleitung/ba02-w1 = Anleitung, #baustand = Stand aller Bauabschnitte, #studio = Übersicht Gartenstudio, #studio-strom = sein Elektroplan, #import-test = Prüfseite für Revit-Exporte (nicht verlinkt) */
 function leseRoute(hash = window.location.hash.slice(1)) {
   const h = decodeURIComponent(hash)
   if (h === 'import-test') return { screen: 'import-test', id: null }
   if (h === 'baustand') return { screen: 'baustand', id: null }
+  if (h === 'haus') return { screen: 'menu', id: null }
   if (h === 'studio') return { screen: 'studio', id: null }
   if (h === 'studio-strom') return { screen: 'studio-strom', id: null }
   const m = /^anleitung\/(.+)$/.exec(h)
-  return m ? { screen: 'guide', id: m[1] } : { screen: 'menu', id: null }
+  return m ? { screen: 'guide', id: m[1] } : { screen: 'projekte', id: null }
 }
 
 export default function App() {
@@ -77,8 +79,11 @@ export default function App() {
     if (studioModule.some((m) => m.id === modul?.id)) { geheZu('studio'); return }
     const treffer = modul && findModule(modules, modul.id)
     if (treffer) setMenuPfad(treffer.pfad)
-    geheZu('')
+    geheZu('haus')
   }
+  // Der Baustand gilt nur für den Bungalow
+  const imHaus = ['menu', 'baustand'].includes(route.screen) || (route.screen === 'guide' && !studioModule.some((m) => m.id === route.id))
+  const oeffneHaus = (pfad = { gruppe: null, modul: null }) => { setMenuPfad(pfad); geheZu('haus') }
   const sucht = route.screen === 'guide' && !modul && loading
 
   return (
@@ -91,8 +96,8 @@ export default function App() {
             <span>Build it yourself</span>
           </a>
           <div className="nav-actions">
-            <button className="text-btn" onClick={() => { setMenuPfad({ gruppe: null, modul: null }); geheZu('') }}>Übersicht</button>
-            <button className="text-btn text-btn--baustand" onClick={() => geheZu('baustand')}>Baustand</button>
+            <button className="text-btn" onClick={() => geheZu('')} aria-current={route.screen === 'projekte' ? 'page' : undefined}>Projekte</button>
+            {imHaus && <button className="text-btn text-btn--baustand" onClick={() => geheZu('baustand')}>Baustand</button>}
             <button className="text-btn" onClick={() => geheZu(`anleitung/${gewaehlt.id}`)} disabled={!gewaehlt}>Anleitung</button>
           </div>
         </nav>
@@ -108,10 +113,11 @@ export default function App() {
       {!modul && <main>
       {sucht && <section className="page-shell"><div className="gd-no-media" role="status"><span>Anleitung wird geladen …</span></div></section>}
       {route.screen === 'import-test' && <ImportTestPage onOpenModule={openModule} />}
-      {route.screen === 'studio' && <StudioPage onOpenModule={openModule} onStrom={() => geheZu('studio-strom')} />}
-      {route.screen === 'studio-strom' && <StudioStrom onBack={() => geheZu('studio')} onSchritt={() => openModule(studioModule.find((m) => m.id === 'gs-ga'))} />}
-      {route.screen === 'baustand' && <BaustandPage onOpenPfad={(m) => { setMenuPfad({ gruppe: m.phase, modul: (m.wandAuswahl || []).length > 1 ? m.id : null }); geheZu('') }} />}
-      {!['import-test', 'baustand', 'studio', 'studio-strom'].includes(route.screen) && !modul && !sucht && <MenuPage onOpenModule={openModule} pfad={menuPfad} setPfad={setMenuPfad} onBaustand={() => geheZu('baustand')} />}
+      {route.screen === 'studio' && <StudioPage onProjekte={() => geheZu('')} onOpenModule={openModule} onStrom={() => geheZu('studio-strom')} />}
+      {route.screen === 'studio-strom' && <StudioStrom onProjekte={() => geheZu('')} onBack={() => geheZu('studio')} onSchritt={() => openModule(studioModule.find((m) => m.id === 'gs-ga'))} />}
+      {route.screen === 'baustand' && <BaustandPage onOpenPfad={(m) => oeffneHaus({ gruppe: m.phase, modul: (m.wandAuswahl || []).length > 1 ? m.id : null })} />}
+      {(route.screen === 'projekte' || (route.screen === 'guide' && !modul && !sucht)) && <ProduktPage onOpen={(ziel) => (ziel === 'haus' ? oeffneHaus() : geheZu(ziel))} onOpenModule={openModule} />}
+      {route.screen === 'menu' && <MenuPage onProjekte={() => geheZu('')} onOpenModule={openModule} pfad={menuPfad} setPfad={setMenuPfad} onBaustand={() => geheZu('baustand')} />}
       </main>}
       {modul && <GuidePage key={modul.id} module={modul} onBack={zurUebersicht} />}
     </div>

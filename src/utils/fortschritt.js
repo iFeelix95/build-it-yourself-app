@@ -8,13 +8,13 @@
 import { useSyncExternalStore } from 'react'
 
 const KEY = 'biy-fortschritt-v1'
-const LEER = { erledigt: {}, stand: {}, zuletzt: null }
+const LEER = { erledigt: {}, stand: {}, zuletzt: null, projekt: null }
 const hoerer = new Set()
 let daten = lesen()
 
 function pruefen(d) {
   const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {})
-  return { erledigt: obj(d?.erledigt), stand: obj(d?.stand), zuletzt: typeof d?.zuletzt === 'string' ? d.zuletzt : null }
+  return { erledigt: obj(d?.erledigt), stand: obj(d?.stand), zuletzt: typeof d?.zuletzt === 'string' ? d.zuletzt : null, projekt: typeof d?.projekt === 'string' ? d.projekt : null }
 }
 
 function lesen() {
@@ -50,9 +50,9 @@ export function setzeErledigt(key, fertig) {
   schreiben({ ...daten, erledigt })
 }
 
-/** Letzte Stelle im Modul merken: { schritt, bereich, titel, alle }. „Weitermachen“ in der Übersicht gilt nur fürs Haus: andere Projekte (fremd) ändern es nicht */
+/** Letzte Stelle im Modul merken: { schritt, bereich, titel, alle }. zuletzt gilt nur fürs Haus (Übersicht Bungalow), andere Projekte (fremd) ändern es nicht. projekt merkt das letzte Modul über alle Projekte (Produktauswahl) */
 export function merkeStand(modulId, stand, fremd = false) {
-  schreiben({ ...daten, stand: { ...daten.stand, [modulId]: stand }, zuletzt: fremd ? daten.zuletzt : modulId })
+  schreiben({ ...daten, stand: { ...daten.stand, [modulId]: stand }, zuletzt: fremd ? daten.zuletzt : modulId, projekt: modulId })
 }
 
 export const standVon = (modulId) => daten.stand[modulId] || null
