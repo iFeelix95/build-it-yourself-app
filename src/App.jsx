@@ -6,14 +6,12 @@ import MenuPage from './pages/MenuPage'
 import { findModule, useModules } from './data/useModules'
 import { aktualisieren, useOffline } from './utils/offline'
 import { asset } from './utils/asset'
+import BiyZeichen from './components/BiyZeichen'
 
-function HouseLogo() {
+function MarkenLogo() {
   return (
     <div className="logo-wrap" aria-hidden="true">
-      <svg viewBox="0 0 64 64" className="house-logo">
-        <path d="M10 30 32 12l22 18v22a2 2 0 0 1-2 2H38V40H26v14H12a2 2 0 0 1-2-2Z" />
-        <path d="M24 54V38h16v16" className="house-detail" />
-      </svg>
+      <BiyZeichen className="brand-zeichen" />
     </div>
   )
 }
@@ -82,7 +80,7 @@ export default function App() {
       <div className="topbar-positioner">
         <nav className="topbar" aria-label="Hauptnavigation">
           <a className="brand-button" href={asset('/')} aria-label="Zur Startseite">
-            <HouseLogo />
+            <MarkenLogo />
             <span>Build it yourself</span>
           </a>
           <div className="nav-actions">
