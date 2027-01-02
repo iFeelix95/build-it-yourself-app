@@ -49,6 +49,9 @@ export const WERKZEUGE = {
 /** Grundausstattung je Vorlage (steps.json v1 und v3) */
 const NACH_VORLAGE = {
   'wand.vormontage':        ['massband', 'winkel', 'zwingen'],
+  'studio.rahmen':          ['massband', 'winkel', 'zwingen'],
+  'studio.aufrichten':      ['wasserwaage', 'hammer', 'stuetzen', 'akkuschrauber', 'psa'],
+  'studio.tuersturz':       ['hammer', 'wasserwaage', 'massband', 'leiter', 'psa'],
   'wand.aussteifung':       ['kreidschnur', 'massband', 'handkreissaege'],
   'wand.beplankung_aussen':        ['kreidschnur', 'massband', 'handkreissaege'],
   'wand.aufrichten':        ['wasserwaage', 'hammer', 'keile', 'stuetzen', 'psa'],

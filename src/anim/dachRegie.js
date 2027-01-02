@@ -16,6 +16,7 @@
 import { cm } from './stepPlan.js'
 import { belag, box, cm2, geruestSeite } from './regieHilfe.js'
 import { DREHBUCH2 } from './dachRegie2.js'
+import { DREHBUCH_STUDIO } from './studioRegie.js'
 import { DREHBUCH_BODEN } from './bodenRegie.js'
 import { DREHBUCH_HUELLE } from './huelleRegie.js'
 
@@ -297,7 +298,7 @@ function deckenplatten(step, teile, h, alle) {
   ] }
 }
 
-const DREHBUCH = { 'DE.01': geruest, 'DE.03': deckenbalken, 'DE.04': deckenplatten, ...DREHBUCH2, ...DREHBUCH_BODEN, ...DREHBUCH_HUELLE }
+const DREHBUCH = { 'DE.01': geruest, 'DE.03': deckenbalken, 'DE.04': deckenplatten, ...DREHBUCH2, ...DREHBUCH_BODEN, ...DREHBUCH_HUELLE, ...DREHBUCH_STUDIO }
 
 /** @returns {{kapitel: object[]}|null} */
 export function regie(step, teile, haus, alle = teile, exp = null) {

@@ -10,6 +10,7 @@ import { wandLokal } from './regieHilfe.js'
 import { alsStab, hatWandRegie } from './wandRegie.js'
 import { lochMasse, plattenVon, wandSeite } from './gkRegie.js'
 import { kerbenVon, leitungenVon } from './elektroRegie.js'
+import { studioTuersturz, studioAufrichten, studioRahmen } from './studioPlaene.js'
 
 const WOLLE = ['#ecdf8e', '#a8973c'], HFU = ['#a9764a', '#5b3a1f'], OSBF = ['#e3bf85', C.jetztRand], BAND = ['#4a86c5', '#1d3f63'], STAHL = ['#8d9ba7', '#36424d'], BETON = '#dcd8d2'
 const STAENDER = ['ES', 'AS', 'ST', 'KS'], HOLZ = [...STAENDER, 'BP', 'TP', 'TR', 'HD', 'SL', 'CT', 'CB', 'QR']
@@ -50,6 +51,9 @@ const seiten = (w) => (w.aw ? { a: 'außen', i: 'innen', von: 'von innen', A: 'A
 const cm1 = (v) => cm2(Math.round(v))
 /** Fläche in Wandkoordinaten (Beton, Nachbarwand) */
 const flaeche = (o, k, pts, fill, rand = 'none', w = 1, mehr = '') => poly(o, pts.map((p) => k.p(p)), fill, rand, w, mehr)
+
+/** Was auch andere Blätter brauchen (studioPlaene.js) */
+const HILFE = { neben, laufend, kette, fertig, flaeche, cm1 }
 
 /* ── 01 Rahmen liegend ── */
 function vormontage(w, step, exp) {
@@ -577,11 +581,14 @@ function leitungen(w, step, exp) {
 }
 
 const BLATT = {
+  'studio.rahmen': (...a) => studioRahmen(HILFE, ...a), 'studio.aufrichten': (...a) => studioAufrichten(HILFE, ...a), 'studio.tuersturz': (...a) => studioTuersturz(HILFE, ...a),
   'wand.leitungen': leitungen,
   'wand.gk_seite1': gipskarton, 'wand.schliessen': gipskarton, 'wand.daemmung_hohlraum': hohlraum, 'wand.vormontage': vormontage, 'wand.aufrichten': aufrichten, 'wand.befestigen': befestigen, 'wand.wetterschutz': holzfaser, 'wand.daemmung_klemmfilz': daemmung, 'wand.osb_innen': osbInnen }
 
 /** Zeichenblatt eines Wandschritts oder null (dann zeichnet planSvg) */
 export function wandBlatt({ id }, exp, modul) {
   const step = exp.schritte.find((s) => s.id === id)
-  return hatWandRegie(exp, step) && BLATT[step.vorlage] ? BLATT[step.vorlage](lage(step, exp, modul), step, exp) : null
+  if (!hatWandRegie(exp, step) || !BLATT[step.vorlage]) return null
+  const blatt = BLATT[step.vorlage](lage(step, exp, modul), step, exp)
+  return exp.projekt?.quelle === 'planung' ? { ...blatt, svg: blatt.svg.replace('aus dem Revit-Modell', 'aus der Planung, noch nicht aus Revit') } : blatt
 }

@@ -6706,3 +6706,29 @@ button.bs-zeile:hover { background: #F3E8D8; }
   .hr-grid--plan.hr-grid--sm .hr-card { height: 240px; }
   .topbar .text-btn--baustand { display: none; }
 }
+
+/* Produktauswahl (Startseite der App) und Kopf der Studio-Übersicht */
+.hr-grid--zwei { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pp-fuss { margin: 28px 0 0; max-width: 68ch; font-size: 15px; line-height: 1.5; color: #6B4E35; }
+.pp-fakten { display: grid; gap: 8px; margin: 0; font-size: 15px; line-height: 1.45; color: #2C1A0E; }
+.pp-fakten div { display: grid; grid-template-columns: 84px 1fr; gap: 12px; }
+.pp-fakten dt { color: #6B4E35; }
+.pp-fakten dd { margin: 0; font-weight: 600; }
+@media (max-width: 560px) {
+  /* Bild oben, Text darunter: der Text verdeckt das Gebäude nicht */
+  .hr-grid--zwei { grid-template-columns: 1fr; }
+  .hr-grid--zwei .hr-card { height: 372px; }
+  .hr-grid--zwei .hr-image { bottom: 150px; }
+  .hr-grid--zwei .hr-shade { background: linear-gradient(to top, #2C1A0E 150px, rgba(44, 26, 14, 0) 215px); }
+  .hr-grid--zwei .hr-content { padding: 20px 22px 18px; }
+  /* zehn Karten untereinander: flach, Text links, Bild rechts, ohne Beschreibung, sonst wird die Seite zu lang */
+  .hr-grid--flach { gap: 12px; }
+  .hr-grid--flach .hr-card { height: 164px; }
+  .hr-grid--flach .hr-image { left: 46%; }
+  .hr-grid--flach .hr-shade { background: linear-gradient(to right, #2C1A0E 46%, rgba(44, 26, 14, 0) 72%); }
+  .hr-grid--flach .hr-kicker { top: 14px; left: 16px; }
+  .hr-grid--flach .hr-content { right: 46%; padding: 0 0 14px 18px; }
+  .hr-grid--flach .hr-hinweis { display: none; }
+  .hr-grid--flach .hr-foot { margin: 0; padding: 4px 0 0; border: 0; }
+  .hr-grid--flach .hr-go { margin: 0; }
+}

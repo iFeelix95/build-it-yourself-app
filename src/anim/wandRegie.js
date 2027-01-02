@@ -8,6 +8,8 @@ import { cm } from './stepPlan.js'
 import { cm2, raender, wandLokal } from './regieHilfe.js'
 import { GK_SCHRITT, gipskartonSeite, hohlraum } from './gkRegie.js'
 import { leitungen } from './elektroRegie.js'
+import { studioAufrichten, studioRahmen } from './studioRegie.js'
+import { tuerstuerze } from './studioRegie3.js'
 
 /** Wände mit Drehbuch: alle (Abnahme 23.12.2026). Voraussetzung ist ein Export mit Unterleghölzern (ULH), siehe hatWandRegie */
 export const WAND_REGIE = /^W\d+$/
@@ -22,7 +24,7 @@ export function alsStab(b) {
 /** Gipskarton-Schritte nur dort, wo die Platten schon als Bauteile im Modell stehen */
 const geplant = (exp, s) => !!BUCH[s.vorlage] && (!GK_SCHRITT.test(s.vorlage) || exp.bauteile.some((b) => b.modul === s.modul && b.rolle === 'GKP')) && (s.vorlage !== 'wand.leitungen' || exp.bauteile.some((b) => b.schritt === s.id && b.rolle === 'ELK'))
 export const wandSchritte = (exp, modul) => exp.schritte.filter((s) => s.modul === modul && geplant(exp, s)).sort((a, b) => (a.lfd ?? 0) - (b.lfd ?? 0))
-export const hatWandRegie = (exp, s) => WAND_REGIE.test(s.modul) && geplant(exp, s) && exp.bauteile.some((b) => b.modul === s.modul && b.rolle === 'ULH')
+export const hatWandRegie = (exp, s) => WAND_REGIE.test(s.modul) && geplant(exp, s) && (/^studio\./.test(s.vorlage) || exp.bauteile.some((b) => b.modul === s.modul && b.rolle === 'ULH'))
 
 export function wandRegie(step, exp, modul, stab = alsStab) {
   const f = BUCH[step.vorlage], w0 = f && wandLokal(exp, modul)
@@ -56,11 +58,11 @@ function ueberStutzen(buch, exp) {
 /** Stehende Wände, die zwischen Kamera und Geschehen liegen, im jeweiligen Kapitel ausblenden (Innenräume sind sonst zugestellt) */
 function ohneSichtsperre(buch, w, step, exp) {
   const waende = exp.module.filter((m) => /^W\d/.test(m.id)).map((m) => m.id)
-  const stehen = waende.filter((id) => id !== w.modul && exp.schritte.some((s) => s.modul === id && s.vorlage === 'wand.aufrichten' && s.lfd < step.lfd)).map((id) => {
+  const stehen = waende.filter((id) => id !== w.modul && exp.schritte.some((s) => s.modul === id && /^(wand|studio)\.aufrichten$/.test(s.vorlage) && s.lfd < step.lfd)).map((id) => {
     const o = exp.bauteile.filter((b) => b.modul === id && b.lage && /^(BP|TP)$/.test(b.rolle)).map(w.ort)
     return { id, a: [Math.min(...o.map((q) => q.u0)), Math.min(...o.map((q) => q.s0))], b: [Math.max(...o.map((q) => q.u1)), Math.max(...o.map((q) => q.s1))] }
   })
-  const liegt = step.vorlage === 'wand.vormontage' || step.vorlage === 'wand.aufrichten'
+  const liegt = /^(wand\.vormontage|wand\.aufrichten|studio\..*)$/.test(step.vorlage)
   const sperrt = (q, von, zu) => { // Strahl trifft den Quader der Wand, bevor er am Ziel ist
     let t0 = 0, t1 = 1
     for (let i = 0; i < 3; i++) {
@@ -77,6 +79,7 @@ function ohneSichtsperre(buch, w, step, exp) {
   }
   let gesagt = false
   for (const k of buch.kapitel) {
+    if (k.alleWaende) continue
     const von = w.Q(k.kamera.pos), ziel = w.Q(k.kamera.ziel), weit = Math.hypot(...von.map((v, i) => v - ziel[i])) > 3000
     const punkte = [k.kamera.ziel, ...(k.fahnen || []).map((q) => q.an), ...(k.masse || []).flatMap((q) => [q.a, q.b]), ...(k.personen || []).map((p) => [p.pos[0], p.pos[1], p.pos[2] + 1000])].map(w.Q)
     if (weit) for (const u of [0, w.lang / 2, w.lang]) punkte.push(...(liegt ? [[u, w.tief, 100], [u, w.tief + 1300, 100], [u, w.tief + 2600, 100]] : [[u, w.tief, 100], [u, w.tief, 1300], [u, w.tief, 2600]]))
@@ -611,5 +614,6 @@ function osbInnen(w, im) {
 const BUCH = {
   'wand.vormontage': vormontage, 'wand.aufrichten': aufrichten, 'wand.befestigen': befestigen, 'wand.wetterschutz': holzfaser,
   'wand.daemmung_klemmfilz': daemmung, 'wand.osb_innen': osbInnen,
+  'studio.rahmen': studioRahmen, 'studio.aufrichten': studioAufrichten, 'studio.tuersturz': tuerstuerze,
   'wand.gk_seite1': gipskartonSeite, 'wand.daemmung_hohlraum': hohlraum, 'wand.schliessen': gipskartonSeite, 'wand.leitungen': leitungen,
 }

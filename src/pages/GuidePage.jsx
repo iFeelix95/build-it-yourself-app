@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import StepAnimation from '../components/StepAnimation'
 import StepPlan from '../components/StepPlan'
+import StudioGuide from './StudioGuide'
 import { useGuideModule } from '../data/biyExport'
 import { partThumb } from '../anim/partThumb'
 import { useDialog } from '../utils/useDialog'
@@ -551,7 +552,14 @@ export default function GuidePage({ module: meta, onBack, onScroll }) {
       </section>
     )
   }
+  // Gartenstudio: eigene Schrittseite im neuen Aufbau, das Haus bleibt bei GuideView
+  if (module.projekt?.quelle === 'planung') return <StudioView module={module} onBack={onBack} />
   return <GuideView module={module} onBack={onBack} onScroll={onScroll} />
+}
+
+function StudioView({ module, onBack }) {
+  const mitBildern = useMemo(() => ({ ...module, materials: module.materials.map((m) => (m.sample ? { ...m, icon: partThumb(m.sample) || m.icon } : m)) }), [module])
+  return <StudioGuide module={mitBildern} onBack={onBack} />
 }
 
 function GuideView({ module: rawModule, onBack, onScroll }) {
@@ -599,12 +607,13 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
   const totalSteps = actualSteps.length
   // Kopfzeile kurz halten, damit die Wand auch auf dem Handy lesbar bleibt: „W1“ + „Rohbau: alle Wände …“
   const kopf = useMemo(() => {
+    if (module.kurz) return { kurz: module.kurz, titel: module.title }
     const [, nr, rest] = /^Bauabschnitt (\d+) – (.*)$/.exec(module.title) || []
     if (!nr) return { kurz: module.id.toUpperCase(), titel: module.title }
     const [titel, teil] = rest.split(' · ')
     if (!teil) return { kurz: `Abschnitt ${nr}`, titel }
     return /^W\d+$/.test(teil) ? { kurz: teil, titel } : { kurz: `Abschnitt ${nr}`, titel: teil }
-  }, [module.id, module.title])
+  }, [module.id, module.title, module.kurz])
   const isLastStep = currentStepIndex === totalSteps - 1
 
   const totalCost = useMemo(() => {
@@ -673,7 +682,7 @@ function GuideView({ module: rawModule, onBack, onScroll }) {
       titel: actualSteps[currentStepIndex].title,
       no: actualSteps[currentStepIndex].no,
       modulTitel: module.title,
-    })
+    }, !!module.vorsatz)
   }, [module, view, currentStepIndex, actualSteps, schrittKeys])
 
   const istErledigt = completedSteps.has(currentStepIndex)

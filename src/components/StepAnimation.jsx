@@ -79,7 +79,7 @@ export default function StepAnimation({ scene = 'wand', steps, source, label }) 
     setTouched(false)
     setStarted(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, stepsKey])
+  }, [ready, stepsKey, qRev]) // qRev: neue Szene nach dem Qualitätswechsel, sonst stünde sie auf Schritt 1
   const toggleQuality = () => {
     const q = ctrlRef.current && ctrlRef.current.quality
     if (!q) return
@@ -87,7 +87,7 @@ export default function StepAnimation({ scene = 'wand', steps, source, label }) 
   }
   const start = () => { if (ctrlRef.current) { ctrlRef.current.play(); setStarted(true) } }
 
-  useEffect(() => { if (ctrlRef.current) ctrlRef.current.setSpeed(speed) }, [speed])
+  useEffect(() => { if (ctrlRef.current) ctrlRef.current.setSpeed(speed) }, [speed, qRev])
 
   const ctrl = ctrlRef.current
   const [r0, r1] = range

@@ -6,6 +6,7 @@
  * Aus der App kommen nur: Katalog je Buchstabe (Bild, Preis) und Schrittvorlagen (Texte, Hinweise).
  */
 import { BLATT_HUELLE } from '../anim/huellePlaene.js'
+import { BLATT_STUDIO } from '../anim/studioPlaene.js'
 import { normExport } from './exportNorm.js'
 import { grundFuer, raeumeAblaufAuf, schrittStaende } from './baustand.js'
 import { toolsForStep, toolsFromText, toolList } from './tools'
@@ -264,7 +265,7 @@ function daemmFlaeche(exp, p) {
 }
 
 /** Material-Eintrag der Liste (Katalog je Buchstabe + Mengen) */
-function materialEntry(exp, p) {
+function materialEntry(exp, p, eigen = {}) {
   const kat = catalog[p.buchstabe] || {}
   // Marktpreis (preise.js) vor Platzhalter (catalog.js)
   const markt = preise[p.material] || null
@@ -280,7 +281,7 @@ function materialEntry(exp, p) {
   const ohneBetrag = { enthalten: 'enthalten', vorhanden: 'kein Kauf', offen: 'offen' }[preisStufe] || (preis == null ? 'auf Anfrage' : null)
   return {
     key: p.buchstabe,
-    name: kat.name || p.name || p.bauteilart || 'Bauteil',
+    name: eigen[p.buchstabe]?.name || kat.name || p.name || p.bauteilart || 'Bauteil',
     dimension: formatMaterial(p.material),
     detail: zuschnittText(p) || formatMaterial(p.material),
     material: p.material,
@@ -292,7 +293,7 @@ function materialEntry(exp, p) {
     total: ohneBetrag ? '–' : (ungefaehr && total != null ? '≈ ' : '') + formatEuro(total),
     // Herkunft des Preises, Stufen siehe data/preise.js, dazu 'platzhalter' (catalog.js) und 'offen'
     preisStufe,
-    angebot: markt,
+    angebot: markt && eigen[p.buchstabe]?.hinweis ? { ...markt, hinweis: eigen[p.buchstabe].hinweis } : markt,
     totalValue: total || 0,
     unmapped: !catalog[p.buchstabe],
     // Beispielbauteil für das gerenderte Materialbild (Maße aus Revit)
@@ -428,7 +429,7 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
         : istDach || istModul ? { scene: 'dach', steps: [s.id], source: sourceOf(istModul ? s.modul : 'DACH') } : undefined,
       // Maßzeichnung (Reiter „Maße“, src/components/StepPlan.jsx) aus derselben Wand-Geometrie
       plan: ohneBild ? undefined : (istWand && MASSE_WAENDE.test(s.modul)) || istVorwand ? { source: sourceOf(s.modul), typ: istVorwand ? 'vorwand' : 'wand' }
-        : istDach ? { source: sourceOf('DACH'), typ: boIds.has(s.id) || s.modul === 'WR' ? 'anriss' : huelleIds.has(s.id) && !BLATT_HUELLE[s.id] ? 'fassade' : 'dach' } : istModul ? { source: sourceOf(s.modul), typ: 'modul' } : undefined,
+        : istDach ? { source: sourceOf('DACH'), typ: boIds.has(s.id) || s.modul === 'WR' ? 'anriss' : huelleIds.has(s.id) && !BLATT_HUELLE[s.id] && !BLATT_STUDIO[s.id] ? 'fassade' : 'dach' } : istModul ? { source: sourceOf(s.modul), typ: 'modul' } : undefined,
       // Handgriffe und Werkzeug aus steps.json `montage` (Dach, R17): nummerierte Arbeitsanweisung unter dem Text
       // Wandschritte (steps.json 4.10): Platzhalter {n:X}, {raster}, [[…]] wie im Schritttext füllen, leere Sätze weglassen
       handgriffe: ((s.montage && s.montage.handgriffe) || [])
@@ -436,8 +437,8 @@ function guideSteps(meta, exp, schritte, { mitWand = false } = {}) {
       werkzeug: (s.montage && s.montage.werkzeug) || [],
       materials: letters,
       tools: toolList(tools),
-      text: fillText(tplText, { teile, raster: istWand ? rasterOf(exp, s.modul) : null, modul: s.modul, vars: istVorwand ? vorwandVars(exp, s.modul) : {} }) || (istModul ? `${s.titel}. ${(s.montage && s.montage.hinweis) || ''}`.trim() : istDach ? dachText(s, teile) : ''),
-      notes: [...montage, ...(tpl.notes || [])],
+      text: (meta.texte && meta.texte[s.id]) || fillText(tplText, { teile, raster: istWand ? rasterOf(exp, s.modul) : null, modul: s.modul, vars: istVorwand ? vorwandVars(exp, s.modul) : {} }) || (istModul ? `${s.titel}. ${(s.montage && s.montage.hinweis) || ''}`.trim() : istDach ? dachText(s, teile) : ''),
+      notes: [...montage, ...(tpl.notes || []).map((t) => (istWand && t.includes('{n:') ? fillText(t, { teile, raster: '', modul: s.modul }) : t))],
       missingTemplate: !templateFor(s.vorlage, exp.projekt?.regeln?.steps),
     }
   })
@@ -469,8 +470,10 @@ export function buildGuideModule(meta, exp) {
   } else {
     const modul = meta.export.modul
     if (!exp.module.some((m) => m.id === modul)) throw new Error(`Modul ${modul} fehlt im Export.`)
-    materials = exp.positionen.filter((p) => p.modul === modul).sort(byLetter).map((p) => materialEntry(exp, p))
-    schritte = exp.schritte.filter((s) => s.modul === modul).sort((a, b) => a.nr - b.nr)
+    materials = exp.positionen.filter((p) => p.modul === modul).sort(byLetter).map((p) => materialEntry(exp, p, meta.material))
+    const nur = meta.export.schritte // Studio-Pilot: nur die Schritte, die schon eine Anleitung haben
+    schritte = exp.schritte.filter((s) => s.modul === modul && (!nur || nur.includes(s.id))).sort((a, b) => a.nr - b.nr)
+    if (nur) materials = positionsOf(exp.bauteile.filter((b) => nur.includes(b.schritt))).map((p) => materialEntry(exp, p, meta.material))
     meldungen = (exp.meldungen || []).filter((m) => !m.bauteil || m.bauteil.startsWith(modul + '-'))
   }
   const steps = guideSteps(meta, exp, schritte, { mitWand: !!meta.export.phase })

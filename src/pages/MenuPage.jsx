@@ -3,6 +3,7 @@ import { moduleForWall, moduleForZusatz, useModules } from '../data/useModules'
 import { STAND_TEXT } from '../data/baustand'
 import { GRUPPEN, modulBild } from '../data/menuBilder'
 import HoverRevealCards from '../components/ui/HoverRevealCards'
+import Breadcrumb from '../components/ui/Breadcrumb'
 import WallPlan from '../components/WallPlan'
 import { useFortschritt, zaehle } from '../utils/fortschritt'
 import { ladeAlles, useOffline } from '../utils/offline'
@@ -202,28 +203,13 @@ function SuccessToast({ moduleId, onDismiss }) {
 
 const plural = (n, eins, mehr) => `${n} ${n === 1 ? eins : mehr}`
 
-function Breadcrumb({ items }) {
-  return (
-    <nav className="mx-crumbs" aria-label="Pfad">
-      {items.map((it, i) => (
-        <span key={it.label} className="mx-crumb">
-          {i > 0 && <span className="mx-crumb-sep" aria-hidden="true">/</span>}
-          {it.onClick
-            ? <button type="button" onClick={it.onClick}>{it.label}</button>
-            : <span aria-current="page">{it.label}</span>}
-        </span>
-      ))}
-    </nav>
-  )
-}
-
 // ── Main Component ────────────────────────────────────────────────────────────
 //
 // Drei Ebenen: Gruppen (Rohbau, Decken & Dach, Hülle & Ausbau) → Bauabschnitte/Module der Gruppe →
 // bei Bauabschnitten mit mehreren Wänden die Wandauswahl (Grundriss je Wand) oder „alle Wände am Stück“.
 // Der Pfad liegt in App.jsx, damit „Zurück“ aus der Anleitung wieder an derselben Stelle landet.
 
-export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfadProp, onBaustand }) {
+export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfadProp, onBaustand, onProjekte }) {
   const isDemoMode = typeof window !== 'undefined' && window.location.search.includes('demo=true')
 
   const { modules } = useModules()
@@ -348,7 +334,7 @@ export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfa
   if (modul) {
     kopf = (
       <>
-        <Breadcrumb items={[{ label: 'Übersicht', onClick: toTop }, { label: gruppe.title, onClick: toGruppe }, { label: modul.titel || modul.shortTitle }]} />
+        <Breadcrumb items={[{ label: 'Projekte', onClick: onProjekte }, { label: 'Bungalow', onClick: toTop }, { label: gruppe.title, onClick: toGruppe }, { label: modul.titel || modul.shortTitle }]} />
         <span className="lp-context-badge" role="note">Bauabschnitt {nummer(modul)}</span>
         <h1 id="mn-heading" className="mn-h1 mx-h1">{modul.titel || modul.shortTitle}</h1>
         <p className="mn-subtitle">
@@ -372,7 +358,7 @@ export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfa
   } else if (gruppe) {
     kopf = (
       <>
-        <Breadcrumb items={[{ label: 'Übersicht', onClick: toTop }, { label: gruppe.title }]} />
+        <Breadcrumb items={[{ label: 'Projekte', onClick: onProjekte }, { label: 'Bungalow', onClick: toTop }, { label: gruppe.title }]} />
         <span className="lp-context-badge" role="note">Etappe {gruppe.nr} · {gruppe.subtitle}</span>
         <h1 id="mn-heading" className="mn-h1 mx-h1">{gruppe.title}</h1>
         <p className="mn-subtitle">{gruppe.desc}</p>
@@ -381,6 +367,7 @@ export default function MenuPage({ onOpenModule, pfad: pfadProp, setPfad: setPfa
   } else {
     kopf = (
       <>
+        <Breadcrumb items={[{ label: 'Projekte', onClick: onProjekte }, { label: 'Bungalow' }]} />
         <span className="lp-context-badge" role="note">Bauablauf</span>
         <h1 id="mn-heading" className="mn-h1">Dein Haus in<br />drei Etappen</h1>
         <p className="mn-subtitle">

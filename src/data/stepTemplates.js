@@ -201,6 +201,25 @@ export const stepTemplates = {
    'wand.vormontage', 'wand.befestigen', 'wand.wetterschutz', 'wand.installationsebene', 'wand.schliessen' wie oben,
    Texte hier überschrieben, wo sich die Bauweise geändert hat. */
 export const stepTemplatesV4 = {
+  /* ── Gartenstudio, Pilot Rückwand (Planung 01.01.2027) ── */
+  'studio.rahmen': {
+    focus: 'Montage',
+    time: '60 min bei 2 Personen',
+    text: 'Ihr baut die Rückwand liegend auf dem fertigen Studioboden, direkt vor ihrem Platz. {n:Ständer} Ständer kommen zwischen Schwelle und Rähm, im Raster von {raster}. Danach müsst ihr den Rahmen nur noch hochkippen.',
+    notes: ['Oben und unten an jedem Ständer 2 Schrauben, zusammen {n:AO} Stück.'],
+  },
+  'studio.tuersturz': {
+    focus: 'Montage',
+    time: '60 min bei 2 Personen',
+    text: 'Die Vorderwand steht. Jetzt kommen die dicken Ständer und Stürze in die beiden Türöffnungen.',
+    notes: ['Ohne diese Teile darf noch kein Dach auf die Wand.'],
+  },
+  'studio.aufrichten': {
+    focus: 'Aufrichten',
+    time: '45 min bei 2 Personen',
+    text: 'Der Rahmen wird hochgekippt, bis er an zwei Anschlagbrettern steht. Zwei Stützen hinter dem Studio halten ihn. Dann kommen {n:SF} Schrauben durch die Schwelle in den Randbalken.',
+    notes: ['Die Stützen bleiben stehen, bis innen die Platten sitzen.', 'Die Zuglaschen an den Ecken kommen später von außen.'],
+  },
   'wand.vormontage': {
     focus: 'Rahmen',
     time: '30 min bei 2 Personen',
