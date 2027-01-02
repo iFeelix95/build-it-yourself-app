@@ -52,6 +52,10 @@ export default function App() {
   // und die Navigationsleiste liegt über dem Kopf der Anleitung)
   useEffect(() => { window.scrollTo(0, 0) }, [route.screen, route.id])
 
+  // Neue Version von selbst laden, solange niemand mitten in einer Anleitung oder Auswahl steckt (dort bleibt der Hinweis)
+  const darfLaden = ['projekte', 'studio', 'baustand'].includes(route.screen) || (route.screen === 'menu' && !menuPfad.gruppe)
+  useEffect(() => { if (offline.neu && darfLaden && offline.laden === null) aktualisieren() }, [offline.neu, offline.laden, darfLaden])
+
   const geheZu = useCallback((hash) => {
     if (window.location.hash.slice(1) === hash) return
     try {
