@@ -90,7 +90,7 @@ html:has(.sl) { scroll-behavior: smooth; }
 }
 .sl-scrolled .sl-nav { background: rgba(19, 13, 8, 0.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .sl-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; letter-spacing: -0.01em; }
-.sl-brand svg { width: 26px; height: 26px; fill: var(--amber); }
+.sl-brand svg { width: 28px; height: 28px; }
 .sl-nav nav { display: flex; gap: 26px; margin-left: auto; }
 .sl-navlink { text-decoration: none; opacity: 0.78; transition: opacity 0.3s; }
 .sl-navlink:hover { opacity: 1; }

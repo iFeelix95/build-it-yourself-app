@@ -173,18 +173,9 @@ img {
   flex-shrink: 0;
 }
 
-.house-logo {
-  width: 26px;
-  height: 26px;
-  fill: var(--accent);
-}
-
-.house-detail {
-  fill: none;
-  stroke: var(--accent-dark);
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.brand-zeichen {
+  width: 28px;
+  height: 28px;
 }
 
 .nav-actions {
@@ -5953,9 +5944,9 @@ th {
     border-radius: 9px;
   }
 
-  .app-shell--guide .house-logo {
-    width: 20px;
-    height: 20px;
+  .app-shell--guide .brand-zeichen {
+    width: 22px;
+    height: 22px;
   }
 
   .app-shell--guide .brand-button {
