@@ -143,6 +143,23 @@
   .sg .sg-neben { width: 84px; }
 }
 
+/* Schrittwechsel im Kopf und am Ende der Liste */
+.sg-schritte { display:flex;align-items:center;gap:6px;margin:5px 0 4px }
+.sg .sg-pfeil { flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#ffffff1f;color:#fff }
+.sg .sg-pfeil:disabled { opacity:.3;cursor:default }
+.sg .sg-schritte .sg-wo { flex:1;max-width:240px;min-height:44px;text-align:center;line-height:1.25;white-space:nowrap }
+.sg-schritte .sg-wo i { display:block;font-size:16px;border:0 }
+.sg-schritte .sg-wo i span { color:#F3C988 }
+.sg-schritte .sg-wo small { display:block;font-size:13px }
+.sg .sg-danach { display:flex;gap:12px;align-items:center;width:100%;min-height:60px;margin-top:16px;padding:10px 14px;border:1.5px solid var(--oc);border-radius:13px;background:#fff;color:var(--dk);line-height:1.3 }
+.sg-danach>span:last-child { flex:none;font-size:22px;font-weight:700 }
+@media (orientation:landscape) and (max-height:520px) { .sg-schritte { margin:2px 0 }
+.sg .sg-pfeil { height:34px }
+.sg .sg-schritte .sg-wo { min-height:34px;line-height:1.15 }
+.sg-schritte .sg-wo i { font-size:14px }
+.sg-schritte .sg-wo small { font-size:12px }
+ }
+
 /* Übersicht des Studios */
 .sgu { --dk: #2C1A0E; --li: #DDD0BE; --oc: #C4832A; --mu: #665040; --gr: #54702F; color: var(--dk); }
 .sgu * { box-sizing: border-box; }

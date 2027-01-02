@@ -18,9 +18,10 @@ export default function StudioSzene({ source, schritt, nr, spielZahl, sichtbar, 
 
   useEffect(() => {
     let lebt = true, k = null
-    import('../anim/roofScene').then(({ createRoofScene }) => {
+    Promise.all([import('../anim/roofScene'), import('../anim/studioKamera')]).then(([{ createRoofScene }, { regie }]) => {
       if (!lebt) return
       k = createRoofScene(box.current, {
+        regie,
         onFrame: (q) => {
           const p = teil()
           if (p && q.playing && q.t >= p.t1 - 0.06) { auto.current = true; k.pause(); return }

@@ -84,7 +84,7 @@ export default function StudioGuide({ module, onBack }) {
   const begonnen = nr > 0 || max > 0
   const zweit = s.personen === 1 ? 'allein' : 'zu zweit'
   const kurz = (q) => { const m = exp.schritte.find((x) => x.id === q.id).montage || {}; return dauerText(m.zeit_min || 0) }
-  const fertigText = sIdx < module.steps.length - 1 ? `Schritt ${sIdx + 1} fertig` : 'Abschnitt fertig'
+  const fertigText = sIdx < module.steps.length - 1 ? `Weiter zu Schritt ${sIdx + 2}` : 'Abschnitt fertig'
 
   return (
     <div className="sg">
@@ -94,10 +94,14 @@ export default function StudioGuide({ module, onBack }) {
         </button>
         <div className="sg-titel">
           <h1>{s.titel}</h1>
-          <button type="button" className="sg-wo" aria-haspopup="dialog" onClick={() => dialog.current.showModal()}>
-            <i>{module.steps.length > 1 ? `Schritt ${sIdx + 1} von ${module.steps.length}` : module.title}</i>
-            {fertig ? ' · fertig' : begonnen ? ` · Handgriff ${nr + 1} von ${n}` : ` · ${dauerText(s.minuten)} · ${zweit}`}
-          </button>
+          <div className="sg-schritte" role="group" aria-label="Schritte">
+            {module.steps.length > 1 && <button type="button" className="sg-pfeil" aria-label="Vorheriger Schritt" disabled={!sIdx} onClick={() => oeffne(sIdx - 1)}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>}
+            <button type="button" className="sg-wo" aria-haspopup="dialog" onClick={() => dialog.current.showModal()}>
+              <i>{module.steps.length > 1 ? `Schritt ${sIdx + 1} von ${module.steps.length}` : module.title}<span aria-hidden="true"> ▾</span></i>
+              <small>{fertig ? 'fertig' : begonnen ? `Handgriff ${nr + 1} von ${n}` : `${dauerText(s.minuten)} · ${zweit}`}</small>
+            </button>
+            {module.steps.length > 1 && <button type="button" className="sg-pfeil" aria-label="Nächster Schritt" disabled={sIdx >= module.steps.length - 1} onClick={() => oeffne(sIdx + 1)}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>}
+          </div>
         </div>
         <nav aria-label="Bereiche">
           {[['schritt', 'Handgriffe'], ['material', 'Material'], ['werkzeug', 'Werkzeug']].map(([k, t]) => (
@@ -138,6 +142,12 @@ export default function StudioGuide({ module, onBack }) {
               </div>
             </section>
           )))}
+          {sIdx < module.steps.length - 1 && (
+            <button type="button" className="sg-danach" onClick={() => oeffne(sIdx + 1)}>
+              <span className="sg-t"><small>{`Danach: Schritt ${sIdx + 2} von ${module.steps.length}`}</small><b>{module.steps[sIdx + 1].title}</b></span>
+              <span aria-hidden="true">→</span>
+            </button>
+          )}
         </div>
         <footer className="sg-fuss">
           <button type="button" className="sg-neben" disabled={!nr} onClick={() => { setSpielZahl((z) => z + 1); geheZu(nr - 1) }}>Zurück</button>
