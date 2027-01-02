@@ -15,6 +15,7 @@
  */
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { asset } from '../utils/asset'
+import BiyZeichen from '../components/BiyZeichen'
 import W1Stage from './W1Stage'
 
 /* ── Inhalte ── */
@@ -251,7 +252,7 @@ export default function ScrollLanding() {
       {/* ── Navigation ── */}
       <header className="sl-nav">
         <a className="sl-brand" href="#top" aria-label="Build it yourself, nach oben">
-          <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 30 32 12l22 18v22a2 2 0 0 1-2 2H38V40H26v14H12a2 2 0 0 1-2-2Z" /></svg>
+          <BiyZeichen />
           <span>Build it yourself</span>
         </a>
         <nav aria-label="Seitenbereiche">
