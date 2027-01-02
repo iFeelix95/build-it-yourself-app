@@ -28,7 +28,12 @@ const pruefeStand = () => frage('stand', (d) => setze({ bereit: true, komplett: 
 export function starteOffline() {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
   const url = `${import.meta.env.BASE_URL}sw.js`
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (neuLaden) window.location.reload() })
+  let vorher = !!navigator.serviceWorker.controller
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (neuLaden) window.location.reload()
+    else if (vorher) setze({ neu: true }) // die Startseite oder ein zweiter Tab hat die neue Version schon übernommen
+    vorher = true // beim allerersten Besuch ist es nur die erste Anmeldung
+  })
   navigator.serviceWorker.register(url).then((reg) => {
     anmeldung = reg
     const wartet = () => { if (reg.waiting && navigator.serviceWorker.controller) setze({ neu: true }) }
@@ -44,9 +49,25 @@ export function starteOffline() {
 }
 
 export function aktualisieren() {
-  if (!anmeldung || !anmeldung.waiting) return
+  if (!anmeldung) return
+  if (!anmeldung.waiting) { window.location.reload(); return }
   neuLaden = true
   anmeldung.waiting.postMessage({ art: 'uebernehmen' })
+}
+
+/** Startseite: liegt eine neue Version bereit, gleich übernehmen, damit „App öffnen“ nicht die alte App zeigt. Meldet selbst nichts an */
+export function uebernimmNeueVersion() {
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
+  navigator.serviceWorker.getRegistration(import.meta.env.BASE_URL).then((reg) => {
+    if (!reg) return
+    const los = () => reg.waiting?.postMessage({ art: 'uebernehmen' })
+    los()
+    reg.addEventListener('updatefound', () => {
+      const sw = reg.installing
+      sw?.addEventListener('statechange', () => { if (sw.state === 'installed') los() })
+    })
+    return reg.update()
+  }).catch(() => { /* ohne Netz bleibt die gespeicherte Version */ })
 }
 
 export function ladeAlles() {
